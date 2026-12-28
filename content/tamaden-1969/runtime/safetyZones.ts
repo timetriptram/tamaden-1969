@@ -21,6 +21,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import safetyZoneDocument from "../data/world/safety-zone-1969.json" with { type: "json" };
 import { axisKerbsAt } from "./axisKerbs.ts";
+import { drawAfterTrackTrace } from "./modernSightAids.ts";
 import { crosswalkBarSpans, crossingsFor } from "./roadMarkings1969.ts";
 import { islandInnerSetback, islandSpanFor, islandWidthFor, nameBoardEndsFor } from "./safetyZoneLayout.ts";
 import { stripedEndPost, type StripedPost } from "./stripedEndPost.ts";
@@ -491,7 +492,7 @@ function approachEndParts(end: ApproachEnd, name: string, direction: "down" | "u
 /**
  * すべての停留場（渋谷を除く）の安全地帯・付属物・横断歩道を作る。
  * `bodyHalfWidthM` は車体の最大半幅で、島の内側の縁はそこから clearance だけ離す。
- * `parts` が "islands" なら島と付属物（両方の版で共有し、2025年版では半透明で残す）、
+ * `parts` が "islands" なら島と付属物（両方の版で共有し、2025年版でも不透明で残す）、
  * "paint" なら横断歩道と停止線（1969年の路面に塗る物なので1969年版だけ）。
  */
 export function createSafetyZones(stops: readonly Stop[], bodyHalfWidthM: number, which: "islands" | "paint") {
@@ -738,6 +739,8 @@ export function createSafetyZones(stops: readonly Stop[], bodyHalfWidthM: number
   add(parts.signBack, SIGN_BACK, "safety-zone-sign-back");
   add(parts.keepLeft, KEEP_LEFT(), "safety-zone-keep-left-sign");
   boards.forEach((board) => group.add(board));
+  // 島は2025年版でも不透明で立つ。隠れた軌道より先に描くと、標識と柱の上に向こうの軌道が重なる（作者 2026-12-29）。
+  if (which === "islands") drawAfterTrackTrace(group);
   return group;
 }
 

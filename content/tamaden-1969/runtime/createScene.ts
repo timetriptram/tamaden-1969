@@ -59,7 +59,7 @@ import { CONTACT_LINE_ANCHORS } from "./contactLineAnchors.ts";
 import { createUtilityLines, contactLinePoleBlocked, planStreetLamps, planUtilityPoles, utilityPoleCandidatePoints } from "./utilityLines.ts";
 import { createStreetLights } from "./linesideFittings";
 import { RAIL_TOP_Y } from "./trackGeometry.ts";
-import { createEnclosureVeil, installNodeSightAids, type PinnedLook, type SightAids, type TrackTrace } from "./modernSightAids";
+import { createEnclosureVeil, drawAfterTrackTrace, installNodeSightAids, type PinnedLook, type SightAids, type TrackTrace } from "./modernSightAids";
 import type { AsyncLink } from "./webglAsyncLink";
 import { loadOsmReference, OSM_REFERENCE_CLASSES, loadCorridorPackage, makeHeightSampler } from "./corridorFabric";
 import { worldPoint, orientLocalZ, kerbOffsetAt } from "./routeFrame";
@@ -1145,16 +1145,11 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
     [unit.frontCar, unit.rearCar],
     [unit.frontBogie, unit.centerBogie, unit.rearBogie, unit.bellowsAssembly],
   ));
-  // 電車は建物と隠れた軌道（renderOrder 1.5、modernSightAids.ts）のあとに描く（3）。隠れた軌道は
-  // `GreaterDepth` で「先に描いた物より奥」を塗るので、先に描いた電車は建物と同じに扱われ、
-  // その上に道床とレールが重なる。対向列車は自列車の写しだが、順を付ける前に複製するので、
-  // ここで両方に付ける（2026-11-12、対向列車が軌道の透かしでぼけて見えていた）。
+  // 電車は建物と隠れた軌道のあとに描く（modernSightAids.ts の drawAfterTrackTrace）。対向列車は自列車の
+  // 写しだが、順を付ける前に複製するので、ここで両方に付ける（2026-11-12、対向列車が軌道の透かしで
+  // ぼけて見えていた）。
   // 建物に隠れた電車のシルエット（`trainGhost`）は同日にやめた（作者「線画が発達した今いらない」）。
-  for (const root of [train, ...otherTrainUnits.map((unit) => unit.root)]) {
-    root.traverse((object) => {
-      if (object instanceof THREE.Mesh) object.renderOrder = Math.max(object.renderOrder, 3);
-    });
-  }
+  for (const root of [train, ...otherTrainUnits.map((unit) => unit.root)]) drawAfterTrackTrace(root);
   // 塗り分けだけの平塗り（陰影なし）。遠い対向列車の簡略形に貼る。
   const bodyPaintFlatTexture = createBodyPaintFlatTexture();
   // 遠い対向列車は簡略形で描く（otherTrainLod.ts）。簡略形の材質は外板と同じ

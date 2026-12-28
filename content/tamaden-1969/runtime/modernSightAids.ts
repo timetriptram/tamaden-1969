@@ -217,6 +217,20 @@ export interface TrackTrace {
   update(renderer: THREE.WebGLRenderer, visible: boolean, trainM: number, direction: number): void;
 }
 
+/** 隠れた軌道（1.4〜1.7）のあと、膜（3.9〜）の前。 */
+const AFTER_TRACK_TRACE_ORDER = 3;
+
+/**
+ * `root` の下を、隠れた軌道のあとに描く。隠れた軌道は `GreaterDepth` で「先に描いた物より奥」を塗るので、
+ * 先に描いた物は建物と同じに扱われ、その上に道床とレールが重なる。電車や安全地帯のように、軌道のそばに
+ * 立っていて透かす相手ではない物に付ける。
+ */
+export function drawAfterTrackTrace(root: THREE.Object3D) {
+  root.traverse((object) => {
+    if (object instanceof THREE.Mesh) object.renderOrder = Math.max(object.renderOrder, AFTER_TRACK_TRACE_ORDER);
+  });
+}
+
 /**
  * `sample(d)` は軌道中心（複線のまんなか、レール面の高さ）。
  * 各線の中心は ±`trackOffsetM`、レールはそこから ±`halfGaugeM`。

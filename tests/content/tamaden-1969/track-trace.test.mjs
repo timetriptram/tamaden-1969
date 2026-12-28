@@ -10,6 +10,10 @@ import { loadRuntime } from "./runtimeModule.mjs";
 
 installFakeDom();
 const { createTrackTrace, installNodeSightAids } = await loadRuntime("modernSightAids.ts");
+const { createSafetyZones } = await loadRuntime("safetyZones.ts");
+const { mergeStaticParts } = await loadRuntime("staticPartMerge.ts");
+const { STOPS } = await loadRuntime("tamadenRoute.ts");
+const { BODY_MAX_HALF_WIDTH } = await loadRuntime("deha200Geometry.ts");
 const { EXPRESSWAY_PHASE_ALPHA } = await loadRuntime("layers/editionLayerContext.ts");
 
 // TSL の材質は node では動かないので、混ぜ方を持つだけの物に替える。
@@ -78,6 +82,16 @@ test("隠れた軌道は、見えている面に描かず、奥行きも書か�
     assert.equal(material.depthFunc, THREE.GreaterDepth, name);
     assert.equal(material.depthWrite, false, name);
   }
+});
+
+test("安全地帯の標識・柱・縁石には、向こうの軌道を重ねない", () => {
+  // 不透明なので、軌道の線より先に描くと、建物と同じに透かされる（作者 2026-12-29、上通の V の標識）。
+  const islands = createSafetyZones(STOPS, BODY_MAX_HALF_WIDTH, "islands");
+  mergeStaticParts(islands, Infinity); // createScene と同じく、まとめたあとの順を見る。
+  const lastTrace = Math.max(...[...traceAt(100), ...traceAt(600)].map((mesh) => mesh.renderOrder));
+  const early = [];
+  islands.traverse((part) => { if (part.isMesh && part.renderOrder <= lastTrace) early.push(part.name); });
+  assert.deepEqual(early, []);
 });
 
 test("軌道の帯は、AO に透ける面と伝える印を消さない", () => {
