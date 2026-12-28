@@ -8,7 +8,7 @@ The Tamaden (玉電) was a tram line in Tokyo that ran west from Shibuya. It clo
 
 You can switch between the two years while the tram is moving.
 
-![Animation: mist closes in around a moving tram and clears, and the city changes from 1969 to 2025 and back](content/tamaden-1969/notes/images/era-switch.gif)
+![Animation: the city around a moving tram switches from 1969 to 2025 and back, as a band of colour runs along the track towards the viewer](content/tamaden-1969/notes/images/era-switch.gif)
 
 The author wanted to ride a tram that was already gone. The 1969 line, its cars and the city around them are rebuilt in 3D from photos, drawings and a preserved Deha 200, on the real coordinates of today’s Tokyo. Some parts are estimates, and the work is still being revised.
 
