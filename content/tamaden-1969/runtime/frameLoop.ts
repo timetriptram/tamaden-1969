@@ -457,10 +457,11 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     // 車体の一部が反対の線路に残ることはない。
     const trainLateral = trainLateralFor(sim.direction);
     // 揺れ（rideMotion.ts）。左右の揺れは蛇行動の波長で、距離程で進める。車体の傾きは、
-    // その揺れを入力にした定常の答え。大きさは前から置いてある値のまま。
+    // その揺れを入力にした定常の答えに、曲線の遠心力の傾き（運転の step で積み上げた物、
+    // bodyRollSpring.ts）を足す。左右の揺れの大きさは前から置いてある値のまま。
     const motionRatio = Math.min(1, sim.speed / 32);
     const hunting = huntingPhases(routeDistance + sim.direction * BOGIE_CENTER_OFFSET, routeDistance);
-    const bodyRoll = bodyRollRad(sim.speed / 3.6, hunting.endBogie, BODY_SWAY_END_BOGIE_M * motionRatio);
+    const bodyRoll = bodyRollRad(sim.speed / 3.6, hunting.endBogie, BODY_SWAY_END_BOGIE_M * motionRatio) + simView.curveRollRad;
     // 継目の上下と、加速・減速の前後の傾き。軸の距離程は、据える前なので弦の長さで近似する。
     const rideAxles = axleRouteDistances(routeDistance + BOGIE_CENTER_OFFSET, routeDistance, routeDistance - BOGIE_CENTER_OFFSET, TS302_WHEELBASE);
     const bodyRide = { rollRad: bodyRoll, ...supportLifts(rideAxles, travelSign(sim), sim.speed / 3.6, traction.accelerationMs2 * travelSign(sim)) };
@@ -806,6 +807,7 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
         runningTrackLateralM: trainLateralFor(sim.direction),
         bodySwayM: Number(bodySway.toFixed(4)),
         bodyRollDeg: Number(((bodyRoll * 180) / Math.PI).toFixed(3)),
+        curveRollDeg: Number(((simView.curveRollRad * 180) / Math.PI).toFixed(3)),
         bodyLiftMm: [bodyRide.frontLiftM, bodyRide.centreLiftM, bodyRide.rearLiftM].map((lift) => Number((lift * 1000).toFixed(2))),
         bodyHeaveM: Number(bodyHeave.toFixed(4)),
         viewYaw: Number(orbit.yaw.toFixed(3)),

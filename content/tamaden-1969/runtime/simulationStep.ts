@@ -12,6 +12,7 @@
 //
 // ここでは運転にかかわる状態の更新を全部1つの step に入れ、frame はその step を
 // 何回回すかを決めるだけにする。three.js には依存しない。
+import { createCurveRoll, stepCurveRoll, type CurveRoll } from "./bodyRollSpring.ts";
 import { ROUTE_LENGTH, TRAIN_START_OFFSET, gradeFor } from "./tamadenRoute.ts";
 import { RUN_END_M, atFrontEnd, oppositeDirection, shouldReverseAtTerminus, type RunDirection } from "./runDirection.ts";
 import { atRearEnd, travelSign, type ReverserPosition } from "./reverser.ts";
@@ -80,6 +81,8 @@ export interface SimulationControls {
 export interface SimulationView {
   /** 自列車の距離程（`sim.distance` と同じ意味）。 */
   distanceM: number;
+  /** 自列車の車体の、曲線の遠心力による傾き（rad、bodyRollSpring.ts）。 */
+  curveRollRad: number;
   /** 対向列車の全編成（画面外の編成も含む）。まだ1 stepも回っていなければ null。 */
   otherTrains: OtherTrainDispatchState[] | null;
 }
@@ -100,6 +103,12 @@ export function createSimulationStepper() {
   let previousDistanceM: number | null = null;
   let steppedDistanceM: number | null = null;
   let steppedDirection: RunDirection | null = null;
+  let curveRoll = createCurveRoll();
+  let previousCurveRollRad = 0;
+  const settleCurveRoll = () => {
+    curveRoll = createCurveRoll();
+    previousCurveRollRad = 0;
+  };
 
   const reverseAtTerminus = (sim: SimulationState) => {
     // 出発線に対向列車がまだ居る、またはそこへ向かって走ってくるなら到着線で待つ。
@@ -169,6 +178,8 @@ export function createSimulationStepper() {
       }
       sim.speed = 0;
     }
+    // 曲線の傾きは、この step で動いたあとの位置と速さから。一時停止のあいだは、傾いたまま止める。
+    if (sim.running) stepCurveRoll(curveRoll, centerOf(sim), sim.speed / 3.6, SIM_STEP_S);
   };
 
   /**
@@ -189,12 +200,15 @@ export function createSimulationStepper() {
       accumulatorS = 0;
       steppedDistanceM = null;
       steppedDirection = null;
+      settleCurveRoll();
     } else if (steppedDistanceM !== null && (sim.distance !== steppedDistanceM || sim.direction !== steppedDirection)) {
       // ワープ・転線で自列車が step の外から動いた。走っていた編成は区間の途中で
       // 止まれないので、そのままだと移った先で後ろから自列車をすり抜ける。時刻表
       // ごとずらして、同じ向きの前後の編成のちょうど真ん中に入れる。
       otherTrains = dispatcher.rephaseAround({ centerM: centerOf(sim), direction: sim.direction });
       previousOtherTrains = otherTrains;
+      // 移った先は、揺れの無い所から始める。
+      settleCurveRoll();
     }
     // ワープ・リセット・追突の代わりの停止など、step の外で距離程が書き換え
     // られていたら、補間の始点もそこへ揃える（前の位置から滑らせない）。
@@ -208,6 +222,7 @@ export function createSimulationStepper() {
     while (accumulatorS + STEP_EPSILON_S >= SIM_STEP_S && steps < MAX_STEPS_PER_FRAME) {
       previousDistanceM = sim.distance;
       previousOtherTrains = otherTrains;
+      previousCurveRollRad = curveRoll.rollRad;
       step(sim, traction, controls);
       accumulatorS -= SIM_STEP_S;
       steps += 1;
@@ -229,7 +244,8 @@ export function createSimulationStepper() {
       if (!previous || previous.direction !== current.direction || previous.lateralM !== current.lateralM) return current;
       return { ...current, distanceM: lerpWithin(previous.distanceM, current.distanceM, alpha) };
     }) ?? null;
-    return { distanceM, otherTrains: otherTrainView };
+    const curveRollRad = previousCurveRollRad + (curveRoll.rollRad - previousCurveRollRad) * alpha;
+    return { distanceM, curveRollRad, otherTrains: otherTrainView };
   };
 
   /** まだ1 stepも回っていないときの対向列車の全編成（時計は進めない）。 */
@@ -247,11 +263,15 @@ export function createSimulationStepper() {
      */
     snapshot: () => structuredClone({
       accumulatorS, lastElapsedS, otherTrains, previousOtherTrains, previousDistanceM, steppedDistanceM, steppedDirection,
+      curveRoll, previousCurveRollRad,
       dispatcher: dispatcher.snapshot(),
     }),
     restore(saved: SimulationStepperSnapshot) {
       const copy = structuredClone(saved);
       ({ accumulatorS, lastElapsedS, otherTrains, previousOtherTrains, previousDistanceM, steppedDistanceM, steppedDirection } = copy);
+      // 2026-12-29 より前の撮影の記録には、曲線の傾きが無い。
+      curveRoll = copy.curveRoll ?? createCurveRoll();
+      previousCurveRollRad = copy.previousCurveRollRad ?? 0;
       dispatcher.restore(copy.dispatcher);
     },
     get accumulatorS() { return accumulatorS; },
@@ -268,5 +288,7 @@ export type SimulationStepperSnapshot = {
   previousDistanceM: number | null;
   steppedDistanceM: number | null;
   steppedDirection: RunDirection | null;
+  curveRoll?: CurveRoll;
+  previousCurveRollRad?: number;
   dispatcher: ReturnType<ReturnType<typeof createOtherTrainDispatcher>["snapshot"]>;
 };

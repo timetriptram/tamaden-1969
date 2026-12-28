@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import vehicle from "../../../content/tamaden-1969/reference/annotations/REF-VEH-DEHA200-PERFORMANCE.json" with { type: "json" };
+import { bodyRollNaturalRadS } from "../../../content/tamaden-1969/runtime/bodyRollSpring.ts";
 import { D_VEH_EYE } from "../../../content/tamaden-1969/runtime/deha200Geometry.ts";
 import { TS302_WHEELBASE, WHEEL_RADIUS } from "../../../content/tamaden-1969/runtime/deha200Running.ts";
 import { BOGIE_CENTER_OFFSET } from "../../../content/tamaden-1969/runtime/deha200SideLayout.ts";
@@ -15,7 +16,6 @@ import {
   END_BOGIE_HUNTING_WAVELENGTH_M,
   cabJointKick,
   BODY_BOUNCE_NATURAL_RAD_S,
-  bodyRollNaturalRadS,
   bodyRollRad,
   cabLiftPerAxle,
   huntingPhases,

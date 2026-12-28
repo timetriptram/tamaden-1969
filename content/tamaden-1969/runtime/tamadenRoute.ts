@@ -370,6 +370,27 @@ export const routeX = (distanceM: number) => componentAt(sampleX, distanceM);
 export const routeZ = (distanceM: number) => componentAt(sampleZ, distanceM);
 export const elevationFor = (distanceM: number) => componentAt(sampleY, distanceM);
 
+/**
+ * 円曲線の範囲（距離程、m）と曲がり（1/m）。正は、距離程の増える向きに見て右へ曲がる。
+ * 平面の線形は直線と円曲線だけなので、ここに無い所は直線。
+ */
+const routeArcs = [TAMAGAWA_GEOREFERENCED_ROUTE, extensionDocument].flatMap((document) =>
+  (document.geometry.horizontalSegments as readonly HorizontalAlignmentSegment[]).flatMap((segment) => {
+    if (segment.interpolation !== "arc") return [];
+    const turnDeg = ((segment.endTangentDeg! - segment.startTangentDeg! + 540) % 360) - 180;
+    return [{
+      startM: routeControlPointDistancesM[segment.startControlPointId],
+      endM: routeControlPointDistancesM[segment.endControlPointId],
+      curvature: Math.sign(turnDeg) / segment.radiusM!,
+    }];
+  }));
+
+/** その距離程の線路（複線の中心）の曲がり（1/m）。直線は 0。 */
+export function routeCurvatureAt(distanceM: number) {
+  for (const arc of routeArcs) if (distanceM >= arc.startM && distanceM < arc.endM) return arc.curvature;
+  return 0;
+}
+
 export function gradeFor(distanceM: number) {
   const halfWindowM = 6;
   const before = sampleAt(distanceM - halfWindowM);
