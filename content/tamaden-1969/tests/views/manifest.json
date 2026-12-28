@@ -1,0 +1,47 @@
+{
+  "$comment": "自動生成。手で編集しない。node content/tamaden-1969/scripts/render-vehicle-views.mjs で再生成する。",
+  "generator": "content/tamaden-1969/scripts/render-vehicle-views.mjs",
+  "unit": "mm",
+  "views": [
+    {
+      "id": "front",
+      "projection": "orthographic",
+      "file": "front.svg",
+      "sha256": "625b8b23627c57b7b9aea6e2dbc529da142a0cf704f37656b4cc2e0519ab003f"
+    },
+    {
+      "id": "rear",
+      "projection": "orthographic",
+      "file": "rear.svg",
+      "sha256": "4927199b72aa28c852ba02843314138ee256b4fd66583433f7881f913d614d56"
+    },
+    {
+      "id": "left-side",
+      "projection": "orthographic",
+      "file": "left-side.svg",
+      "sha256": "9810eebd6d6f5f00030f1516fa0e5e3e80428a517baf59c66e2327d0f05c4c6d"
+    },
+    {
+      "id": "right-side",
+      "projection": "orthographic",
+      "file": "right-side.svg",
+      "sha256": "b20c9515eddff964122a9e02f82cf2734d3e4b95835ec78b3236d9897a511b09"
+    },
+    {
+      "id": "roof",
+      "projection": "orthographic",
+      "file": "roof.svg",
+      "sha256": "9f66d41fd8f655dc093635bfa3015dc7e7118ac82e6abff70927e469200b96ca"
+    }
+  ],
+  "pendingViews": {
+    "$comment": "残りの仕事。透視投影のためこの生成器では作れない。",
+    "ids": [
+      "left-15",
+      "left-30",
+      "right-15",
+      "right-30"
+    ],
+    "reason": "斜視は材質・陰影の確認が目的で、browserからの取得が必要"
+  }
+}

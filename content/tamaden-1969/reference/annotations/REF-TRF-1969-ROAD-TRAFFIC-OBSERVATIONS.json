@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-TRF-1969-ROAD-TRAFFIC-OBSERVATIONS",
+  "displayName": "1969年 玉川通りの道路交通（写真の数え上げと都の保有台数）",
+  "targetDate": "1969-05-09",
+  "status": "observed-approximate",
+  "purpose": "道路の車の作り直し（B08-1、止まったまま）と走行（B08、TRF-1）の車種構成・密度の根拠。交通量調査（センサス）は取れなかったので、密度は写真から測る。",
+  "sources": [
+    {
+      "id": "SRC-TOKYO-YEARBOOK-1969-T70",
+      "kind": "official-statistics",
+      "masterEligible": true,
+      "title": "東京都統計年鑑 昭和44年 表70『自動車保有台数（昭和39〜44年末）』（資料：東京都陸運事務所）",
+      "url": "https://www.toukei.metro.tokyo.lg.jp/tnenkan/1969/tn69qa0091.pdf",
+      "accessedOn": "2026-10-22",
+      "note": "PDFの5頁目（p.176–177）。都全体の登録台数で、玉川通りを走る車の構成ではない。駐留軍の私有車を含む。原付（50 cc以下）は含まない。"
+    },
+    {
+      "id": "SRC-LOCAL-PHOTOS-1968-69",
+      "kind": "photographs",
+      "masterEligible": false,
+      "title": "東急フォトミュージアム・Sassyの1968–69年の街路写真（local copy、IMAGE_ACQUISITION_INDEX）",
+      "accessedOn": "2026-10-22",
+      "note": "数え上げは2026-10-22に画面上で目視。閲覧画像は460–2048 pxで小さく、隠れた車・遠くの車は数えていない。1台ずつの車種同定はしていない（分類のみ）。"
+    }
+  ],
+  "notAcquired": [
+    {
+      "id": "REF-TRF-ROUTE246-CENSUS-1968",
+      "what": "昭和43年度 全国道路交通情勢調査（一般交通量調査）の国道246号 区間別12時間交通量・大型車混入率",
+      "searched": "2026-10-22 web検索（国交省・東京都建設局・e-Stat・東京都統計年鑑1966–71の運輸章）。年鑑の運輸章に交通量表は無い。",
+      "whereToLook": "国立国会図書館・国交省図書館の『道路交通情勢調査 一般交通量調査 箇所別基本表』昭和43年度、東京都建設局の同年度報告書"
+    }
+  ],
+  "registeredVehiclesTokyoApril1969": {
+    "sourceId": "SRC-TOKYO-YEARBOOK-1969-T70",
+    "note": "1969年4月末（対象日に最も近い月末）。",
+    "total": 1815582,
+    "passengerCars": { "ordinary": 26932, "small": 787437, "total": 814369, "share": 0.449 },
+    "trucks": { "ordinary": 80211, "smallFourWheel": 451989, "smallThreeWheel": 17516, "trailers": 1574, "total": 551290, "share": 0.304 },
+    "buses": { "total": 16024, "share": 0.009 },
+    "specialUse": { "total": 31457, "share": 0.017 },
+    "smallTwoWheel": { "total": 13917, "share": 0.008 },
+    "keiFourWheel": { "total": 296171, "share": 0.163 },
+    "keiOther": { "total": 92354, "share": 0.051, "note": "軽二輪・軽三輪など。" }
+  },
+  "photoCounts": {
+    "sourceId": "SRC-LOCAL-PHOTOS-1968-69",
+    "classes": {
+      "car": "自家用と見える乗用車（セダン・クーペ）",
+      "taxi": "屋根に行灯が見える乗用車。行灯が見えないタクシーは car に入るので下限値。",
+      "bus": "路線バス・貸切バス",
+      "truck": "トラック（ボンネット・キャブオーバー・平ボディ・幌）",
+      "van": "ライトバン・ワゴン・ワンボックス（例：VWタイプ2）",
+      "kei": "軽乗用（例：スバル360級）",
+      "twoWheel": "オートバイ・スクーター"
+    },
+    "photos": [
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088001900", "place": "渋谷・道玄坂", "date": "1968", "colour": true, "car": 4, "taxi": 0, "bus": 0, "truck": 0, "van": 0, "kei": 0, "twoWheel": 0, "colours": ["濃い灰", "白", "白", "朱"] },
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088000787", "place": "上通", "date": "昭和40年代", "car": 1, "taxi": 2, "bus": 0, "truck": 2, "van": 1, "kei": 1, "twoWheel": 0 },
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088000788", "place": "上通", "date": "昭和40年代", "car": 3, "taxi": 0, "bus": 0, "truck": 0, "van": 1, "kei": 0, "twoWheel": 0, "note": "閑散。" },
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088000579", "place": "大橋", "date": "昭和40年代", "car": 4, "taxi": 0, "bus": 1, "truck": 1, "van": 1, "kei": 0, "twoWheel": 0 },
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088000790", "place": "大橋（大坂方向）", "date": "昭和40年代", "car": 9, "taxi": 2, "bus": 2, "truck": 6, "van": 3, "kei": 0, "twoWheel": 0, "note": "混雑。軌道の上を走る乗用車がある。" },
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088000708", "place": "三軒茶屋交差点", "date": "1968", "car": 22, "taxi": 5, "bus": 1, "truck": 7, "van": 8, "kei": 1, "twoWheel": 0, "note": "渋滞。軌道の上にも車が詰まっている。" },
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088000778", "place": "三軒茶屋", "date": "1969", "car": 3, "taxi": 0, "bus": 1, "truck": 2, "van": 2, "kei": 0, "twoWheel": 0 },
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088000793", "place": "三軒茶屋停留所", "date": "1969", "car": 5, "taxi": 0, "bus": 1, "truck": 2, "van": 0, "kei": 0, "twoWheel": 0 },
+      { "file": "tokyu-photo-museum/東急フォトミュージアム 品番02088000796", "place": "三宿", "date": "昭和40年代", "car": 8, "taxi": 1, "bus": 0, "truck": 1, "van": 2, "kei": 0, "twoWheel": 0 },
+      { "file": "sassy-1969-05/Sassy 0112", "place": "大橋", "date": "1969-05-05（祝日）", "car": 9, "taxi": 0, "bus": 2, "truck": 2, "van": 1, "kei": 0, "twoWheel": 0 },
+      { "file": "sassy-1969-05/Sassy 0113", "place": "大坂（大橋から上通方向）", "date": "1969-05-05（祝日）", "car": 24, "taxi": 3, "bus": 0, "truck": 2, "van": 2, "kei": 0, "twoWheel": 1, "note": "流れている交通。" },
+      { "file": "sassy-1969-05/Sassy 0114", "place": "大橋", "date": "1969-05-05（祝日）", "car": 9, "taxi": 0, "bus": 1, "truck": 0, "van": 0, "kei": 0, "twoWheel": 0 },
+      { "file": "sassy-1969-05/Sassy 0115", "place": "大橋", "date": "1969-05-05（祝日）", "car": 6, "taxi": 3, "bus": 2, "truck": 0, "van": 0, "kei": 0, "twoWheel": 0 },
+      { "file": "sassy-1969-05/Sassy 0110", "place": "大橋付近", "date": "1969-05-05（祝日）", "car": 5, "taxi": 0, "bus": 1, "truck": 0, "van": 1, "kei": 0, "twoWheel": 0 },
+      { "file": "sassy-1969-05/Sassy 0111", "place": "大橋", "date": "1969-05-05（祝日）", "car": 3, "taxi": 0, "bus": 1, "truck": 0, "van": 0, "kei": 0, "twoWheel": 0 },
+      { "file": "sassy-1969-05/Sassy 0119", "place": "大橋", "date": "1969-05-05（祝日）", "car": 8, "taxi": 0, "bus": 1, "truck": 0, "van": 1, "kei": 0, "twoWheel": 0 }
+    ],
+    "excluded": ["東急フォトミュージアム 品番02088000794（夜景）", "東急フォトミュージアム 品番02088000795（近接で道路が写らない）"],
+    "totals": { "car": 123, "taxi": 16, "bus": 14, "truck": 25, "van": 23, "kei": 2, "twoWheel": 1, "all": 204 },
+    "shares": { "car": 0.60, "taxi": 0.08, "bus": 0.07, "truck": 0.12, "van": 0.11, "kei": 0.01, "twoWheel": 0.005 },
+    "readingNotes": [
+      "乗用車（car＋taxi）が約7割で、都の登録台数（乗用45%）より多い。都の台数は郊外・倉庫の貨物車を含み、玉川通りは都心と郊外を結ぶ乗用車の通り道なので、向きとしては合う。",
+      "軽（keiFourWheel 16%）は写真では1%しか数えられなかった。小さく遠い軽を乗用車と見分けられていない可能性が高い。軽の比率は写真でも登録台数でも確定しない。",
+      "バス7%は路線バスの通る道であることの反映。都の台数の0.9%より大きいのは当然で、写真の値を採る。",
+      "二輪はほとんど写っていない。原付は登録台数にも無い。",
+      "タクシーは行灯が見えたものだけで、下限値。市松の帯を巻いた車体が Sassy 0115 に複数ある。"
+    ]
+  },
+  "density": {
+    "basis": "photo-estimate",
+    "movingVehiclesPerLanePer100m": { "value": [1, 1.5], "evidence": "Sassy 0113（大坂、祝日昼、流れている）" },
+    "queuedVehiclesPerLanePer100m": { "value": [4, 6], "evidence": "東急フォトミュージアム 品番02088000708（三軒茶屋、1968）、東急フォトミュージアム 品番02088000790（大橋）" },
+    "currentRuntime": "TRF-0は距離程228–1,605 m（約1.4 km）に25台で、大橋—三軒茶屋には0台。両側2車線とすると車線あたり100 mで約0.45台で、写真の流れている交通の1/3前後。車種はバス5・スクーター4・セダン5・タクシー6・小型トラック5で、バス20%・二輪16%は写真（7%・0.5%）より大きく外れている。",
+    "note": "画角と奥行きから見た目で割った値で、±50%の幅を見込む。"
+  },
+  "laneObservations": {
+    "value": "大坂・大橋では軌道の両側に各2車線（白い破線で区切る）。停留場の安全地帯の横を車が抜ける。",
+    "evidence": ["Sassy 0113", "Sassy 0112", "東急フォトミュージアム 品番02088000796"],
+    "note": "混雑時は軌道の上も走る（東急フォトミュージアム 品番02088000708・0790）。B08では軌道の上は走らせない（2026-10-22 作者の指定）。"
+  },
+  "modelCandidates": {
+    "basis": "visual-identification-low-res",
+    "note": "外形から『それらしい』と見えた車種。1台ずつの同定ではない。B08-1でレビューにかけてから作る。",
+    "value": [
+      { "class": "car", "candidate": "トヨタ カローラ（初代）", "evidence": "Sassy 0112・0113 手前", "confidence": "medium" },
+      { "class": "car", "candidate": "トヨタ コロナ（3代目）", "evidence": "Sassy 0119 中央、東急フォトミュージアム 品番02088000795", "confidence": "medium" },
+      { "class": "car", "candidate": "日産 ブルーバード（410／510）", "evidence": "Sassy 0119", "confidence": "low" },
+      { "class": "taxi", "candidate": "日産 セドリック（130）・トヨペット クラウン（3代目）級の中型車", "evidence": "Sassy 0113 右、0115、東急フォトミュージアム 品番02088000787", "confidence": "low" },
+      { "class": "kei", "candidate": "スバル360", "evidence": "東急フォトミュージアム 品番02088000787 左手前", "confidence": "medium" },
+      { "class": "van", "candidate": "フォルクスワーゲン タイプ2", "evidence": "Sassy 0112", "confidence": "medium" },
+      { "class": "bus", "candidate": "箱形・二色塗りの路線バス（前扉＋中扉）", "evidence": "Sassy 0112・0115", "confidence": "medium", "note": "事業者のロゴ・塗り分けは再現しない。" },
+      { "class": "truck", "candidate": "ボンネット型の中型トラック、キャブオーバーの小型トラック", "evidence": "東急フォトミュージアム 品番02088000790・0708", "confidence": "low" }
+    ]
+  },
+  "colours": {
+    "value": "カラー写真は道玄坂の1枚（4台：濃い灰・白・白・朱）だけで、色の分布は写真からは決められない。",
+    "periodSources": [
+      "自家用車：日本流行色協会の集計（ベストカーWeb、SRC-JAFCA-CAR-COLOUR-1960S）。白は1965〜66年に約2%、1965年の車体色規制の撤廃後に白・赤が増え、1970〜71年は有彩色が約80%で黄も人気。",
+      "タクシー：白黒写真（1969年5月、大橋）で明るい車体の横に市松の帯。東京の大手4社の黄＋赤帯は団体が1963年からで、塗装の始まりの年は未確認（乗りものニュース、SRC-TOKYO-4SHA-TAXI）。",
+      "路線バス：東急バスは1950〜1969年ごろ銀を主に赤帯、裾を明るい青（ベストカーWeb バスマガジン、SRC-TOKYU-BUS-LIVERY）。白黒写真の上下の塗り分けと合う。都営バスは1968年からアイボリーに青（都営交通、SRC-TOEI-BUS-LIVERY）。この区間の事業者ごとの本数は未確認。"
+    ],
+    "decision": "Review 3（2026-10-28 作者承認）の色・塗り分け・重みは data/vehicles/period-road-vehicles.json の placement.paint。重みは宣言で、数え上げではない。",
+    "next": "同時代のカラー写真が見つかれば、重みを数え上げに置き換える。"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "0.1.0",
+  "vehicles": [
+    {
+      "id": "deha200",
+      "displayName": "東京急行電鉄 デハ200形",
+      "geometry": "deha200.geometry.json",
+      "geometryStatus": "reference-extracted",
+      "runtimeStatus": "active"
+    }
+  ],
+  "migrationNote": "REF-VEH-MASTER-001由来のgeometry寸法はdataへ分離したが、runtime procedural meshはまだこのJSONを採用していない。"
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.1.0",
+  "loaderContractVersion": "0.1.0",
+  "geospatialBaseId": "tokyo-plateau-2025-v5",
+  "loaderContract": {
+    "key": "scenario.worldProfile.id",
+    "lifecycle": ["idle", "loading", "ready", "unloading", "disposed", "error"],
+    "singleResidentWorldEdition": true,
+    "preserveAcrossEditionSwap": ["routeDistanceM", "speedKmh", "cameraMode", "cameraFocalLengthMm"],
+    "requiredAssetMetadata": ["worldEditionId", "representedYear", "administrativeAreaCode", "geospatialBaseMasterId", "sourceIds"],
+    "abortStaleLoad": true,
+    "disposeOnUnload": ["geometry", "material", "texture"]
+  },
+  "worlds": [
+    {
+      "id": "tokyo-1969-historical-overlay",
+      "representedYear": 1969,
+      "status": "active-provisional",
+      "historicalOverlayRequired": true,
+      "assets": [
+        { "id": "shibuya-tamaden-terminal-rec2", "path": "shibuya-terminal-rec2.json", "status": "active-provisional" },
+        { "id": "uemichi-world-pilot-rec3", "path": "uemichi-world-pilot-rec3.json", "status": "active-provisional" },
+        { "id": "uemichi-ohashi-world-rec3", "path": "uemichi-ohashi-world-rec3.json", "status": "active-provisional" },
+        { "id": "dogenzaka-1969", "path": "dogenzaka-1969.json", "status": "active-provisional" },
+        { "id": "tamagawa-roadside-1969", "path": "tamagawa-roadside-1969.json", "status": "active-provisional" },
+        { "id": "ohashi-roadside-1969", "path": "ohashi-roadside-1969.json", "status": "active-provisional" },
+        { "id": "ohashi-footbridge-1969", "path": "ohashi-footbridge-1969.json", "status": "active-provisional" },
+        { "id": "tamagawa-footbridges-1969", "path": "tamagawa-footbridges-1969.json", "status": "active-provisional" }
+      ]
+    },
+    {
+      "id": "tokyo-2025-plateau-modern",
+      "representedYear": 2025,
+      "status": "active",
+      "historicalOverlayRequired": false
+    }
+  ],
+  "note": "1969年の街はここに並べたデータから、2025年の街は public/tamaden-1969/modern/ に置いた PLATEAU などの加工品から組み立てる。一度に持つのは片方の街だけで、切り替えるときに入れ替える。"
+}

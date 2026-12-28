@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "tamagawa-footbridges-1969",
+  "displayName": "玉川通りの歩道橋（三宿・三軒茶屋）",
+  "targetDate": "1969",
+  "status": "active-provisional",
+  "coordinateFrame": "tamaden-local-enu-v1",
+  "routeId": "tamagawa-shibuya-ohashi-georeferenced",
+  "routeDependency": {
+    "contract": "absolute-placement-v1",
+    "note": "橋は placement（tamaden-local-enu-v1 の絶対座標）と、その local の寸法で持つ。route の距離程には追従しない。高さは標高で、軌道と地形を作り直したら取り直す。"
+  },
+  "note": "local は +X が道の南、+Z が三軒茶屋の側。高さは作品の座標の標高（m）で、軌道の上の高さから直した。側の legTopX・legFootX は [内, 外]。形は runtime/footbridge1969.ts が組み立てる。",
+  "assets": [
+    {
+      "id": "mishuku-footbridge",
+      "type": "footbridge",
+      "name": "三宿の歩道橋（作業名）",
+      "reconstructionLevel": "REC-1",
+      "sourceIds": [
+        "『よみがえる玉電』44〜45頁（三宿）",
+        "国土地理院 単写真 MKT666X-C7A-13（1966-11-04）"
+      ],
+      "eraValidFromDate": null,
+      "eraValidToDate": null,
+      "placement": {
+        "frame": "tamaden-local-enu-v1",
+        "x": -2110.25,
+        "z": 1348,
+        "headingDeg": 236.33,
+        "source": "photo-measured",
+        "geo": {
+          "latitudeDeg": 35.646571455214406,
+          "longitudeDeg": 139.67681678590355
+        }
+      },
+      "widthM": 2.1,
+      "girder": {
+        "underY": 37.42,
+        "topY": 38.57,
+        "floorY": 38.07,
+        "handrailTopY": 39.12
+      },
+      "sides": [
+        {
+          "haunchX": -14.3,
+          "haunchBottomY": 36.27,
+          "legTopX": [
+            -16.2,
+            -17.45
+          ],
+          "legFootX": [
+            -16.2,
+            -16.8
+          ],
+          "footY": 31.87,
+          "endX": -18.15,
+          "stair": {
+            "towards": 1,
+            "widthM": 1.5,
+            "slope": 0.5,
+            "landingM": 1.2,
+            "footY": 32.35
+          }
+        },
+        {
+          "haunchX": 14.3,
+          "haunchBottomY": 36.27,
+          "legTopX": [
+            16.2,
+            17.45
+          ],
+          "legFootX": [
+            16.2,
+            16.8
+          ],
+          "footY": 31.89,
+          "endX": 18.15,
+          "stair": {
+            "towards": 1,
+            "widthM": 1.5,
+            "slope": 0.5,
+            "landingM": 1.2,
+            "footY": 32.35
+          }
+        }
+      ],
+      "signs": [
+        {
+          "kind": "route-shield",
+          "x": [
+            14.15,
+            14.65
+          ],
+          "y": [
+            37.77,
+            38.32
+          ],
+          "faces": -1,
+          "colorHex": 2310251
+        }
+      ],
+      "paintColorHex": 15328988,
+      "provenance": {
+        "position": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "『よみがえる玉電』44〜45頁（三宿）",
+          "note": "線路の方向の位置は約2,618 m（±6 m）。両わきの脚が、縁石（線路の中心から14 m。位置を決めた時は15 m として読んだ）の外の歩道に同じだけ下がって立つ距離から決めた。渋谷の側へ寄せると脚が車道に入る。1966年11月の空中写真には無い。1971年の空中写真は、首都高の橋脚の工事で道が覆われ、橋を見分けられない。"
+        },
+        "form": {
+          "basis": "photo-measured",
+          "confidence": "observed",
+          "sourceId": "『よみがえる玉電』44〜45頁（三宿）",
+          "note": "白い桁と、下へ細くなる脚が、斜めの隅でひと続きになる門形。桁の端は脚の外へ少し出る。寸法は inferred：桁の下は軌道の上 約4.95 m、板の高さ 約1.15 m、斜めの隅は横 約1.9 m・縦 約1.15 m、脚の幅は上 約1.25 m・下 約0.6 m（どれも ±10%、高さは地平線の読みでさらに ±0.4 m）。"
+        },
+        "stairs": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "『よみがえる玉電』44〜45頁（三宿）",
+          "note": "両わきとも三軒茶屋の側へ下りる。桁の端の下から内へ細くなる暗い形を、遠ざかりながら下りる階段の裏と読んだ。階段そのものは写っていない。幅・勾配・踊り場は assumed。"
+        },
+        "assumed": {
+          "basis": "assumed",
+          "note": "橋の幅、床と手すりの形、塗りの色。白黒写真では、桁と脚が明るいことだけが分かる。手すりは、東急フォトミュージアム 品番02088000795 に写る三軒茶屋の歩道橋に倣った。"
+        },
+        "sign": {
+          "basis": "photo-measured",
+          "confidence": "observed",
+          "sourceId": "『よみがえる玉電』44〜45頁（三宿）",
+          "note": "桁の渋谷側の面の南寄りに、国道番号の標識の形。青は規格からの inferred。番号は描かない。電車の陰にほかの板があったかは分からない（undetermined）。"
+        }
+      }
+    },
+    {
+      "id": "sangenjaya-footbridge",
+      "type": "footbridge",
+      "name": "三軒茶屋の歩道橋（作業名）",
+      "reconstructionLevel": "REC-1",
+      "sourceIds": [
+        "東急フォトミュージアム 品番02088000793",
+        "東急フォトミュージアム 品番02088000795",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年）"
+      ],
+      "eraValidFromDate": null,
+      "eraValidToDate": null,
+      "placement": {
+        "frame": "tamaden-local-enu-v1",
+        "x": -2581.28,
+        "z": 1659.99,
+        "headingDeg": 251.51,
+        "source": "photo-measured",
+        "geo": {
+          "latitudeDeg": 35.64375238801596,
+          "longitudeDeg": 139.67162089543487
+        }
+      },
+      "widthM": 2.1,
+      "girder": {
+        "underY": 37.39,
+        "topY": 38.39,
+        "floorY": 37.89,
+        "handrailTopY": 38.89
+      },
+      "sides": [
+        {
+          "haunchX": -13.05,
+          "haunchBottomY": 36.59,
+          "legTopX": [
+            -14.3,
+            -15
+          ],
+          "legFootX": [
+            -14.3,
+            -14.8
+          ],
+          "footY": 31.84,
+          "endX": -15,
+          "stair": {
+            "towards": 1,
+            "widthM": 1.5,
+            "slope": 0.5,
+            "landingM": 1.2,
+            "footY": 32.34
+          }
+        },
+        {
+          "haunchX": 17.55,
+          "haunchBottomY": 36.59,
+          "legTopX": [
+            18.8,
+            19.5
+          ],
+          "legFootX": [
+            18.8,
+            19.3
+          ],
+          "footY": 31.9,
+          "endX": 19.5,
+          "stair": {
+            "towards": -1,
+            "widthM": 1.5,
+            "slope": 0.5,
+            "landingM": 1.2,
+            "footY": 32.29
+          }
+        }
+      ],
+      "signs": [
+        {
+          "kind": "route-shield",
+          "x": [
+            -10.25,
+            -9.75
+          ],
+          "y": [
+            37.59,
+            38.14
+          ],
+          "faces": 1,
+          "colorHex": 2310251
+        },
+        {
+          "kind": "panel",
+          "x": [
+            -6.8,
+            -5.9
+          ],
+          "y": [
+            37.56,
+            38.22
+          ],
+          "faces": 1,
+          "colorHex": 2310251
+        },
+        {
+          "kind": "panel",
+          "x": [
+            -5.3,
+            -4.2
+          ],
+          "y": [
+            37.41,
+            38.29
+          ],
+          "faces": 1,
+          "colorHex": 2310251
+        }
+      ],
+      "paintColorHex": 15328988,
+      "provenance": {
+        "position": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年）",
+          "note": "1971年の空中写真2枚に、道を渡る暗い線が写る（C8-3 で約3,181〜3,184 m、C8-4 で約3,185〜3,188 m。あいだを採り、±4 m）。登録の基準面がここの地面より約16 m 低いとみて直した。そうすると、三宿の首都高の橋脚の梁が道路台帳の位置に乗る（C8-4 では横に約5 m のずれが残る）。南の端が三軒茶屋の側へ約3 m ふれる。品番02088000793 でも、桁は南へ行くほど近い。"
+        },
+        "form": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "東急フォトミュージアム 品番02088000793",
+          "note": "まっすぐな白い桁と、北の端の斜めの隅が写る（observed）。脚はバスの陰で、三宿の歩道橋に倣って下へ細くした（assumed）。板の高さは約0.9〜1.0 m。桁の下は写真から約4.1 m（±0.8 m）と出るが、それでは架線（約4.8 m）が通らないので、誤差の中で三宿と同じ 4.95 m とした。"
+        },
+        "northEnd": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "東急フォトミュージアム 品番02088000793",
+          "note": "斜めの隅は、線路の中心から北へ約13.0 m で始まり、約14.3 m・0.8 m 下がった所まで見える。橋の端は約15.0 m（どれも ±0.5 m）。脚の内側は縁石から約2.2 m で、三宿の歩道橋の下がりと同じ（位置は線路の中心から測ったので、縁石を1 m 内へ直した 2026-12-25 にも動かしていない）。階段は、橋の端から三軒茶屋の停留場の側へ下りる暗い側面が見える（observed）。"
+        },
+        "southEnd": {
+          "basis": "assumed",
+          "note": "南の脚と端は、写真の画角の外で分からない（undetermined）。端は、1971年の空中写真（国土地理院 MKT712X-C8-3・C8-4）の橋の影から約19 m（±1.5 m）とみて、北の端と同じ形で置いた：影は線路の中心の北 約19 m から南 約15 m まで続き、写真で測った北の端（約15 m）との差から、影は北へ約4 m 寄る。階段は影では読めない（写真に写る北の階段も、影には出ない）。渋谷の側へ下ろした：三軒茶屋の側へ下ろすと、下の端が横の道の口（約3,196 m から先。1971年の空中写真にも写る）の車道に入る。"
+        },
+        "handrail": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "東急フォトミュージアム 品番02088000795",
+          "note": "板の上 約0.5 m に細い線が1本、板と平行に通る。これを手すりの上端と読んだ。"
+        },
+        "signs": {
+          "basis": "photo-measured",
+          "confidence": "observed",
+          "sourceId": "東急フォトミュージアム 品番02088000793",
+          "note": "三軒茶屋の側の面に、国道番号の標識の形と、暗い板が2枚。色は inferred（青）。字は描かない。板の左に小さい字の列があるが、読めないので置かない。北の端の近くに白黒の縁取りの信号機が見えるが、橋に付くのか柱に付くのか分からないので置かない。"
+        },
+        "assumed": {
+          "basis": "assumed",
+          "note": "橋の幅、床の形、階段の幅・勾配・踊り場、塗りの色。"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "0.1.0",
+  "defaultScenarioId": "tamaden-2025",
+  "scenarios": [
+    {
+      "id": "tamaden-1969",
+      "path": "tamaden-1969.json",
+      "runtimeStatus": "active"
+    },
+    {
+      "id": "tamaden-2025",
+      "path": "tamaden-2025.json",
+      "runtimeStatus": "active"
+    }
+  ],
+  "note": "1969年版と2025年版は、走りながら画面のボタンで切り替えられる。切り替えても、線路の上の位置・速度・視点はそのまま続く。"
+}

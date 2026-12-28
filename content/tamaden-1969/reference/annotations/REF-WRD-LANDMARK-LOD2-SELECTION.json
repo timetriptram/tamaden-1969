@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "0.2.0",
+  "id": "REF-WRD-LANDMARK-LOD2-SELECTION",
+  "displayName": "現代edition ランドマークのLOD2実写テクスチャ 対象選定",
+  "targetDate": "2025",
+  "status": "declared-selection",
+  "purpose": "PLATEAUのLOD2（実写テクスチャつき）で描く建物を1箇所で宣言する。回廊の全建物をLOD2にすると転送量が桁で変わるので、対象は軌道のすぐ脇に限る。ここから外れた建物はLOD1の押し出しのままである。",
+  "frame": "tamaden-local-enu-v1",
+  "sourceMasterId": "REF-GEO-PLATEAU-13113-2025",
+  "sourceMasterIds": [
+    "REF-GEO-PLATEAU-13113-2025",
+    "REF-GEO-PLATEAU-13110-2025"
+  ],
+  "criteria": {
+    "note": "2026-09-09に、1棟ずつ名前で挙げる宣言から**面での宣言**へ変えた。棟を選ぶ限り「運転席から見て支配的か」を人が判断し続けることになり、全線に広げるほど恣意が増える。帯を1本引いて『その中でPLATEAUがLOD2を持つものは全部』と言うほうが、根拠も抜けも数えられる。",
+    "area": {
+      "rule": "軌道中心から40 m以内に footprint の重心があり、高さ12 m以上・底面積150 m²以上で、PLATEAUに lod2 の実写テクスチャがある建物すべて。距離程の範囲は指定しない（全線が対象で、実際にどこまで届くかはPLATEAU側のLOD2整備が決める）。",
+      "lateralHalfWidthM": 40,
+      "approachM": 200,
+      "basis": "declared",
+      "why": {
+        "lateralHalfWidthM": "運転席から見て『街路の壁』になるのはこの範囲である。40 mを超えると手前の建物に隠れる割合が増え、LOD1の押し出しとの差が絵に出にくくなる。帯を60 mへ広げると198棟・8.05 MB、100 mでは402棟・13.53 MBまで増える（実測）ので、そこは費用に見合わないと判断した。",
+        "approachM": "巡航32 km/hで約22秒ぶん。棟数を絞ったぶん同時に載る量に余裕ができたので、150 mから戻して読み込みの猶予を増やした。",
+        "minHeightM": "2026-09-09、帯の中の全部（123棟）を出したらFPSが落ちた。LOD2は1棟が独立したメッシュで、テクスチャ1枚につき1 draw callかかる——高さ5 mの小屋に2 draw call払っても絵は変わらない。実測では、この足切りで123→27棟・同時最大 240→96 draw call（2.5分の1）になる一方、実写テクスチャの容量は4.84→3.49 MB（72%）が残る。大きい建物ほどテクスチャも大きいので、落ちるのは数だけで絵はほとんど落ちない。",
+        "minFootprintAreaM2": "高さだけで切ると、細い塔のような小さい建物が残る。街路の壁になるのは底面積のあるものである。"
+      },
+      "minHeightM": 12,
+      "minFootprintAreaM2": 150
+    },
+    "previousRules": [
+      "軌道の距離程で100 m以上にわたって視野を占めること（干渉台帳の routeRangeM で測る）。",
+      "PLATEAUに lod2Solid とテクスチャがあること。",
+      "1棟あたりの実写テクスチャが2 MB未満であること。",
+      "2026-09-09 昼：帯±40 mの中でLOD2があるもの全部（123棟）。draw callが多すぎて取り下げた。"
+    ]
+  },
+  "profiles": {
+    "all": {
+      "status": "runtime-default",
+      "note": "2026-10-04、「データのある現代版ビルはテクスチャがほしい」「デフォルトは全表示で」。runtimeの既定はこちら（`index-all.json`）で、ここから最適化する。宣言（`criteria.area`、27棟）はツールパネルの「LOD2」で比べられる（URLの `?lod2=declared`）。LOD1のタイルは、こちらで描く棟に印（`lod2All`）を持ち、こちらのときだけ飛ばす。",
+      "area": {
+        "rule": "軌道中心から120 m以内に footprint の重心があり、PLATEAUに lod2 の実写テクスチャがある建物すべて。高さ・底面積の足切りは無い。帯はLOD1の出荷帯（`buildings-index.json` の軌道120 m以内）と同じ。渋谷駅（距離程0 m）から半径400 mの円（`STATION_DISC`）はLOD1だけで立て、LOD2には入れない（2026-10-04）。円のLOD2を足すと渋谷で写真が20 → 144 Mpx、draw callが約3,200になり重かった。区間ごとのアトラス化のあとで円もLOD2へ戻す。",
+        "lateralHalfWidthM": 120,
+        "minHeightM": 0,
+        "minFootprintAreaM2": 0,
+        "stationDisc": false
+      },
+      "measuredDryRun": {
+        "measuredAt": "2026-10-04",
+        "inBand": 870,
+        "buildingCount": 508,
+        "withoutLod2": 362,
+        "coveredRouteRangeM": [
+          0.0,
+          892.4
+        ],
+        "triangleCount": 80586,
+        "geometryGzipBytes": 1727658,
+        "textureCount": 1617,
+        "textureBytes": 15657164,
+        "concurrent": {
+          "approachM": 200,
+          "maxBuildings": 300,
+          "maxBytes": 10692858,
+          "maxDrawCalls": 1250,
+          "atRouteM": 295
+        },
+        "note": "今の描き方（1棟1メッシュ、テクスチャ1枚につき1 draw call）のままの値。これが最適化の出発点である。"
+      }
+    },
+    "station": {
+      "status": "runtime-default-desktop",
+      "note": "2026-12-13、PC だけで読む（`index-station.json`）。全棟（`all`）に、渋谷駅の円（`STATION_DISC`）の中で実写テクスチャがある建物を足した物。スマホとタブレットは `all` のまま（メモリが足りない）。どちらを読むかは runtime の `modernLandmarkIndexName` が機種で決める。",
+      "area": {
+        "rule": "全棟（all）に、渋谷駅（距離程0 m）から半径400 mの円（STATION_DISC）の中でLOD2の実写テクスチャがある建物を足す。",
+        "lateralHalfWidthM": 120,
+        "minHeightM": 0,
+        "minFootprintAreaM2": 0,
+        "stationDisc": true
+      }
+    }
+  },
+  "measuredExtent": {
+    "note": "『全線にテクスチャつきのエリアを増やす』ことはPLATEAU側の整備が許す範囲までしかできない。どこで切れるかを実測した。",
+    "surveyedBy": "回廊17,540棟の全数走査（建物ごとにlod2Solid/lod2MultiSurfaceの有無、meshごとにappearanceの有無）。初回は survey-landmark-candidates.mjs と6,811棟の走査",
+    "surveyedAt": "2026-10-16（F03-5で世田谷区を入れて測り直し。初回2026-09-09）",
+    "corridorBuildings": 17540,
+    "withLod2": 2326,
+    "withTexture": 2326,
+    "texturedRouteRangeM": [
+      0.0,
+      882.0
+    ],
+    "findings": [
+      "回廊6,811棟のうちLOD2を持つのは1,952棟で、そのすべてに実写テクスチャがある。LOD2があってテクスチャが無い建物は0棟だった。",
+      "LOD2があるのは距離程 0–882 m だけである。882 m以西の3,515棟は**1棟もLOD2を持たない**。これは渋谷区と目黒区の境で、PLATEAU 2025 v5 の目黒区パッケージがLOD1までしか整備していないためである。",
+      "meshの分布も同じことを言う。53393584・53393574（距離程 1237 m以西）は目黒区・世田谷区のどちらのパッケージにも appearance ディレクトリが無い。53393585・53393595・53393575 は両区のパッケージに同じ appearance が入っており（枚数一致）、テクスチャつきなのは渋谷区側の建物だけである。",
+      "したがって『全域』の上限は 882 m である。大橋（1,691.7 m）までLOD2で描くには、PLATEAU側の整備を待つか、別の出典を取るしかない。",
+      "2026-10-16：回廊を三軒茶屋まで延ばして17,540棟。LOD2は2,326棟で、すべてテクスチャつき。テクスチャのある区間は距離程0–882 m（渋谷区）と3,073–3,569 m（三軒茶屋、世田谷区53393573・53393563）の2つで、その間（大坂—大橋—池尻—三宿）はLOD1だけである。53393574・53393584・53393583は目黒区・世田谷区のどちらのパッケージにもappearanceが無い。"
+    ],
+    "texturedRouteRangesM": [
+      [
+        0.0,
+        882.0
+      ],
+      [
+        3073.0,
+        3569.0
+      ]
+    ]
+  },
+  "measuredSelection": {
+    "note": "上の面の宣言を当てはめた結果。数は `public/tamaden-1969/modern/landmarks/index.json` の `measured` が正本で、ここはその写しである。",
+    "measuredAt": "2026-09-09",
+    "buildingCount": 27,
+    "inBandBeforeLod2": 45,
+    "tooSmall": 131,
+    "coveredRouteRangeM": [
+      0.0,
+      800.5
+    ],
+    "concurrent": {
+      "approachM": 200,
+      "maxBuildings": 20,
+      "maxDrawCalls": 115,
+      "maxTextureBytes": 3280142,
+      "note": "距離程455 m付近が最大。走行中に同時に載る量で、editionの初回転送には入らない。draw callは実写テクスチャ1枚につき1つと、裏面だけの殻1つ。"
+    },
+    "history": "同日、足切り無し（帯の中でLOD2がある123棟）で一度出したが、同時 draw call が240になりFPSが落ちた。高さと底面積の足切りを足して27棟にしたところ、draw callは115、テクスチャ容量は72%が残った。",
+    "excludedByLateralBand": "帯の外にもテクスチャつきは居る（±60 mで198棟、±100 mで402棟）。増やすなら `lateralHalfWidthM` を動かすが、draw callが棟数に比例することを先に確かめること。"
+  },
+  "landmarks": [
+    {
+      "id": "shibuya-station-block",
+      "gmlId": "bldg_884b7aea-8fa7-4447-8d45-d691cfec7237",
+      "mesh": "53393585",
+      "member": "udx/bldg/53393585_bldg_6697_op.gml",
+      "identifiedAs": null,
+      "identificationNote": "PLATEAUに `gml:name` は無く、OSMとの同定もまだ行っていない。干渉台帳の同名エントリと同じく `identifiedAs: null` のままにする。『渋谷駅の街区複合体』とは呼べるが、固有名は主張しない。",
+      "whySelected": "軌道が route 61.94–332.42 m の270.5 mにわたってこの建物の footprint の中を通る（干渉台帳 `tamaden-modern-interference-v1` の最大エントリ）。1969年の玉電が現代の建物の中を突き抜ける、というこのeditionの見せ場そのものである。面の宣言でも帯の中に入るが、演出上の理由があるので名前で残す。",
+      "measured": {
+        "storeysAboveGround": 23,
+        "lod1HeightM": 48.7,
+        "measuredHeightM": 98,
+        "groundElevationM": 15.6,
+        "routeRangeM": [
+          61.94,
+          332.42
+        ]
+      },
+      "interferencePolicy": "portal（未実装、F01C-1）。いまはLOD2の形をそのまま置く。",
+      "floors": {
+        "levelsM": [
+          15.6,
+          20.93,
+          26.27,
+          31.6
+        ],
+        "heightM": 4.0,
+        "basis": "estimated",
+        "note": "2026-10-28 作者の指摘で、この棟を渋谷マークシティとして床を宣言する（`identifiedAs` は台帳の同定手順を経ていないので null のまま）。斜面に建ち、渋谷駅側の地上が1階、道玄坂上の地上がウエスト4階にあたる（高低差約16 m）。PLATEAUの地上23階・実測98 mで一律に割ると4.26 m/階になり、4階が道玄坂上の地面と合わない。1階 = 地盤標高15.6 m（PLATEAU groundElevation、LOD2の底面と一致）、4階 = 15.6 + 16 = 31.6 m（軌道の縦断も道玄坂上で31.5–31.8 m）。2・3階はその間を等分した推定。4階から上は高さ99.67 m・地上25階（イースト）と95.55 m・23階（ウエスト）から、低層4階分16 mを引いて残りの階数で割った約4.0–4.2 m を丸めた推定で、棟ごとの差は表さない。",
+        "sources": [
+          "https://ja.wikipedia.org/wiki/渋谷マークシティ",
+          "REF-GEO-PLATEAU-13110-2025",
+          "REF-GEO-PLATEAU-DEM-CORRIDOR-V1"
+        ]
+      }
+    }
+  ],
+  "unresolved": [
+    "固有名の同定（OSMの building polygon との突き合わせ）。面で選ぶようにしたので、同定していない棟が27に増えた。どれも `identifiedAs: null` である。",
+    "屋根テクスチャの扱い。渋谷駅の街区複合体は実写テクスチャ1.58 MBのうち762 KB（48%）が屋根で、運転席からは見えない。27棟の合計3.49 MBのうち45%がこの1棟である。縮小する手段（画像デコーダ）を持っていないので、いまはそのまま配る。",
+    "距離程 882 m以西（目黒区側）。PLATEAU 2025 v5 にLOD2が無いため、LOD1の押し出しのままである。UIに『この区間はテクスチャつきで描けない』と出す手当てはまだ無い。",
+    "draw callが棟数に比例する。テクスチャは建物ごと・面種ごとなので、アトラスへまとめない限り1棟1〜8 draw callかかる。棟数を増やすにはアトラス（画像デコーダが要る）が先である。"
+  ]
+}

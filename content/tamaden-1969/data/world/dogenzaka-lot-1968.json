@@ -1,0 +1,208 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "dogenzaka-lot-1968",
+  "displayName": "道玄坂の10階のビルの脇の駐車場（作業名）",
+  "coordinateFrame": "tamaden-local-enu-v1",
+  "routeId": "tamagawa-shibuya-ohashi-georeferenced",
+  "routeDependency": {
+    "contract": "absolute-placement-v1",
+    "note": "polygon と parked の x・z・headingDeg は tamaden-local-enu-v1 の絶対座標。route の距離程と横から一度だけ出した（route 290〜365 m の北、横6〜42 m）。高さは levelM（駐車場の面は水平）。"
+  },
+  "sourceIds": [
+    "youtube-xiJIt_cM9lw",
+    "youtube-o227aCP1UUk"
+  ],
+  "levelM": 31.0,
+  "provenance": {
+    "level": "2026-11-09、赤ペン（空撮 2:16・2:20・2:22・2:32）と作者承認。作者：駐車場の面は水平で、軌道の方が下がっている（掘割）。北の脇は斜面（その後、質問8 a で線路の際まで平らに改めた）。1:52〜4:56 の2本目の COLMAP（a148）で、ビルの東の駐車場の点の 10% 点が 30.9 m、route 300〜400 m の北の横 4〜14 m の点がレール面より +1〜+3.7 m。1本目（a112m）は 28.4 m と低く出て、今の地形（DEM、約28 m）とも食い違うので、作者の読みと8mm（o227aCP1UUk 0:20、道玄坂上から東、北の脇は電柱の並ぶ斜面）に合う2本目を取った。",
+    "polygon": "線路の北の横6 m から、ビルの南東の面と、ビルの東の横42 m まで。2026-11-09、作者「車の列は線路のすぐ際まで並ぶ」で、線路の側の縁を横16 m から6 m へ出した。2本目の点群（a148）でも、route 300〜400 m の北の横4〜14 m の点はレール面より +1〜+3.7 m で、31 m の面に止まる車の屋根の高さに合う。地形の格子は10 m おきで縁が出ないので、この形の平らな板（上面 levelM）を描き、線路の側の面を擁壁にする（dogenzaka1969.ts の createDogenzakaLotDeck）。2026-12-25、道玄坂の10階を PLATEAU の位置へ直したので、棟に接する縁を新しい面に合わせた。",
+    "parked": "2026-12-24、空撮のコマ376〜398（1本目の登録 a112v）と、2本目の COLMAP のコマ20・28 を標高31.7 m の面に起こして、1台ずつ読み直した（作者「空撮の時に近くのビルのくるまもまた見ておいて」）。線路の際に、間隔 約2.1 m で13台と、少し離れて2台（observed。明るい・暗いの別も空撮）。東は、線路の側の端の3台と、低い建物の下の3台が、屋根の陰から一部だけ見える（inferred）。車種と色みは宣言値、車の向き（前後）は読めない。前の51台は、列の位置と間隔を宣言値で並べた物で、ビルの西の2列目は空撮では小屋と空き地、東の奥は木立と建物の陰だった。ビルの前にあけていた切れ目にも、車が並ぶ。東の低い建物は描いていない。2026-12-25、東の低い建物の下の3台は、置き直した棟に掛かるので、同じ空撮をまわりの残る建物に合わせて解き直した位置（東へ約5.3 m）へ移した。ほかの車と板も同じ登録で東へ約1.5〜7 m ずれている見込みだが、線路との関係ごと決めてから直す。"
+  },
+  "polygon": [
+    [
+      -223.53,
+      76.75
+    ],
+    [
+      -293.54,
+      103.63
+    ],
+    [
+      -297.13,
+      94.29
+    ],
+    [
+      -267.5,
+      87
+    ],
+    [
+      -265.9,
+      79.8
+    ],
+    [
+      -248.5,
+      73.8
+    ],
+    [
+      -260.9,
+      59.0
+    ],
+    [
+      -262.57,
+      53.18
+    ],
+    [
+      -236.43,
+      43.14
+    ]
+  ],
+  "parked": [
+    {
+      "x": -285.4,
+      "z": 95.21,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -283.81,
+      "z": 94.61,
+      "headingDeg": 159,
+      "vehicleType": "sedan-small",
+      "paint": 200
+    },
+    {
+      "x": -281.66,
+      "z": 93.8,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 620
+    },
+    {
+      "x": -279.6,
+      "z": 93.02,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -277.54,
+      "z": 92.24,
+      "headingDeg": 159,
+      "vehicleType": "sedan-small",
+      "paint": 200
+    },
+    {
+      "x": -275.58,
+      "z": 91.5,
+      "headingDeg": 339,
+      "vehicleType": "sedan-mid",
+      "paint": 520
+    },
+    {
+      "x": -273.71,
+      "z": 90.79,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -271.93,
+      "z": 90.12,
+      "headingDeg": 159,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -269.97,
+      "z": 89.38,
+      "headingDeg": 339,
+      "vehicleType": "sedan-mid",
+      "paint": 520
+    },
+    {
+      "x": -267.91,
+      "z": 88.6,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 440
+    },
+    {
+      "x": -265.94,
+      "z": 87.86,
+      "headingDeg": 159,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -263.32,
+      "z": 86.87,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small/light-van",
+      "paint": 0
+    },
+    {
+      "x": -260.33,
+      "z": 85.74,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 620
+    },
+    {
+      "x": -254.53,
+      "z": 83.55,
+      "headingDeg": 159,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -252.47,
+      "z": 82.77,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 520
+    },
+    {
+      "x": -244.49,
+      "z": 78.15,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -240.56,
+      "z": 76.67,
+      "headingDeg": 159,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -237.01,
+      "z": 75.33,
+      "headingDeg": 339,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    },
+    {
+      "x": -243.9,
+      "z": 72.8,
+      "headingDeg": 326,
+      "vehicleType": "sedan-small",
+      "paint": 200
+    },
+    {
+      "x": -239.7,
+      "z": 69.8,
+      "headingDeg": 146,
+      "vehicleType": "sedan-small",
+      "paint": 520
+    },
+    {
+      "x": -237.4,
+      "z": 68.3,
+      "headingDeg": 326,
+      "vehicleType": "sedan-small",
+      "paint": 0
+    }
+  ]
+}

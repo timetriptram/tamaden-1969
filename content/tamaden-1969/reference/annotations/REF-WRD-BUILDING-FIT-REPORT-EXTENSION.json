@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-BUILDING-FIT-REPORT-EXTENSION",
+  "builtAt": "2026-10-15T13:03:07.159Z",
+  "constants": {
+    "maxShiftM": 13,
+    "setbackM": 0.5,
+    "frontageReachM": 25,
+    "residualShiftM": 4,
+    "trackClearanceHalfWidthM": 3.15,
+    "minSideM": 2,
+    "minAreaM2": 8
+  },
+  "conflictBefore": {
+    "any": 28,
+    "quarter": 0,
+    "half": 0
+  },
+  "movedCount": 21,
+  "trimmedCount": 7,
+  "droppedCount": 0,
+  "keptCount": 5445,
+  "stillOverlapping": 0,
+  "residualSeverity": {
+    "graze": 0,
+    "quarter": 0,
+    "half": 0,
+    "buried": 0,
+    "track": 0
+  },
+  "note": "B0-B4で平行移動し、それでも車道・軌道に残るものをB6で切り戻すか描画から外した。trimmed/dropped は実測footprintを引いた記録であり、1棟ずつ航空写真へ戻して判断できるよう原寸を残してある。",
+  "residual": [],
+  "trimmed": [
+    {
+      "index": 2522,
+      "widthM": 3.75,
+      "depthM": 7.13,
+      "trimmedWidthM": 3.75,
+      "trimmedDepthM": 6.88,
+      "lostFraction": 0.04
+    },
+    {
+      "index": 2647,
+      "widthM": 8.51,
+      "depthM": 16.18,
+      "trimmedWidthM": 8.26,
+      "trimmedDepthM": 16.18,
+      "lostFraction": 0.03
+    },
+    {
+      "index": 2783,
+      "widthM": 7.33,
+      "depthM": 8.52,
+      "trimmedWidthM": 7.33,
+      "trimmedDepthM": 8.27,
+      "lostFraction": 0.03
+    },
+    {
+      "index": 2793,
+      "widthM": 5.83,
+      "depthM": 7.52,
+      "trimmedWidthM": 5.83,
+      "trimmedDepthM": 7.27,
+      "lostFraction": 0.03
+    },
+    {
+      "index": 2798,
+      "widthM": 2.88,
+      "depthM": 5.21,
+      "trimmedWidthM": 2.88,
+      "trimmedDepthM": 4.96,
+      "lostFraction": 0.05
+    },
+    {
+      "index": 4532,
+      "widthM": 4.7,
+      "depthM": 6.93,
+      "trimmedWidthM": 4.7,
+      "trimmedDepthM": 6.68,
+      "lostFraction": 0.04
+    },
+    {
+      "index": 4671,
+      "widthM": 3.94,
+      "depthM": 7.36,
+      "trimmedWidthM": 3.94,
+      "trimmedDepthM": 7.11,
+      "lostFraction": 0.03
+    }
+  ],
+  "dropped": [],
+  "reported": [
+    {
+      "index": 2522,
+      "x": -1331.01,
+      "z": 980.469977932937,
+      "widthM": 3.75,
+      "depthM": 7.13,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0,
+      "neighbourOverlapAfter": 0.06
+    },
+    {
+      "index": 2647,
+      "x": -1417.22,
+      "z": 1038.401983897529,
+      "widthM": 8.51,
+      "depthM": 16.18,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.03,
+      "neighbourOverlapAfter": 0.04
+    },
+    {
+      "index": 2783,
+      "x": -1510.6,
+      "z": 1061.3579826196117,
+      "widthM": 7.33,
+      "depthM": 8.52,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.18,
+      "neighbourOverlapAfter": 0.23
+    },
+    {
+      "index": 2793,
+      "x": -1528.65,
+      "z": 1038.2756995227587,
+      "widthM": 5.83,
+      "depthM": 7.52,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.03,
+      "neighbourOverlapAfter": 0.06
+    },
+    {
+      "index": 2798,
+      "x": -1547.86,
+      "z": 1017.0752845875706,
+      "widthM": 2.88,
+      "depthM": 5.21,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.07,
+      "neighbourOverlapAfter": 0.13
+    },
+    {
+      "index": 4532,
+      "x": -2472.46,
+      "z": 1629.8,
+      "widthM": 4.7,
+      "depthM": 6.93,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.07,
+      "neighbourOverlapAfter": 0.15
+    },
+    {
+      "index": 4671,
+      "x": -2596.59,
+      "z": 1609.2805958356619,
+      "widthM": 3.94,
+      "depthM": 7.36,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.08,
+      "neighbourOverlapAfter": 0.1
+    }
+  ]
+}

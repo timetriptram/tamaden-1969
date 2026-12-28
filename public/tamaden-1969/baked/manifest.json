@@ -1,0 +1,52 @@
+{
+  "textures": {
+    "asphalt": {
+      "file": "asphalt.ktx2"
+    },
+    "asphalt-normal": {
+      "file": "asphalt-normal.ktx2"
+    },
+    "cab-atlas": {
+      "file": "cab-atlas.ktx2"
+    },
+    "cab-atlas-roughness-metalness": {
+      "file": "cab-atlas-roughness-metalness.ktx2"
+    },
+    "cab-dials": {
+      "file": "cab-dials.ktx2"
+    },
+    "facade-detail-kanban": {
+      "file": "facade-detail-kanban.ktx2"
+    },
+    "facade-detail-kanban-brick": {
+      "file": "facade-detail-kanban-brick.ktx2"
+    },
+    "facade-detail-kanban-tile": {
+      "file": "facade-detail-kanban-tile.ktx2"
+    },
+    "facade-detail-mortar-1969": {
+      "file": "facade-detail-mortar-1969.ktx2"
+    },
+    "facade-detail-rc": {
+      "file": "facade-detail-rc.ktx2"
+    },
+    "facade-detail-rc-1969": {
+      "file": "facade-detail-rc-1969.ktx2"
+    },
+    "facade-detail-shopfront": {
+      "file": "facade-detail-shopfront.ktx2"
+    },
+    "facade-detail-timber-1969": {
+      "file": "facade-detail-timber-1969.ktx2"
+    },
+    "facade-detail-timber-front": {
+      "file": "facade-detail-timber-front.ktx2"
+    },
+    "kawara-roof": {
+      "file": "kawara-roof.ktx2"
+    },
+    "kawara-roof-normal": {
+      "file": "kawara-roof-normal.ktx2"
+    }
+  }
+}

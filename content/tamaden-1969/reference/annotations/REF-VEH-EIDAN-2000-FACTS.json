@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-VEH-EIDAN-2000-FACTS",
+  "displayName": "営団2000形（銀座線）の車両事実と参考写真",
+  "targetDate": "1969-05-09",
+  "purpose": "渋谷の銀座線高架・車庫に置く営団2000形のモデル根拠。2026-10-09にweb調査で確認した事実と、利用条件の明確な参考写真を固定する。玉電（デハ200形）のMaster図面のような一次資料は無く、ここは周辺の車両を『形と屋根がわかるオブジェクト』として描くための根拠である。",
+  "masterEligible": false,
+  "masterEligibleNote": "寸法は形式図（ファンの方が書籍・文献・部品から寸法を拾った手描きの図）の mm の値。写真2枚（銚子のデハ1001を正面に直した画像、1977年のWikimedia Commons「File:TRTA Ginza Line 2000 Shibuya 19770625.jpg」にカメラを合わせた図）で確かめた（REC-2相当）。",
+  "facts": [
+    { "attribute": "production", "value": "1959–1963年に104両（2029–2132）", "confidence": "multiple-sources-agree" },
+    { "attribute": "dimensionsMm", "value": { "length": 16000, "width": 2550, "height": 3495 }, "detail": "全長・車体基準幅・全高。普通鋼。", "confidence": "multiple-sources-agree" },
+    { "attribute": "cab", "value": "片運転台", "detail": "両運転台は1900形のみ。", "confidence": "multiple-sources-agree" },
+    { "attribute": "currentCollection", "value": "直流600 V・第三軌条", "detail": "屋根にパンタグラフは無い。", "confidence": "multiple-sources-agree" },
+    { "attribute": "bogies", "value": "FS323（コイルばね、2029–2042）／FS331（空気ばね、2043以降）", "confidence": "single-source" },
+    { "attribute": "headlight", "value": "屋根の前端中央に1灯", "detail": "写真3枚とも、丸いケースの前照灯が屋根の前端中央にある。1965年頃からシールドビーム（外枠利用）、1986年頃に2灯化——1969年は1灯。", "confidence": "photo-and-source-agree" },
+    { "attribute": "front", "value": "左右の窓と中央の貫通扉（窓つき、引戸）。下の両隅に尾灯、裾にアンチクライマー（横3本の筋）、左の窓の下に運行番号の箱。屋根は前へ丸く下りる", "detail": "形式図：左右の窓 700×1,000（床面から810、側面から105・120 mm）、貫通扉 700（床面から1,810）、扉の窓は床面から853・高さ840、尾灯 中心から±1,040。前照灯のケース 375×380 は屋根の前端の中央で、上端が屋根の頂、レンズ φ170。正面窓はHゴム化されなかった。窓の角の丸み約0.09 m と運行番号の箱はWikimedia Commons「File:TRTA Ginza Line 2000 Shibuya 19770625.jpg」から。", "confidence": "drawing-and-photo" },
+    { "attribute": "side", "value": "乗務員扉・戸袋窓・両開き扉・戸袋窓・窓2・戸袋窓・両開き扉・戸袋窓・窓2・戸袋窓・両開き扉・戸袋窓・窓（連結面の側の端）", "detail": "形式図（前端から mm）：450 / 乗務員扉 550（窓 350×840） / 390 / 戸袋窓 400 / 310 / 両開き扉 1,300 / 310 / 戸袋窓 400 / 310 / 窓 770 / 120 / 窓 770 / 310 / 戸袋窓 400 / 310 / 扉 …中央の扉が車体の中心、扉の間隔5.0 m… 扉 / 310 / 戸袋窓 400 / 310 / 窓 770 / 310。高さは床面から：2枚窓 810〜1,810（460＋460の2段窓）、戸袋窓・扉の窓・乗務員扉の窓 853〜1,693、扉 0〜1,810。裾885、床面1,060、側面の直線の上端 約3,160。屋根の肩に、両端から約1.15 m を除いたほぼ全長のルーバー。写真で確かめた：デハ1001を正面に直した画像と、Wikimedia Commons「File:TRTA Ginza Line 2000 Shibuya 19770625.jpg」にカメラを合わせて描いた図で、窓と扉の縁が数cmで合う。窓の角の丸み約0.07 m は写真から。", "confidence": "drawing-and-photo" },
+    { "attribute": "doorWindows", "value": "1969年は原型の大窓（窓の上下が戸袋窓とそろう）", "detail": "銀座線旧型車形態一覧「側引戸」：従来の営団車のドア窓は側窓と上下寸法をそろえた大窓で、小窓のドアは1968年の1500N形から。在来車の小窓は、それ以降の更新でドアを替えた物。1971年の写真（2077）も大窓。1977年の写真の小さい窓は更新後。", "confidence": "photo-and-source-agree" },
+    { "attribute": "colour", "value": "車体はオレンジイエロー、雨樋から上はインディアンレッド（赤茶色）", "detail": "銀座線旧型車形態一覧「塗装」：昭和24年から全体をオレンジイエロー、雨どいより上をインディアンレッドに塗る（1500形と1684までの1600形は屋根もオレンジ一色）。昭和59年以降に順次1色へ。窓枠は鉄製で車体色に塗装（同「側窓」）。色の値は色票が無いので宣言値。", "confidence": "multiple-sources-agree" },
+    { "attribute": "formation1969", "value": "6両（渋谷寄りから）：2000形・新1500形・新1500形・1600〜1800形（両運転台）・1200形か1300形（付随車）・2000形", "detail": "銀座線旧型車形態一覧「編成表」：1968年の固定編成化で40本。約30本がこの組み方。渋谷の車庫に置く2本は、4本目（2119・1515・1516・1822・○1358・2120）と7本目（2105・1513・1514・1713・○1241・2106）とする（作者 2026-11-02）。", "confidence": "single-source" },
+    { "attribute": "roofVentilators", "value": "屋根の肩のルーバー（ほぼ全長）", "detail": "形式図の側面図。Wikipedia『営団1500形電車』も『屋根肩のルーバーも2000形同様にほぼ全長』と書く。", "confidence": "drawing-and-source-agree" },
+    { "attribute": "n1500", "value": "新1500形 N1（1501–1560、1968年）：側窓 900×800、扉は小窓、窓の並びは2000形と同じで窓だけ900（推定）、屋根の通風器は車端だけ", "detail": "Wikipedia『営団1500形電車』：側窓の高さを930〜1,000から800に縮め、幅を900に広げた。上段下降・下段上昇。扉は小窓。「客用ドア、貫通扉はステンレス製で、客室側はステンレス無地」——無地と書かれているのは客室側だけなので、外側は車体色とした。屋根の通風器は車端のごく小さい物だけ。台枠と妻構体は1981年の N2 形と同じ。N2 の形式図（銀座線旧型車形態一覧）から：扉の位置は2000形と同じ、扉の窓は床面から1,079・高さ484、妻窓は幅495。窓の並びを書いた文献は無く、推定：N2・2000形と同じ並び（戸袋窓・窓2・戸袋窓、端の区画は窓1・戸袋窓）で、窓だけ900。扉と扉の間3.7 m に戸袋窓400×2と窓900×2（間約0.22 m）、端の区画2.1 m に窓900と戸袋窓400（間約0.27 m）。戸袋窓は N2 の400×748（床面から876）。作者 2026-11-02「当時はみんな戸袋窓があった」。扉の外側の色は、N2 の模型（レールマイスター特製品、kitcheN製キット組立）でも車体色。", "confidence": "inferred" },
+    { "attribute": "oldCars", "value": "4両目は1600〜1800形（両運転台のまま、両端に前面）、5両目は1200・1300形を付随車にした物（運転台の機器と貫通扉を外す）", "detail": "Wikipedia『営団1700形電車』：1968年から主に浅草寄りから3両目（4号車）で中間に使われ、1200・1300・1400形で行った運転台機器の撤去は、この形式では行っていない。1800形は銀座線で初めての両開き扉（1,300）。1700形は1600形後期（1685〜1689）に準じる。並びと位置は、真横から撮った模型の写真（レールマイスター特製品、kitcheN製キット組立：1600形1685 後期 原形ドア、1300形1358 中間車化）から読み、車体長15.5 m に合わせた。1600〜1700形：乗務員扉・窓1・扉・窓4・扉・窓4・扉・窓1・乗務員扉（窓750、扉1,130、窓は床面から860〜1,780）。1800形は同じ並びで扉だけ両開き1,300（推定）。1300形1358：窓2・扉・戸袋窓・窓3・扉・戸袋窓・窓2・戸袋窓・扉・窓2（窓は床面から970〜1,820、屋根に丸い通風器）。1969年の扉の窓は、銀座線旧型車形態一覧の車ごとの表で小窓（Hゴム）に替わるのが1975年頃より後なので、原形の大窓。1200形（○1241）は1300形の形で代用。", "confidence": "model-photo-and-source" }
+  ],
+  "sources": [
+    { "id": "WEB-JAWIKI-EIDAN-2000", "title": "営団2000形電車（Wikipedia）", "url": "https://ja.wikipedia.org/wiki/%E5%96%B6%E5%9B%A32000%E5%BD%A2%E9%9B%BB%E8%BB%8A", "accessed": "2026-10-09" },
+    { "id": "WEB-URAKEN-EIDAN-2000", "title": "営団地下鉄２０００形（日本の旅・鉄道見聞録）", "url": "https://www.uraken.net/rail/chiho/tokyomet/tokyomet2000.html", "accessed": "2026-10-09" },
+    { "id": "WEB-METROARCHIVE-GINZA-VOL2", "title": "1分でわかる地下鉄車両アルバム 銀座線Vol.2（メトロアーカイブ）", "url": "https://metroarchive.jp/content/minute-ginza02.html/", "accessed": "2026-10-09", "note": "1966年の終日6両化、1968年の固定編成。写真は All Rights Reserved なので照合用に見るだけ。" },
+    { "id": "WEB-JAWIKI-UENO-DEPOT-SHIBUYA", "title": "上野検車区渋谷分室（Wikipedia）", "url": "https://ja.wikipedia.org/wiki/%E4%B8%8A%E9%87%8E%E6%A4%9C%E8%BB%8A%E5%8C%BA%E6%B8%8B%E8%B0%B7%E5%88%86%E5%AE%A4", "accessed": "2026-10-09", "note": "1938年 渋谷電車庫開設、1954年 +18両、1958年 +10両。2019年まで渋谷止まりは全て車庫で折り返し。" },
+    { "id": "WEB-SHTR-GINZA-OLD-CARS", "title": "銀座線旧型車形態一覧（形態の考察・車体図面（形式図）・編成表）", "url": "https://shtr-m.net/trta/ginza/ginza.html", "accessed": "2026-11-02", "note": "個人のファンの調査。出典に鉄道ピクトリアル・鉄道ファン・保育社『私鉄の車両22』など。形式図・編成表の画像は照合用に見るだけで、同梱しない。寸法・事実の値だけを使う。" }
+  ],
+  "photos": [
+    {
+      "id": "PHOTO-COMMONS-TRTA-2000-2043-SHIBUYA-1977",
+      "file": "File:TRTA Ginza Line 2000 Shibuya 19770625.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:TRTA_Ginza_Line_2000_Shibuya_19770625.jpg",
+      "date": "1977-06-25",
+      "place": "渋谷駅（玉電ビル3階の銀座線ホーム）",
+      "author": "VVVF（Picasa Web Albums）",
+      "licence": "CC BY-SA 3.0",
+      "shows": "2043の前面と側面、6両編成、駅の構造。白黒。"
+    },
+    {
+      "id": "PHOTO-COMMONS-TRTA-2000-2046-SHIBUYA-1977",
+      "file": "File:TRTA Ginza Line 2000 2046 Shibuya 19770625.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:TRTA_Ginza_Line_2000_2046_Shibuya_19770625.jpg",
+      "date": "1977-06-25",
+      "place": "渋谷駅（渋谷検車区方向へ進む回送電車）",
+      "author": "VVVF（Picasa Web Albums）",
+      "licence": "CC BY-SA 3.0",
+      "shows": "2046の前面、屋根の輪郭、側面の扉と窓。白黒。"
+    },
+    {
+      "id": "PHOTO-COMMONS-TRTA-2000-2077-MITSUKOSHIMAE-1971",
+      "file": "File:71-1202a Tokyo 1971 (51361499675).jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:71-1202a_Tokyo_1971_(51361499675).jpg",
+      "date": "1971",
+      "place": "三越前駅",
+      "author": "wilford peloquin（Flickr）",
+      "licence": "CC BY 2.0",
+      "shows": "2077の前面。カラーで車体の黄色が分かる。側面の扉の窓が背の高い窓であることも分かる。"
+    },
+    {
+      "id": "PHOTO-COMMONS-CHOSHI-1001-INUBOH-2012",
+      "file": "File:Choshi Deha 1001 Inuboh 20120826.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Choshi_Deha_1001_Inuboh_20120826.JPG",
+      "date": "2012-08-26",
+      "place": "銚子電鉄 犬吠",
+      "author": "DAJF",
+      "licence": "CC BY-SA 3.0",
+      "shows": "デハ1001（元2046の車体）の側面の全体。窓と扉の並び・間隔はこれで測った。前照灯2灯・方向幕・パンタグラフ・後ろの運転台（2033から移した物）は銚子での改造。"
+    },
+    {
+      "id": "PHOTO-COMMONS-CHOSHI-1001-SHOWANOMORI-2016",
+      "file": "File:Choshi Electric Railway 1001 Showa-no-Mori Museum 20160610.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Choshi_Electric_Railway_1001_Showa-no-Mori_Museum_20160610.jpg",
+      "date": "2016-06-10",
+      "place": "昭和の杜博物館（松戸）",
+      "author": "DAJF",
+      "licence": "CC BY-SA 4.0",
+      "shows": "保存されているデハ1001の前面と側面。前面の角の丸み、裾の帯。"
+    },
+    {
+      "id": "PHOTO-COMMONS-CHOSHI-1002-2011",
+      "file": "File:Choshi Dentetsu1002.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Choshi_Dentetsu1002.jpg",
+      "date": "2011-01-10",
+      "place": "銚子電鉄",
+      "author": "Rsa",
+      "licence": "CC BY-SA 3.0",
+      "shows": "デハ1002（元2040の車体）の斜めの側面。並びの確かめ。"
+    },
+    {
+      "id": "PHOTO-COMMONS-HITACHI-3000-2005",
+      "file": "File:Hitachi-Dentetsu-3000.JPG",
+      "url": "https://commons.wikimedia.org/wiki/File:Hitachi-Dentetsu-3000.JPG",
+      "date": "2005-01-13",
+      "place": "日立電鉄",
+      "author": "まも",
+      "licence": "Public domain",
+      "shows": "元2000形の2両の連結。連結面の側は、最後の戸袋窓の先に窓が無い。"
+    }
+  ],
+  "openQuestions": [
+    "車体のオレンジイエローと屋根のインディアンレッドの色票。",
+    "新1500形 N1 の窓の並び（今は推定）。1968〜80年頃の N1 の側面写真が見つかれば確かめる。",
+    "1800形の窓の並び（1700形と同じと推定）、1200形（○1241）の形（1300形で代用）、1700形の屋根の肩の通風口の形。"
+  ]
+}

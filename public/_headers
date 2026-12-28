@@ -1,0 +1,9 @@
+# データは、中身の印（?v=）を付けて読む（content/tamaden-1969/runtime/dataUrl.ts）。中身が変われば URL が変わる。
+# 1年でなく7日にする。差し替えの直後は、1分ほど古いファイルが返ることがあり、その間に開いた人は、新しい URL で
+# 古い中身を受け取る。名前そのものが変わる _next と違って、見つからない扱いにならず、そのまま残るため。
+/tamaden-1969/*
+  Cache-Control: public, max-age=604800
+
+# 名前に中身の印が入っている物（vinext が書く決まり。このファイルがあると書かれないので、ここに置く）。
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-SHIBUYA-STATION-BLOCK-FACTS",
+  "displayName": "渋谷駅一帯（跨線廊・東横百貨店東館）の建築事実",
+  "targetDate": "1969-05-09",
+  "purpose": "国鉄の線路の上の跨線廊と、東横百貨店東館を組む根拠。2026-11-02にweb調査で確認した事実を、出典つきで固定する。座標ではなく建物の属性（名前・階・年・外観）を扱う。",
+  "masterEligible": false,
+  "masterEligibleNote": "web上の社史・企業記事であり、原設計図ではない。座標の正本にはしない。",
+  "facts": [
+    {
+      "attribute": "overTrackBlock.identity",
+      "value": "跨線廊",
+      "detail": "東横百貨店（東館）と東急会館の5〜7階を結ぶ跨線廊を、山手線の頭上に計画した。国鉄の線路の上に商業施設を建てた前例は無く、山手線の上部にあたる3階の銀座線渋谷駅の上に跨線廊を建てる、という解釈で国鉄の承認を得た。",
+      "sourceUrl": "https://www.tokyu.co.jp/history/chapter02_2_1/",
+      "confidence": "single-source"
+    },
+    {
+      "attribute": "overTrackBlock.completion",
+      "value": "1954年10月",
+      "detail": "跨線廊は1954年10月完成（工事は1953年10月着工）。山手線をまたぐ部分は深夜の合計1時間半弱しか作業できなかった。",
+      "sourceUrl": "https://www.tokyu.co.jp/history/chapter02_2_1/",
+      "confidence": "single-source"
+    },
+    {
+      "attribute": "tokyuKaikan.floors",
+      "value": "1階 総合駅出入口、2階 山手線・玉川線・井の頭線のコンコース、3階 銀座線のコンコース、5〜7階 売場、8階 食堂、9〜11階 東横ホール",
+      "detail": "地下2階・地上11階、軒高43 m。",
+      "sourceUrl": "https://www.tokyu.co.jp/history/chapter02_2_1/",
+      "confidence": "single-source"
+    },
+    {
+      "attribute": "eastBuilding.storeys",
+      "value": "地下1階・地上7階、延べ12,868 m²",
+      "detail": "1934年開業の東横百貨店本館。設計は渡辺仁。1937〜38年に増築。敷地は三面が線路で、渋谷川を跨いで建てた。",
+      "sourceUrl": "https://www.kajima.co.jp/gallery/kiseki/kiseki56/index-j.html",
+      "confidence": "multiple-sources-agree",
+      "confidenceNote": "階数はシブヤ経済新聞（https://www.shibukei.com/column/49/）の『地上7階』とも一致。"
+    },
+    {
+      "attribute": "eastBuilding.facade",
+      "value": "乳白色、2階に水平の連続窓、横に広い大きな窓",
+      "detail": "開店時の記述『乳白色の立体』。2階に水平の連続窓。一部に帳壁。屋上は屋上庭園と機械室。",
+      "sourceUrl": "https://www.kajima.co.jp/gallery/kiseki/kiseki56/index-j.html",
+      "confidence": "single-source"
+    }
+  ],
+  "photosViewedNotStored": [
+    "東急フォトミュージアム 品番02088000101（1954年、北から東館・跨線廊・東急会館が並ぶ）",
+    "東急フォトミュージアム 品番02088001158（東口から西、屋上の丸い水槽）",
+    "東急フォトミュージアム 品番02088001160（題名はハチ公広場付近側。西口から北と読んだ）",
+    "鹿島の軌跡 第56回の写真（1934年の全景、1955年の東口、1958年の宮益坂下、2013年の東館）"
+  ],
+  "openQuestions": [
+    "跨線廊の4階が線路の上に張り出していたか。外壁の窓割り。",
+    "東館の窓の幅・間隔、塔屋と水槽の位置は写真から目で読んだ値。",
+    "東館の1937〜38年の増築部分の範囲。"
+  ]
+}

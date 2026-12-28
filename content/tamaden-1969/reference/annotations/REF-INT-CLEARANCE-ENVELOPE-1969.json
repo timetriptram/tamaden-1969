@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-INT-CLEARANCE-ENVELOPE-1969",
+  "displayName": "1969年 玉川線 建築限界包絡（干渉判定用）",
+  "targetDate": "1969-05-09",
+  "status": "declared-envelope-derived-from-measured-parts",
+  "purpose": "現代worldの構造物が1969年の軌道空間へどれだけ入り込んでいるかを測るための包絡を、1箇所で宣言する。ここで決まるのは『どこまでが電車の通る空間か』だけであり、干渉した相手をどう描くか（policy）は含まない。",
+  "frame": "tamaden-local-enu-v1",
+  "envelope": {
+    "halfWidthM": 2.95,
+    "heightM": 5.8,
+    "datum": "route centreline / rail top",
+    "note": "軌道中心線（route軸）を中心とする矩形断面。高さはレール面基準。"
+  },
+  "derivation": {
+    "trackSpacingM": {
+      "value": 2.8,
+      "basis": "measured",
+      "source": "data/routes/tamagawa-shibuya-ohashi-georeferenced.json trackSpacingM",
+      "note": "複線の軌道中心間隔。外側軌道中心は route軸から ±1.4 m。2026-11-01、写真4枚の交差比の測り（2.77〜2.88 m）から3.2 mを2.8 mにした。"
+    },
+    "bodyMaxHalfWidthM": {
+      "value": 1.15,
+      "basis": "measured",
+      "source": "REF-VEH-MASTER-001 / runtime/deha200Geometry.ts BODY_MAX_HALF_WIDTH",
+      "note": "デハ200形 車体最大半幅（全幅2300 mm）。"
+    },
+    "sideAllowanceM": {
+      "value": 0.4,
+      "basis": "assumed",
+      "note": "車両動揺・曲線内外方の偏倚・建築限界の側方余裕をまとめた宣言値。1969年の軌道法上の建築限界図は未取得。"
+    },
+    "pantographContactTopM": {
+      "value": 4.79,
+      "basis": "measured",
+      "source": "REF-VEH-MASTER-001 / runtime/deha200Geometry.ts PANTOGRAPH_CONTACT_SHOE_TOP_Y",
+      "note": "パンタグラフ舟体上端＝架線高。"
+    },
+    "overheadAllowanceM": {
+      "value": 1.0,
+      "basis": "assumed",
+      "note": "架線・吊架線・支持金具が占める上方の余裕。結果の5.8 mは、runtimeの架線柱高（5.8 m）と独立に一致する。"
+    },
+    "formula": "halfWidthM = trackSpacingM / 2 + bodyMaxHalfWidthM + sideAllowanceM = 1.40 + 1.15 + 0.40 = 2.95\nheightM = pantographContactTopM + overheadAllowanceM = 4.79 + 1.00 = 5.79 → 5.8"
+  },
+  "doesNotClaim": [
+    "1969年の軌道法上の建築限界そのものであること",
+    "併用軌道区間の道路側の建築限界と一致すること",
+    "曲線区間での拡大量を反映していること",
+    "停留場・安全地帯の限界を含むこと"
+  ],
+  "supersededWhen": "東急または軌道法の建築限界図（1969年以前）が入手できれば、宣言値2つ（sideAllowanceM・overheadAllowanceM）を実測値へ置き換える。曲線拡大が読めれば距離程ごとの可変包絡へ拡張する。",
+  "consumedBy": [
+    "content/tamaden-1969/scripts/sweep-modern-interference.mjs"
+  ]
+}

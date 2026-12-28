@@ -1,0 +1,187 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-BUILDING-TYPOLOGY",
+  "displayName": "1969年 渋谷—大橋 沿線建物の類型",
+  "targetDate": "1969-05-09",
+  "purpose": "航空写真から抽出した建物footprint（実測）へ、階数・屋根形状・材質という実測できない属性を与える既定マッピング。建物の4段の C。ここに書かれた値はすべて basis=assumed であり、実測ではない。",
+  "editing": "world-compareの類型エディタが書き戻す。手編集も可。抽出をやり直さずに調整できるよう、実測データ（tamaden-corridor-buildings-v1.json）とは分離してある。",
+  "storeyHeightM": 2.9,
+  "storeyHeightNote": "類型が自分の階高を持たないときの既定。REF-WRD-STOREY-HEIGHT-CALIBRATION で同一回廊のPLATEAU実測699棟へ当てはめた値であり、以前の3.2mのような丸めた仮定ではない。階高は『壁高』であって総高ではない。屋根・パラペットはこの上に積まれるので、較正はその積み上がりを含めた総高が実測へ一致するように解いてある。",
+  "types": [
+    {
+      "id": "timber-1f",
+      "displayName": "木造平屋",
+      "storeys": 1,
+      "storeyHeightM": 2.9,
+      "roofForm": "hipped",
+      "roofPitchDeg": 26,
+      "roofMaterial": "clay-tile-dark",
+      "facadeMaterial": "timber-board",
+      "eavesOverhangM": 0.6,
+      "note": "路地奥の小規模住宅。寄棟。"
+    },
+    {
+      "id": "timber-2f",
+      "displayName": "木造2階（町家・長屋）",
+      "storeys": 2,
+      "storeyHeightM": 2.9,
+      "roofForm": "gabled",
+      "roofPitchDeg": 24,
+      "roofMaterial": "clay-tile-dark",
+      "facadeMaterial": "timber-board",
+      "eavesOverhangM": 0.6,
+      "shopfrontGroundFloor": true,
+      "note": "この地区の基層。棟を街路と平行に向ける。1階に店舗front。"
+    },
+    {
+      "id": "kanban-2f",
+      "displayName": "看板建築（2〜3階）",
+      "storeys": 3,
+      "storeyHeightM": 2.85,
+      "roofForm": "flat-parapet",
+      "parapetHeightM": 0.9,
+      "roofMaterial": "asphalt-sheet",
+      "facadeMaterial": "mortar-painted",
+      "eavesOverhangM": 0.1,
+      "shopfrontGroundFloor": true,
+      "note": "前面のみ平坦な化粧を立て、背後は木造勾配屋根。街路側からは陸屋根に見える。",
+      "definition": "看板建築は建築様式の名で、看板を付けた建物のことではない。藤森照信・堀勇良が名付け、1975年の日本建築学会大会で発表した。関東大震災（1923）の後、鉄筋コンクリートで建てる資力のない中小の商店が建てた木造2〜3階の店舗併用住宅で、道に面した正面だけを燃えにくい材料（銅板・モルタル・タイルなど。市街地建築物法の準防火の規定による）で覆い、軒を出さない平らな壁として立ち上げる。正面の壁そのものが看板を兼ねる。意匠は洋風・アール・デコなどを自由に取り入れ、銅板張りには江戸小紋の文様がある。モルタル塗りは昭和10年代以降に広まった。3階建ては3階がマンサード屋根の屋根裏であることが多い。震災後のものは平入り、戦後のものは妻入りが多い。間取りは通り側が店、奥が住まい。側面と背面は裏の住宅のままの仕上げ。",
+      "definitionSources": ["藤森照信『看板建築』（三省堂、1988。新装改訂版 トゥーヴァージンズ、2025）", "https://ja.wikipedia.org/wiki/看板建築", "江戸東京たてもの園の丸二商店（銅板片の文様）・植村邸（全面銅板）"],
+      "modelled": "モルタル塗りの正面（白黒の写真では銅板・タイルと見分けられないので、最も多いモルタルにした）、階ごとの窓、1階の店先と庇、屋根より0.6 m上まで立ち上げた正面。背後の勾配屋根はまだ描いておらず、陸屋根の板で代えている。"
+    },
+    {
+      "id": "rc-mid",
+      "displayName": "中層RC・モルタル商業ビル",
+      "storeys": 4,
+      "storeyHeightM": 3.05,
+      "roofForm": "flat",
+      "parapetHeightM": 0.7,
+      "roofMaterial": "asphalt-sheet",
+      "facadeMaterial": "mortar-banded-window",
+      "eavesOverhangM": 0,
+      "signage": "dense",
+      "note": "幹線沿いに点在。帯状の窓割りと袖看板。東急フォトミュージアム 品番02088001900 に実例。"
+    },
+    {
+      "id": "rc-5f",
+      "displayName": "RCビル（5階）",
+      "storeys": 5,
+      "storeyHeightM": 3.05,
+      "roofForm": "flat",
+      "parapetHeightM": 0.7,
+      "roofMaterial": "asphalt-sheet",
+      "facadeMaterial": "mortar-banded-window",
+      "eavesOverhangM": 0,
+      "signage": "rooftop",
+      "note": "屋上看板塔を載せた型。Sassy 0113 に大坂で2棟、東急フォトミュージアム 品番02088001900 に1棟を実数え。較正前の類型は4階の次が6階で、この帯が欠けていた。"
+    },
+    {
+      "id": "rc-tall",
+      "displayName": "RCビル（5階以上）",
+      "storeys": 6,
+      "storeyHeightM": 3.05,
+      "roofForm": "flat",
+      "parapetHeightM": 0.7,
+      "roofMaterial": "asphalt-sheet",
+      "facadeMaterial": "concrete-banded-window",
+      "eavesOverhangM": 0,
+      "note": "主要交差点周辺に限られる。"
+    }
+  ],
+  "typesNote": "shed-large（波板の大型小屋）は2026-08-20に削除した。根拠としていた大橋車庫隣接建屋を精査したところ、屋根勾配は shallow ではなく通常の切妻20-25度、外壁は波板ではなく縦板張りで、記述が二重に誤っていた。加えてこれは車庫の作業建屋という固有の建造物であり、回廊全体の大面積建物の代表にはできない。車庫建屋群はLandmark資産（建物の4段の A）で扱う。",
+  "selection": [
+    {
+      "minFrontageWidthM": 15,
+      "maxFootprintAreaM2": 50,
+      "type": "timber-2f"
+    },
+    {
+      "minFrontageWidthM": 15,
+      "maxFootprintAreaM2": 100,
+      "type": "kanban-2f"
+    },
+    {
+      "minFrontageWidthM": 15,
+      "maxFootprintAreaM2": 175,
+      "type": "rc-mid"
+    },
+    {
+      "minFrontageWidthM": 15,
+      "maxFootprintAreaM2": null,
+      "type": "rc-5f"
+    },
+    {
+      "minFrontageWidthM": 9,
+      "maxFootprintAreaM2": 44,
+      "type": "timber-2f"
+    },
+    {
+      "minFrontageWidthM": 9,
+      "maxFootprintAreaM2": 90,
+      "type": "kanban-2f"
+    },
+    {
+      "minFrontageWidthM": 9,
+      "maxFootprintAreaM2": 170,
+      "type": "rc-mid"
+    },
+    {
+      "minFrontageWidthM": 9,
+      "maxFootprintAreaM2": null,
+      "type": "rc-5f"
+    },
+    {
+      "maxFootprintAreaM2": 30,
+      "type": "timber-1f"
+    },
+    {
+      "maxFootprintAreaM2": 110,
+      "type": "timber-2f"
+    },
+    {
+      "maxFootprintAreaM2": 220,
+      "type": "kanban-2f"
+    },
+    {
+      "maxFootprintAreaM2": null,
+      "type": "rc-mid"
+    }
+  ],
+  "selectionNote": "上から順に評価し、最初に条件を満たしたものを採用する。minFrontageWidthM は接道幅の下限で、幹線沿い(15m以上)・二次街路(9m以上)・その他で別のラダーを持つ。幹線ラダーの面積閾値は REF-WRD-STOREY-OBSERVATIONS.json の実数え分布(2階39%/3階29%/4階16%/5階13%)を、道玄坂・玉川通りの建物線に立つ411棟（専用軌道の出口から線の端まで。面する道は scripts/lib/frontage.mjs で取る）の屋根面積の42%・71%・87%の分位（50・99・173 m2）へ対応させて決めた（50/100/175 m2、2026-12-24）。それまでの40/76/111 m2 は、裏の道に面すると取り違えた124棟の面積に合わせてあり、建物線の列に当てると5階が25%出た。推測で置いた丸い数字ではなく、観測分布からの当てはめである。その他ラダーだけは写真の裏付けが無いため保守的に低層へ寄せてある。maxFootprintAreaM2 は実測屋根面積(segmentedAreaM2)に対する上限。",
+  "constraints": {
+    "noFrontageMaxStoreys": 2,
+    "noFrontageNote": "接道が22m以内に見つからない建物の階数上限。PLATEAUの道路レイヤに路地・私道が含まれないため『接道なし』は約37%に達するが、実際には路地に面している。上限3では街区内部に3階建てが34%生じ、写真が示す『街区の奥は瓦葺きの1〜2階』と食い違ったため2へ下げた。"
+  },
+  "zoneRules": [
+    {
+      "id": "shibuya-station-large",
+      "routeDistanceM": [
+        0,
+        230
+      ],
+      "maxRouteOffsetM": 80,
+      "minFootprintAreaM2": 140,
+      "type": "rc-5f",
+      "reason": "2026-10-28、渋谷駅の周り。Sassy 0043・0044・0049・0050とマイナビニュース（2018年7月8日）の写真の構内写真では、ホームと専用軌道の背後に5〜9階のビルが並び、1〜2階の瓦屋根は見えない。面積だけのラダーは駅前でも木造2階を出していた。"
+    },
+    {
+      "id": "shibuya-station-mid",
+      "routeDistanceM": [
+        0,
+        230
+      ],
+      "maxRouteOffsetM": 80,
+      "minFootprintAreaM2": 60,
+      "type": "rc-mid",
+      "reason": "2026-10-28、渋谷駅の周り。Sassy 0043・0044・0049・0050とマイナビニュース（2018年7月8日）の写真の構内写真では、ホームと専用軌道の背後に5〜9階のビルが並び、1〜2階の瓦屋根は見えない。面積だけのラダーは駅前でも木造2階を出していた。"
+    }
+  ],
+  "zoneRulesNote": "建物の4段の B（区域の規則）。範囲に対する規則を置く。例: { \"routeDistanceM\": [400, 600], \"maxRouteOffsetM\": 25, \"type\": \"rc-mid\", \"reason\": \"...\" }。個別上書き(D層)が増えてきたらここへ一般化する。",
+  "calibration": {
+    "sourceId": "REF-WRD-STOREY-OBSERVATIONS",
+    "calibratedAt": "2026-08-20",
+    "basis": "assumed-fitted-to-sample",
+    "note": "階数は依然として実測できない属性だが、このマッピングは38標本の実数えへ当てはめてある。『根拠なし』ではなく『限られた標本から当てはめた』段階。標本は幹線沿いに偏っており、街区内部の階数を直接裏付ける写真は無い。"
+  },
+  "storeyHeightCalibrationId": "REF-WRD-STOREY-HEIGHT-CALIBRATION"
+}

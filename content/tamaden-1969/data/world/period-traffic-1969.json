@@ -1,0 +1,3866 @@
+{
+ "schemaVersion": "0.2.0",
+ "id": "REF-TRF-1969-LANE-TRAFFIC",
+ "displayName": "1969年 玉川通りの道路の車（走る、TRF-1）",
+ "generatedBy": "scripts/build-period-traffic.mjs",
+ "licence": {
+  "licenceId": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "note": "車線の区間を縁石の表（tamaden-axis-kerbs-1969-v1、ODbL）から決めている。型・比率・密度・速さはOSM由来ではない。"
+ },
+ "routeId": "tamagawa-shibuya-ohashi-georeferenced",
+ "routeDependency": {
+  "contract": "absolute-placement-v1",
+  "note": "車線の区間は距離程で持ち、横の位置は軌道中心からの距離（runtime/periodTrafficMotion.ts が安全地帯の横で寄せる）。車は併用軌道の車道の上に居て、車道そのものが航空写真traceのroute軸から作られているので、線に沿うことが定義である量（B12で distanceM のまま残すと決めた『併用軌道上の道路交通』）に当たる。距離程は渋谷—大橋のrouteに大橋—三軒茶屋の延長をつないだ通しの値。routeを引き直したら scripts/build-period-traffic.mjs を回し直す。"
+ },
+ "sources": {
+  "archetypes": "REF-TRF-1969-ROAD-VEHICLE-ARCHETYPES",
+  "kerbs": "REF-GEO-AXIS-KERBS-1969-V1",
+  "safetyZones": "REF-RTE-SAFETY-ZONE-1969"
+ },
+ "note": "lanes の side は向き（+1＝三軒茶屋ゆきで距離程の増える向きの左、-1＝渋谷ゆき）、index は0が内側（軌道寄り）。runs は距離程の区間、loopM はその長さの合計。vehicles の offsetM は輪の上の車の中心の位置（時刻0）、lengthM は車の全長。",
+ "lanes": [
+  {
+   "id": "out-0",
+   "side": 1,
+   "index": 0,
+   "centreM": 5.2,
+   "speedKmh": 35,
+   "runs": [
+    [
+     438,
+     3550
+    ]
+   ],
+   "loopM": 3112
+  },
+  {
+   "id": "out-1",
+   "side": 1,
+   "index": 1,
+   "centreM": 8.4,
+   "speedKmh": 28,
+   "runs": [
+    [
+     648,
+     3550
+    ]
+   ],
+   "loopM": 2902
+  },
+  {
+   "id": "in-0",
+   "side": -1,
+   "index": 0,
+   "centreM": 5.2,
+   "speedKmh": 35,
+   "runs": [
+    [
+     416,
+     571
+    ],
+    [
+     580,
+     3211
+    ],
+    [
+     3268,
+     3550
+    ]
+   ],
+   "loopM": 3068
+  },
+  {
+   "id": "in-1",
+   "side": -1,
+   "index": 1,
+   "centreM": 8.4,
+   "speedKmh": 28,
+   "runs": [
+    [
+     416,
+     447
+    ],
+    [
+     624,
+     3210
+    ],
+    [
+     3268,
+     3550
+    ]
+   ],
+   "loopM": 2899
+  }
+ ],
+ "vehicles": [
+  {
+   "id": "trf-000",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 19.35,
+   "lengthM": 4.11,
+   "paint": 475
+  },
+  {
+   "id": "trf-001",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 41,
+   "lengthM": 4.665,
+   "paint": 223
+  },
+  {
+   "id": "trf-002",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 56.7,
+   "lengthM": 4.69,
+   "paint": 515
+  },
+  {
+   "id": "trf-003",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 66.12,
+   "lengthM": 4.11,
+   "paint": 143
+  },
+  {
+   "id": "trf-004",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 75.25,
+   "lengthM": 4.11,
+   "paint": 218
+  },
+  {
+   "id": "trf-005",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 108.78,
+   "lengthM": 4.11,
+   "paint": 310
+  },
+  {
+   "id": "trf-006",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 156.56,
+   "lengthM": 4.665,
+   "paint": 614
+  },
+  {
+   "id": "trf-007",
+   "type": "bus-route",
+   "laneId": "out-0",
+   "offsetM": 186.01,
+   "lengthM": 9.5,
+   "paint": 58
+  },
+  {
+   "id": "trf-008",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 207.36,
+   "lengthM": 4.11,
+   "paint": 606
+  },
+  {
+   "id": "trf-009",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 240.79,
+   "lengthM": 4.665,
+   "paint": 241
+  },
+  {
+   "id": "trf-010",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 250.2,
+   "lengthM": 4.11,
+   "paint": 651
+  },
+  {
+   "id": "trf-011",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 262.69,
+   "lengthM": 4.69,
+   "paint": 955
+  },
+  {
+   "id": "trf-012",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 296,
+   "lengthM": 4.11,
+   "paint": 799
+  },
+  {
+   "id": "trf-013",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 305.13,
+   "lengthM": 4.11,
+   "paint": 679
+  },
+  {
+   "id": "trf-014",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 348.91,
+   "lengthM": 4.665,
+   "paint": 801
+  },
+  {
+   "id": "trf-015",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 377.31,
+   "lengthM": 4.11,
+   "paint": 975
+  },
+  {
+   "id": "trf-016",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 428.22,
+   "lengthM": 4.665,
+   "paint": 351
+  },
+  {
+   "id": "trf-017",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 441.06,
+   "lengthM": 4.11,
+   "paint": 876
+  },
+  {
+   "id": "trf-018",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 465.02,
+   "lengthM": 4.69,
+   "paint": 204
+  },
+  {
+   "id": "trf-019",
+   "type": "bus-route",
+   "laneId": "out-0",
+   "offsetM": 487.37,
+   "lengthM": 9.5,
+   "paint": 118
+  },
+  {
+   "id": "trf-020",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 499.2,
+   "lengthM": 4.11,
+   "paint": 891
+  },
+  {
+   "id": "trf-021",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 536.98,
+   "lengthM": 4.665,
+   "paint": 663
+  },
+  {
+   "id": "trf-022",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 591.61,
+   "lengthM": 4.11,
+   "paint": 753
+  },
+  {
+   "id": "trf-023",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 608.7,
+   "lengthM": 4.11,
+   "paint": 456
+  },
+  {
+   "id": "trf-024",
+   "type": "kei",
+   "laneId": "out-0",
+   "offsetM": 642.27,
+   "lengthM": 2.995,
+   "paint": 829
+  },
+  {
+   "id": "trf-025",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 666.41,
+   "lengthM": 4.11,
+   "paint": 1
+  },
+  {
+   "id": "trf-026",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 675.81,
+   "lengthM": 4.665,
+   "paint": 932
+  },
+  {
+   "id": "trf-027",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 715.88,
+   "lengthM": 4.11,
+   "paint": 771
+  },
+  {
+   "id": "trf-028",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 736.93,
+   "lengthM": 4.69,
+   "paint": 616
+  },
+  {
+   "id": "trf-029",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 763.6,
+   "lengthM": 4.11,
+   "paint": 798
+  },
+  {
+   "id": "trf-030",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 774.5,
+   "lengthM": 4.665,
+   "paint": 665
+  },
+  {
+   "id": "trf-031",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 840.78,
+   "lengthM": 4.11,
+   "paint": 811
+  },
+  {
+   "id": "trf-032",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 869.01,
+   "lengthM": 4.11,
+   "paint": 423
+  },
+  {
+   "id": "trf-033",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 888.86,
+   "lengthM": 4.665,
+   "paint": 648
+  },
+  {
+   "id": "trf-034",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 899.42,
+   "lengthM": 4.11,
+   "paint": 768
+  },
+  {
+   "id": "trf-035",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 924.79,
+   "lengthM": 4.69,
+   "paint": 346
+  },
+  {
+   "id": "trf-036",
+   "type": "bus-route",
+   "laneId": "out-0",
+   "offsetM": 936.9,
+   "lengthM": 9.5,
+   "paint": 151
+  },
+  {
+   "id": "trf-037",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 977.18,
+   "lengthM": 4.11,
+   "paint": 920
+  },
+  {
+   "id": "trf-038",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 992.22,
+   "lengthM": 4.665,
+   "paint": 71
+  },
+  {
+   "id": "trf-039",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1004.62,
+   "lengthM": 4.11,
+   "paint": 701
+  },
+  {
+   "id": "trf-040",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 1031.69,
+   "lengthM": 4.11,
+   "paint": 384
+  },
+  {
+   "id": "trf-041",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1041.02,
+   "lengthM": 4.11,
+   "paint": 371
+  },
+  {
+   "id": "trf-042",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 1124.91,
+   "lengthM": 4.69,
+   "paint": 142
+  },
+  {
+   "id": "trf-043",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 1153.75,
+   "lengthM": 4.665,
+   "paint": 681
+  },
+  {
+   "id": "trf-044",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1198.15,
+   "lengthM": 4.11,
+   "paint": 50
+  },
+  {
+   "id": "trf-045",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 1237.28,
+   "lengthM": 4.665,
+   "paint": 117
+  },
+  {
+   "id": "trf-046",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1324.2,
+   "lengthM": 4.11,
+   "paint": 987
+  },
+  {
+   "id": "trf-047",
+   "type": "bus-route",
+   "laneId": "out-0",
+   "offsetM": 1395.41,
+   "lengthM": 9.5,
+   "paint": 535
+  },
+  {
+   "id": "trf-048",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1407.24,
+   "lengthM": 4.11,
+   "paint": 130
+  },
+  {
+   "id": "trf-049",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 1420.89,
+   "lengthM": 4.11,
+   "paint": 442
+  },
+  {
+   "id": "trf-050",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 1498.85,
+   "lengthM": 4.665,
+   "paint": 786
+  },
+  {
+   "id": "trf-051",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1539.88,
+   "lengthM": 4.11,
+   "paint": 928
+  },
+  {
+   "id": "trf-052",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 1561.78,
+   "lengthM": 4.69,
+   "paint": 512
+  },
+  {
+   "id": "trf-053",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1598.33,
+   "lengthM": 4.11,
+   "paint": 729
+  },
+  {
+   "id": "trf-054",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 1626.89,
+   "lengthM": 4.665,
+   "paint": 307
+  },
+  {
+   "id": "trf-055",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 1636.58,
+   "lengthM": 4.665,
+   "paint": 740
+  },
+  {
+   "id": "trf-056",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1664,
+   "lengthM": 4.11,
+   "paint": 567
+  },
+  {
+   "id": "trf-057",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 1759.96,
+   "lengthM": 4.69,
+   "paint": 986
+  },
+  {
+   "id": "trf-058",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1776.06,
+   "lengthM": 4.11,
+   "paint": 661
+  },
+  {
+   "id": "trf-059",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 1786.12,
+   "lengthM": 4.11,
+   "paint": 240
+  },
+  {
+   "id": "trf-060",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1812.16,
+   "lengthM": 4.11,
+   "paint": 46
+  },
+  {
+   "id": "trf-061",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 1821.56,
+   "lengthM": 4.665,
+   "paint": 105
+  },
+  {
+   "id": "trf-062",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1838.22,
+   "lengthM": 4.11,
+   "paint": 742
+  },
+  {
+   "id": "trf-063",
+   "type": "bus-route",
+   "laneId": "out-0",
+   "offsetM": 1880.18,
+   "lengthM": 9.5,
+   "paint": 957
+  },
+  {
+   "id": "trf-064",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 1905.91,
+   "lengthM": 4.69,
+   "paint": 918
+  },
+  {
+   "id": "trf-065",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1923.54,
+   "lengthM": 4.11,
+   "paint": 52
+  },
+  {
+   "id": "trf-066",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 1962.59,
+   "lengthM": 4.665,
+   "paint": 132
+  },
+  {
+   "id": "trf-067",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 1991.9,
+   "lengthM": 4.11,
+   "paint": 336
+  },
+  {
+   "id": "trf-068",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 2007.16,
+   "lengthM": 4.11,
+   "paint": 22
+  },
+  {
+   "id": "trf-069",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 2028.15,
+   "lengthM": 4.665,
+   "paint": 444
+  },
+  {
+   "id": "trf-070",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2050.19,
+   "lengthM": 4.11,
+   "paint": 941
+  },
+  {
+   "id": "trf-071",
+   "type": "kei",
+   "laneId": "out-0",
+   "offsetM": 2070.38,
+   "lengthM": 2.995,
+   "paint": 205
+  },
+  {
+   "id": "trf-072",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2095.25,
+   "lengthM": 4.11,
+   "paint": 115
+  },
+  {
+   "id": "trf-073",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 2110.62,
+   "lengthM": 4.69,
+   "paint": 190
+  },
+  {
+   "id": "trf-074",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 2144.14,
+   "lengthM": 4.665,
+   "paint": 544
+  },
+  {
+   "id": "trf-075",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2153.55,
+   "lengthM": 4.11,
+   "paint": 877
+  },
+  {
+   "id": "trf-076",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 2191.89,
+   "lengthM": 4.11,
+   "paint": 737
+  },
+  {
+   "id": "trf-077",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2208.75,
+   "lengthM": 4.11,
+   "paint": 254
+  },
+  {
+   "id": "trf-078",
+   "type": "bus-route",
+   "laneId": "out-0",
+   "offsetM": 2274.59,
+   "lengthM": 9.5,
+   "paint": 517
+  },
+  {
+   "id": "trf-079",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2319.03,
+   "lengthM": 4.11,
+   "paint": 183
+  },
+  {
+   "id": "trf-080",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 2343.79,
+   "lengthM": 4.665,
+   "paint": 300
+  },
+  {
+   "id": "trf-081",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 2398.32,
+   "lengthM": 4.69,
+   "paint": 117
+  },
+  {
+   "id": "trf-082",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2407.93,
+   "lengthM": 4.11,
+   "paint": 527
+  },
+  {
+   "id": "trf-083",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 2421.47,
+   "lengthM": 4.665,
+   "paint": 224
+  },
+  {
+   "id": "trf-084",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2450.95,
+   "lengthM": 4.11,
+   "paint": 925
+  },
+  {
+   "id": "trf-085",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 2498.89,
+   "lengthM": 4.665,
+   "paint": 885
+  },
+  {
+   "id": "trf-086",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 2542.45,
+   "lengthM": 4.11,
+   "paint": 6
+  },
+  {
+   "id": "trf-087",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2553.71,
+   "lengthM": 4.11,
+   "paint": 669
+  },
+  {
+   "id": "trf-088",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 2563.13,
+   "lengthM": 4.69,
+   "paint": 232
+  },
+  {
+   "id": "trf-089",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2594.92,
+   "lengthM": 4.11,
+   "paint": 525
+  },
+  {
+   "id": "trf-090",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 2613.11,
+   "lengthM": 4.665,
+   "paint": 131
+  },
+  {
+   "id": "trf-091",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2625.71,
+   "lengthM": 4.11,
+   "paint": 481
+  },
+  {
+   "id": "trf-092",
+   "type": "bus-route",
+   "laneId": "out-0",
+   "offsetM": 2643.45,
+   "lengthM": 9.5,
+   "paint": 812
+  },
+  {
+   "id": "trf-093",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 2689.62,
+   "lengthM": 4.665,
+   "paint": 741
+  },
+  {
+   "id": "trf-094",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2699.03,
+   "lengthM": 4.11,
+   "paint": 768
+  },
+  {
+   "id": "trf-095",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 2709.89,
+   "lengthM": 4.11,
+   "paint": 619
+  },
+  {
+   "id": "trf-096",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2726.87,
+   "lengthM": 4.11,
+   "paint": 380
+  },
+  {
+   "id": "trf-097",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 2748.28,
+   "lengthM": 4.69,
+   "paint": 583
+  },
+  {
+   "id": "trf-098",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 2771.94,
+   "lengthM": 4.665,
+   "paint": 835
+  },
+  {
+   "id": "trf-099",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2822.85,
+   "lengthM": 4.11,
+   "paint": 64
+  },
+  {
+   "id": "trf-100",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2836.05,
+   "lengthM": 4.11,
+   "paint": 223
+  },
+  {
+   "id": "trf-101",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 2845.46,
+   "lengthM": 4.665,
+   "paint": 636
+  },
+  {
+   "id": "trf-102",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 2873.65,
+   "lengthM": 4.69,
+   "paint": 282
+  },
+  {
+   "id": "trf-103",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2928.2,
+   "lengthM": 4.11,
+   "paint": 427
+  },
+  {
+   "id": "trf-104",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 2949.58,
+   "lengthM": 4.11,
+   "paint": 508
+  },
+  {
+   "id": "trf-105",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 2961.01,
+   "lengthM": 4.11,
+   "paint": 792
+  },
+  {
+   "id": "trf-106",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-0",
+   "offsetM": 2995.11,
+   "lengthM": 4.665,
+   "paint": 639
+  },
+  {
+   "id": "trf-107",
+   "type": "bus-route",
+   "laneId": "out-0",
+   "offsetM": 3007.22,
+   "lengthM": 9.5,
+   "paint": 564
+  },
+  {
+   "id": "trf-108",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 3026.21,
+   "lengthM": 4.11,
+   "paint": 356
+  },
+  {
+   "id": "trf-109",
+   "type": "sedan-mid",
+   "laneId": "out-0",
+   "offsetM": 3035.62,
+   "lengthM": 4.665,
+   "paint": 570
+  },
+  {
+   "id": "trf-110",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 3045.02,
+   "lengthM": 4.11,
+   "paint": 795
+  },
+  {
+   "id": "trf-111",
+   "type": "truck-small",
+   "laneId": "out-0",
+   "offsetM": 3054.44,
+   "lengthM": 4.69,
+   "paint": 911
+  },
+  {
+   "id": "trf-112",
+   "type": "sedan-small",
+   "laneId": "out-0",
+   "offsetM": 3111.79,
+   "lengthM": 4.11,
+   "paint": 908
+  },
+  {
+   "id": "trf-113",
+   "type": "sedan-small/light-van",
+   "laneId": "out-0",
+   "offsetM": 3120.92,
+   "lengthM": 4.11,
+   "paint": 279
+  },
+  {
+   "id": "trf-114",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 16.51,
+   "lengthM": 4.665,
+   "paint": 114
+  },
+  {
+   "id": "trf-115",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 37.51,
+   "lengthM": 4.11,
+   "paint": 20
+  },
+  {
+   "id": "trf-116",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 51.67,
+   "lengthM": 4.665,
+   "paint": 586
+  },
+  {
+   "id": "trf-117",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 61.07,
+   "lengthM": 4.11,
+   "paint": 439
+  },
+  {
+   "id": "trf-118",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 92.05,
+   "lengthM": 4.69,
+   "paint": 587
+  },
+  {
+   "id": "trf-119",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 128.63,
+   "lengthM": 4.11,
+   "paint": 337
+  },
+  {
+   "id": "trf-120",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 147.85,
+   "lengthM": 4.665,
+   "paint": 566
+  },
+  {
+   "id": "trf-121",
+   "type": "bus-route",
+   "laneId": "out-1",
+   "offsetM": 169.41,
+   "lengthM": 9.5,
+   "paint": 730
+  },
+  {
+   "id": "trf-122",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 191.83,
+   "lengthM": 4.11,
+   "paint": 893
+  },
+  {
+   "id": "trf-123",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 214.1,
+   "lengthM": 4.11,
+   "paint": 211
+  },
+  {
+   "id": "trf-124",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 247.22,
+   "lengthM": 4.11,
+   "paint": 385
+  },
+  {
+   "id": "trf-125",
+   "type": "kei",
+   "laneId": "out-1",
+   "offsetM": 285.67,
+   "lengthM": 2.995,
+   "paint": 623
+  },
+  {
+   "id": "trf-126",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 308.1,
+   "lengthM": 4.665,
+   "paint": 103
+  },
+  {
+   "id": "trf-127",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 326.9,
+   "lengthM": 4.11,
+   "paint": 498
+  },
+  {
+   "id": "trf-128",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 336.32,
+   "lengthM": 4.69,
+   "paint": 138
+  },
+  {
+   "id": "trf-129",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 345.74,
+   "lengthM": 4.11,
+   "paint": 41
+  },
+  {
+   "id": "trf-130",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 366.59,
+   "lengthM": 4.665,
+   "paint": 924
+  },
+  {
+   "id": "trf-131",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 377.54,
+   "lengthM": 4.11,
+   "paint": 787
+  },
+  {
+   "id": "trf-132",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 402.52,
+   "lengthM": 4.11,
+   "paint": 285
+  },
+  {
+   "id": "trf-133",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 464.03,
+   "lengthM": 4.665,
+   "paint": 62
+  },
+  {
+   "id": "trf-134",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 486.46,
+   "lengthM": 4.11,
+   "paint": 91
+  },
+  {
+   "id": "trf-135",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 497.88,
+   "lengthM": 4.69,
+   "paint": 137
+  },
+  {
+   "id": "trf-136",
+   "type": "bus-route",
+   "laneId": "out-1",
+   "offsetM": 536.84,
+   "lengthM": 9.5,
+   "paint": 732
+  },
+  {
+   "id": "trf-137",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 553.93,
+   "lengthM": 4.11,
+   "paint": 692
+  },
+  {
+   "id": "trf-138",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 614.28,
+   "lengthM": 4.665,
+   "paint": 890
+  },
+  {
+   "id": "trf-139",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 623.68,
+   "lengthM": 4.11,
+   "paint": 96
+  },
+  {
+   "id": "trf-140",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 632.81,
+   "lengthM": 4.11,
+   "paint": 238
+  },
+  {
+   "id": "trf-141",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 653.5,
+   "lengthM": 4.11,
+   "paint": 224
+  },
+  {
+   "id": "trf-142",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 688.96,
+   "lengthM": 4.69,
+   "paint": 47
+  },
+  {
+   "id": "trf-143",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 706.61,
+   "lengthM": 4.665,
+   "paint": 148
+  },
+  {
+   "id": "trf-144",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 738.45,
+   "lengthM": 4.11,
+   "paint": 620
+  },
+  {
+   "id": "trf-145",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 763.44,
+   "lengthM": 4.665,
+   "paint": 944
+  },
+  {
+   "id": "trf-146",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 802.04,
+   "lengthM": 4.11,
+   "paint": 212
+  },
+  {
+   "id": "trf-147",
+   "type": "bus-route",
+   "laneId": "out-1",
+   "offsetM": 848.3,
+   "lengthM": 9.5,
+   "paint": 83
+  },
+  {
+   "id": "trf-148",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 878.55,
+   "lengthM": 4.11,
+   "paint": 679
+  },
+  {
+   "id": "trf-149",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 887.97,
+   "lengthM": 4.69,
+   "paint": 567
+  },
+  {
+   "id": "trf-150",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 923.97,
+   "lengthM": 4.665,
+   "paint": 368
+  },
+  {
+   "id": "trf-151",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 942,
+   "lengthM": 4.11,
+   "paint": 118
+  },
+  {
+   "id": "trf-152",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 956.09,
+   "lengthM": 4.11,
+   "paint": 363
+  },
+  {
+   "id": "trf-153",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 991.86,
+   "lengthM": 4.11,
+   "paint": 465
+  },
+  {
+   "id": "trf-154",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 1001.27,
+   "lengthM": 4.665,
+   "paint": 447
+  },
+  {
+   "id": "trf-155",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1010.68,
+   "lengthM": 4.11,
+   "paint": 703
+  },
+  {
+   "id": "trf-156",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 1032.18,
+   "lengthM": 4.665,
+   "paint": 765
+  },
+  {
+   "id": "trf-157",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 1062.17,
+   "lengthM": 4.69,
+   "paint": 949
+  },
+  {
+   "id": "trf-158",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1094.46,
+   "lengthM": 4.11,
+   "paint": 613
+  },
+  {
+   "id": "trf-159",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 1110.55,
+   "lengthM": 4.11,
+   "paint": 128
+  },
+  {
+   "id": "trf-160",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1119.68,
+   "lengthM": 4.11,
+   "paint": 384
+  },
+  {
+   "id": "trf-161",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 1149.96,
+   "lengthM": 4.665,
+   "paint": 546
+  },
+  {
+   "id": "trf-162",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1164.88,
+   "lengthM": 4.11,
+   "paint": 802
+  },
+  {
+   "id": "trf-163",
+   "type": "bus-route",
+   "laneId": "out-1",
+   "offsetM": 1176.7,
+   "lengthM": 9.5,
+   "paint": 59
+  },
+  {
+   "id": "trf-164",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 1204.09,
+   "lengthM": 4.69,
+   "paint": 61
+  },
+  {
+   "id": "trf-165",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1292.22,
+   "lengthM": 4.11,
+   "paint": 506
+  },
+  {
+   "id": "trf-166",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 1301.85,
+   "lengthM": 4.665,
+   "paint": 349
+  },
+  {
+   "id": "trf-167",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1336.63,
+   "lengthM": 4.11,
+   "paint": 970
+  },
+  {
+   "id": "trf-168",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 1355.88,
+   "lengthM": 4.11,
+   "paint": 896
+  },
+  {
+   "id": "trf-169",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 1365.29,
+   "lengthM": 4.665,
+   "paint": 639
+  },
+  {
+   "id": "trf-170",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1377.66,
+   "lengthM": 4.11,
+   "paint": 782
+  },
+  {
+   "id": "trf-171",
+   "type": "kei",
+   "laneId": "out-1",
+   "offsetM": 1386.24,
+   "lengthM": 2.995,
+   "paint": 865
+  },
+  {
+   "id": "trf-172",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1401.53,
+   "lengthM": 4.11,
+   "paint": 393
+  },
+  {
+   "id": "trf-173",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 1421.28,
+   "lengthM": 4.69,
+   "paint": 746
+  },
+  {
+   "id": "trf-174",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 1435.72,
+   "lengthM": 4.665,
+   "paint": 56
+  },
+  {
+   "id": "trf-175",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1445.39,
+   "lengthM": 4.11,
+   "paint": 656
+  },
+  {
+   "id": "trf-176",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 1454.52,
+   "lengthM": 4.11,
+   "paint": 563
+  },
+  {
+   "id": "trf-177",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1506.29,
+   "lengthM": 4.11,
+   "paint": 547
+  },
+  {
+   "id": "trf-178",
+   "type": "bus-route",
+   "laneId": "out-1",
+   "offsetM": 1518.12,
+   "lengthM": 9.5,
+   "paint": 704
+  },
+  {
+   "id": "trf-179",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1529.94,
+   "lengthM": 4.11,
+   "paint": 359
+  },
+  {
+   "id": "trf-180",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 1539.35,
+   "lengthM": 4.665,
+   "paint": 306
+  },
+  {
+   "id": "trf-181",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 1569.73,
+   "lengthM": 4.69,
+   "paint": 203
+  },
+  {
+   "id": "trf-182",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1579.15,
+   "lengthM": 4.11,
+   "paint": 851
+  },
+  {
+   "id": "trf-183",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 1599.76,
+   "lengthM": 4.665,
+   "paint": 829
+  },
+  {
+   "id": "trf-184",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1627.92,
+   "lengthM": 4.11,
+   "paint": 986
+  },
+  {
+   "id": "trf-185",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 1640.51,
+   "lengthM": 4.665,
+   "paint": 578
+  },
+  {
+   "id": "trf-186",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 1675.47,
+   "lengthM": 4.11,
+   "paint": 483
+  },
+  {
+   "id": "trf-187",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1684.6,
+   "lengthM": 4.11,
+   "paint": 155
+  },
+  {
+   "id": "trf-188",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 1698.77,
+   "lengthM": 4.69,
+   "paint": 440
+  },
+  {
+   "id": "trf-189",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1725.97,
+   "lengthM": 4.11,
+   "paint": 753
+  },
+  {
+   "id": "trf-190",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 1773.47,
+   "lengthM": 4.665,
+   "paint": 631
+  },
+  {
+   "id": "trf-191",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1803.02,
+   "lengthM": 4.11,
+   "paint": 222
+  },
+  {
+   "id": "trf-192",
+   "type": "bus-route",
+   "laneId": "out-1",
+   "offsetM": 1832.56,
+   "lengthM": 9.5,
+   "paint": 462
+  },
+  {
+   "id": "trf-193",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 1844.66,
+   "lengthM": 4.665,
+   "paint": 928
+  },
+  {
+   "id": "trf-194",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1904.07,
+   "lengthM": 4.11,
+   "paint": 224
+  },
+  {
+   "id": "trf-195",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 1926.19,
+   "lengthM": 4.11,
+   "paint": 27
+  },
+  {
+   "id": "trf-196",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 1979.95,
+   "lengthM": 4.11,
+   "paint": 553
+  },
+  {
+   "id": "trf-197",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 1989.37,
+   "lengthM": 4.69,
+   "paint": 45
+  },
+  {
+   "id": "trf-198",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 2001.16,
+   "lengthM": 4.665,
+   "paint": 619
+  },
+  {
+   "id": "trf-199",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2035.47,
+   "lengthM": 4.11,
+   "paint": 179
+  },
+  {
+   "id": "trf-200",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2086.69,
+   "lengthM": 4.11,
+   "paint": 135
+  },
+  {
+   "id": "trf-201",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 2096.1,
+   "lengthM": 4.665,
+   "paint": 360
+  },
+  {
+   "id": "trf-202",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 2105.8,
+   "lengthM": 4.69,
+   "paint": 941
+  },
+  {
+   "id": "trf-203",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2130.64,
+   "lengthM": 4.11,
+   "paint": 901
+  },
+  {
+   "id": "trf-204",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 2144.37,
+   "lengthM": 4.11,
+   "paint": 300
+  },
+  {
+   "id": "trf-205",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2159.98,
+   "lengthM": 4.11,
+   "paint": 846
+  },
+  {
+   "id": "trf-206",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 2175.15,
+   "lengthM": 4.665,
+   "paint": 257
+  },
+  {
+   "id": "trf-207",
+   "type": "bus-route",
+   "laneId": "out-1",
+   "offsetM": 2218.01,
+   "lengthM": 9.5,
+   "paint": 973
+  },
+  {
+   "id": "trf-208",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2339.65,
+   "lengthM": 4.11,
+   "paint": 589
+  },
+  {
+   "id": "trf-209",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 2349.06,
+   "lengthM": 4.665,
+   "paint": 226
+  },
+  {
+   "id": "trf-210",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2369.87,
+   "lengthM": 4.11,
+   "paint": 87
+  },
+  {
+   "id": "trf-211",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 2386.29,
+   "lengthM": 4.69,
+   "paint": 83
+  },
+  {
+   "id": "trf-212",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2395.71,
+   "lengthM": 4.11,
+   "paint": 837
+  },
+  {
+   "id": "trf-213",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 2411.76,
+   "lengthM": 4.11,
+   "paint": 420
+  },
+  {
+   "id": "trf-214",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 2430.46,
+   "lengthM": 4.665,
+   "paint": 9
+  },
+  {
+   "id": "trf-215",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2444.36,
+   "lengthM": 4.11,
+   "paint": 217
+  },
+  {
+   "id": "trf-216",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 2479.08,
+   "lengthM": 4.665,
+   "paint": 113
+  },
+  {
+   "id": "trf-217",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2497.15,
+   "lengthM": 4.11,
+   "paint": 334
+  },
+  {
+   "id": "trf-218",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 2506.6,
+   "lengthM": 4.69,
+   "paint": 793
+  },
+  {
+   "id": "trf-219",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2516.02,
+   "lengthM": 4.11,
+   "paint": 957
+  },
+  {
+   "id": "trf-220",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 2525.43,
+   "lengthM": 4.665,
+   "paint": 823
+  },
+  {
+   "id": "trf-221",
+   "type": "bus-route",
+   "laneId": "out-1",
+   "offsetM": 2537.53,
+   "lengthM": 9.5,
+   "paint": 663
+  },
+  {
+   "id": "trf-222",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2599.3,
+   "lengthM": 4.11,
+   "paint": 965
+  },
+  {
+   "id": "trf-223",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 2616.75,
+   "lengthM": 4.11,
+   "paint": 83
+  },
+  {
+   "id": "trf-224",
+   "type": "kei",
+   "laneId": "out-1",
+   "offsetM": 2692.53,
+   "lengthM": 2.995,
+   "paint": 566
+  },
+  {
+   "id": "trf-225",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2722.39,
+   "lengthM": 4.11,
+   "paint": 865
+  },
+  {
+   "id": "trf-226",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 2741.88,
+   "lengthM": 4.665,
+   "paint": 449
+  },
+  {
+   "id": "trf-227",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2767.43,
+   "lengthM": 4.11,
+   "paint": 108
+  },
+  {
+   "id": "trf-228",
+   "type": "truck-small",
+   "laneId": "out-1",
+   "offsetM": 2776.85,
+   "lengthM": 4.69,
+   "paint": 263
+  },
+  {
+   "id": "trf-229",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2786.27,
+   "lengthM": 4.11,
+   "paint": 893
+  },
+  {
+   "id": "trf-230",
+   "type": "sedan-mid/taxi",
+   "laneId": "out-1",
+   "offsetM": 2806.91,
+   "lengthM": 4.665,
+   "paint": 695
+  },
+  {
+   "id": "trf-231",
+   "type": "sedan-small/light-van",
+   "laneId": "out-1",
+   "offsetM": 2818.7,
+   "lengthM": 4.11,
+   "paint": 785
+  },
+  {
+   "id": "trf-232",
+   "type": "sedan-small",
+   "laneId": "out-1",
+   "offsetM": 2865.15,
+   "lengthM": 4.11,
+   "paint": 656
+  },
+  {
+   "id": "trf-233",
+   "type": "sedan-mid",
+   "laneId": "out-1",
+   "offsetM": 2885.68,
+   "lengthM": 4.665,
+   "paint": 90
+  },
+  {
+   "id": "trf-234",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 3.91,
+   "lengthM": 4.11,
+   "paint": 51
+  },
+  {
+   "id": "trf-235",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 45.37,
+   "lengthM": 4.69,
+   "paint": 209
+  },
+  {
+   "id": "trf-236",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 67.37,
+   "lengthM": 9.5,
+   "paint": 826
+  },
+  {
+   "id": "trf-237",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 91.02,
+   "lengthM": 4.11,
+   "paint": 770
+  },
+  {
+   "id": "trf-238",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 102.24,
+   "lengthM": 4.665,
+   "paint": 407
+  },
+  {
+   "id": "trf-239",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 111.65,
+   "lengthM": 4.11,
+   "paint": 425
+  },
+  {
+   "id": "trf-240",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 165.4,
+   "lengthM": 4.11,
+   "paint": 473
+  },
+  {
+   "id": "trf-241",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 197.16,
+   "lengthM": 4.11,
+   "paint": 451
+  },
+  {
+   "id": "trf-242",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 206.58,
+   "lengthM": 4.69,
+   "paint": 987
+  },
+  {
+   "id": "trf-243",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 233.98,
+   "lengthM": 4.665,
+   "paint": 281
+  },
+  {
+   "id": "trf-244",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 247.72,
+   "lengthM": 4.11,
+   "paint": 641
+  },
+  {
+   "id": "trf-245",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 268.93,
+   "lengthM": 4.665,
+   "paint": 492
+  },
+  {
+   "id": "trf-246",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 287.08,
+   "lengthM": 4.11,
+   "paint": 672
+  },
+  {
+   "id": "trf-247",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 349.11,
+   "lengthM": 9.5,
+   "paint": 807
+  },
+  {
+   "id": "trf-248",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 360.93,
+   "lengthM": 4.11,
+   "paint": 688
+  },
+  {
+   "id": "trf-249",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 370.06,
+   "lengthM": 4.11,
+   "paint": 374
+  },
+  {
+   "id": "trf-250",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 399.98,
+   "lengthM": 4.665,
+   "paint": 473
+  },
+  {
+   "id": "trf-251",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 411.92,
+   "lengthM": 4.11,
+   "paint": 912
+  },
+  {
+   "id": "trf-252",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 445.59,
+   "lengthM": 4.69,
+   "paint": 873
+  },
+  {
+   "id": "trf-253",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 466.81,
+   "lengthM": 4.11,
+   "paint": 790
+  },
+  {
+   "id": "trf-254",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 487.14,
+   "lengthM": 4.665,
+   "paint": 175
+  },
+  {
+   "id": "trf-255",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 524.9,
+   "lengthM": 4.665,
+   "paint": 697
+  },
+  {
+   "id": "trf-256",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 541.23,
+   "lengthM": 4.11,
+   "paint": 552
+  },
+  {
+   "id": "trf-257",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 572.36,
+   "lengthM": 4.69,
+   "paint": 947
+  },
+  {
+   "id": "trf-258",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 588.54,
+   "lengthM": 4.11,
+   "paint": 919
+  },
+  {
+   "id": "trf-259",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 613.64,
+   "lengthM": 4.11,
+   "paint": 681
+  },
+  {
+   "id": "trf-260",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 649.8,
+   "lengthM": 4.11,
+   "paint": 140
+  },
+  {
+   "id": "trf-261",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 681.67,
+   "lengthM": 4.665,
+   "paint": 877
+  },
+  {
+   "id": "trf-262",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 691.07,
+   "lengthM": 4.11,
+   "paint": 780
+  },
+  {
+   "id": "trf-263",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 704.84,
+   "lengthM": 9.5,
+   "paint": 512
+  },
+  {
+   "id": "trf-264",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 738.16,
+   "lengthM": 4.69,
+   "paint": 911
+  },
+  {
+   "id": "trf-265",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 783.78,
+   "lengthM": 4.11,
+   "paint": 410
+  },
+  {
+   "id": "trf-266",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 793.19,
+   "lengthM": 4.665,
+   "paint": 727
+  },
+  {
+   "id": "trf-267",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 813.28,
+   "lengthM": 4.11,
+   "paint": 871
+  },
+  {
+   "id": "trf-268",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 823.4,
+   "lengthM": 4.11,
+   "paint": 289
+  },
+  {
+   "id": "trf-269",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 849.54,
+   "lengthM": 4.665,
+   "paint": 823
+  },
+  {
+   "id": "trf-270",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 883.48,
+   "lengthM": 4.11,
+   "paint": 777
+  },
+  {
+   "id": "trf-271",
+   "type": "kei",
+   "laneId": "in-0",
+   "offsetM": 895.64,
+   "lengthM": 2.995,
+   "paint": 383
+  },
+  {
+   "id": "trf-272",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 907.83,
+   "lengthM": 4.11,
+   "paint": 751
+  },
+  {
+   "id": "trf-273",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 926.87,
+   "lengthM": 4.69,
+   "paint": 217
+  },
+  {
+   "id": "trf-274",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 936.68,
+   "lengthM": 4.665,
+   "paint": 759
+  },
+  {
+   "id": "trf-275",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 969.81,
+   "lengthM": 4.11,
+   "paint": 929
+  },
+  {
+   "id": "trf-276",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 1011.62,
+   "lengthM": 4.11,
+   "paint": 990
+  },
+  {
+   "id": "trf-277",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1061.02,
+   "lengthM": 4.11,
+   "paint": 404
+  },
+  {
+   "id": "trf-278",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 1092.45,
+   "lengthM": 9.5,
+   "paint": 905
+  },
+  {
+   "id": "trf-279",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 1104.55,
+   "lengthM": 4.665,
+   "paint": 87
+  },
+  {
+   "id": "trf-280",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1118.43,
+   "lengthM": 4.11,
+   "paint": 426
+  },
+  {
+   "id": "trf-281",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 1136.24,
+   "lengthM": 4.69,
+   "paint": 349
+  },
+  {
+   "id": "trf-282",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1151.29,
+   "lengthM": 4.11,
+   "paint": 401
+  },
+  {
+   "id": "trf-283",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 1198.48,
+   "lengthM": 4.665,
+   "paint": 948
+  },
+  {
+   "id": "trf-284",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1240.58,
+   "lengthM": 4.11,
+   "paint": 364
+  },
+  {
+   "id": "trf-285",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 1260.31,
+   "lengthM": 4.665,
+   "paint": 42
+  },
+  {
+   "id": "trf-286",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 1273,
+   "lengthM": 4.11,
+   "paint": 88
+  },
+  {
+   "id": "trf-287",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1284.88,
+   "lengthM": 4.11,
+   "paint": 693
+  },
+  {
+   "id": "trf-288",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 1294.3,
+   "lengthM": 4.69,
+   "paint": 340
+  },
+  {
+   "id": "trf-289",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1343.07,
+   "lengthM": 4.11,
+   "paint": 198
+  },
+  {
+   "id": "trf-290",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 1400.49,
+   "lengthM": 4.665,
+   "paint": 675
+  },
+  {
+   "id": "trf-291",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1444.66,
+   "lengthM": 4.11,
+   "paint": 266
+  },
+  {
+   "id": "trf-292",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 1473.93,
+   "lengthM": 9.5,
+   "paint": 509
+  },
+  {
+   "id": "trf-293",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 1504.6,
+   "lengthM": 4.665,
+   "paint": 487
+  },
+  {
+   "id": "trf-294",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1522.18,
+   "lengthM": 4.11,
+   "paint": 422
+  },
+  {
+   "id": "trf-295",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 1545.5,
+   "lengthM": 4.11,
+   "paint": 652
+  },
+  {
+   "id": "trf-296",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1593.18,
+   "lengthM": 4.11,
+   "paint": 572
+  },
+  {
+   "id": "trf-297",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 1609.9,
+   "lengthM": 4.69,
+   "paint": 289
+  },
+  {
+   "id": "trf-298",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 1631.38,
+   "lengthM": 4.665,
+   "paint": 439
+  },
+  {
+   "id": "trf-299",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1670.1,
+   "lengthM": 4.11,
+   "paint": 75
+  },
+  {
+   "id": "trf-300",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1704.89,
+   "lengthM": 4.11,
+   "paint": 561
+  },
+  {
+   "id": "trf-301",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 1747.38,
+   "lengthM": 4.665,
+   "paint": 133
+  },
+  {
+   "id": "trf-302",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 1763.38,
+   "lengthM": 4.69,
+   "paint": 408
+  },
+  {
+   "id": "trf-303",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1832.18,
+   "lengthM": 4.11,
+   "paint": 596
+  },
+  {
+   "id": "trf-304",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 1841.69,
+   "lengthM": 4.11,
+   "paint": 947
+  },
+  {
+   "id": "trf-305",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1863.48,
+   "lengthM": 4.11,
+   "paint": 77
+  },
+  {
+   "id": "trf-306",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 1878.38,
+   "lengthM": 4.665,
+   "paint": 755
+  },
+  {
+   "id": "trf-307",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 1898.17,
+   "lengthM": 9.5,
+   "paint": 233
+  },
+  {
+   "id": "trf-308",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1910,
+   "lengthM": 4.11,
+   "paint": 416
+  },
+  {
+   "id": "trf-309",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 1919.98,
+   "lengthM": 4.665,
+   "paint": 957
+  },
+  {
+   "id": "trf-310",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1934.45,
+   "lengthM": 4.11,
+   "paint": 795
+  },
+  {
+   "id": "trf-311",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 1943.87,
+   "lengthM": 4.69,
+   "paint": 259
+  },
+  {
+   "id": "trf-312",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 1979.46,
+   "lengthM": 4.11,
+   "paint": 917
+  },
+  {
+   "id": "trf-313",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 2018.12,
+   "lengthM": 4.11,
+   "paint": 855
+  },
+  {
+   "id": "trf-314",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 2032.89,
+   "lengthM": 4.665,
+   "paint": 785
+  },
+  {
+   "id": "trf-315",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2042.3,
+   "lengthM": 4.11,
+   "paint": 670
+  },
+  {
+   "id": "trf-316",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 2051.71,
+   "lengthM": 4.665,
+   "paint": 630
+  },
+  {
+   "id": "trf-317",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2085.01,
+   "lengthM": 4.11,
+   "paint": 164
+  },
+  {
+   "id": "trf-318",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 2105.67,
+   "lengthM": 4.69,
+   "paint": 873
+  },
+  {
+   "id": "trf-319",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2115.42,
+   "lengthM": 4.11,
+   "paint": 747
+  },
+  {
+   "id": "trf-320",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 2124.82,
+   "lengthM": 4.665,
+   "paint": 282
+  },
+  {
+   "id": "trf-321",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 2171.17,
+   "lengthM": 9.5,
+   "paint": 977
+  },
+  {
+   "id": "trf-322",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2183,
+   "lengthM": 4.11,
+   "paint": 185
+  },
+  {
+   "id": "trf-323",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 2200.18,
+   "lengthM": 4.11,
+   "paint": 225
+  },
+  {
+   "id": "trf-324",
+   "type": "kei",
+   "laneId": "in-0",
+   "offsetM": 2224.87,
+   "lengthM": 2.995,
+   "paint": 813
+  },
+  {
+   "id": "trf-325",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2253.55,
+   "lengthM": 4.11,
+   "paint": 637
+  },
+  {
+   "id": "trf-326",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 2281.77,
+   "lengthM": 4.665,
+   "paint": 610
+  },
+  {
+   "id": "trf-327",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2295.39,
+   "lengthM": 4.11,
+   "paint": 144
+  },
+  {
+   "id": "trf-328",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 2315.37,
+   "lengthM": 4.69,
+   "paint": 626
+  },
+  {
+   "id": "trf-329",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2338.71,
+   "lengthM": 4.11,
+   "paint": 223
+  },
+  {
+   "id": "trf-330",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 2352.9,
+   "lengthM": 4.665,
+   "paint": 309
+  },
+  {
+   "id": "trf-331",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 2391.37,
+   "lengthM": 4.11,
+   "paint": 693
+  },
+  {
+   "id": "trf-332",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2404.07,
+   "lengthM": 4.11,
+   "paint": 379
+  },
+  {
+   "id": "trf-333",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 2424.04,
+   "lengthM": 4.665,
+   "paint": 427
+  },
+  {
+   "id": "trf-334",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2440.99,
+   "lengthM": 4.11,
+   "paint": 512
+  },
+  {
+   "id": "trf-335",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 2450.41,
+   "lengthM": 4.69,
+   "paint": 300
+  },
+  {
+   "id": "trf-336",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 2462.52,
+   "lengthM": 9.5,
+   "paint": 66
+  },
+  {
+   "id": "trf-337",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2474.35,
+   "lengthM": 4.11,
+   "paint": 104
+  },
+  {
+   "id": "trf-338",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 2507.94,
+   "lengthM": 4.665,
+   "paint": 196
+  },
+  {
+   "id": "trf-339",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2526.7,
+   "lengthM": 4.11,
+   "paint": 161
+  },
+  {
+   "id": "trf-340",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 2535.83,
+   "lengthM": 4.11,
+   "paint": 407
+  },
+  {
+   "id": "trf-341",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2573.51,
+   "lengthM": 4.11,
+   "paint": 919
+  },
+  {
+   "id": "trf-342",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 2597.8,
+   "lengthM": 4.69,
+   "paint": 867
+  },
+  {
+   "id": "trf-343",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 2628.7,
+   "lengthM": 4.665,
+   "paint": 64
+  },
+  {
+   "id": "trf-344",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2657.21,
+   "lengthM": 4.11,
+   "paint": 791
+  },
+  {
+   "id": "trf-345",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 2680.45,
+   "lengthM": 4.665,
+   "paint": 224
+  },
+  {
+   "id": "trf-346",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2689.86,
+   "lengthM": 4.11,
+   "paint": 185
+  },
+  {
+   "id": "trf-347",
+   "type": "bus-route",
+   "laneId": "in-0",
+   "offsetM": 2735.94,
+   "lengthM": 9.5,
+   "paint": 533
+  },
+  {
+   "id": "trf-348",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2747.76,
+   "lengthM": 4.11,
+   "paint": 888
+  },
+  {
+   "id": "trf-349",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 2757.37,
+   "lengthM": 4.665,
+   "paint": 586
+  },
+  {
+   "id": "trf-350",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 2780.91,
+   "lengthM": 4.69,
+   "paint": 187
+  },
+  {
+   "id": "trf-351",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2790.33,
+   "lengthM": 4.11,
+   "paint": 621
+  },
+  {
+   "id": "trf-352",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 2807.85,
+   "lengthM": 4.11,
+   "paint": 250
+  },
+  {
+   "id": "trf-353",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2891.43,
+   "lengthM": 4.11,
+   "paint": 446
+  },
+  {
+   "id": "trf-354",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-0",
+   "offsetM": 2910.03,
+   "lengthM": 4.665,
+   "paint": 237
+  },
+  {
+   "id": "trf-355",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 2963.59,
+   "lengthM": 4.11,
+   "paint": 344
+  },
+  {
+   "id": "trf-356",
+   "type": "sedan-mid",
+   "laneId": "in-0",
+   "offsetM": 2978.56,
+   "lengthM": 4.665,
+   "paint": 151
+  },
+  {
+   "id": "trf-357",
+   "type": "truck-small",
+   "laneId": "in-0",
+   "offsetM": 2994.33,
+   "lengthM": 4.69,
+   "paint": 218
+  },
+  {
+   "id": "trf-358",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 3012.7,
+   "lengthM": 4.11,
+   "paint": 915
+  },
+  {
+   "id": "trf-359",
+   "type": "sedan-small/light-van",
+   "laneId": "in-0",
+   "offsetM": 3031.72,
+   "lengthM": 4.11,
+   "paint": 44
+  },
+  {
+   "id": "trf-360",
+   "type": "sedan-small",
+   "laneId": "in-0",
+   "offsetM": 3058.25,
+   "lengthM": 4.11,
+   "paint": 85
+  },
+  {
+   "id": "trf-361",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 23.28,
+   "lengthM": 4.665,
+   "paint": 937
+  },
+  {
+   "id": "trf-362",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 32.69,
+   "lengthM": 4.11,
+   "paint": 534
+  },
+  {
+   "id": "trf-363",
+   "type": "bus-route",
+   "laneId": "in-1",
+   "offsetM": 102.36,
+   "lengthM": 9.5,
+   "paint": 855
+  },
+  {
+   "id": "trf-364",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 123.94,
+   "lengthM": 4.69,
+   "paint": 486
+  },
+  {
+   "id": "trf-365",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 174.53,
+   "lengthM": 4.11,
+   "paint": 899
+  },
+  {
+   "id": "trf-366",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 198.08,
+   "lengthM": 4.665,
+   "paint": 415
+  },
+  {
+   "id": "trf-367",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 220.96,
+   "lengthM": 4.11,
+   "paint": 274
+  },
+  {
+   "id": "trf-368",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 249.17,
+   "lengthM": 4.11,
+   "paint": 380
+  },
+  {
+   "id": "trf-369",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 263.18,
+   "lengthM": 4.665,
+   "paint": 118
+  },
+  {
+   "id": "trf-370",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 276.19,
+   "lengthM": 4.11,
+   "paint": 260
+  },
+  {
+   "id": "trf-371",
+   "type": "kei",
+   "laneId": "in-1",
+   "offsetM": 289.3,
+   "lengthM": 2.995,
+   "paint": 146
+  },
+  {
+   "id": "trf-372",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 320.76,
+   "lengthM": 4.11,
+   "paint": 851
+  },
+  {
+   "id": "trf-373",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 338.9,
+   "lengthM": 4.69,
+   "paint": 471
+  },
+  {
+   "id": "trf-374",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 353.8,
+   "lengthM": 4.665,
+   "paint": 442
+  },
+  {
+   "id": "trf-375",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 367.27,
+   "lengthM": 4.11,
+   "paint": 595
+  },
+  {
+   "id": "trf-376",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 382.6,
+   "lengthM": 4.11,
+   "paint": 986
+  },
+  {
+   "id": "trf-377",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 394.47,
+   "lengthM": 4.11,
+   "paint": 922
+  },
+  {
+   "id": "trf-378",
+   "type": "bus-route",
+   "laneId": "in-1",
+   "offsetM": 409.37,
+   "lengthM": 9.5,
+   "paint": 477
+  },
+  {
+   "id": "trf-379",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 437.9,
+   "lengthM": 4.11,
+   "paint": 517
+  },
+  {
+   "id": "trf-380",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 464.95,
+   "lengthM": 4.665,
+   "paint": 906
+  },
+  {
+   "id": "trf-381",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 536.51,
+   "lengthM": 4.69,
+   "paint": 6
+  },
+  {
+   "id": "trf-382",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 564.41,
+   "lengthM": 4.11,
+   "paint": 320
+  },
+  {
+   "id": "trf-383",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 629.9,
+   "lengthM": 4.665,
+   "paint": 893
+  },
+  {
+   "id": "trf-384",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 644.99,
+   "lengthM": 4.11,
+   "paint": 265
+  },
+  {
+   "id": "trf-385",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 739.44,
+   "lengthM": 4.665,
+   "paint": 10
+  },
+  {
+   "id": "trf-386",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 761.23,
+   "lengthM": 4.11,
+   "paint": 276
+  },
+  {
+   "id": "trf-387",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 776.53,
+   "lengthM": 4.11,
+   "paint": 600
+  },
+  {
+   "id": "trf-388",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 789.94,
+   "lengthM": 4.69,
+   "paint": 801
+  },
+  {
+   "id": "trf-389",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 809.55,
+   "lengthM": 4.11,
+   "paint": 904
+  },
+  {
+   "id": "trf-390",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 853.75,
+   "lengthM": 4.665,
+   "paint": 527
+  },
+  {
+   "id": "trf-391",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 873,
+   "lengthM": 4.11,
+   "paint": 666
+  },
+  {
+   "id": "trf-392",
+   "type": "bus-route",
+   "laneId": "in-1",
+   "offsetM": 884.82,
+   "lengthM": 9.5,
+   "paint": 674
+  },
+  {
+   "id": "trf-393",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 896.93,
+   "lengthM": 4.665,
+   "paint": 414
+  },
+  {
+   "id": "trf-394",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 918.7,
+   "lengthM": 4.11,
+   "paint": 721
+  },
+  {
+   "id": "trf-395",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 934.86,
+   "lengthM": 4.11,
+   "paint": 279
+  },
+  {
+   "id": "trf-396",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 959.79,
+   "lengthM": 4.11,
+   "paint": 804
+  },
+  {
+   "id": "trf-397",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 971.16,
+   "lengthM": 4.69,
+   "paint": 106
+  },
+  {
+   "id": "trf-398",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 986.53,
+   "lengthM": 4.665,
+   "paint": 412
+  },
+  {
+   "id": "trf-399",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1013.79,
+   "lengthM": 4.11,
+   "paint": 489
+  },
+  {
+   "id": "trf-400",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1045.98,
+   "lengthM": 4.11,
+   "paint": 885
+  },
+  {
+   "id": "trf-401",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 1060.27,
+   "lengthM": 4.665,
+   "paint": 338
+  },
+  {
+   "id": "trf-402",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 1073.46,
+   "lengthM": 4.69,
+   "paint": 740
+  },
+  {
+   "id": "trf-403",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1107.82,
+   "lengthM": 4.11,
+   "paint": 237
+  },
+  {
+   "id": "trf-404",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 1148.69,
+   "lengthM": 4.11,
+   "paint": 735
+  },
+  {
+   "id": "trf-405",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1175.79,
+   "lengthM": 4.11,
+   "paint": 967
+  },
+  {
+   "id": "trf-406",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 1223.71,
+   "lengthM": 4.665,
+   "paint": 10
+  },
+  {
+   "id": "trf-407",
+   "type": "bus-route",
+   "laneId": "in-1",
+   "offsetM": 1238.28,
+   "lengthM": 9.5,
+   "paint": 871
+  },
+  {
+   "id": "trf-408",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1290.88,
+   "lengthM": 4.11,
+   "paint": 434
+  },
+  {
+   "id": "trf-409",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 1324.36,
+   "lengthM": 4.665,
+   "paint": 936
+  },
+  {
+   "id": "trf-410",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1333.76,
+   "lengthM": 4.11,
+   "paint": 698
+  },
+  {
+   "id": "trf-411",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 1350.21,
+   "lengthM": 4.69,
+   "paint": 66
+  },
+  {
+   "id": "trf-412",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1362,
+   "lengthM": 4.11,
+   "paint": 282
+  },
+  {
+   "id": "trf-413",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 1464.47,
+   "lengthM": 4.11,
+   "paint": 699
+  },
+  {
+   "id": "trf-414",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 1483.09,
+   "lengthM": 4.665,
+   "paint": 529
+  },
+  {
+   "id": "trf-415",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1504.76,
+   "lengthM": 4.11,
+   "paint": 363
+  },
+  {
+   "id": "trf-416",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 1522.41,
+   "lengthM": 4.665,
+   "paint": 399
+  },
+  {
+   "id": "trf-417",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1543.12,
+   "lengthM": 4.11,
+   "paint": 797
+  },
+  {
+   "id": "trf-418",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 1552.54,
+   "lengthM": 4.69,
+   "paint": 361
+  },
+  {
+   "id": "trf-419",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 1576.36,
+   "lengthM": 4.665,
+   "paint": 494
+  },
+  {
+   "id": "trf-420",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1608.28,
+   "lengthM": 4.11,
+   "paint": 411
+  },
+  {
+   "id": "trf-421",
+   "type": "bus-route",
+   "laneId": "in-1",
+   "offsetM": 1620.1,
+   "lengthM": 9.5,
+   "paint": 391
+  },
+  {
+   "id": "trf-422",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1631.93,
+   "lengthM": 4.11,
+   "paint": 774
+  },
+  {
+   "id": "trf-423",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 1657.56,
+   "lengthM": 4.11,
+   "paint": 126
+  },
+  {
+   "id": "trf-424",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1702.84,
+   "lengthM": 4.11,
+   "paint": 916
+  },
+  {
+   "id": "trf-425",
+   "type": "kei",
+   "laneId": "in-1",
+   "offsetM": 1719.01,
+   "lengthM": 2.995,
+   "paint": 768
+  },
+  {
+   "id": "trf-426",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 1727.86,
+   "lengthM": 4.665,
+   "paint": 643
+  },
+  {
+   "id": "trf-427",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1737.27,
+   "lengthM": 4.11,
+   "paint": 94
+  },
+  {
+   "id": "trf-428",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 1798.5,
+   "lengthM": 4.69,
+   "paint": 241
+  },
+  {
+   "id": "trf-429",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1813.82,
+   "lengthM": 4.11,
+   "paint": 31
+  },
+  {
+   "id": "trf-430",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 1823.23,
+   "lengthM": 4.665,
+   "paint": 131
+  },
+  {
+   "id": "trf-431",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 1910.03,
+   "lengthM": 4.11,
+   "paint": 603
+  },
+  {
+   "id": "trf-432",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1919.16,
+   "lengthM": 4.11,
+   "paint": 136
+  },
+  {
+   "id": "trf-433",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 1928.57,
+   "lengthM": 4.665,
+   "paint": 282
+  },
+  {
+   "id": "trf-434",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 1941.15,
+   "lengthM": 4.11,
+   "paint": 761
+  },
+  {
+   "id": "trf-435",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 1971.19,
+   "lengthM": 4.69,
+   "paint": 701
+  },
+  {
+   "id": "trf-436",
+   "type": "bus-route",
+   "laneId": "in-1",
+   "offsetM": 1994.08,
+   "lengthM": 9.5,
+   "paint": 726
+  },
+  {
+   "id": "trf-437",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2039.69,
+   "lengthM": 4.11,
+   "paint": 421
+  },
+  {
+   "id": "trf-438",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 2049.11,
+   "lengthM": 4.665,
+   "paint": 495
+  },
+  {
+   "id": "trf-439",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2066.97,
+   "lengthM": 4.11,
+   "paint": 966
+  },
+  {
+   "id": "trf-440",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 2078.05,
+   "lengthM": 4.11,
+   "paint": 79
+  },
+  {
+   "id": "trf-441",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2112.82,
+   "lengthM": 4.11,
+   "paint": 821
+  },
+  {
+   "id": "trf-442",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 2130.86,
+   "lengthM": 4.69,
+   "paint": 207
+  },
+  {
+   "id": "trf-443",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 2140.55,
+   "lengthM": 4.665,
+   "paint": 624
+  },
+  {
+   "id": "trf-444",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2185.55,
+   "lengthM": 4.11,
+   "paint": 212
+  },
+  {
+   "id": "trf-445",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 2208.16,
+   "lengthM": 4.665,
+   "paint": 73
+  },
+  {
+   "id": "trf-446",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2218.56,
+   "lengthM": 4.11,
+   "paint": 227
+  },
+  {
+   "id": "trf-447",
+   "type": "bus-route",
+   "laneId": "in-1",
+   "offsetM": 2244.54,
+   "lengthM": 9.5,
+   "paint": 731
+  },
+  {
+   "id": "trf-448",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2261.59,
+   "lengthM": 4.11,
+   "paint": 400
+  },
+  {
+   "id": "trf-449",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 2296.66,
+   "lengthM": 4.69,
+   "paint": 320
+  },
+  {
+   "id": "trf-450",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 2336.32,
+   "lengthM": 4.665,
+   "paint": 180
+  },
+  {
+   "id": "trf-451",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2347.43,
+   "lengthM": 4.11,
+   "paint": 118
+  },
+  {
+   "id": "trf-452",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 2376.6,
+   "lengthM": 4.11,
+   "paint": 482
+  },
+  {
+   "id": "trf-453",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2399.74,
+   "lengthM": 4.11,
+   "paint": 927
+  },
+  {
+   "id": "trf-454",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 2434.97,
+   "lengthM": 4.665,
+   "paint": 533
+  },
+  {
+   "id": "trf-455",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 2454.92,
+   "lengthM": 4.665,
+   "paint": 4
+  },
+  {
+   "id": "trf-456",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2506.46,
+   "lengthM": 4.11,
+   "paint": 620
+  },
+  {
+   "id": "trf-457",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 2538.07,
+   "lengthM": 4.69,
+   "paint": 618
+  },
+  {
+   "id": "trf-458",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2547.49,
+   "lengthM": 4.11,
+   "paint": 848
+  },
+  {
+   "id": "trf-459",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 2559.78,
+   "lengthM": 4.11,
+   "paint": 432
+  },
+  {
+   "id": "trf-460",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2576.78,
+   "lengthM": 4.11,
+   "paint": 321
+  },
+  {
+   "id": "trf-461",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 2593.38,
+   "lengthM": 4.665,
+   "paint": 631
+  },
+  {
+   "id": "trf-462",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2633.75,
+   "lengthM": 4.11,
+   "paint": 48
+  },
+  {
+   "id": "trf-463",
+   "type": "bus-route",
+   "laneId": "in-1",
+   "offsetM": 2671.79,
+   "lengthM": 9.5,
+   "paint": 200
+  },
+  {
+   "id": "trf-464",
+   "type": "truck-small",
+   "laneId": "in-1",
+   "offsetM": 2684.78,
+   "lengthM": 4.69,
+   "paint": 224
+  },
+  {
+   "id": "trf-465",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2796.27,
+   "lengthM": 4.11,
+   "paint": 238
+  },
+  {
+   "id": "trf-466",
+   "type": "sedan-mid",
+   "laneId": "in-1",
+   "offsetM": 2817.62,
+   "lengthM": 4.665,
+   "paint": 161
+  },
+  {
+   "id": "trf-467",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2830.63,
+   "lengthM": 4.11,
+   "paint": 286
+  },
+  {
+   "id": "trf-468",
+   "type": "sedan-small/light-van",
+   "laneId": "in-1",
+   "offsetM": 2839.76,
+   "lengthM": 4.11,
+   "paint": 489
+  },
+  {
+   "id": "trf-469",
+   "type": "sedan-mid/taxi",
+   "laneId": "in-1",
+   "offsetM": 2861.12,
+   "lengthM": 4.665,
+   "paint": 378
+  },
+  {
+   "id": "trf-470",
+   "type": "sedan-small",
+   "laneId": "in-1",
+   "offsetM": 2901.85,
+   "lengthM": 4.11,
+   "paint": 476
+  }
+ ]
+}

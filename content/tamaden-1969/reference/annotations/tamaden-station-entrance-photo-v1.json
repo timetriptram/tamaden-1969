@@ -1,0 +1,42 @@
+{
+ "about": "田園都市線 三軒茶屋駅の、歩道に立つ出入口の上屋の作り。屋根の長方形と高さは点群（geospatial-derived/tamaden-station-entrance-lidar-v1.json）、ここは写真から読んだ物だけ。",
+ "photos": {
+  "north": "raw/collections/wikimedia-commons/Wikimedia Commons「File:Tokyu-railway-den-en-toshi-line-Sangen-jaya-station-north-entrance.jpg」（File:Tokyu-railway-den-en-toshi-line-Sangen-jaya-station-north-entrance.jpg、LERK、CC BY 3.0）",
+  "oyamaMichi": "raw/collections/wikimedia-commons/Wikimedia Commons「File:Tokyu-Sangen-Jaya-Station-01.jpg」（File:Tokyu-Sangen-Jaya-Station-01.jpg、Rs1421、2012-08、CC BY-SA 3.0）",
+  "misterDonut": "raw/collections/wikimedia-commons/Wikimedia Commons「File:東急電鉄三軒茶屋駅とミスタードーナツ三軒茶屋ショップ 2024年9月17日の東京 202409171142 IMG 9159.jpg」（File:東急電鉄三軒茶屋駅とミスタードーナツ三軒茶屋ショップ 2024年9月17日の東京 202409171142 IMG 9159.jpg、ウィ貴公子、2024-09-17、CC BY-SA 4.0）"
+ },
+ "form": {
+  "fasciaDepthM": 0.39,
+  "dadoHeightM": 0.78,
+  "wallThicknessM": 0.2,
+  "postM": [0.4, 0.3],
+  "mouthOverhangM": 1.45,
+  "dadoBeyondPostM": 0.65,
+  "backInsetM": 0.3,
+  "midPostFromBackM": [1.67, 2.05],
+  "signM": [1.65, 0.57, 0.1],
+  "how": [
+   "高さの比：写真 north（北口A を口の左前から）の、口の左の柱の所（原寸 x≈1100 px）で、地面 1758・腰壁の天端 1370・屋根の縁の下端 668・上端 476 px。地面から屋根の上端 1282 px を、点群の北口A の屋根の高さ 2.58 m に当てる（2.01 mm/px）。腰壁 388 px＝0.78 m、屋根の縁 192 px＝0.39 m。",
+   "長さの向きの位置：同じ写真で、側面の屋根の縁の上端（570,720→1385,345）と壁の根もとの線（590,1455→1220,1830）の交点を消点（x≈−115）にして、屋根の奥の端 x=570 と口の端 x=1385 のあいだを点群の長さ 7.47 m に当てる。奥からの距離は 9418×(1/685 − 1/(x+115)) m。口の柱は 5.63〜6.03 m（x=1045〜1105）、腰壁の端は 6.69 m（x=1220）、途中の柱は 1.67〜2.05 m（x=665〜690）、腰壁の奥の端は 0.31 m（x=590）。奥の 2 m は 1 px が約 1.4 cm で、±0.5 m の読み。",
+   "柱の正面の幅：口の右の柱の正面が 140 px、口の屋根の縁 1265 px が幅 3.09 m なので約 0.3 m。写真 oyamaMichi（正面から）でも、柱 57 px ÷ 柱の外から外 582 px × 3.1 m ＝ 0.30 m。",
+   "壁の厚さ：腰壁の端のステンレスの覆いの正面 80 px、同じ縮尺で約 0.2 m。",
+   "駅名の板：写真 north で、高さは屋根の縁の約 1.45 倍（285 px ÷ 200 px）＝0.57 m。写真 oyamaMichi（正面）で幅 367 px ÷ 高さ 138 px ＝ 2.66 倍 → 1.65 m に丸めた（0.57×2.66＝1.52〜、屋根の縁を 85 px と読むと 1.68 m）。口の屋根の縁の左から 0.21〜0.77 にあり、ほぼ中央。厚さは写真 misterDonut で高さの約 1/5。字・社章は付けない。",
+   "奥の端にも板がある：写真 misterDonut（北口A を東から）と、写真 north の奥に写る北口B の西の端。どちらも端は腰壁とガラスで閉じている。",
+   "奥の隅の柱：写真 misterDonut の右の隅に、ステンレスの柱がある。幅は読めていないので、口の柱と同じにした。途中の柱の幅も読めず、壁の厚さにした。"
+  ]
+ },
+ "tileOverSignLinearRgb": [0.575, 0.425, 0.085],
+ "tileHow": "腰壁のタイル ÷ 同じ面・同じ陰にある白い駅名の板（sRGB の値を光の量に直してから割る）。写真 oyamaMichi：タイル (106,96,42) ÷ 板 (168,175,188) ＝ 0.37・0.27・0.046。写真 misterDonut：タイル (131,127,66) ÷ 板 (147,163,176) ＝ 0.78・0.58・0.125。2枚の平均。色あい（赤 1：緑 0.73〜0.75：青 0.12〜0.16）は2枚でそろい、明るさは約2倍違う。模型では板を白にして、この比を掛ける。写真 north でアスファルトと比べる（光の量で 2.6・1.72・0.84 倍）と、写真の色かぶり（アスファルトが青緑）のせいで黄色が薄く出たので採らなかった。ステンレスは映り込みで場所ごとに変わるので、点群の色の比（屋根 ÷ 地面）のまま。",
+ "mouths": [
+  {"osmNode": 3156128709, "name": "北口A", "toward": [-1, 0], "basis": "photo",
+   "why": "写真 north：歩道から東を見て、口がこちら（西）を向く。右が車道と高架、奥の横道の向こうに北口B。写真 misterDonut：東から見た端は閉じていて、北の建物が日なた（11:42）。"},
+  {"osmNode": 4887720200, "name": "北口B", "toward": [1, 0], "basis": "photo-inferred",
+   "why": "写真 north の奥に写る西の端が、腰壁とガラスで閉じている。口は反対の東の端とした（東の端そのものの写真は無い）。"},
+  {"osmNode": 3156128708, "name": "世田谷通り口", "toward": [0.5, 0.87], "basis": "photo",
+   "why": "写真 oyamaMichi：口の右手前に大山道の道標、左に分かれ道の角の建物、奥に世田谷通りの横断歩道。点群では道標（高さ 2.1〜2.9 m の塊）が長方形の東の辺の脇にあるので、撮った向きは北北西、口は南南東の端。"},
+  {"osmNode": 3156128710, "name": "南口A", "toward": null, "basis": "osm-node-offset",
+   "why": "写真が無い。OSM の点が長方形の中心からどちらの端へ寄っているか。"},
+  {"osmNode": 4887720199, "name": "南口B", "toward": null, "basis": "osm-node-offset",
+   "why": "写真が無い。OSM の点が長方形の中心からどちらの端へ寄っているか。"}
+ ]
+}

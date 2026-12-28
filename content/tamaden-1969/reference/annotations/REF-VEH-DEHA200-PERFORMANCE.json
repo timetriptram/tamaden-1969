@@ -1,0 +1,685 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-VEH-DEHA200-PERFORMANCE",
+  "displayName": "デハ200形 性能・走行装置諸元（二次資料）",
+  "targetDate": "1969-05-09",
+  "status": "secondary-sources-only",
+  "certaintyWords": "basis は principles.md「確かさ」の4語（observed・inferred・assumed・undetermined）。observed は、ここでは二次資料（Wikipedia・w0s）とメーカーの技報から読んだ値。どの資料かは sourceId と注記に名前で書く。2026-12-17 までは secondary・declared-calibration・unknown の3語だった。",
+  "purpose": "運動モデル（引張力・制動・走行抵抗）、制御（カム軸進段・発電ブレーキ）、走行音（歯車の噛み合い周波数）、車両長による列車間隔の判定が読む数を1箇所に置く。runtimeへ直接書かない。",
+  "sources": [
+    {
+      "id": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "kind": "secondary-encyclopedia",
+      "masterEligible": false,
+      "title": "東急デハ200形電車（日本語版Wikipedia）",
+      "url": "https://ja.wikipedia.org/wiki/東急デハ200形電車",
+      "accessedOn": "2026-10-04",
+      "note": "作者が2026-10-04に資料として指定。数値だけを転記し、本文は保存しない。Wikipediaの記述は原典（東急車輛・三菱電機の資料、鉄道趣味誌）に当たっていないので、読んだ値は observed とし、どれもこの記事からだと注記で分かるようにする。正本としては扱わない。"
+    },
+    {
+      "id": "SRC-MELCO-1955-08-COVER",
+      "kind": "maker-journal",
+      "masterEligible": false,
+      "title": "『三菱電機』Vol.29 No.8（1955）表紙説明",
+      "url": "https://www.giho.mitsubishielectric.co.jp/giho/pdf/1955/5508.pdf",
+      "accessedOn": "2026-11-13",
+      "note": "三菱が制御装置と空気ブレーキ装置を納め、加減速は「制御装置と空気ブレーキの完全な協調」で円滑とうたう。協調の中身（補足か切替か、どの速さか）は書いていない。"
+    },
+    {
+      "id": "SRC-MELCO-1956-01-REVIEW",
+      "kind": "maker-journal",
+      "masterEligible": false,
+      "title": "『三菱電機』Vol.30 No.1（1956）年間回顧 pp.65–67「連節式路面電車（東急玉川線）」",
+      "url": "https://www.giho.mitsubishielectric.co.jp/giho/pdf/1956/5601.pdf",
+      "accessedOn": "2026-11-13",
+      "note": "惰行中に主電動機の界磁へ数アンペアを流して速度に応じたノッチを選び、力行の入れ直しと制動を遅れなく掛ける。カム軸20段、XC-20形カム接触器、UM-72形断流器。本文はOCRで一部欠ける。"
+    },
+    {
+      "id": "SRC-MELCO-1959-02-BRAKE",
+      "kind": "maker-journal",
+      "masterEligible": false,
+      "title": "管田恵之助「電車用電空併用ブレーキの発達」『三菱電機』Vol.33 No.2（1959年2月）pp.23–24・p.32",
+      "url": "https://www.giho.mitsubishielectric.co.jp/giho/pdf/1959/5902.pdf",
+      "accessedOn": "2026-12-26",
+      "note": "装置を納めたメーカーの記事。表6.2 の納入実績に「東京急行電鉄（玉川線）　SME-D　2両連節 6編成　昭30」。図4.9 は「東急（玉川線）連節車」（定員車 32 t、初速 40 km/h）の、ブレーキ弁の角度と効きの図。"
+    },
+    {
+      "id": "SRC-W0S-TOKYU-CONT-HIGH",
+      "kind": "secondary-web",
+      "masterEligible": false,
+      "title": "東急電車の制御装置（抵抗制御、高性能車）— w0s.jp",
+      "url": "https://w0s.jp/tokyu/machine/cont_high",
+      "accessedOn": "2026-10-18",
+      "note": "デハ200の項は『電気鉄道』1955年9月号「東京急行玉川線の連接車」（白石安之）、『電気車の科学』1955年8月号、林順信『世田谷のちんちん電車』、宮脇・宮田『世田谷・たまでん時代』を出典に挙げる。原典には当たっていない。"
+    },
+    {
+      "id": "SRC-MELCO-1957-12-KINTETSU",
+      "kind": "maker-journal",
+      "masterEligible": false,
+      "title": "宮内圭次ほか「近鉄〔南大阪線〕納電車制御装置」『三菱電機』Vol.31 No.12（1957）p.59",
+      "url": "https://www.giho.mitsubishielectric.co.jp/giho/pdf/1957/5712.pdf",
+      "accessedOn": "2026-12-20",
+      "note": "デハ200 の資料ではない。同じ三菱の電動カム軸。抵抗カム軸は1回転で全ステップ（14）を刻み、力行6ステップまで 3.2 秒/回、その先と制動は 3.6 秒/回。力行と制動の切り換えは1ステップへ戻ってからで、最悪でカム軸の回転時間だけ待つ。著者名は OCR で確かめていない。"
+    },
+    {
+      "id": "SRC-MELCO-1957-02-KEIKYU",
+      "kind": "maker-journal",
+      "masterEligible": false,
+      "title": "「京浜急行納入の電車制御装置」『三菱電機』Vol.31 No.2（1957）p.41",
+      "url": "https://www.giho.mitsubishielectric.co.jp/giho/pdf/1957/5702.pdf",
+      "accessedOn": "2026-12-20",
+      "note": "デハ200 の資料ではない。順序開閉器は1回転 3〜3.5 秒。発電ブレーキは、転換から予備励磁まで 0.45 秒、最大の力まで 1.9 秒（スポッティングなし）。"
+    },
+    {
+      "id": "SRC-MELCO-1958-01-REVIEW",
+      "kind": "maker-journal",
+      "masterEligible": false,
+      "title": "『三菱電機』Vol.32 No.1（1958）年間回顧 p.93",
+      "url": "https://www.giho.mitsubishielectric.co.jp/giho/pdf/1958/5801.pdf",
+      "accessedOn": "2026-12-20",
+      "note": "惰行中に主電動機を他励の発電機にしてスポッティングの回路を作る方式を、東急玉川線と都電で使っている、とある。"
+    },
+    {
+      "id": "SRC-MELCO-1955-03-AD",
+      "kind": "maker-journal",
+      "masterEligible": false,
+      "title": "『三菱電機』Vol.29 No.3（1955）広告「AB 6MD 型」",
+      "url": "https://www.giho.mitsubishielectric.co.jp/giho/pdf/1955/5503.pdf",
+      "accessedOn": "2026-12-20",
+      "note": "ノッチ20、抵抗スイッチは小型電動カム式。惰行時にスポッティングを行うので、従来のカム式に見られたデッドタイムの心配は無い、とうたう。"
+    },
+    {
+      "id": "SRC-MELCO-1958-08-NANKAI",
+      "kind": "maker-journal",
+      "masterEligible": false,
+      "title": "相田茂夫「南海電鉄（軌道線）納電車制御装置」『三菱電機』Vol.32 No.8（1958）pp.52–57",
+      "url": "https://www.giho.mitsubishielectric.co.jp/giho/pdf/1958/5808.pdf",
+      "accessedOn": "2026-12-20",
+      "note": "デハ200 の資料ではない。南海の大阪軌道線（今の阪堺電気軌道）モ501形（1957年、30 kW×4、歯車比 6.46、車輪 660 mm）の制御装置 AB-34-6MD。電動カム軸20段・永久並列・弱め界磁なし・他励磁のスポッティングで、『三菱電機』1958-01 p.93 が、東急玉川線と都電に使った方式を改良した物と書く。図5.5 速度とステップ（力行2・3・4ノッチ、惰行、ブレーキ最小・最大）、図5.6 起動ノッチ曲線（1a 4.824 Ω、1b 3.492 Ω、2〜20段は 0.162 Ω ずつ）、図5.7・5.8 ブレーキと惰行のノッチ曲線。加速度 1.7／2.7／3.75 km/h/s、減速度 2.0〜4.6 km/h/s、捨ステップは1ステップ約 0.2 sec、スポッティング電流 11 A・励磁電流 5 A。抵抗の値は図の書き込みを読んだ（一部の桁は読みにくい）。"
+    }
+  ],
+  "comparisonSources": [
+    {
+      "id": "SRC-RICHEY-1915-ELECTRIC-RAILWAY-HANDBOOK",
+      "kind": "public-domain-handbook",
+      "masterEligible": false,
+      "title": "Albert S. Richey, Electric Railway Handbook, 1st ed., McGraw-Hill, 1915. pp.242–250, Railway Motor Characteristic Curves (Figs. 6, 9, 16, 19)",
+      "url": "https://archive.org/details/electricrailway00greegoog",
+      "accessedOn": "2026-11-12",
+      "note": "デハ200 の資料ではない。同じ方式（直流直巻・全界磁・抵抗制御）の路面電車用主電動機の特性曲線を、定格点で割った形として借りる。GE No.58（37 hp・500 V）、No.87（60 hp・500 V）、No.205-A（80 hp・600 V）の全界磁の曲線を目で読んだ。Westinghouse No.69 は線が混んでいて参考に留めた。1915年刊でパブリックドメイン。"
+    },
+    {
+      "id": "SRC-HITACHI-HYORON-1957-EX20-MOTORS",
+      "kind": "manufacturer-journal",
+      "masterEligible": false,
+      "title": "北野豊・平楽太郎「車輌用主電動機の進歩」日立評論 1957年 別冊第20号 pp.63–64",
+      "url": "https://www.hitachihyoron.com/jp/pdf/1957/ex20/1957_ex_20_08.pdf",
+      "accessedOn": "2026-11-12",
+      "note": "釣掛式の直流直巻電動機では、過速度は定格回転数の2倍程度まで考えれば足りる、とある。TDK827-A に当てはめると約3,000 rpm（約58.6 km/h）。カルダン駆動で弱め界磁を使う電動機は2〜3倍。デハ200 は中空軸平行カルダンだが弱め界磁は無いので、どちらに当たるかは分からない。"
+    },
+    {
+      "id": "SRC-HITACHI-HYORON-1951-08-STARTING",
+      "kind": "manufacturer-journal",
+      "masterEligible": false,
+      "title": "平田憲一「路面電車の起動加速度及び表定速度上昇に関する一考察」日立評論 33巻7号（1951年8月）p.534 第16図",
+      "url": "https://www.hitachihyoron.com/jp/pdf/1951/07/1951_07_02.pdf",
+      "accessedOn": "2026-12-20",
+      "note": "デハ200 の資料ではない。横浜市電1500形（25 kW×4、自動多段式 MMC、13ノッチ）の起動のオシログラム。限流継電器 160 A の回で、全電流は 89 A、112 A と段を踏み、161 A・209 A の山へ上がる。抵抗制御の終わりまで 8.22 秒。"
+    },
+    {
+      "id": "SRC-HITACHI-HYORON-1957-EX20-CONTROL",
+      "kind": "manufacturer-journal",
+      "masterEligible": false,
+      "title": "竹村伸一・合田勇・古山義雄「直流電気車輌における制御装置の進歩」日立評論 1957年 別冊第20号 p.70 第2図",
+      "url": "https://www.hitachihyoron.com/jp/pdf/1957/ex20/1957_ex_20_09.pdf",
+      "accessedOn": "2026-12-20",
+      "note": "デハ200 の資料ではない。名古屋市電の MMC 式 LB4 制御装置（30 kW・115 A、14ノッチ、永久並列）のノッチ曲線。速度が0になる電流を図から目で読むと、1〜6ノッチで約66・87・111・141・165・193 A。"
+    }
+  ],
+  "pendingMaster": {
+    "id": "REF-VEH-DEHA200-PERFORMANCE-CURVE",
+    "status": "not-acquired",
+    "note": "主電動機特性曲線（TDK827-A）、制御器AB-54-6MDBの段表（20段の内訳・弱め界磁の有無）、空車／積車重量、非常の減速度。取れたら basis を observed へ上げる（電制1〜3・常用最大・空気だけの減速度は、2026-12-26 に『三菱電機』1959年2月号 図4.9 から読んだ）。当たる先：『電気車の科学』1955年8月号pp.21–24・9月号pp.31–35「東急玉川線用高性能間接式路面電車」、『電気鉄道』1955年9月号p.12、『鉄道ピクトリアル』749号p.128「玉電200形 その技術」、東京急行電鉄『最新型高性能路面電車』（1955）。"
+  },
+  "unit": {
+    "formation": {
+      "value": "2車体3台車の連接車（デハ200形 1編成）",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "bodyLengthMm": {
+      "value": 10200,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "1車体あたり（先端から連接部の基準線まで）。編成長はこの2倍に連接部0.6 mを足した形式図の全長21,000 mm（REF-VEH-MASTER-001）を使い、ここからは引かない。"
+    },
+    "bodyWidthMm": {
+      "value": 2300,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "floorHeightMm": {
+      "value": 590,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "unitMassT": {
+      "value": 22,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "編成重量。空車か否かは記事に書かれていない。"
+    },
+    "capacityPerBody": {
+      "value": 100,
+      "seated": 30,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    }
+  },
+  "performance": {
+    "maxOperatingSpeedKmh": {
+      "value": 40,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "maxStartingAccelerationKmhS": {
+      "value": 2.6,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "serviceDecelerationKmhS": {
+      "value": null,
+      "basis": "undetermined",
+      "note": "記事に記載なし。w0s・三菱の技報にも無い。2026-10-18 と 2026-12-17 に web を探して見つからなかった。"
+    },
+    "emergencyDecelerationKmhS": {
+      "value": null,
+      "basis": "undetermined",
+      "note": "記事に記載なし。同上。"
+    }
+  },
+  "traction": {
+    "lineVoltageV": {
+      "value": 600,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "motorModel": {
+      "value": "TDK827-A",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "motorRatedKw": {
+      "value": 38,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "1時間定格。"
+    },
+    "motorRatedSpeedKmh": {
+      "value": 29.3,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "主電動機の1時間定格の速度（車両の速度に換算した値）。計画時の要求は50馬力・28 km/hで、完成した車両で29.3 km/hになった（記事の注）。motorRatedRpm・wheelDiameterMm・gearTeeth から換算すると 29.29 km/h で合う。"
+    },
+    "motorRatedVoltageV": {
+      "value": 275,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "1時間定格の端子電圧（記事の注2『端子電圧275V時1時間定格出力38kW、160A、1,500rpm』）。出典番号は付いていない。"
+    },
+    "motorRatedCurrentA": {
+      "value": 160,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "1時間定格の電流（同じ注2）。"
+    },
+    "motorRatedRpm": {
+      "value": 1500,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "1時間定格の回転数（同じ注2）。"
+    },
+    "ratedTractiveEffortKgf": {
+      "value": 1880,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "1時間定格の引張力（編成、主要諸元）。29.3 km/h を掛けると約150 kW で、4×38 kW＝152 kW と合う（歯車の損失は約1%）。"
+    },
+    "fieldWeakening": {
+      "value": "なし",
+      "basis": "observed",
+      "sourceId": "SRC-W0S-TOKYU-CONT-HIGH",
+      "note": "w0s の表で弱め界磁の欄が『―』。Wikipedia にも記述が無い。"
+    },
+    "motorCount": {
+      "value": 4,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "前後の動力台車TS-302に各2基。中間の連接台車TS-501は付随。"
+    },
+    "motorCircuit": {
+      "value": "2基直列×2群の永久並列",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "直並列の渡りは無い。"
+    },
+    "drive": {
+      "value": "中空軸平行カルダン",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "gearTeeth": {
+      "value": [
+        13,
+        37,
+        64
+      ],
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "ピニオン13・中間37・大歯車64。歯車比64/13＝4.92。噛み合い周波数は2段とも 13×電動機回転数 で同じになる。"
+    },
+    "wheelDiameterMm": {
+      "value": 510,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "powerBogie": {
+      "value": "TS-302",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "trailerBogie": {
+      "value": "TS-501",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    }
+  },
+  "control": {
+    "controller": {
+      "value": "三菱電機 AB-54-6MDB",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "method": {
+      "value": "電動カム軸式間接自動制御・抵抗制御",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "powerNotches": {
+      "value": 4,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    },
+    "powerStepsInternal": {
+      "value": 20,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "各ノッチが何段目まで進めるかは記事に無い。"
+    },
+    "dynamicBrakeNotches": {
+      "value": 3,
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "ブレーキハンドルの位置で3段の減速度を選ぶ（SRC-W0S-TOKYU-CONT-HIGH）。"
+    },
+    "notchProgression": {
+      "value": "4ノッチのうち2ノッチで最終段に達し、2〜4ノッチは限流値を変えて加速度を変える",
+      "basis": "observed",
+      "sourceId": "SRC-W0S-TOKYU-CONT-HIGH"
+    },
+    "spotting": {
+      "value": "旧5000系と同じスポッティングを持つ。惰行中に速度に合ったノッチを選んでおき、発電ブレーキの掛け始めと力行の入れ直しを遅れなくする。実際の運転ではデッドタイムが気になるという感想があった",
+      "basis": "observed",
+      "sourceId": "SRC-W0S-TOKYU-CONT-HIGH",
+      "note": "働きは SRC-MELCO-1956-01-REVIEW（メーカーの記述）。Wikipedia は力行の予備励磁だけ、w0s はブレーキの準備だけを書き、どちらも片側。"
+    },
+    "powerBrakeInterlock": {
+      "value": "当初はブレーキハンドルを切に戻さないと力行が始まらず、勾配起動ができなかった。後の改造で改善されたようだ",
+      "basis": "observed",
+      "sourceId": "SRC-W0S-TOKYU-CONT-HIGH",
+      "note": "1969年の再現では連動させない（作者承認 2026-10-08、REF-VEH-DEHA200-INTERIOR-LAYOUT の cab.brakeValve）。画面の把手は、片方を入れるともう片方が戻る（作者 2026-12-25）。初めての人のための操作の手助けで、実車の再現ではない（runtime/handleCoupling.ts）。"
+    }
+  },
+  "brake": {
+    "system": {
+      "value": "SME-D（発電ブレーキ併用・非常弁付直通空気ブレーキ）、手ブレーキ",
+      "basis": "observed",
+      "sourceId": "SRC-MELCO-1959-02-BRAKE",
+      "note": "型は、空気の指令の伝え方の名前。装置を納めた三菱電機が、東京急行電鉄（玉川線）への納入品を SME-D と2度書いている：『三菱電機』Vol.30 No.1（1956年1月）p.69「ブレーキ装置製作実績」と、Vol.33 No.2（1959年2月）p.32 表6.2。後の号の表6.1 は、SME-D を「非常弁付直通」、HSC-D を「電磁直通」と分け、HSC-D の納入先に東急は無い。諸説：日本語版 Wikipedia の概要は「HSC発電ブレーキ連動電磁直通ブレーキ」と書き、同じ記事の諸元の SME-D と食い違う。概要の脚注の1つ、守谷之男「玉電200形 その技術」『鉄道ピクトリアル』通巻749号は「直通」とだけ書き、HSC の語は無い。もう1つの『RAIL FAN』725号は見ていない。D は発電ブレーキ（Dynamic）と読む（inferred）。2026-12-26 までは undetermined。"
+    },
+    "brakeValve": {
+      "value": "セルフラップ式（ME-38 形）。発電ブレーキもこの弁で指令する",
+      "basis": "observed",
+      "sourceId": "SRC-MELCO-1959-02-BRAKE",
+      "note": "型（SME-D か HSC か）とは別の話で、資料の間で食い違いは無い。ハンドルの角度に比例した空気の圧力が出る。守谷之男の記事（『鉄道ピクトリアル』通巻749号 p.133）と日本語版 Wikipedia も同じ。位置の並びは、ゆるめ・1・2・3・全・非常（同じ記事の図4.7）。緩めの位置は1つで、保ち・重なりは無い。"
+    },
+    "brakeValveAngles": {
+      "value": "緩めの端を0°として、15〜30°が電制1、30〜45°が電制2、45〜60°が電制3、60〜80°で空気を足す",
+      "basis": "observed",
+      "sourceId": "SRC-MELCO-1959-02-BRAKE",
+      "note": "図4.9「東急（玉川線）連節車」から。図の目盛りで読んだ減速度は、発電だけで約 1.5・2.5・3.2 km/h/s、空気を足した80°で約 5 km/h/s。非常の角度は図に無い。"
+    },
+    "blending": {
+      "value": "電空併用。発電ブレーキが先で、発電が効く間シリンダーに入る空気は約 0.5 kg/cm²。電制3より先（60°から）で空気を足し、制御器の最終ステップまで進むと空気ブレーキへ自動で移って止まる",
+      "basis": "observed",
+      "sourceId": "SRC-MELCO-1959-02-BRAKE",
+      "note": "型・弁とは別の話で、資料の間で食い違いは無い（守谷之男の記事も、電気ブレーキを先に使う電空併用と書く）。空気へ移る速さは書いていない。"
+    },
+    "serviceBrakePrimary": {
+      "value": "動力台車の発電ブレーキを常用し、空気ブレーキは最小限",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    }
+  },
+  "ride": {
+    "note": "車体の揺れ。寸法から決まる所（蛇行動の波長、継目の突き上げが運転士の所でどう出るか）だけを runtime/rideMotion.ts で作る。揺れの大きさは置いた値のまま。ばね定数・たわみ・減衰は、読めた資料には無い（undetermined）。ローリングは、置いた値（rollModel）で作る。",
+    "treadConicity": {
+      "value": 0.05,
+      "basis": "assumed",
+      "note": "踏面の勾配 1/20。日本の鉄道の基本の踏面の値で、デハ200 の車輪の踏面の図は見つかっていない。蛇行動の波長にだけ使う。"
+    },
+    "railHeadWidth_m": {
+      "value": 0.065,
+      "basis": "assumed",
+      "note": "レールの頭の幅。玉川線の軌条の種類は分かっていない。50 kgN で 65 mm、37 kg で 62.7 mm（JIS E 1101）。車輪がレールに触れる点の間隔（軌間＋頭の幅）にだけ使い、種類が違っても波長は 0.1% ほどしか変わらない。"
+    },
+    "huntingWavelength": {
+      "value": "端台車（2軸、軸距 1,500）で約 17.4 m、連接台車の輪軸1本で約 12.0 m",
+      "basis": "inferred",
+      "note": "Klingel の式。車輪の半径 255 mm・軌間 1,372 mm・軸距 1,500 mm（observed）と、踏面の勾配・レールの頭の幅（assumed）から出す。40 km/h で約 0.64 Hz と約 0.92 Hz。同じ頃の本（『機械の振動と騒音』小峰工業出版、1960、国立国会図書館デジタルコレクションの検索の抜き書き）が、台車の蛇行動や線路の不整による車体の左右の動揺・ヨーイングを 1〜2 c/s としているのと近い所にある。連接台車は前後の車体のリンクで向きを決められているので、輪軸1本の式がそのまま当たるかは分からない。"
+    },
+    "centreBogieSprings": {
+      "value": "連接台車（TS-501）に枕ばねに当たる物は無く、軸ばねはコイルばね",
+      "basis": "observed",
+      "note": "白石安之「東京急行玉川線の連節車」『電気鉄道』9巻9号（1955年9月）p.12〜。国立国会図書館デジタルコレクション（pid 2313824、コマ9）の全文検索の抜き書きで読んだ。頁の画像は見ていない。守谷之男の記事の図-4 から読んだ形（軸箱の前後のコイルばね4つ）と合う。"
+    },
+    "springConstants": {
+      "value": null,
+      "basis": "undetermined",
+      "note": "枕ばね・軸ばねのばね定数、静たわみ、減衰。守谷之男の記事にも、白石安之『電気鉄道』1955-09 の抜き書きにも無い。白石安之「東急玉川線用関節式路面電車」『電気車の科学』8巻8〜10号（1955年）と『機械技術』5巻2号（1957年2月、関節式路面電車の電動台車の記事）は、国立国会図書館の館内だけで読める。"
+    },
+    "rollModel": {
+      "note": "ローリングを、仮定の値で入れた（2026-12-20、作者）。車体をばねの高さを軸に傾ける。ばねの間隔（1,080 mm・1,130 mm）、車体の幅と断面の高さ、支える点の位置は図の数字で、下の4つが置いた値。この値で、固有の揺れは約 0.72 Hz。40 km/h の蛇行動（約 0.64 Hz）と近く、傾きは約 0.9°。原典でばねの数値が読めたら、置き直す。",
+      "staticDeflection_m": {
+        "value": 0.055,
+        "basis": "assumed",
+        "note": "ばねの静たわみ。同じ頃の電車の値の幅（45〜65 mm。『鉄道技術研究報告』285号、1962年、国立国会図書館デジタルコレクションの検索の抜き書き）のまん中。デハ200 の値ではない。枕ばねも連接台車の軸ばねも、同じだけ沈んでいると置く。"
+      },
+      "dampingRatio": {
+        "value": 0.2,
+        "basis": "assumed",
+        "note": "減衰比。オイルダンパの有無も、数値も、読めた資料に無い。"
+      },
+      "centreOfGravityAboveSprings_m": {
+        "value": 1.0,
+        "basis": "assumed",
+        "note": "ばねの高さから車体の重心までの高さ。床が低く（レール面から 590 mm）、機器が床下にある事から置いた。"
+      },
+      "rollAxisAboveRail_m": {
+        "value": 0.5,
+        "basis": "assumed",
+        "note": "傾きの軸の高さ。枕ばねのまん中あたり（車体の下の面 590 mm の少し下）。"
+      },
+      "swayInput": {
+        "value": "足もとの左右の振れは、前から置いてある揺れの大きさ（端台車の波で 18 mm、32 km/h より上で一杯）をそのまま使う",
+        "basis": "assumed"
+      }
+    },
+    "verticalModel": {
+      "note": "継目の上下と、加速・減速の前後の傾き（2026-12-20、作者）。ばねの硬さと減衰は rollModel と同じ置いた値で、上下の固有の揺れは約 2.1 Hz。どの軸が継目を越えた時に車体のどこが上がるかと、加速で前後の支えに移る重さは、軸と支えの位置（図の数字）と走行モデルの加速度から出る。加速・減速の傾きは、継目の上下は、40 km/h で支えの所が約 3.4 mm、20 km/h より下でくぼみの深さ（6 mm）まで。加速・減速の傾きは、起動加速度 2.6 km/h/s で端台車の心皿が約 0.75 mm、車体の傾きにして約 0.006° で、目にはほとんど見えない。",
+      "jointDip_m": {
+        "value": 0.006,
+        "basis": "assumed",
+        "note": "継目のくぼみの深さ。玉川線の軌道の状態を書いた資料は無い。"
+      },
+      "jointDipLength_m": {
+        "value": 1.0,
+        "basis": "assumed",
+        "note": "継目のくぼみの長さ（継目の前後で低くなっている長さ）。"
+      }
+    },
+    "rolling": {
+      "value": "ローリングが非常に激しく、乗り心地が悪かった",
+      "basis": "observed",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200"
+    }
+  },
+  "model": {
+    "note": "運動モデル（runtime/tractionModel.ts）の値。上の observed の数（重量22 t・起動加速度2.6 km/h/s・主電動機の1時間定格・20段）に合うように置いた物で、デハ200 の性能曲線から取った値ではない。確かさは principles.md の4語で書く：デハ200 の、その値に効く観測が無い物は assumed（形を別の電動機から借りた磁化曲線、旧5000系に倣った発電ブレーキの失効の速さなど）。性能曲線が取れたら置き換える。",
+    "rotatingMassFactor": {
+      "value": 1.08,
+      "basis": "assumed",
+      "note": "回転部分の慣性を質量へ足す係数。"
+    },
+    "passengerLoadT": {
+      "value": 5.5,
+      "basis": "assumed",
+      "note": "乗客の重さ。定員200人の半分×55 kg。記事の最大加速度2.6 km/h/sは、空車か乗車かが書かれていないので、この程度の乗車で出る値として読む。空車22 tの値と読んで起動の力を決めると（約17.2 kN）、乗車込み27.5 tの電車は道玄坂の約7.3%で止まると再び発車できない（勾配抵抗と走行抵抗で約20.5 kN）。空車の電車が発車できないという意味ではない。定員の半分という乗り方は置いた物。"
+    },
+    "motorCurve": {
+      "form": "2台直列×2群の永久並列・全界磁（弱め界磁なし）。1群は V＝2·(K·Φ(I)·n＋I·R_a)＋I·R_k。V は架線電圧（traction.lineVoltageV）、n は電動機の回転数（車輪径と歯車比から速度に換算）、K は定格の点（275 V・160 A・1,500 rpm）から決める。輪周の引張力は F＝F_r·((1＋m)·Φ(I)·I/I_r − m·n/n_r)、F_r は定格引張力1,880 kg、m は mechanicalLossRatio。",
+      "fullFieldNote": "架線600 V（1台に300 V）で抵抗を抜き切ると、平坦の走行抵抗とつり合うのは約57.5 km/h（約2,940 rpm）。日立評論1957の釣掛式の過速度の目安『定格回転数の2倍程度』（約3,000 rpm・58.6 km/h）とほぼ同じ所。最高運転速度40 km/h は運転の決まりで、速度を抑える装置は無いので、守るのは運転士（作者 2026-11-12）。架線の電圧降下は入れていない。2026-11-12 までは F(v)＝A/(r_k＋r_m＋v)² で磁束を電流に比例させていて（飽和なし）、平坦で約75 km/h まで出た。",
+      "armatureResistanceOhm": {
+        "value": 0.12,
+        "basis": "assumed",
+        "note": "1台の電機子・界磁の抵抗の合計（Ω）。定格の点で入力 275 V×160 A＝44 kW・出力38 kW、損失約6 kW のうち銅損を半分と置いた値（3 kW÷160²）。定格の点（observed）から出すが、損失のうち銅損を半分と置いた段がいちばん弱いので assumed。"
+      },
+      "magnetization": {
+        "currentRatio": [0, 0.15, 0.2, 0.25, 0.35, 0.5, 0.75, 1, 1.25, 1.5, 2, 3],
+        "fluxRatio": [0, 0.36, 0.45, 0.52, 0.66, 0.8, 0.93, 1, 1.05, 1.06, 1.075, 1.09],
+        "basis": "assumed",
+        "sourceIds": ["SRC-RICHEY-1915-ELECTRIC-RAILWAY-HANDBOOK"],
+        "note": "全界磁の磁化曲線（電流・磁束とも1時間定格の点を1とする比）。TDK827-A の曲線は見つかっていない（pendingMaster）。代わりに、Richey の全界磁・定格電圧の特性曲線のうち、定格点で割った形が揃う GE No.58・No.87・No.205-A の3つ（0.5〜1.0 I_r で±2%）を目で読み、磁束を2通りで求めた：電磁トルク÷電流と、(V−IR)÷回転数（定格で IR を8%）。両者は0.2 I_r より上で合う。0.2 I_r 未満と1.5 I_r を超える所は図の外へ延ばした値。定格の点でほぼ飽和していて、それより上では引張力がほぼ電流に比例する。読み取りの誤差は速度で約±3%、引張力で約±5%。"
+      },
+      "mechanicalLossRatio": {
+        "value": 0.02,
+        "basis": "assumed",
+        "sourceIds": ["SRC-RICHEY-1915-ELECTRIC-RAILWAY-HANDBOOK"],
+        "note": "力行の輪周の引張力から引く、歯車・軸受・鉄損の分（定格引張力に対する比、回転数の定格比に比例）。Richey の3つの電動機で輪周の引張力が0になる電流が0.13〜0.17 I_r だったのに合わせた（この値で約0.15 I_r）。定格の点では約2%で、定格引張力×定格速度（約150 kW）と 4×38 kW の差（約1%）とも矛盾しない。惰行のときの同じ損失は走行抵抗に含めて別に数えない。"
+      },
+      "peakStartingForceN": {
+        "value": 21500,
+        "basis": "assumed",
+        "note": "P4 で段を進めた直後の山の引張力の目安。(22 t＋乗客5.5 t)×1.08×2.6 km/h/s。起動加速度2.6 km/h/s は observed だが、乗客5.5 t と係数1.08 が assumed なので、いちばん弱い段の assumed。段の抵抗はここからは決めない（stepResistanceOhm）。runtime は、断流器を閉じてよい電流の上限（この1.1倍）にだけ使う。"
+      },
+      "notchCurrentLimitForceN": {
+        "value": [0, 0, 11900, 16500, 18200],
+        "basis": "assumed",
+        "note": "ノッチ0〜4の限流値（引張力換算。runtime は磁化曲線で電流に直して比べる。P2 約111 A、P3 約144 A、P4 約156 A）。電流がこれを下回るとカム軸が次の段へ進む。2〜4ノッチで限流値を変えるのは observed（control.notchProgression）、値は宣言。P4 は、段を進めた直後の山の加速度が最大で約2.65 km/h/s（performance.maxStartingAccelerationKmhS の 2.6）になる値に置いた。平坦で 20 km/h まで約9.7 s、40 km/h まで約21.9 s。P3 は約2.0 km/h/s、P2 は約1.4 km/h/s を狙った。P1 は1段目に留まるので使わない。限流値は勾配では変わらない。勾配抵抗が限流値の引張力より大きい坂では、電流が限流値まで落ちず、カム軸が進まずに這う（P4 で約6.5% から上）。線路のいちばん急な登り（約4.6%）は P2 でも登れる。2026-12-20 までの試験は道玄坂を 7.3% と置いていたが、線路のデータにその勾配は無い。"
+      },
+      "firstStepResistanceOhm": {
+        "value": 6.93,
+        "basis": "assumed",
+        "sourceIds": ["SRC-MELCO-1958-08-NANKAI"],
+        "note": "1段目の抵抗（1群あたり）。電流を絞った起動の段で、止まっているときの電流は約84 A（定格の約0.52）。P1 はこの段に留まる。南海モ501形の起動ノッチ曲線（図5.6）の 1a（4.824 Ω。2群に共通の値なので1群あたりは2倍）を、主電動機の定格電流の比（115 A ÷ 160 A）で写した。デハ200 の制御器 AB-54-6MDB の段表は見つかっていない（pendingMaster）。モ501 の 1b（3.492 Ω）にあたる段は、デハ200 の20段に入れていない。"
+      },
+      "stepResistanceOhm": {
+        "value": 0.233,
+        "basis": "assumed",
+        "sourceIds": ["SRC-MELCO-1958-08-NANKAI"],
+        "note": "2段目から最終段まで、1段ごとに減る抵抗（1群あたり）。2段目は18倍の約4.19 Ω、20段目で0。南海モ501形の起動ノッチ曲線（図5.6）は、2〜20段が 0.162 Ω ずつ（2群に共通）で、それを1群あたりにして定格電流の比で写した。止まっているとき、電流は2段目で約135 A、7段目で約183 A。限流値の高いノッチほど、止まった所から先の段までカム軸が回る（モ501 の図5.5 では、2ノッチが約3段目、3ノッチが約8段目、4ノッチが約10段目）。2026-12-20 までは、段を進めるたびに同じ電流へ戻るように抵抗を解いていた（後ろの段ほど差が小さい）。その前は1段目で最大の電流が流れ、発進の瞬間に加速度が跳び、P1 が起動でいちばん強かった。"
+      },
+      "loadCompensation": {
+        "value": "応荷重装置が、乗客の数に合わせて限流値を変える",
+        "basis": "observed",
+        "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+        "note": "記事の制御器の節（出典の番号は付いていない）。モデルは乗客の重さを1つ（passengerLoadT）に置いているので、限流値も1組で、運転中は変わらない。2026-12-20 までは、P4 の登りでだけ限流値を勾配抵抗に合わせて上げていた（限流値『高』）。制御器は勾配を知らず、デハ200 に付いていた根拠も無いので外した（作者 2026-12-20）。"
+      },
+      "camSteps": {
+        "value": 20,
+        "basis": "observed",
+        "note": "抵抗段数。段の数20は control.powerStepsInternal（observed）。段ごとの抵抗は firstStepResistanceOhm と stepResistanceOhm から runtime で並べる。"
+      },
+      "notchStepLimit": {
+        "value": [
+          0,
+          1,
+          20,
+          20,
+          20
+        ],
+        "basis": "assumed",
+        "note": "ノッチ0〜4がカム軸を進めてよい上限の段。2ノッチで最終段に達する（control.notchProgression、observed）。P1は1段目のまま（何段目までかは資料に無く、1段目と置いた）。2ノッチで最終段は observed、1ノッチが1段目までは置いた値。"
+      },
+      "camStepIntervalS": {
+        "value": 0.2,
+        "basis": "inferred",
+        "sourceIds": ["SRC-MELCO-1958-08-NANKAI", "SRC-MELCO-1957-12-KINTETSU", "SRC-MELCO-1957-02-KEIKYU", "SRC-MELCO-1956-01-REVIEW"],
+        "note": "カム軸が1段動くのに要る時間（20段で約4 s）。力行で段を進めるときも、スポッティングで動くときも同じ（同じ電動機が回す）。デハ200 の XC-20 形カム接触器の値は見つかっていない。同じ三菱の同じ方式の南海モ501形で『1ステップ約 0.2 sec』（1958-08 p.55）。ほかの三菱の電動カム軸は、近鉄南大阪線で1回転 3.2〜3.6 s（14段）、京急で 3〜3.5 s、それ以前の郊外電車用で約4 s。2026-12-20 までは 0.11 s（20段で 2.2 s）で、切ったときは1段 0.035 s で1段目へ戻していた（どちらも根拠なし）。"
+      },
+      "spotting": {
+        "firstStepSpeedKmh": {
+          "value": 7.2,
+          "note": "これより遅いと1段目で待つ。"
+        },
+        "lastStepSpeedKmh": {
+          "value": 31.8,
+          "note": "ここで19段ぶん先（20段目）に届く。"
+        },
+        "value": "主回路が切れているあいだ、カム軸は速さに比例した段へ動いて待つ。入れ直すと、その段から弱い力が出て、数段進んで全力になる",
+        "basis": "assumed",
+        "sourceIds": ["SRC-MELCO-1958-08-NANKAI", "SRC-MELCO-1956-01-REVIEW", "SRC-MELCO-1958-01-REVIEW", "SRC-MELCO-1955-03-AD"],
+        "note": "働きはメーカーの記述（惰行中に主電動機を他励の発電機として回し、数アンペアの電流で速度に応じたノッチを選ぶ。『三菱電機』1956-01 p.67、1958-01 p.93）。待つ段と速さの関係は、南海モ501形の速度とステップの図（1958-08 p.55 図5.5。惰行は約7.5 km/h で1段目、26 km/h で15段目のまっすぐな線）を、定格速度の比（29.3 ÷ 30.4）で写した。惰行の段は力行の段より手前にあるので、入れ直すと電流が限流値より低く、数段（1段 0.2 s）進んで全力になる。モ501 の記事は、これを衝動を防ぐ『捨ステップ』と呼び、ブレーキでは最小で3段・最大で8段を捨てる、と書く。カム軸が先の段にいて電流が大きすぎるあいだは断流器を閉じない。モ501 は惰行とブレーキでカム軸が力行と逆に回る。デハ200 がそうだったかは分からない（同じ向きにしか回らない方式だと、起動中に切ってすぐブレーキを掛けると15段・約3 s かかる、と同じ記事にある）。モデルは近い方へ動かす。運転した人の『デッドタイムが気になる』（林順信『世田谷のちんちん電車』p.153、w0s から）が、どの場面のどれだけの遅れかは分かっていない。ブレーキの側（発電ブレーキの段と捨ステップ）には、まだ効かせていない。"
+      },
+      "lineBreakerDelayS": {
+        "value": 0.25,
+        "basis": "assumed",
+        "note": "ノッチを入れてから断流器が閉じるまで。閉じる側の時間の資料は無い（都電5500形の断流器 UM-33 は、開く側がコイルを切ってから 0.09 s。『三菱電機』1954-12 p.17）。"
+      }
+    },
+    "brake": {
+      "serviceMaxDecelKmhS": {
+        "value": 5.1,
+        "basis": "observed",
+        "sourceId": "SRC-MELCO-1959-02-BRAKE",
+        "note": "ブレーキ弁を常用最大（全、80°）まで回したときの減速度。『三菱電機』1959年2月号 図4.9（玉川線の連節車、定員車 32 t、初速 40 km/h）の併用の線を目盛りで読んだ（±0.1）。発電 3.2 に空気が加わる。2026-12-26 までは 3.5（1990年代の東急2000系と同じ値を置いた物）。"
+      },
+      "dynamicBrakeStepsKmhS": {
+        "value": [1.5, 2.5, 3.2],
+        "basis": "observed",
+        "sourceId": "SRC-MELCO-1959-02-BRAKE",
+        "note": "電制1〜3の減速度。同じ図の β（電気）を目盛りで読んだ（±0.1）。2026-12-26 までは 1・2・3 と置いていた。"
+      },
+      "airOnlyMaxDecelKmhS": {
+        "value": 4.6,
+        "basis": "observed",
+        "sourceId": "SRC-MELCO-1959-02-BRAKE",
+        "note": "空気ブレーキだけで、シリンダー圧が常用最大のときの減速度。同じ図の β（空気）の80°。モデルは圧力に比例させる。図の線は20°（約 0.35 kg/cm²）から立ち上がるが、その分は入れていない。"
+      },
+      "emergencyDecelKmhS": {
+        "value": 5.6,
+        "basis": "inferred",
+        "note": "非常。空気だけで効くと見て、非常のシリンダー圧（bcEmergencyKpa）と常用最大の圧の比を airOnlyMaxDecelKmhS に掛けた値。図4.9 に非常は無い。"
+      },
+      "dynamicBrakeMaxN": {
+        "value": 26400,
+        "basis": "inferred",
+        "note": "発電ブレーキの最大力。電制3の 3.2 km/h/s（dynamicBrakeStepsKmhS）を、モデルの重さ 27.5 t×1.08 に掛けた。図の車は定員で 32 t だが、減速度のほうを合わせた。"
+      },
+      "dynamicBrakeMaxPowerKw": {
+        "value": 320,
+        "basis": "inferred",
+        "note": "発電ブレーキの電力の上限。力はこれ÷速度より大きくならない。同じ号の図4.8（TDK-827A、車輪510 mm、歯車比4.92 のブレーキノッチ曲線）で、いちばん強い第3ノッチの電流（約 180 A）は 40 km/h を少し超える所まで保てるので、最高速度 40 km/h でも 3.2 km/h/s が出る値にした（26.4 kN×40 km/h＝293 kW）。2026-12-26 までは 200（置いた値）で、約30 km/h から上で弱まっていた。"
+      },
+      "dynamicBrakeFadeStartKmh": {
+        "value": 8,
+        "basis": "assumed",
+        "note": "これより下で発電ブレーキが弱まり始め、足りない分を空気が自動で補う。デハ200の値は見つかっていない。同じ東急の旧5000系（1954、Wikipedia）は発電が約5 km/hまで効き、失効すると自動で空気に代わる。PCCは約3 mph（5 km/h）で空気へ切り替える。三菱の「制御装置と空気ブレーキの完全な協調」（SRC-MELCO-1955-08-COVER）から、旧5000系に近い自動の補足と見て寄せた（作者 2026-11-13、前は15）。『三菱電機』1959年2月号の図4.8 で、最後の段（0.2422 Ω）に着く速さは第3ノッチの約9 km/h から第1ノッチの約5 km/h（2026-12-26 に目盛りで読んだ）。本文は、最終ステップで空気ブレーキへ移ると書くので、この値と合う。"
+      },
+      "dynamicBrakeFadeEndKmh": {
+        "value": 4,
+        "basis": "assumed",
+        "note": "これより下では発電ブレーキが効かない。空気ブレーキが代わる。旧5000系の約5 km/h に近い値。"
+      },
+      "dynamicBrakeTimeConstantS": {
+        "value": 0.45,
+        "basis": "assumed",
+        "note": "発電ブレーキの立ち上がり（電制のカム）。"
+      },
+      "bcServiceMaxKpa": {
+        "value": 441,
+        "basis": "observed",
+        "sourceId": "SRC-MELCO-1959-02-BRAKE",
+        "note": "常用最大のブレーキシリンダー圧。同じ図の空気だけの圧力の線の80°、約 4.5 kg/cm²。2026-12-26 までは 300（置いた値）。発電が効くあいだにシリンダーへ入る約 0.5 kg/cm² の込めは入れていない。"
+      },
+      "bcEmergencyKpa": {
+        "value": 539,
+        "basis": "inferred",
+        "sourceId": "SRC-MELCO-1959-02-BRAKE",
+        "note": "非常のブレーキシリンダー圧。同じ号の表6.1 の、SME-D の元ダメ圧力（4.5〜5.5 kg/cm²）の上の値まで込もると見た。"
+      },
+      "bcApplyTimeConstantS": {
+        "value": 0.8,
+        "basis": "assumed",
+        "note": "込め。"
+      },
+      "bcReleaseTimeConstantS": {
+        "value": 0.6,
+        "basis": "assumed",
+        "note": "緩め。"
+      },
+      "mrStartKpa": {
+        "value": 780,
+        "basis": "assumed",
+        "note": "元空気だめの初期圧。"
+      },
+      "compressorOnKpa": {
+        "value": 680,
+        "basis": "assumed",
+        "note": "これを下回ると電動空気圧縮機が動く。"
+      },
+      "compressorOffKpa": {
+        "value": 800,
+        "basis": "assumed",
+        "note": "ここで止まる。"
+      },
+      "compressorRateKpaS": {
+        "value": 5,
+        "basis": "assumed",
+        "note": "圧縮機の昇圧速度。"
+      },
+      "mrConsumptionPerBcKpa": {
+        "value": 0.12,
+        "basis": "assumed",
+        "note": "ブレーキシリンダーを緩めて捨てた空気1 kPaあたりの元空気だめの減り。"
+      }
+    },
+    "runningResistance": {
+      "form": "a_r [m/s²] = a + b·v + c·v²（v は km/h）",
+      "a": {
+        "value": 0.03,
+        "basis": "assumed",
+        "note": ""
+      },
+      "b": {
+        "value": 0.0004,
+        "basis": "assumed",
+        "note": ""
+      },
+      "c": {
+        "value": 0.000012,
+        "basis": "assumed",
+        "note": "40 km/hで約0.065 m/s²。溝付きレールの併用軌道を走るので、高速電車の値より大きめに置いた。"
+      }
+    }
+  },
+  "sound": {
+    "note": "走行音は合成音。デハ200 の走る音の録音・映像は、2026-12-17 に web を探して見つからなかった（ソノシート・レコードを含む）。音の高さは、デハ200 の歯車・車輪の径・速度から出す。音色と量の配分は、同じ駆動方式の別の電車の録音を手本にした。",
+    "gearMeshFrequency": {
+      "value": "ピニオンの歯の数13×電動機の回転数（2段とも同じ。40 km/h で約443 Hz）",
+      "basis": "inferred",
+      "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-DEHA200",
+      "note": "歯の数・車輪の径（observed）と、噛み合いの周波数の決まりから出す。"
+    },
+    "armatureSlots": {
+      "value": 31,
+      "basis": "assumed",
+      "note": "電動機1回転あたりの、主役の線の数。電機子の溝の数と読んでいる（この読みは inferred）。TDK827-A の値は見つかっていない。同じ東洋電機の TDK-828-A を積む熊本市交通局5000形5014号（元西鉄1000形、中空軸平行カルダン、歯車94:14）の録音で、歯車の噛み合いと主役の線の高さの比が 0.452（14÷31）だったことからの類推。5014号の電動機は2017年に更新されている。阪堺モ501形の録音にも、31回の所に弱い線がある。29か33なら、音の高さが約6%変わる。"
+    },
+    "timbreAndMix": {
+      "value": "電動機1回転に31回の細い線1本が主役で、強さを細かくざらつかせ、低い所からなめらかに上がり、力行を切ると転動音に埋もれる。歯車の噛み合いは、その下に弱く添う。継目は5軸の拍で、継目ごとに音色が少し違う。断流器は、力行を切る時に聞こえ、入れる時はほとんど聞こえない",
+      "basis": "assumed",
+      "note": "音の作りと量は runtime/runningSound.ts と audioRig.ts。骨組みは、平行カルダンの直流車（熊本5014・東急デハ80形のカルダン改造後・阪堺モ501・広島電鉄700形・同3700形・福井鉄道880形）を、吊掛・インバーターの録音と比べて決めた。量は録音の幅に入れた値で、デハ200 の車体の響きは反映していない。録音そのものは使っていない。作者が聴いて決めた（2026-12-24）。2026-12-26 に、iPhone Air で聴いた作者の指摘で、線の重ね方と、線と転動音の釣り合いを直した：高さを 0.08% ずらした3本を重ねると 40 km/h で約 0.9 Hz のうなりになったので、1本にした。録音が見つかれば、録音に合わせ直す。"
+    }
+  }
+}

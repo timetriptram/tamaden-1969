@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-MINOR-STREET-SURFACE",
+  "displayName": "細街路の舗装（宣言された仮定）",
+  "targetDate": "1969-05-09",
+  "status": "declared-assumption-no-evidence-not-rendered",
+  "purpose": "SURFACE_MATERIAL_SOURCE_INVENTORY.md が『最大の欠落』として記録した項目を、値をコードへ散らさず1箇所で宣言する。回廊内の裏路地を写した写真は手持ちの84点に1枚も無く、採用した873本のうち825本（95%）が細街路である。その舗装には根拠が無い。",
+  "evidence": {
+    "photographsOfMinorStreetsInCorridor": 0,
+    "note": "手持ちの地上写真84点はすべて軌道沿い・停留場・車庫のいずれかで、街区内部の路地は1枚も写っていない。1965–68年地形図は道路の存在と概略幅は示すが舗装区分を持たない。航空写真は0.97 m/pxで、路面の材質を判別できない。"
+  },
+  "assumption": {
+    "basis": "assumed",
+    "rule": "幅員 8 m 以下の採用道路を細街路として data 上で区分する。描画では幹線と差を出さない（rendered: false）",
+    "widthThresholdM": 8,
+    "surface": "simple-pavement",
+    "reasoning": "2026-08-21に判断を改めた。当初は「幹線と路地を同一舗装として描くことも等しく仮定であり、そちらの方が不自然である」として別の路面色で描いたが、これは誤りだった。根拠が無いのは「同じである」ことではなく「違う」ことの方も同様で、見た目に差を出せば「別の舗装だった」と主張することになる。資料が無いときの既定は、差を主張しないことである。区分そのものはデータに残し、資料が入れば描き分けを有効にできるようにしておく。",
+    "doesNotClaim": [
+      "未舗装であったこと",
+      "アスファルト舗装であったこと",
+      "幹線と同じ舗装であったこと",
+      "幹線と違う舗装であったこと",
+      "個々の路線の舗装状態",
+      "幅員8mという境界に史料上の意味があること（描き分けを再開する場合の便宜であり、それ自体が仮定）"
+    ],
+    "rendered": false
+  },
+  "appearance": {
+    "renderedAs": "幹線と同一のアスファルト (0x686966)",
+    "note": "区分は data 上に残るが描画では差を出さない。差を出す値をここに置いていたが、根拠が無いまま見た目で主張することになるため取り下げた。"
+  },
+  "supersededWhen": "1:10,000都市計画図または住宅地図（1965–69年）、もしくは火災保険特殊地図が入手できれば、細街路の存在・幅員・場合により舗装区分が読める。SURFACE_MATERIAL_SOURCE_INVENTORY.md の『未取得だが取得すれば決定的になる資料』を参照。",
+  "consumedBy": [
+    "content/tamaden-1969/scripts/build-runtime-corridor.mjs",
+    "content/tamaden-1969/runtime/corridorFabric.ts"
+  ]
+}

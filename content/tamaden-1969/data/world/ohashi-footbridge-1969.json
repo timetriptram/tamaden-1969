@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "ohashi-footbridge-1969",
+  "displayName": "玉川通りの歩道橋（大橋）",
+  "targetDate": "1969",
+  "status": "active-provisional",
+  "coordinateFrame": "tamaden-local-enu-v1",
+  "routeId": "tamagawa-shibuya-ohashi-georeferenced",
+  "routeDependency": {
+    "contract": "absolute-placement-v1",
+    "note": "橋は placement（tamaden-local-enu-v1 の絶対座標）と、その local の寸法で持つ。route の距離程には追従しない。高さは標高で、軌道と地形を作り直したら取り直す。"
+  },
+  "note": "local は +X が道の南、+Z が三軒茶屋の側。高さは作品の座標の標高（m）で、軌道の上の高さから直した。側の legTopX・legFootX は [内, 外]。形は runtime/footbridge1969.ts が組み立てる。",
+  "assets": [
+    {
+      "id": "ohashi-footbridge",
+      "type": "footbridge",
+      "name": "大橋の歩道橋（作業名）",
+      "reconstructionLevel": "REC-1",
+      "sourceIds": [
+        "Sassy 0115（1969年5月、大橋から渋谷の方）",
+        "Sassy 0112（1969年5月、大橋）",
+        "Sassy 0113（1969年5月、大橋）",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年4月）",
+        "国土地理院 単写真 MKT666X-C7A-13（1966-11-04）"
+      ],
+      "eraValidFromDate": null,
+      "eraValidToDate": null,
+      "placement": {
+        "frame": "tamaden-local-enu-v1",
+        "x": -1111.86,
+        "z": 723.6,
+        "headingDeg": 248.36,
+        "source": "photo-measured",
+        "geo": {
+          "latitudeDeg": 35.652213454800744,
+          "longitudeDeg": 139.6878317496766
+        }
+      },
+      "widthM": 2.1,
+      "girder": {
+        "underY": 24.14,
+        "topY": 25.24,
+        "floorY": 24.69,
+        "handrailTopY": 25.69
+      },
+      "sides": [
+        {
+          "haunchX": -14.3,
+          "haunchBottomY": 24.04,
+          "legTopX": [
+            -14.4,
+            -15.5
+          ],
+          "legFootX": [
+            -14.4,
+            -15.2
+          ],
+          "footY": 18.19,
+          "endX": -16,
+          "stair": {
+            "towards": 1,
+            "widthM": 1.6,
+            "slope": 0.5,
+            "landingM": 1.2,
+            "footY": 18.04
+          }
+        },
+        {
+          "haunchX": 14.5,
+          "haunchBottomY": 24.04,
+          "legTopX": [
+            14.6,
+            15.7
+          ],
+          "legFootX": [
+            14.6,
+            15.4
+          ],
+          "footY": 18.19,
+          "endX": 16.2,
+          "stair": {
+            "towards": 1,
+            "widthM": 1.6,
+            "slope": 0.5,
+            "landingM": 1.2,
+            "footY": 18.03
+          }
+        }
+      ],
+      "signs": [
+        {
+          "kind": "route-shield",
+          "x": [
+            -11.4,
+            -10.8
+          ],
+          "y": [
+            24.29,
+            24.79
+          ],
+          "faces": 1,
+          "colorHex": 3422266
+        },
+        {
+          "kind": "panel",
+          "x": [
+            -7.8,
+            -6.5
+          ],
+          "y": [
+            24.24,
+            24.99
+          ],
+          "faces": 1,
+          "colorHex": 3422266
+        },
+        {
+          "kind": "panel",
+          "x": [
+            -3.2,
+            -1.9
+          ],
+          "y": [
+            24.24,
+            24.99
+          ],
+          "faces": 1,
+          "colorHex": 3422266
+        }
+      ],
+      "paintColorHex": 15328988,
+      "provenance": {
+        "position": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年4月）",
+          "note": "線路の方向の位置は約1,440 m（±4 m）。1971年4月の空中写真2枚に、道を渡る細い灰色の帯が C8-3 で約1,443 m、C8-4 で約1,436.5 m に写る。首都高の橋脚の梁（道路台帳で約1,431・1,461・1,491 m）はその外にあり、帯は橋脚ではない。2枚のずれは、梁より低い高さ約6 m の物のずれと合い、直すとどちらも約1,440 m になる。Sassy 0112・0113・0115 のカメラを、この位置を固定せずに解いても約1,432〜1,439 m（±13 m）に出る。1966年11月の空中写真には無い。"
+        },
+        "form": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "Sassy 0113（1969年5月、大橋）",
+          "note": "まっすぐな桁と、その上の細い手すり、両わきの脚、桁の端の下の斜めの隅は、Sassy 0113・0115 のとおり（observed）。寸法は inferred：桁の下は軌道の上 約5.3〜5.4 m、板の高さ 約1.1 m、手すりはその上 約0.45 m（±0.4 m）。"
+        },
+        "span": {
+          "basis": "photo-measured",
+          "confidence": "inferred",
+          "sourceId": "Sassy 0113（1969年5月、大橋）",
+          "note": "写真では、桁の端が道の中心から北へ約13.2 m、南へ約14.1 m、階段の外の縁が北へ約14.7 m に出る（距離の誤差で ±1.5 m）。1971年の空中写真の帯は約31〜33 m ある。脚は歩道に立つので、模型の縁石（線路の中心から 14 m、『新玉川線建設史』の断面の図と本文）のすぐ外に置き、端を両わきとも約16 m にした。"
+        },
+        "stairs": {
+          "basis": "photo-measured",
+          "confidence": "observed",
+          "sourceId": "Sassy 0113（1969年5月、大橋）",
+          "note": "北の階段は、橋の外の縁から三軒茶屋の側へ下りる（Sassy 0112・0113）。南の階段も同じ側へ下りる斜めの線が見えるが、柱と車に半分隠れる（inferred）。幅 約1.5 m は写真から、勾配・踊り場は assumed。"
+        },
+        "signs": {
+          "basis": "photo-measured",
+          "confidence": "observed",
+          "sourceId": "Sassy 0113（1969年5月、大橋）",
+          "note": "三軒茶屋の側の面の北寄りに、国道番号の標識の形が1つと、暗い四角い板が2枚。字は読めても描かない。色は assumed。北の端の下の小さい暗い物は読めないので置いていない。"
+        },
+        "assumed": {
+          "basis": "assumed",
+          "note": "橋の幅、床の形、脚の太さ、塗りの色。白黒写真では、桁が空より暗く、車道より明るいことだけが分かる。"
+        }
+      }
+    }
+  ]
+}

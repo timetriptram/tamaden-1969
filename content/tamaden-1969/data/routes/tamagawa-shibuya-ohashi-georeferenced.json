@@ -1,0 +1,1033 @@
+{
+  "$schema": "../../../../packages/content-schema/route.schema.json",
+  "schemaVersion": "0.1.0",
+  "id": "tamagawa-shibuya-ohashi-georeferenced",
+  "displayName": "玉川線 渋谷—大橋（PLATEAU統合・OpenCVエッジ検証済み再trace）",
+  "historicalName": "玉川線",
+  "targetDate": "1969-05-09",
+  "status": "provisional",
+  "coordinateMode": "georeferenced",
+  "lengthM": 1690.5,
+  "trackSpacingM": 2.8,
+  "sharedTrackStartM": 416,
+  "trainStartOffsetM": 10.75,
+  "trafficSide": "left",
+  "geometry": {
+    "sourceCrs": "EPSG:6697",
+    "runtimeFrame": "tamaden-local-enu-v1",
+    "interpolation": "segmented",
+    "horizontalSegments": [
+      {
+        "id": "ALG-CP-T000-CP-T001-LINEAR",
+        "startControlPointId": "CP-T000",
+        "endControlPointId": "CP-T001",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-T001-CP-T002-ARC",
+        "startControlPointId": "CP-T001",
+        "endControlPointId": "CP-T002",
+        "interpolation": "arc",
+        "radiusM": 150,
+        "startTangentDeg": 171.2556,
+        "endTangentDeg": 163.4036
+      },
+      {
+        "id": "ALG-CP-T002-CP-T003-LINEAR",
+        "startControlPointId": "CP-T002",
+        "endControlPointId": "CP-T003",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-T003-CP-T004-ARC",
+        "startControlPointId": "CP-T003",
+        "endControlPointId": "CP-T004",
+        "interpolation": "arc",
+        "radiusM": 403.64,
+        "startTangentDeg": 163.4033,
+        "endTangentDeg": 159.0003
+      },
+      {
+        "id": "ALG-CP-T004-CP-T005-LINEAR",
+        "startControlPointId": "CP-T004",
+        "endControlPointId": "CP-T005",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-T005-CP-T006-ARC",
+        "startControlPointId": "CP-T005",
+        "endControlPointId": "CP-T006",
+        "interpolation": "arc",
+        "radiusM": 96.5,
+        "startTangentDeg": 159.0001,
+        "endTangentDeg": 117.1201
+      },
+      {
+        "id": "ALG-CP-T006-CP-K01-LINEAR",
+        "startControlPointId": "CP-T006",
+        "endControlPointId": "CP-K01",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-K01-CP-K02-ARC",
+        "startControlPointId": "CP-K01",
+        "endControlPointId": "CP-K02",
+        "interpolation": "arc",
+        "radiusM": 80,
+        "startTangentDeg": 117.1201,
+        "endTangentDeg": 138.4601
+      },
+      {
+        "id": "ALG-CP-K02-CP-K03-LINEAR",
+        "startControlPointId": "CP-K02",
+        "endControlPointId": "CP-K03",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-K03-CP-K04-ARC",
+        "startControlPointId": "CP-K03",
+        "endControlPointId": "CP-K04",
+        "interpolation": "arc",
+        "radiusM": 90,
+        "startTangentDeg": 138.4601,
+        "endTangentDeg": 121.0942
+      },
+      {
+        "id": "ALG-CP-K04-CP-K05-LINEAR",
+        "startControlPointId": "CP-K04",
+        "endControlPointId": "CP-K05",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-K05-CP-K06-ARC",
+        "startControlPointId": "CP-K05",
+        "endControlPointId": "CP-K06",
+        "interpolation": "arc",
+        "radiusM": 355,
+        "startTangentDeg": 121.0942,
+        "endTangentDeg": 136.314
+      },
+      {
+        "id": "ALG-CP-K06-CP-R001-ARC",
+        "startControlPointId": "CP-K06",
+        "endControlPointId": "CP-R001",
+        "interpolation": "arc",
+        "radiusM": 298,
+        "startTangentDeg": 136.314,
+        "endTangentDeg": 160.706
+      },
+      {
+        "id": "ALG-CP-R001-CP-R002-LINEAR",
+        "startControlPointId": "CP-R001",
+        "endControlPointId": "CP-R002",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-R002-CP-R003-ARC",
+        "startControlPointId": "CP-R002",
+        "endControlPointId": "CP-R003",
+        "interpolation": "arc",
+        "radiusM": 1245,
+        "startTangentDeg": 160.706,
+        "endTangentDeg": 158.6724
+      },
+      {
+        "id": "ALG-CP-R003-CP-R004-LINEAR",
+        "startControlPointId": "CP-R003",
+        "endControlPointId": "CP-R004",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-R004-CP-R005-ARC",
+        "startControlPointId": "CP-R004",
+        "endControlPointId": "CP-R005",
+        "interpolation": "arc",
+        "radiusM": 834,
+        "startTangentDeg": 158.6724,
+        "endTangentDeg": 147.3497
+      },
+      {
+        "id": "ALG-CP-R005-CP-010-LINEAR",
+        "startControlPointId": "CP-R005",
+        "endControlPointId": "CP-010",
+        "interpolation": "linear"
+      }
+    ],
+    "controlPoints": [
+      {
+        "id": "CP-T000",
+        "longitudeDeg": 139.700706,
+        "latitudeDeg": 35.6587726,
+        "elevationM": 19.68,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T001",
+        "longitudeDeg": 139.7000699,
+        "latitudeDeg": 35.658692,
+        "elevationM": 19.68,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T002",
+        "longitudeDeg": 139.6998486,
+        "latitudeDeg": 35.6586511,
+        "elevationM": 19.85,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T003",
+        "longitudeDeg": 139.6993925,
+        "latitudeDeg": 35.6585396,
+        "elevationM": 21.3,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T004",
+        "longitudeDeg": 139.6990684,
+        "latitudeDeg": 35.6584492,
+        "elevationM": 22.67,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T005",
+        "longitudeDeg": 139.6965145,
+        "latitudeDeg": 35.6576458,
+        "elevationM": 31.48,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T006",
+        "longitudeDeg": 139.695948544,
+        "latitudeDeg": 35.657229619,
+        "elevationM": 33.6,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-UEMICHI-CRANK-ALIGNMENT",
+          "REF-GEO-PLATEAU-13110-2025"
+        ]
+      },
+      {
+        "id": "CP-K01",
+        "longitudeDeg": 139.695179599,
+        "latitudeDeg": 35.656000061,
+        "elevationM": 35.41,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-UEMICHI-CRANK-ALIGNMENT",
+          "REF-GEO-PLATEAU-13110-2025"
+        ]
+      },
+      {
+        "id": "CP-K02",
+        "longitudeDeg": 139.694979478,
+        "latitudeDeg": 35.655788811,
+        "elevationM": 35.49,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-UEMICHI-CRANK-ALIGNMENT",
+          "REF-GEO-PLATEAU-13110-2025"
+        ]
+      },
+      {
+        "id": "CP-K03",
+        "longitudeDeg": 139.694896916,
+        "latitudeDeg": 35.655728942,
+        "elevationM": 35.41,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-UEMICHI-CRANK-ALIGNMENT",
+          "REF-GEO-PLATEAU-13110-2025"
+        ]
+      },
+      {
+        "id": "CP-K04",
+        "longitudeDeg": 139.694705226,
+        "latitudeDeg": 35.655540476,
+        "elevationM": 35.2,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-UEMICHI-CRANK-ALIGNMENT",
+          "REF-GEO-PLATEAU-13110-2025"
+        ]
+      },
+      {
+        "id": "CP-K05",
+        "longitudeDeg": 139.694200776,
+        "latitudeDeg": 35.654855634,
+        "elevationM": 34.51,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-UEMICHI-CRANK-ALIGNMENT",
+          "REF-GEO-PLATEAU-13110-2025"
+        ]
+      },
+      {
+        "id": "CP-K06",
+        "longitudeDeg": 139.693552614,
+        "latitudeDeg": 35.654193501,
+        "elevationM": 33.78,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-UEMICHI-CRANK-ALIGNMENT",
+          "REF-GEO-PLATEAU-13110-2025"
+        ]
+      },
+      {
+        "id": "CP-R001",
+        "longitudeDeg": 139.6923679,
+        "latitudeDeg": 35.6535993,
+        "elevationM": 35.16,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL",
+          "REF-GEO-PLATEAU-13113-2025",
+          "REF-GEO-PLATEAU-13110-2025",
+          "GEO-GSI-ORT-02",
+          "GEO-KTGIS-MAP-01"
+        ]
+      },
+      {
+        "id": "CP-R002",
+        "longitudeDeg": 139.690596,
+        "latitudeDeg": 35.6530907,
+        "elevationM": 29.76,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL",
+          "REF-GEO-PLATEAU-13113-2025",
+          "REF-GEO-PLATEAU-13110-2025",
+          "GEO-GSI-ORT-02",
+          "GEO-KTGIS-MAP-01"
+        ]
+      },
+      {
+        "id": "CP-R003",
+        "longitudeDeg": 139.6901386,
+        "latitudeDeg": 35.6529519,
+        "elevationM": 27.95,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL",
+          "REF-GEO-PLATEAU-13113-2025",
+          "REF-GEO-PLATEAU-13110-2025",
+          "GEO-GSI-ORT-02",
+          "GEO-KTGIS-MAP-01"
+        ]
+      },
+      {
+        "id": "CP-R004",
+        "longitudeDeg": 139.6878789,
+        "latitudeDeg": 35.6522287,
+        "elevationM": 18.95,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL",
+          "REF-GEO-PLATEAU-13113-2025",
+          "REF-GEO-PLATEAU-13110-2025",
+          "GEO-GSI-ORT-02",
+          "GEO-KTGIS-MAP-01"
+        ]
+      },
+      {
+        "id": "CP-R005",
+        "longitudeDeg": 139.6862609,
+        "latitudeDeg": 35.6515537,
+        "elevationM": 15.87,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL",
+          "REF-GEO-PLATEAU-13113-2025",
+          "REF-GEO-PLATEAU-13110-2025",
+          "GEO-GSI-ORT-02",
+          "GEO-KTGIS-MAP-01"
+        ]
+      },
+      {
+        "id": "CP-010",
+        "longitudeDeg": 139.6854225,
+        "latitudeDeg": 35.6511138,
+        "elevationM": 15.99,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 6,
+        "verticalUncertaintyM": 2,
+        "sourceIds": [
+          "REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL",
+          "REF-GEO-PLATEAU-13113-2025",
+          "REF-GEO-PLATEAU-13110-2025",
+          "GEO-GSI-ORT-02",
+          "GEO-KTGIS-MAP-01"
+        ]
+      }
+    ],
+    "verticalProfile": {
+      "sourceMasterId": "REF-GEO-PLATEAU-DEM-CORRIDOR-V1",
+      "method": "content/tamaden-1969/scripts/fit-vertical-profile.mjs",
+      "fittedAt": "2026-11-04T03:07:25.245Z",
+      "form": "constant grades joined by parabolic vertical curves",
+      "fitToleranceM": 0.35,
+      "verticalCurveRadiusM": 1000,
+      "verticalCurveRadiusNote": "仮。規程にも資料にも無い。資料か当時の道路構造令で決め直す。",
+      "pviM": [
+        [
+          0,
+          19.68
+        ],
+        [
+          76,
+          19.68
+        ],
+        [
+          114,
+          20.93
+        ],
+        [
+          240,
+          26.56
+        ],
+        [
+          400,
+          31.52
+        ],
+        [
+          440,
+          32.18
+        ],
+        [
+          500,
+          34.9
+        ],
+        [
+          650.6,
+          35.52
+        ],
+        [
+          908.1,
+          33.52
+        ],
+        [
+          1027.9,
+          35.63
+        ],
+        [
+          1457.9,
+          18.03
+        ],
+        [
+          1597.9,
+          15.85
+        ],
+        [
+          1757.9,
+          16.09
+        ],
+        [
+          1947.9,
+          19.92
+        ],
+        [
+          2007.9,
+          19.95
+        ],
+        [
+          2097.9,
+          20.95
+        ],
+        [
+          2337.9,
+          26.6
+        ],
+        [
+          2507.9,
+          31.68
+        ],
+        [
+          2567.9,
+          32.24
+        ],
+        [
+          2627.9,
+          32.48
+        ],
+        [
+          2717.9,
+          33.26
+        ],
+        [
+          2787.9,
+          32.96
+        ],
+        [
+          2827.9,
+          32.94
+        ],
+        [
+          2917.9,
+          32.85
+        ],
+        [
+          3017.9,
+          31.51
+        ],
+        [
+          3057.9,
+          31.9
+        ],
+        [
+          3097.9,
+          31.91
+        ],
+        [
+          3397.9,
+          33.66
+        ],
+        [
+          3566.9,
+          33.17
+        ]
+      ],
+      "intervalM": 10,
+      "distancesM": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300,
+        310,
+        320,
+        330,
+        340,
+        350,
+        360,
+        370,
+        380,
+        390,
+        400,
+        410,
+        420,
+        430,
+        440,
+        450,
+        460,
+        470,
+        480,
+        490,
+        500,
+        510,
+        520,
+        530,
+        540,
+        550,
+        560,
+        570,
+        580,
+        590,
+        600,
+        610,
+        620,
+        630,
+        640,
+        650,
+        660,
+        670,
+        680,
+        690,
+        700,
+        710,
+        720,
+        730,
+        740,
+        750,
+        760,
+        770,
+        780,
+        790,
+        800,
+        810,
+        820,
+        830,
+        840,
+        850,
+        860,
+        870,
+        880,
+        890,
+        900,
+        910,
+        920,
+        930,
+        940,
+        950,
+        960,
+        970,
+        980,
+        990,
+        1000,
+        1010,
+        1020,
+        1030,
+        1040,
+        1050,
+        1060,
+        1070,
+        1080,
+        1090,
+        1100,
+        1110,
+        1120,
+        1130,
+        1140,
+        1150,
+        1160,
+        1170,
+        1180,
+        1190,
+        1200,
+        1210,
+        1220,
+        1230,
+        1240,
+        1250,
+        1260,
+        1270,
+        1280,
+        1290,
+        1300,
+        1310,
+        1320,
+        1330,
+        1340,
+        1350,
+        1360,
+        1370,
+        1380,
+        1390,
+        1400,
+        1410,
+        1420,
+        1430,
+        1440,
+        1450,
+        1460,
+        1470,
+        1480,
+        1490,
+        1500,
+        1510,
+        1520,
+        1530,
+        1540,
+        1550,
+        1560,
+        1570,
+        1580,
+        1590,
+        1600,
+        1610,
+        1620,
+        1630,
+        1640,
+        1650,
+        1660,
+        1670,
+        1680,
+        1690,
+        1690.5
+      ],
+      "elevationsM": [
+        19.68,
+        19.68,
+        19.68,
+        19.68,
+        19.68,
+        19.68,
+        19.68,
+        19.72,
+        19.88,
+        20.14,
+        20.47,
+        20.82,
+        21.21,
+        21.64,
+        22.09,
+        22.54,
+        22.99,
+        23.43,
+        23.88,
+        24.33,
+        24.77,
+        25.22,
+        25.67,
+        26.11,
+        26.51,
+        26.86,
+        27.18,
+        27.49,
+        27.8,
+        28.11,
+        28.42,
+        28.73,
+        29.04,
+        29.35,
+        29.66,
+        29.97,
+        30.28,
+        30.59,
+        30.9,
+        31.2,
+        31.47,
+        31.68,
+        31.85,
+        32.02,
+        32.18,
+        32.63,
+        33.09,
+        33.54,
+        33.99,
+        34.39,
+        34.69,
+        34.88,
+        34.98,
+        35.02,
+        35.06,
+        35.11,
+        35.15,
+        35.19,
+        35.23,
+        35.27,
+        35.31,
+        35.35,
+        35.39,
+        35.44,
+        35.48,
+        35.5,
+        35.45,
+        35.37,
+        35.29,
+        35.21,
+        35.14,
+        35.06,
+        34.98,
+        34.9,
+        34.83,
+        34.75,
+        34.67,
+        34.59,
+        34.51,
+        34.44,
+        34.36,
+        34.28,
+        34.2,
+        34.13,
+        34.05,
+        33.97,
+        33.89,
+        33.82,
+        33.74,
+        33.66,
+        33.59,
+        33.61,
+        33.73,
+        33.91,
+        34.08,
+        34.26,
+        34.43,
+        34.61,
+        34.79,
+        34.96,
+        35.14,
+        35.25,
+        35.26,
+        35.17,
+        34.99,
+        34.7,
+        34.32,
+        33.91,
+        33.5,
+        33.09,
+        32.68,
+        32.27,
+        31.86,
+        31.45,
+        31.04,
+        30.63,
+        30.22,
+        29.81,
+        29.4,
+        29,
+        28.59,
+        28.18,
+        27.77,
+        27.36,
+        26.95,
+        26.54,
+        26.13,
+        25.72,
+        25.31,
+        24.9,
+        24.49,
+        24.08,
+        23.67,
+        23.26,
+        22.86,
+        22.45,
+        22.04,
+        21.63,
+        21.22,
+        20.81,
+        20.4,
+        19.99,
+        19.58,
+        19.17,
+        18.76,
+        18.36,
+        18.05,
+        17.84,
+        17.69,
+        17.53,
+        17.37,
+        17.22,
+        17.06,
+        16.91,
+        16.75,
+        16.6,
+        16.44,
+        16.28,
+        16.13,
+        15.97,
+        15.87,
+        15.87,
+        15.88,
+        15.9,
+        15.91,
+        15.93,
+        15.94,
+        15.96,
+        15.97,
+        15.99,
+        15.99
+      ],
+      "rechainNote": "2026-12-24 に上通のまわりの線を引き直したとき、縦断は DEM に当てはめ直さず、場所を保って距離程だけを読み替えた（shift-uemichi-crank.mjs）。"
+    },
+    "authoredVerticalSpans": [
+      {
+        "id": "shibuya-terminal-private-track",
+        "pviM": [
+          [
+            0,
+            19.68
+          ],
+          [
+            76,
+            19.68
+          ],
+          [
+            114,
+            20.93
+          ],
+          [
+            240,
+            26.56
+          ],
+          [
+            400,
+            31.52
+          ],
+          [
+            440,
+            32.18
+          ]
+        ],
+        "verticalCurveM": 30,
+        "basis": "derived-from-records",
+        "sourceIds": [
+          "REF-RTE-SHIBUYA-PHOTO-1969"
+        ],
+        "note": "2026-10-28、作者指摘（今の勾配は鉄道として変、史実では2階から出発し山手線の高架と同じ高さ）。DEMは今の地面で、1969年の玉電は渋谷で玉電ビルの2階から出て、築堤の専用軌道を道玄坂上へ上った。それまでの縦断は駅のレール面が周りの地面とほぼ同じ（15.77 m）で、route 180〜320 mを約72‰で上っていた。起点：玉電ビルの1階の床を周りの地面（DEM、route 0で15.77 m）に置き、2階の床（floorHeightM 3.91 m）をレール面とした（19.68 m）。勾配の起点：写真 sassy 0047（1969-02）で、出発信号の脇の信号所に勾配標『33』が立つ（本文にも『33‰勾配の坂』）。信号所は南のホームの西の端の先（0045）、Sassy 0050の撮影位置（route 約78 m）の脇で、route 76 mとした（宣言値）。終点：道玄坂上の手前、今の道路（DEMの平滑化した縦断）がほぼ平らになる route 400 m（31.52 m）につなぎ、440 mで元の縦断に戻す。勾配：信号所から33‰（勾配標）、route 114 mから44.7‰（渋谷—道玄坂上の最急勾配としてSNSに挙がる値、裏付けは弱い）、route 240 mから道玄坂上まで約31‰。変わり目の位置は、次の2つが同時に合うように選んだ（宣言値）。東急フォトミュージアム 品番02088001741（route 約234 m）で銀座線のレール面が玉電より0.5〜0.8 m高い（この縦断で約0.8 m）。航空写真で銀座線の車庫の線路の帯が route 約260 mで途切れる（玉電が銀座線の床の高さに達するのが route 約255 m）。縦断曲線は30 m。"
+      }
+    ],
+    "verticalExclusions": [
+      {
+        "id": "osaka-crossing-bridge",
+        "fromM": 1237.9,
+        "toM": 1293.9,
+        "kind": "bridge",
+        "sourceIds": [
+          "REF-GEO-PLATEAU-DEM-CORRIDOR-V1",
+          "GEO-KTGIS-MAP-01",
+          "GEO-GSI-ORT-02",
+          "GEO-GSI-STD-CTRL"
+        ],
+        "note": "大坂で玉川通りが南北の大通りを越える橋。PLATEAU の DEM は橋を除いた地面で、ここでは橋の下の道（約10 m 低い）を拾う。1965〜68年の地形図に交差の切土の記号、1961〜69年の航空写真に南北の空いた帯があり、1969年にも道の橋だったとみる。橋の床は両端の DEM の高さを結ぶ一直線の勾配とする（2026-11-04）。"
+      }
+    ]
+  },
+  "alignmentSegments": [
+    {
+      "id": "SEG-SHIBUYA-EXCLUSIVE",
+      "startM": 0,
+      "endM": 416,
+      "trackForm": "exclusive",
+      "reconstructionLevel": "REC-2",
+      "horizontalUncertaintyM": 10,
+      "verticalUncertaintyM": 2.5,
+      "cantM": 0,
+      "sourceIds": [
+        "REF-WRD-TAMADEN-BUILDING-TRACE-2026-08-16",
+        "REF-RTE-SHIBUYA-PHOTO-1969",
+        "GEO-GSI-ORT-01"
+      ]
+    },
+    {
+      "id": "SEG-246-SHARED",
+      "startM": 416,
+      "endM": 1690.5,
+      "trackForm": "shared-street",
+      "reconstructionLevel": "REC-2",
+      "horizontalUncertaintyM": 8,
+      "verticalUncertaintyM": 1.5,
+      "cantM": 0,
+      "sourceIds": [
+        "REF-RTE-OPENCV-EDGE-TRACE-2026-08-13",
+        "GEO-GSI-ORT-01",
+        "GEO-GSI-ORT-02",
+        "GEO-KTGIS-MAP-01",
+        "REF-RTE-OHASHI-PHOTO-1969"
+      ]
+    }
+  ],
+  "notes": [
+    "REF-GEO-PLATEAU-13113-2025とREF-GEO-PLATEAU-13110-2025を座標・地形基盤Masterとして構築する移行先route。",
+    "1969年の軌道、道路、停留場、建物は歴史資料overlayで確定し、PLATEAU 2025の現況を無条件転用しない。",
+    "PLATEAU原本、CRS、固定local原点、7 mesh回廊を採用済み。B04でroute axis・標高・専用／併用境界をREC-2 provisionalとしてruntimeへ接続した。",
+    "2026-08-13、CP-001以降を全区間OpenCVエッジ検証trace（REF-RTE-OPENCV-EDGE-TRACE-2026-08-13）で再構築した。手描きガイドをスケルトン化・グラフ探索で順序付けし、無加工のGSI ort_old10航空写真へCanny/Hough直線検出で裏付けたのち、Douglas-Peucker簡略化で直線・曲線境界点を抽出した。直線区間はlinear、曲線区間はcubic-hermiteの連鎖とし、区間全体を通じてCatmull-Romは使用しない。旧route（20制御点・Catmull-Rom中心）は1,676.6mで曲率符号反転17回・最小曲率半径37.8mだった。",
+    "同日、horizontalSegmentsの各cubic-hermite区間へ明示的なstartTangentDeg/endTangentDegを採用した。直線区間の直後・直前に接続する制御点は隣接直線の方位そのものを、hermite区間どうしが接する内部の制御点は前後2つ先の制御点を結ぶ中心差分方位を使う。参照制御点1点から片側方位だけを取る旧式（*TangentControlPointId）は、直線の直後に短いhermite区間が連続する構成で内部制御点ごとに半径十〜百m台の逆向き曲率（negative R、実在しない鉄道形状）を生じさせるbugがあったため、この置き換えで解消した。現在の全長1,635.7m・11制御点で、曲率符号反転は半径1,000m超（直線とほぼ等価な数値ノイズ）を除き0、最小曲率半径63.3mを実runtime出力で確認した。",
+    "CP-000は玉電ビル中心の既存datum（REF-RTE-SHIBUYA-PLAN）を変更せず固定し、そこからCP-001までを新traceに接続するlinear区間とした。CP-010は大橋車庫接続点（旧CP-019、B07 Master）から4.1m以内に再配置した。",
+    "縦断は `scripts/fit-vertical-profile.mjs` が作る（2026-11-04）。PLATEAU の DEM を線路の真下で1 m おきに読み、宣言した区間（渋谷の authoredVerticalSpans、橋の verticalExclusions）を除いて、一定の勾配と縦曲線を当てはめる。それまでの移動平均の平滑化は、大坂の橋の DEM の穴をならして −65‰ と上りのこぶを作っていたので廃した。",
+    "上通seedはz17航空写真の国道246号中央軌道へ投影し、35.6560829979から35.6554307081へ約72m南へ校正した。",
+    "専用／併用境界（sharedTrackStartM）を177mから315.8m（CP-001、最初の曲線が始まる点）へ改めた。旧177mはB04A時点の旧route形状でCP-004(≈175m)が道路へ曲がり始める位置に合わせた値で、2026-08-13の再traceでCP-000—CP-001間が315.8mまで直線であることが分かった後もそのまま残っていたため、まだ直線で走っている区間の途中でworld描画が併用軌道（道路上）表示へ切り替わる不整合を生じていた。専用/併用境界自体はTRACK_LAYOUT_SOURCE_DRAFT.mdの原資料でも±80–150m級の仮説であり、315.8mはこの範囲内。B06/B07 worldのsurface（`uemichi-*-world-rec3.json`）はこの新境界へ未追随の可能性があり、別途確認が必要。",
+    "2026-08-16、CP-000（玉電ビル中心）自体を再較正した。2026-08-13のOpenCVエッジ検証traceはCP-001以降だけを対象とし、CP-000は『既存datumを変更せず固定』としていたため、route内で唯一この厳密な検証を経ていない点として残っていた。B11の`aerial-compare.ts`クリックトレース機能で作者が玉電ビルの実際の外壁輪郭11点、続けてroute距離0m（軌道基準点）と考える1点を直接クリックし、そのlat/lon（139.7006528, 35.6587956）を新CP-000として採用した。旧CP-000（139.7001034881, 35.6587509988）からの実距離は約50.0m（東へ約49.7m、北へ約4.9m）。CP-001以降の制御点は絶対座標のまま変更していないため、CP-000—CP-001のlinear区間だけが長さ315.8m→364.38mへ伸び、ALG-CP-001-CP-002-HERMITEのstartTangentDegを159.6147→161.6202へ、route全長を1,635.7m→1,684.28mへ更新した（CP-002以降のtangent・形状・曲率は無変更）。sharedTrackStartMとSEG-SHIBUYA-EXCLUSIVE/SEG-246-SHAREDの境界、大橋停留場のdistanceMも同じ差分で更新済み。B11で追加したshibuya-tamaden-building（landmark-structure）とshibuya-keio-inokashira-terminal（context-rail）のanchor/footprintはこのCP-000を基準に再計算済み。shibuya-ginza-line-depot（実測lat/lon未取得のまま推定配置）と上通・大坂・道玄坂の11 intersection asset、および既存B06/B07 worldのdistanceM anchorは、2026-08-13分（1,676.6m→1,635.7m）と本件（1,635.7m→1,684.28m）の2回分のrecalibrationPendingが未解消のまま残っており、別途航空写真突き合わせが必要。",
+    "2026-08-20: 渋谷スロート(CP-000〜CP-003)を REF-RTE-AERIAL-TRACK-TRACE / TRACE-SHIBUYA-THROAT から引き直し、CP-T000〜CP-T007 に置換した。ホーム出口の接線は 161.620° から 171.256° になった。従来この区間は 2026-08-13 のOpenCVエッジ検証の対象外で、route内で唯一その検証を経ていなかった。導出は content/tamaden-1969/scripts/propose-route-from-trace.mjs、根拠と手順は REF-RTE-THROAT-ALIGNMENT-PROPOSAL を参照。",
+    "2026-08-27（道の網の人手レビュー）: 専用／併用境界を369.29mから416.0mへ改めた。根拠は2つあり、独立している。(1) 作者が別の写真から『道玄坂と合流するまで専用軌道が続いた』と判定した。(2) OSMの道玄坂の車道に対して軌道軸がどこで入るかを実測すると416.0mであり、旧境界369.29mでは軌道軸はまだ道玄坂の縁石の25.4m外側にある（390mで13.8m外、410mで2.7m外、416mで内側）。旧境界のままだと369–416mが『併用軌道と宣言しながら走る街路が無い』区間になり、出荷パッケージはそこへ根拠のないroute相対リボンを敷いていた。境界自体はTRACK_LAYOUT_SOURCE_DRAFT.mdの原資料でも±80–150m級の仮説であり、416.0mはその範囲内にある。",
+    "2026-12-24（作者）: 上通の停留場を665.4 mから576 m（2つの島のあいだ）へ動かした。根拠は REF-RTE-SAFETY-ZONE-1969 の islandEndsBasis。",
+    "2026-10-15: CP-006以降（大坂・目黒川・大橋）を REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL から引き直した。2026-08-13のOpenCVトレースは拡幅工事中の航空写真の縁を拾っており、大坂で道路区域の中央から5〜9 m北、目黒川で5〜8 m南にずれていた。1962年拡幅後の道路区域（PLATEAU tran、幅40 m）の中央を測って直線・円曲線で当てはめ、継ぎ目は接線連続。導出は content/tamaden-1969/scripts/trace-ohashi-sangenjaya.mjs。",
+    "2026-12-24（作者）: 上通の先に、拡幅で生まれたクランクを入れた（shift-uemichi-crank.mjs、REF-RTE-UEMICHI-CRANK-ALIGNMENT）。CP-004〜CP-006 を CP-K01〜CP-K06 に置き換え、線が 2.6 m 短くなったので、約1,003 m から先の距離程はどれも 2.6 m 減った。これより前の記録にある距離程は、書いた当時の値。",
+    "2026-12-24: 道玄坂上の出口の円の終わりから大坂上までを、1963年・1966年の空中写真と1968年の空撮に合わせて引き直した（shift-uemichi-crank.mjs、REF-RTE-UEMICHI-CRANK-ALIGNMENT）。線が 0.5 m 長くなったので、約1001 m から先の距離程はどれも同じだけ増えた。これより前の記録にある距離程は、書いた当時の値。"
+  ],
+  "stops": [
+    {
+      "id": "shibuya",
+      "name": "渋谷",
+      "sub": "玉電ビル2階",
+      "distanceM": 0,
+      "historicalStatus": "candidate"
+    },
+    {
+      "id": "uemichi",
+      "name": "上通",
+      "sub": "玉川通り",
+      "distanceM": 576,
+      "historicalStatus": "provisional-rec2"
+    },
+    {
+      "id": "ohashi",
+      "name": "大橋",
+      "sub": "大橋車庫前",
+      "distanceM": 1595.9,
+      "historicalStatus": "provisional-rec3",
+      "place": {
+        "latitudeDeg": 35.651794,
+        "longitudeDeg": 139.686644,
+        "sourceId": "鉄道歴史地図（停留場の目印）",
+        "uncertaintyM": 30
+      },
+      "positionNote": "この文の距離程は、上通の先のクランクとその引き直しで、線が2.1 m 短くなる前の値（今の停留場は 1,595.9 m、場所は同じ）。2026-12-24 に 1,578.0 m → 1,598.0 m（作者：約20 m 三軒茶屋の側へ動かす）：1966-11-04 の単写真 MKT666X の4枚を1963年の単写真へ重ね、屋根の高さによるずれを除くと、横断歩道の中心は 1,598.4 m（±1.5 m）、1963年の写真では 1,597.5 m（inferred、全体で ±2 m）。島・停止線・停車位置・渡り線を同じ 20 m 動かし、引込線はSassy 0112・0115 の曲がりで車庫の口（動かさない）へ引き直した。渋谷行きの島の中心は 1,576 m、二子玉川行きは 1,620 m。以下はそれまでの記録。2026-12-23 に 1,544.0 m → 1,578.0 m：停留場の距離程を、2つの島のあいだの横断歩道の中心にした。島は向きごとに前後にずれ、渋谷行きは中心 1,556 m、二子玉川行きは中心 1,600 m（REF-RTE-SAFETY-ZONE-1969 の centreOffsetByStop_m）。電車はその向きの島の中心に停まる。以下はそれまでの記録。安全地帯の中心。2026-11-28 に1,545.6 m → 1,544.0 m：島の三軒茶屋側の端を、東向きの車庫線の分岐（約1,558.8 m）まで3.2 m縮めた（島は1,529.15〜1,558.85 m、長さ29.7 m。渋谷側の端は動かさない）。以下はそれまでの記録。2026-11-02 に1,543.6 m → 1,545.6 m：島と横断歩道の間をSassy 0115・0112の約5 mにした（REF-RTE-SAFETY-ZONE-1969 の gapFromSafetyZoneEnd_m）。島は渋谷側の端が大橋通りとの交差点の横断歩道の5 m先、三軒茶屋側の端が車庫線の分岐 1,562 m（Sassy 0104『安全地帯の右端から入出庫線が分岐』）で、1,529.15〜1,562.05 m。交差点の口の端は1,519.15 m（OSM道路網）、そこから1 m空けて横断歩道4 m、5 m空けて島。2026-10-28 に1,558.9 m → 1,543.6 m に動かしたときは間を1 mとしていた。以下は 2026-10-15 の記録：鉄道歴史地図の目印を線形へ投影した位置（軌道中心から4.8 m）。車庫線の分岐（1,563 m）の手前。池尻大橋駅（1,809.4 m）は大橋と玉電池尻の中間（1,820.8 m）から11 m で、『ほぼ中間』という記述と合う。旧値1,692.5 mは個人サイトの目印で、道路から40〜50 m外れていた"
+    }
+  ]
+}

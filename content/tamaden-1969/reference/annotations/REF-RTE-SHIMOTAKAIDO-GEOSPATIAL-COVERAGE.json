@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "id": "REF-RTE-SHIMOTAKAIDO-GEOSPATIAL-COVERAGE",
+  "routeId": "shimotakaido-1969-candidate",
+  "targetDate": "1969-05-09",
+  "status": "coverage-acquired-route-not-traced",
+  "retrievedAt": "2026-08-10",
+  "source": {
+    "provider": "国土地理院",
+    "layer": "ort_old10",
+    "period": "1961-1969",
+    "tileUrlTemplate": "https://cyberjapandata.gsi.go.jp/xyz/ort_old10/{z}/{x}/{y}.png",
+    "sourceIndexUrl": "https://maps.gsi.go.jp/development/ichiran.html",
+    "attribution": "国土地理院"
+  },
+  "coverage": {
+    "zoom": 16,
+    "xRange": [58188, 58194],
+    "yRange": [25808, 25816],
+    "boundsWgs84": {
+      "west": 139.63623046875,
+      "south": 35.634976650677295,
+      "east": 139.6746826171875,
+      "north": 35.67514743608468
+    },
+    "fileCount": 63,
+    "bytes": 5719225,
+    "reusedFileCount": 49,
+    "downloadedFileCount": 14,
+    "aggregateSha256": "baf0dc1857765cadd1dc915ceea2fabe4e45eaa7effd1640be5a730b7c92e0a0",
+    "aggregateMethod": "path-sorted SHA-256 lines, then SHA-256 of the UTF-8 manifest"
+  },
+  "storage": {
+    "localPath": "reference/raw/maps/gsi-ort-old10-1961-1969/z16/",
+    "binaryPolicy": "local-reference-only",
+    "repositoryIncludesBinary": false,
+    "publicBuildIncludesBinary": false
+  },
+  "limitations": [
+    "ort_old10 combines photographs from 1961 through 1969 and does not identify the capture date of each pixel.",
+    "Coverage acquisition does not establish historical stop coordinates, track centerlines, crossings, or terminal geometry.",
+    "A route-specific GeoJSON must be traced and cross-checked before runtime adoption."
+  ]
+}

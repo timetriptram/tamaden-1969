@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-ROAD-REVIEW-QUEUE",
+  "builtBy": "content/tamaden-1969/scripts/detect-road-width-change.mjs",
+  "builtAt": "2026-09-01T11:58:52.729Z",
+  "aerialSourceMasterId": "GEO-GSI-ORT-02",
+  "method": {
+    "estimator": "texture (local luminance std-dev along the road), smooth band containing the centreline",
+    "unit": "named street",
+    "note": "航空写真は幅の値を決めない。街路単位で「変化したか」だけを問い、閾値を超えたものを人手へ回す。edge単位の推定ばらつきはp90で15mあり、値として採るには使えない。"
+  },
+  "thresholds": {
+    "displacedReviewM2": 200,
+    "disagreeM": 8,
+    "spreadMaxM": 8,
+    "widthSpreadReviewM": 8,
+    "minSamples": 20
+  },
+  "streetsCompared": 34,
+  "queue": [
+    {
+      "street": "ref:317",
+      "reasons": [
+        "crosses-many-traced-1969-buildings-widening-or-later-road?",
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 126,
+      "lengthM": 5641,
+      "plateauWidthM": 9.1,
+      "aerialWidthM": 12.5,
+      "aerialSpreadM": 11,
+      "aerialSamples": 553,
+      "displacedBuildingAreaM2": 2100,
+      "status": "unreviewed"
+    },
+    {
+      "street": "ref:246",
+      "reasons": [
+        "not-reachable-from-the-rest-of-the-network",
+        "crosses-many-traced-1969-buildings-widening-or-later-road?",
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 81,
+      "lengthM": 4021,
+      "plateauWidthM": 22,
+      "aerialWidthM": 10,
+      "aerialSpreadM": 10,
+      "aerialSamples": 310,
+      "displacedBuildingAreaM2": 2675,
+      "status": "unreviewed"
+    },
+    {
+      "street": "ref:423",
+      "reasons": [
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 39,
+      "lengthM": 1368,
+      "plateauWidthM": 13.2,
+      "aerialWidthM": 10,
+      "aerialSpreadM": 8,
+      "aerialSamples": 117,
+      "displacedBuildingAreaM2": 295,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:道玄坂",
+      "reasons": [
+        "crosses-many-traced-1969-buildings-widening-or-later-road?",
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 37,
+      "lengthM": 830,
+      "plateauWidthM": 19,
+      "aerialWidthM": 14,
+      "aerialSpreadM": 6.5,
+      "aerialSamples": 78,
+      "displacedBuildingAreaM2": 2439,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:旧大山街道",
+      "reasons": [
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 12,
+      "lengthM": 823,
+      "plateauWidthM": 8,
+      "aerialWidthM": 7.5,
+      "aerialSpreadM": 7,
+      "aerialSamples": 59,
+      "displacedBuildingAreaM2": 526,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:大橋通り",
+      "reasons": [
+        "crosses-many-traced-1969-buildings-widening-or-later-road?",
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 11,
+      "lengthM": 667,
+      "plateauWidthM": 8.6,
+      "aerialWidthM": 9,
+      "aerialSpreadM": 8.5,
+      "aerialSamples": 68,
+      "displacedBuildingAreaM2": 407,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:神宮通り",
+      "reasons": [
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 34,
+      "lengthM": 561,
+      "plateauWidthM": 14.4,
+      "aerialWidthM": 11,
+      "aerialSpreadM": 11,
+      "aerialSamples": 31,
+      "displacedBuildingAreaM2": 915,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:ウェーヴ通り",
+      "reasons": [
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 17,
+      "lengthM": 522,
+      "plateauWidthM": 6,
+      "aerialWidthM": 5,
+      "aerialSpreadM": 7.5,
+      "aerialSamples": 32,
+      "displacedBuildingAreaM2": 450,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:裏渋谷通り",
+      "reasons": [
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 16,
+      "lengthM": 466,
+      "plateauWidthM": 5.8,
+      "aerialWidthM": 8,
+      "aerialSpreadM": 6,
+      "aerialSamples": 20,
+      "displacedBuildingAreaM2": 387,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:渋谷中央通り",
+      "reasons": [
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 11,
+      "lengthM": 317,
+      "plateauWidthM": 7.5,
+      "aerialWidthM": 12,
+      "aerialSpreadM": 12.5,
+      "aerialSamples": 31,
+      "displacedBuildingAreaM2": 283,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:文化村通り",
+      "reasons": [
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 13,
+      "lengthM": 259,
+      "plateauWidthM": 19.4,
+      "aerialWidthM": 15,
+      "aerialSpreadM": 7.5,
+      "aerialSamples": 18,
+      "displacedBuildingAreaM2": 266,
+      "status": "unreviewed"
+    },
+    {
+      "street": "name:大坂",
+      "reasons": [
+        "traced-1969-buildings-stand-under-this-carriageway"
+      ],
+      "ways": 6,
+      "lengthM": 179,
+      "plateauWidthM": 10.4,
+      "aerialWidthM": 5.5,
+      "aerialSpreadM": 3.5,
+      "aerialSamples": 12,
+      "displacedBuildingAreaM2": 435,
+      "status": "unreviewed"
+    }
+  ]
+}

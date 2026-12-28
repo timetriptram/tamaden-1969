@@ -1,0 +1,1242 @@
+{
+  "type": "FeatureCollection",
+  "id": "REF-RTE-SHIMOTAKAIDO-1969-ALIGNMENT-DRAFT",
+  "routeId": "shimotakaido-1969-candidate",
+  "targetDate": "1969-05-09",
+  "status": "historical-alignment-draft-visually-compared",
+  "createdAt": "2026-08-10",
+  "sources": [
+    {
+      "id": "REF-RTE-SHIMOTAKAIDO-CURRENT-CONTROL",
+      "role": "modern geometry control"
+    },
+    {
+      "id": "REF-RTE-SHIMOTAKAIDO-STOP-AERIAL-COVERAGE",
+      "role": "1961-1969 visual alignment check"
+    },
+    {
+      "path": "reference/tools/shimotakaido-stop-aerial-contact-sheet.html",
+      "role": "manual overlay audit"
+    }
+  ],
+  "method": {
+    "centerline": "Arc-length resample both current running tracks at 241 positions, average each pair, then connect the two current terminal stop controls.",
+    "stopPositions": "Project current station controls to the draft centerline.",
+    "visualResult": "At all 10 station areas the current track overlay follows the visible 1961-1969 railway corridor.",
+    "limitations": [
+      "The aerial layer does not identify exact pixel capture dates.",
+      "Visual overlap verifies the corridor, not switch, platform, crossing, overhead-line, or boundary geometry.",
+      "Terminal and stop points retain 35 m uncertainty until period plans or larger-scale sources are checked."
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "shimotakaido-1969-centerline-draft",
+      "properties": {
+        "role": "historical-centerline-draft",
+        "coordinateSystem": "WGS84",
+        "lengthM": 4920.9,
+        "sampleCount": 243,
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            139.669068,
+            35.6440586
+          ],
+          [
+            139.6684659,
+            35.6440849
+          ],
+          [
+            139.6682453,
+            35.6440933
+          ],
+          [
+            139.6680245,
+            35.6441044
+          ],
+          [
+            139.6678045,
+            35.6441239
+          ],
+          [
+            139.667587,
+            35.6441566
+          ],
+          [
+            139.6673729,
+            35.6442021
+          ],
+          [
+            139.6671633,
+            35.6442599
+          ],
+          [
+            139.6669588,
+            35.6443287
+          ],
+          [
+            139.6667584,
+            35.644405
+          ],
+          [
+            139.6665593,
+            35.6444835
+          ],
+          [
+            139.6663599,
+            35.6445618
+          ],
+          [
+            139.6661605,
+            35.6446398
+          ],
+          [
+            139.6659611,
+            35.6447179
+          ],
+          [
+            139.6657621,
+            35.6447967
+          ],
+          [
+            139.6655631,
+            35.6448754
+          ],
+          [
+            139.665364,
+            35.6449541
+          ],
+          [
+            139.6651649,
+            35.6450328
+          ],
+          [
+            139.6649659,
+            35.6451115
+          ],
+          [
+            139.6647669,
+            35.6451903
+          ],
+          [
+            139.6645677,
+            35.6452689
+          ],
+          [
+            139.6643686,
+            35.6453474
+          ],
+          [
+            139.6641694,
+            35.6454258
+          ],
+          [
+            139.6639701,
+            35.6455042
+          ],
+          [
+            139.6637708,
+            35.6455825
+          ],
+          [
+            139.6635717,
+            35.645661
+          ],
+          [
+            139.6633727,
+            35.6457399
+          ],
+          [
+            139.6631737,
+            35.6458186
+          ],
+          [
+            139.6629741,
+            35.6458964
+          ],
+          [
+            139.6627722,
+            35.6459702
+          ],
+          [
+            139.6625648,
+            35.6460329
+          ],
+          [
+            139.6623528,
+            35.6460845
+          ],
+          [
+            139.6621369,
+            35.6461241
+          ],
+          [
+            139.6619184,
+            35.6461523
+          ],
+          [
+            139.661698,
+            35.6461686
+          ],
+          [
+            139.6614767,
+            35.6461715
+          ],
+          [
+            139.6612556,
+            35.6461632
+          ],
+          [
+            139.6610357,
+            35.6461431
+          ],
+          [
+            139.6608177,
+            35.646112
+          ],
+          [
+            139.6606009,
+            35.6460757
+          ],
+          [
+            139.6603839,
+            35.6460402
+          ],
+          [
+            139.660167,
+            35.6460043
+          ],
+          [
+            139.65995,
+            35.6459688
+          ],
+          [
+            139.6597332,
+            35.6459322
+          ],
+          [
+            139.6595189,
+            35.6458876
+          ],
+          [
+            139.6593082,
+            35.6458325
+          ],
+          [
+            139.6591036,
+            35.6457638
+          ],
+          [
+            139.6589044,
+            35.6456855
+          ],
+          [
+            139.6587116,
+            35.6455973
+          ],
+          [
+            139.6585237,
+            35.6455021
+          ],
+          [
+            139.6583372,
+            35.6454053
+          ],
+          [
+            139.6581507,
+            35.6453084
+          ],
+          [
+            139.6579642,
+            35.6452115
+          ],
+          [
+            139.6577777,
+            35.6451146
+          ],
+          [
+            139.657591,
+            35.645018
+          ],
+          [
+            139.6574043,
+            35.6449213
+          ],
+          [
+            139.6572176,
+            35.6448246
+          ],
+          [
+            139.657031,
+            35.6447279
+          ],
+          [
+            139.6568443,
+            35.6446312
+          ],
+          [
+            139.6566576,
+            35.6445345
+          ],
+          [
+            139.656471,
+            35.6444379
+          ],
+          [
+            139.6562844,
+            35.6443411
+          ],
+          [
+            139.6560965,
+            35.644246
+          ],
+          [
+            139.655903,
+            35.6441588
+          ],
+          [
+            139.6557028,
+            35.6440821
+          ],
+          [
+            139.6554973,
+            35.6440153
+          ],
+          [
+            139.6552867,
+            35.64396
+          ],
+          [
+            139.6550716,
+            35.643918
+          ],
+          [
+            139.654853,
+            35.6438898
+          ],
+          [
+            139.6546332,
+            35.6438682
+          ],
+          [
+            139.6544133,
+            35.6438475
+          ],
+          [
+            139.6541934,
+            35.6438269
+          ],
+          [
+            139.6539735,
+            35.6438062
+          ],
+          [
+            139.6537536,
+            35.6437856
+          ],
+          [
+            139.6535337,
+            35.643765
+          ],
+          [
+            139.6533138,
+            35.6437444
+          ],
+          [
+            139.6530939,
+            35.6437236
+          ],
+          [
+            139.652874,
+            35.6437031
+          ],
+          [
+            139.652654,
+            35.6436828
+          ],
+          [
+            139.6524341,
+            35.6436625
+          ],
+          [
+            139.6522142,
+            35.6436422
+          ],
+          [
+            139.6519942,
+            35.6436218
+          ],
+          [
+            139.6517743,
+            35.6436013
+          ],
+          [
+            139.6515544,
+            35.6435808
+          ],
+          [
+            139.6513344,
+            35.6435604
+          ],
+          [
+            139.6511146,
+            35.6435397
+          ],
+          [
+            139.6508947,
+            35.6435189
+          ],
+          [
+            139.6506748,
+            35.6434983
+          ],
+          [
+            139.6504548,
+            35.6434778
+          ],
+          [
+            139.6502349,
+            35.6434571
+          ],
+          [
+            139.650015,
+            35.6434366
+          ],
+          [
+            139.6497951,
+            35.6434162
+          ],
+          [
+            139.6495752,
+            35.6433957
+          ],
+          [
+            139.6493552,
+            35.6433752
+          ],
+          [
+            139.6491353,
+            35.6433547
+          ],
+          [
+            139.6489154,
+            35.6433341
+          ],
+          [
+            139.6486955,
+            35.6433136
+          ],
+          [
+            139.6484755,
+            35.6432933
+          ],
+          [
+            139.6482556,
+            35.6432728
+          ],
+          [
+            139.6480357,
+            35.6432522
+          ],
+          [
+            139.6478159,
+            35.6432313
+          ],
+          [
+            139.6475961,
+            35.6432098
+          ],
+          [
+            139.6473761,
+            35.6431902
+          ],
+          [
+            139.647155,
+            35.6431906
+          ],
+          [
+            139.6469376,
+            35.6432225
+          ],
+          [
+            139.6467323,
+            35.6432891
+          ],
+          [
+            139.6465476,
+            35.6433877
+          ],
+          [
+            139.6463934,
+            35.643516
+          ],
+          [
+            139.6462731,
+            35.6436666
+          ],
+          [
+            139.6461748,
+            35.6438278
+          ],
+          [
+            139.6460779,
+            35.6439895
+          ],
+          [
+            139.6459827,
+            35.6441519
+          ],
+          [
+            139.6458868,
+            35.644314
+          ],
+          [
+            139.6457897,
+            35.6444757
+          ],
+          [
+            139.645693,
+            35.6446375
+          ],
+          [
+            139.6455967,
+            35.6447994
+          ],
+          [
+            139.6455002,
+            35.6449613
+          ],
+          [
+            139.6454037,
+            35.6451232
+          ],
+          [
+            139.6453073,
+            35.6452852
+          ],
+          [
+            139.645211,
+            35.6454471
+          ],
+          [
+            139.6451148,
+            35.6456091
+          ],
+          [
+            139.6450187,
+            35.6457712
+          ],
+          [
+            139.6449248,
+            35.645934
+          ],
+          [
+            139.6448436,
+            35.6461013
+          ],
+          [
+            139.6447826,
+            35.646274
+          ],
+          [
+            139.6447433,
+            35.646451
+          ],
+          [
+            139.6447264,
+            35.6466302
+          ],
+          [
+            139.6447296,
+            35.64681
+          ],
+          [
+            139.6447566,
+            35.6469884
+          ],
+          [
+            139.6448003,
+            35.6471647
+          ],
+          [
+            139.6448489,
+            35.6473402
+          ],
+          [
+            139.6448978,
+            35.6475157
+          ],
+          [
+            139.6449467,
+            35.6476911
+          ],
+          [
+            139.6449953,
+            35.6478666
+          ],
+          [
+            139.6450442,
+            35.648042
+          ],
+          [
+            139.6450935,
+            35.6482174
+          ],
+          [
+            139.6451418,
+            35.6483929
+          ],
+          [
+            139.6451901,
+            35.6485684
+          ],
+          [
+            139.6452384,
+            35.648744
+          ],
+          [
+            139.6452867,
+            35.6489195
+          ],
+          [
+            139.6453351,
+            35.6490951
+          ],
+          [
+            139.6453836,
+            35.6492706
+          ],
+          [
+            139.6454321,
+            35.6494461
+          ],
+          [
+            139.6454806,
+            35.6496216
+          ],
+          [
+            139.645529,
+            35.6497971
+          ],
+          [
+            139.6455781,
+            35.6499725
+          ],
+          [
+            139.6456268,
+            35.650148
+          ],
+          [
+            139.6456754,
+            35.6503235
+          ],
+          [
+            139.6457242,
+            35.6504989
+          ],
+          [
+            139.6457724,
+            35.6506745
+          ],
+          [
+            139.6458209,
+            35.65085
+          ],
+          [
+            139.6458694,
+            35.6510255
+          ],
+          [
+            139.6459178,
+            35.651201
+          ],
+          [
+            139.6459663,
+            35.6513765
+          ],
+          [
+            139.6460149,
+            35.651552
+          ],
+          [
+            139.6460637,
+            35.6517275
+          ],
+          [
+            139.6461123,
+            35.651903
+          ],
+          [
+            139.6461607,
+            35.6520785
+          ],
+          [
+            139.6462091,
+            35.652254
+          ],
+          [
+            139.6462575,
+            35.6524295
+          ],
+          [
+            139.6463059,
+            35.6526051
+          ],
+          [
+            139.6463542,
+            35.6527806
+          ],
+          [
+            139.6464026,
+            35.6529561
+          ],
+          [
+            139.6464507,
+            35.6531317
+          ],
+          [
+            139.6464889,
+            35.6533088
+          ],
+          [
+            139.6465111,
+            35.6534878
+          ],
+          [
+            139.6465203,
+            35.6536674
+          ],
+          [
+            139.646515,
+            35.6538472
+          ],
+          [
+            139.6464928,
+            35.6540261
+          ],
+          [
+            139.6464564,
+            35.6542034
+          ],
+          [
+            139.6464082,
+            35.654379
+          ],
+          [
+            139.6463431,
+            35.6545509
+          ],
+          [
+            139.6462652,
+            35.6547191
+          ],
+          [
+            139.646174,
+            35.654883
+          ],
+          [
+            139.6460696,
+            35.6550415
+          ],
+          [
+            139.645952,
+            35.6551938
+          ],
+          [
+            139.6458227,
+            35.6553398
+          ],
+          [
+            139.6456828,
+            35.6554791
+          ],
+          [
+            139.6455361,
+            35.6556138
+          ],
+          [
+            139.6453873,
+            35.655747
+          ],
+          [
+            139.6452388,
+            35.6558804
+          ],
+          [
+            139.6450912,
+            35.6560144
+          ],
+          [
+            139.6449432,
+            35.6561482
+          ],
+          [
+            139.6447953,
+            35.656282
+          ],
+          [
+            139.6446472,
+            35.6564157
+          ],
+          [
+            139.6444988,
+            35.6565492
+          ],
+          [
+            139.6443498,
+            35.6566822
+          ],
+          [
+            139.6442011,
+            35.6568154
+          ],
+          [
+            139.6440532,
+            35.6569493
+          ],
+          [
+            139.6439066,
+            35.657084
+          ],
+          [
+            139.6437586,
+            35.6572178
+          ],
+          [
+            139.6436102,
+            35.6573513
+          ],
+          [
+            139.6434616,
+            35.6574846
+          ],
+          [
+            139.6433126,
+            35.6576177
+          ],
+          [
+            139.6431644,
+            35.6577512
+          ],
+          [
+            139.6430152,
+            35.6578841
+          ],
+          [
+            139.642868,
+            35.6580185
+          ],
+          [
+            139.6427232,
+            35.6581544
+          ],
+          [
+            139.6425885,
+            35.6582972
+          ],
+          [
+            139.6424647,
+            35.6584462
+          ],
+          [
+            139.6423535,
+            35.6586017
+          ],
+          [
+            139.6422568,
+            35.6587634
+          ],
+          [
+            139.642171,
+            35.6589292
+          ],
+          [
+            139.6421005,
+            35.6590996
+          ],
+          [
+            139.6420431,
+            35.6592733
+          ],
+          [
+            139.6420005,
+            35.6594498
+          ],
+          [
+            139.6419725,
+            35.6596282
+          ],
+          [
+            139.6419596,
+            35.6598077
+          ],
+          [
+            139.6419611,
+            35.6599875
+          ],
+          [
+            139.6419702,
+            35.6601672
+          ],
+          [
+            139.6419796,
+            35.6603469
+          ],
+          [
+            139.6419878,
+            35.6605267
+          ],
+          [
+            139.6419961,
+            35.6607065
+          ],
+          [
+            139.6420053,
+            35.6608862
+          ],
+          [
+            139.6420145,
+            35.6610659
+          ],
+          [
+            139.6420234,
+            35.6612456
+          ],
+          [
+            139.6420322,
+            35.6614254
+          ],
+          [
+            139.6420411,
+            35.6616051
+          ],
+          [
+            139.6420499,
+            35.6617848
+          ],
+          [
+            139.6420582,
+            35.6619646
+          ],
+          [
+            139.6420659,
+            35.6621444
+          ],
+          [
+            139.6420736,
+            35.6623241
+          ],
+          [
+            139.6420811,
+            35.6625039
+          ],
+          [
+            139.6420909,
+            35.6626836
+          ],
+          [
+            139.6421003,
+            35.6628633
+          ],
+          [
+            139.6421095,
+            35.663043
+          ],
+          [
+            139.6421186,
+            35.6632228
+          ],
+          [
+            139.642128,
+            35.6634025
+          ],
+          [
+            139.6421368,
+            35.6635822
+          ],
+          [
+            139.6421456,
+            35.663762
+          ],
+          [
+            139.6421545,
+            35.6639417
+          ],
+          [
+            139.6421634,
+            35.6641214
+          ],
+          [
+            139.6421723,
+            35.6643012
+          ],
+          [
+            139.6421812,
+            35.6644809
+          ],
+          [
+            139.6421899,
+            35.6646606
+          ],
+          [
+            139.6421987,
+            35.6648404
+          ],
+          [
+            139.642208,
+            35.6650201
+          ],
+          [
+            139.6422129,
+            35.6651999
+          ],
+          [
+            139.64219,
+            35.6653785
+          ],
+          [
+            139.6421267,
+            35.6655505
+          ],
+          [
+            139.642021,
+            35.6657081
+          ],
+          [
+            139.6418802,
+            35.6658465
+          ],
+          [
+            139.6412157,
+            35.6661118
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-sangenjaya",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "sangenjaya",
+        "historicalCandidateName": "三軒茶屋",
+        "currentName": "三軒茶屋",
+        "distanceAlongDraftM": 0,
+        "currentControlOffsetM": 0,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.669068,
+          35.6440586
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-nishi-taishido",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "nishi-taishido",
+        "historicalCandidateName": "西太子堂",
+        "currentName": "西太子堂",
+        "distanceAlongDraftM": 260.2,
+        "currentControlOffsetM": 0.2,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.666302,
+          35.6445844
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-tamaden-wakabayashi",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "tamaden-wakabayashi",
+        "historicalCandidateName": "玉電若林",
+        "currentName": "若林",
+        "distanceAlongDraftM": 883,
+        "currentControlOffsetM": 0.2,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6598563,
+          35.645953
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-shoin-jinja-mae",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "shoin-jinja-mae",
+        "historicalCandidateName": "松陰神社前",
+        "currentName": "松陰神社前",
+        "distanceAlongDraftM": 1363.5,
+        "currentControlOffsetM": 0.3,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.655189,
+          35.6439409
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-setagaya",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "setagaya",
+        "historicalCandidateName": "世田谷",
+        "currentName": "世田谷",
+        "distanceAlongDraftM": 1762.2,
+        "currentControlOffsetM": 0.4,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6508088,
+          35.6435109
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-kamimachi",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "kamimachi",
+        "historicalCandidateName": "上町",
+        "currentName": "上町",
+        "distanceAlongDraftM": 2124.5,
+        "currentControlOffsetM": 1.3,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6468337,
+          35.6432562
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-miyanosaka",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "miyanosaka",
+        "historicalCandidateName": "宮の坂",
+        "currentName": "宮の坂",
+        "distanceAlongDraftM": 2689.6,
+        "currentControlOffsetM": 0.5,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6449841,
+          35.6478263
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-tamaden-yamashita",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "tamaden-yamashita",
+        "historicalCandidateName": "玉電山下",
+        "currentName": "山下",
+        "distanceAlongDraftM": 3371.6,
+        "currentControlOffsetM": 0,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6465157,
+          35.6538239
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-tamaden-matsubara",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "tamaden-matsubara",
+        "historicalCandidateName": "玉電松原",
+        "currentName": "松原",
+        "distanceAlongDraftM": 4208.5,
+        "currentControlOffsetM": 0,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6419676,
+          35.6601167
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "draft-stop-shimotakaido",
+      "properties": {
+        "role": "historical-stop-position-draft",
+        "stopId": "shimotakaido",
+        "historicalCandidateName": "下高井戸",
+        "currentName": "下高井戸",
+        "distanceAlongDraftM": 4920.9,
+        "currentControlOffsetM": 0,
+        "uncertaintyM": 35,
+        "positionBasis": "current-station-projected-to-visually-matched-1961-1969-track",
+        "runtimeAdopted": false
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6412157,
+          35.6661118
+        ]
+      }
+    }
+  ]
+}

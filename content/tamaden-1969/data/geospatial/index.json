@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "0.1.0",
+  "defaultGeospatialBaseId": "tokyo-plateau-2025-v5",
+  "bases": [
+    {
+      "id": "tokyo-plateau-2025-v5",
+      "path": "tokyo-plateau-2025-v5.json",
+      "status": "adopted-b03"
+    }
+  ]
+}

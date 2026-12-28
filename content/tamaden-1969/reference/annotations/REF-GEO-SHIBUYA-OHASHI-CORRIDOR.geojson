@@ -1,0 +1,51 @@
+{
+  "type": "FeatureCollection",
+  "name": "B03 Shibuya–Ohashi PLATEAU acquisition corridor",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "metadata": {
+    "id": "REF-GEO-SHIBUYA-OHASHI-CORRIDOR",
+    "status": "adopted-acquisition-envelope-not-route-geometry",
+    "bufferM": 250,
+    "method": "Provisional 1969 stop controls buffered for PLATEAU mesh preselection; polygon is an acquisition envelope, not a surveyed track corridor.",
+    "selectedThirdMeshes": ["53393574", "53393575", "53393584", "53393585", "53393586", "53393595", "53393596"],
+    "runtimeAdopted": false
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "B03-CONTROL-LINE",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [139.70010348808714, 35.658750998756396],
+          [139.69448866799627, 35.6560829979086],
+          [139.6853754181236, 35.651169632590126]
+        ]
+      },
+      "properties": {
+        "role": "stop-seed-connection-for-acquisition-only",
+        "sourceId": "REF-RTE-1969-STOPS",
+        "runtimeAdopted": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "B03-ACQUISITION-ENVELOPE",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [139.6819, 35.64885],
+          [139.7030, 35.64885],
+          [139.7030, 35.6611],
+          [139.6819, 35.6611],
+          [139.6819, 35.64885]
+        ]]
+      },
+      "properties": {
+        "role": "conservative-mesh-selection-envelope",
+        "runtimeAdopted": false,
+        "warning": "Do not use polygon edges as route, road, or scenery placement geometry."
+      }
+    }
+  ]
+}

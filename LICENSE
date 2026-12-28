@@ -1,0 +1,27 @@
+TimeTripTram 玉電1969 — 利用の条件 / Licences
+
+このリポジトリは、物によって条件が違います。全体に1つの条件はかぶせていません。
+どのファイルがどの条件かは、docs/terms-of-use.md（利用の条件）の表が正本です。
+Different parts of this repository are under different licences. No single licence covers the whole.
+The table in docs/terms-of-use.md says which file is under which licence, and it governs.
+
+- 車両と1969年の街の形（形を書いたコードも含む）・年代のデータ・文章・作成録・画像
+  3D shapes of the vehicles and the 1969 town (including the code that describes them), period data, text and images
+    CC BY-NC 4.0（非営利）   LICENSE-CC-BY-NC-4.0
+
+- そのほかのプログラム / All other program code
+    Apache License 2.0       LICENSE-APACHE-2.0, NOTICE
+
+- OpenStreetMap から作った、道の網・路面・線路など / Streets, road surfaces and railways derived from OpenStreetMap
+    ODbL 1.0                 LICENSE-ODBL-1.0
+
+- PLATEAU などの公開データから作った、地形と2025年の街 / Terrain and the 2025 town derived from PLATEAU and other open data
+    CC BY 4.0                LICENSE-CC-BY-4.0
+
+- ほかの方の書体とソフトウェア / Third-party fonts and software
+    それぞれの条件 / their own licences   public/licenses/
+
+- 行先板と「出口」の札の絵（public/tamaden-1969/vehicle/）/ Images of the destination board and the exit sign
+    利用を認める対象に含めません / not licensed for reuse
+
+Copyright 2026 tabitoland（作者が作った部分について / for what the author made）

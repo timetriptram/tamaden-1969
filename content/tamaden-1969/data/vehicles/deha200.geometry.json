@@ -1,0 +1,1312 @@
+{
+  "$schema": "../../../../packages/content-schema/vehicle-geometry.schema.json",
+  "schemaVersion": "0.1.0",
+  "id": "deha200",
+  "displayName": "東京急行電鉄 デハ200形",
+  "status": "adopted",
+  "runtimeAdopted": true,
+  "unit": "mm",
+  "masterRefs": [
+    "kogei-news-1955-09"
+  ],
+  "source": {
+    "masterId": "kogei-news-1955-09",
+    "title": "岡田哲也「東急玉川線を走る\"200\"型軽量連節車」『工芸ニュース』23巻9号 pp.34–35（工業技術院産業工芸試験所 編、丸善、1955年9月）",
+    "sourceUrl": "https://dl.ndl.go.jp/pid/13469631",
+    "page": 1
+  },
+  "supplementarySources": [
+    {
+      "sourceId": "REF-VEH-MASTER-001",
+      "title": "東京急行電鉄 デハ200形 形式図（鉄道CAD製作所）",
+      "sourceUrl": "http://tecs.g2.xrea.com/cad/tu/d/es11.pdf",
+      "page": 1,
+      "role": "正本にも守谷の記事にも無い曲面の R と、PDF の vector のまま測る輪郭"
+    },
+    {
+      "sourceId": "tetsudo-pictorial-moriya",
+      "title": "守谷之男「玉電200形 その技術」『鉄道ピクトリアル』2004年7月臨時増刊号（通巻749号）特集：東京急行電鉄 pp.128–133（鉄道図書刊行会）",
+      "page": 131,
+      "role": "正本の次に置く資料（2026-12-19 作者判断）。図は1955年の製造の側の資料の再録。正本に無い車輪径・軌間と、台車の構成と寸法（図-3 2軸台車形式図、図-4 1軸台車形式図、本文 4-1〜4-3、写真④⑤）を取る。雑誌を撮った写真なので、寸法の数字と構造を読み、線の位置は測らない。連結管（図-6）の寸法と、連接の端の通路の幅（図-1 の平面図）の数字もここから読んだ。"
+    }
+  ],
+  "dimensions": {
+    "overallLength": {
+      "value": 21000,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "21000",
+      "interpretation": "左右の車端基準間に示された車両全長。"
+    },
+    "bodyWidth": {
+      "value": 2300,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "2300",
+      "interpretation": "正面図の車体最大幅。"
+    },
+    "overallHeightDrawingConfiguration": {
+      "value": 3635,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "3635",
+      "interpretation": "図示された屋根上機器を含む、レール面からの最大高さ。パンタグラフ可動時の最大高さとは扱わない。"
+    },
+    "pantographRaisedContactHeight": {
+      "value": 4790,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "太い連続実線の舟上端を3045 mm屋根datumで校正",
+      "interpretation": "上昇状態として太線で描かれたパンタグラフ接触舟上端のレール面高さ。読取誤差を含む約値で、上側破線の可動包絡は実体geometryにしない。"
+    },
+    "roofCrownHeightAboveRail": {
+      "value": 3045,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "3045",
+      "interpretation": "レール面から車体屋根頂部までの高さ。"
+    },
+    "bodyBottomHeightAboveRail": {
+      "value": 200,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "200",
+      "interpretation": "レール面から車体底面基準までの高さ。"
+    },
+    "bodySectionHeight": {
+      "value": 2845,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "derived",
+      "sourceLabel": "3045 - 200",
+      "interpretation": "屋根頂部高さから車体底面高さを差し引いた車体実断面高さ。"
+    },
+    "trackGauge": {
+      "value": 1372,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "1372",
+      "interpretation": "左右レール間の軌間。車体底面幅には使用しない。p.131 の本文「軌間が1372mm」と図-3（2軸台車形式図）の 1372。REF-VEH-MASTER-001 の正面図にも同じ数字がある。"
+    },
+    "frontWindowClearWidth": {
+      "value": 900,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "plan",
+      "sourceLabel": "900",
+      "interpretation": "左右各一枚の前面窓の外板の開口の、平面内に示された横幅（平面図の窓の線の「900」、vectorで898 mm）。正面投影幅ではなく、回転前の長方形の開口の実幅として使用する。2026-10-23まではガラスの幅として使っていた。"
+    },
+    "noseLowerRadius": {
+      "value": 950,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "R950",
+      "interpretation": "側面図で腰下の最前部から車体底部へ戻る先頭下部輪郭の半径。"
+    },
+    "foreheadLowerRadius": {
+      "value": 500,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "R500",
+      "interpretation": "前面窓の20度直線から額部へ入る複合円弧の下側（入口側）半径。"
+    },
+    "foreheadUpperRadius": {
+      "value": 2000,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "R2000",
+      "interpretation": "R500から屋根頂部へ接線連続で接続する額部上側の大円弧。"
+    },
+    "bodyUnitReferenceLength": {
+      "value": 10200,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "plan",
+      "sourceLabel": "10200",
+      "interpretation": "各車体について車端側基準から連接部外側基準まで示された長さ。左右二車体に同値が記載される。"
+    },
+    "sweptSideShellLength": {
+      "value": 9250,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "derived",
+      "sourceLabel": "10200 - R950",
+      "interpretation": "先端から連接外側までの10200 mmからノーズ突出R950を除いた、一定横断面を長手方向へ掃引する側板長。"
+    },
+    "articulationReferenceLength": {
+      "value": 600,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "plan",
+      "sourceLabel": "600",
+      "interpretation": "二車体間の連接部に示された長手方向基準長。"
+    },
+    "articulationCenterToEndBogieCenter": {
+      "value": 6985,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "6985",
+      "interpretation": "連接中心から各端台車中心までの距離。"
+    },
+    "endToEndBogieCenter": {
+      "value": 3515,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "3515",
+      "interpretation": "車端基準から端台車中心までの距離。"
+    },
+    "endBogieWheelbase": {
+      "value": 1500,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "1500",
+      "interpretation": "TS-302端台車の二軸間距離。"
+    },
+    "wheelDiameter": {
+      "value": 510,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "510φ",
+      "interpretation": "車輪の直径。p.130 の本文「直径510mmの小形車輪」と図-4（1軸台車形式図）の 510φ。REF-VEH-MASTER-001 の側面図にも φ510 がある。"
+    },
+    "singleLeafDoorSourceWidth": {
+      "value": 1060,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "plan",
+      "sourceLabel": "1060",
+      "interpretation": "片開き扉区画の外幅としてruntimeへ採用する。"
+    },
+    "doubleLeafDoorSourceWidth": {
+      "value": 1420,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "plan",
+      "sourceLabel": "1420",
+      "interpretation": "両開き扉区画の外幅としてruntimeへ採用する。"
+    },
+    "sideWindowSillHeightAboveRail": {
+      "value": 1390,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "derived",
+      "sourceLabel": "200 + 390 + 800",
+      "interpretation": "側面図の寸法連鎖（レール面→車体底面200→390→800）から得た客窓下端のレール面高さ。運転台脇窓の下辺datumも同値とする。"
+    },
+    "sideWindowClearHeight": {
+      "value": 900,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "900",
+      "interpretation": "客窓の開口高さ。下端は sideWindowSillHeightAboveRail。"
+    },
+    "cabQuarterWindowFrontEdgeInset": {
+      "value": 600,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "600",
+      "interpretation": "車端基準D-VEH-END（ノーズ最前点）から測った運転台脇窓の前縁inset。2026-08-13の側面図再採寸で確定。"
+    },
+    "cabQuarterWindowRearEdgeInset": {
+      "value": 1000,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "1000",
+      "interpretation": "同じくD-VEH-ENDから測った運転台脇窓の後縁inset。前縁は上方ほど後退し、この後縁の上端で交わるため上辺を持たない三角形になる。"
+    },
+    "cabQuarterWindowApexHeightAboveRail": {
+      "value": 2290,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "derived",
+      "sourceLabel": "1390 + 900",
+      "interpretation": "運転台脇窓の頂点高さ。2026-08-18の作者確認により、客窓の上端（sill 1390 + 開口高900）と同一datumとする。独立した高さを与えない。"
+    },
+    "cabEndSingleDoorLeadingEdgeInset": {
+      "value": 1200,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "plan",
+      "sourceLabel": "1200",
+      "interpretation": "平面図の寸法連鎖の第一区間から得た、運転台脇窓直後の片開き戸前縁のD-VEH-ENDからのinset。"
+    },
+    "cabQuarterWindowToDoorPillarWidth": {
+      "value": 200,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "derived",
+      "sourceLabel": "1200 - 1000",
+      "interpretation": "運転台脇窓後縁から片開き戸前縁までの柱幅。旧値85 mmは廃止した脇窓inset 1150／戸前縁1235から算出したもので、現行採寸とは対応しない。"
+    },
+    "frontPaintSplitHeightAboveRail": {
+      "value": 1310,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "点線（vector）",
+      "interpretation": "正面図の窓下の塗り分け点線が側面の端で1310 mm（側面図の窓下の線も1312 mm）。2026-10-10、正面図の点線をPDFのvectorのまま再採取（REF-VEH-FRONT-PAINT-TRACE）。旧値は縮小ラスタの読み（1280）。"
+    },
+    "frontWindowFrameLowestPointHeightAboveRail": {
+      "value": 1363,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "derived",
+      "sourceLabel": "面内roll適用後の窓枠外縁最下点",
+      "interpretation": "中央pillar平行化のための面内roll適用後に生じる前面窓の外板の開口の最下点高さ（2026-10-23、V半角16度で1363 mm、正面図の開口の外の下の隅は1384 mm）。frontPaintSplitHeightAboveRailはこれより下へ離隔をとる。"
+    },
+    "destinationBoardWidth": {
+      "value": 682,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "点線枠（vector）",
+      "interpretation": "正面図の主行先表示板の点線枠の幅。2026-10-10、正面図の点線をPDFのvectorのまま再採取（REF-VEH-FRONT-PAINT-TRACE）。旧値は縮小ラスタの読み（720）。"
+    },
+    "destinationBoardHeight": {
+      "value": 174,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "点線枠（vector）",
+      "interpretation": "同じく高さ（下端1168・上端1342 mm）。2026-10-10、正面図の点線をPDFのvectorのまま再採取（REF-VEH-FRONT-PAINT-TRACE）。旧値は縮小ラスタの読み（200）。"
+    },
+    "destinationBoardCenterHeightAboveRail": {
+      "value": 1255,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "点線枠（vector）",
+      "interpretation": "同じく中心のレール面高さ。2026-10-10、正面図の点線をPDFのvectorのまま再採取（REF-VEH-FRONT-PAINT-TRACE）。旧値は縮小ラスタの読み（1180）。"
+    },
+    "connectionBoardWidth": {
+      "value": 355,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "Sassy 0070（主行先板の幅0.682 mとの比0.52）",
+      "interpretation": "「連結2人のり」板の幅（1969年）。正面図には描かれていない。2026-10-20、旧値340 mm（保存車の写真4）から改めた。"
+    },
+    "connectionBoardHeight": {
+      "value": 130,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "Sassy 0070（主行先板の幅との比0.19）",
+      "interpretation": "「連結2人のり」板の高さ（1969年）。下端は主行先板の下端にそろう。旧値150 mm（保存車の写真4）。"
+    },
+    "pantographDiamondLongitudinalLength": {
+      "value": 2440,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "太い実線の菱形",
+      "interpretation": "側面図の太い実線として描かれたパンタグラフ菱形の長手方向長さ。"
+    },
+    "pantographEnvelopeUpperDashedHeight": {
+      "value": 5650,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "上側破線",
+      "interpretation": "上昇可動域の包絡として描かれた上側破線の高さ。読取誤差を含む約値であり、実体geometryには採用しない。除外根拠として登録する。"
+    },
+    "frontWindscreenBandWidthInPlan": {
+      "value": 2100,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "high",
+      "sourceView": "plan",
+      "sourceLabel": "2100（100+900+100+900+100）",
+      "interpretation": "平面図の先頭部に示された前面窓帯の全幅。内訳は外側100・窓900・中央柱100・窓900・外側100。車体最大幅2300より200 mm狭く、平面図の車体外形はこの帯から後方へ2300 mmまで広がる。2026-08-21時点でruntimeはこの絞りを持たない。"
+    },
+    "planNoseCornerRadius": {
+      "value": 2000,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "plan",
+      "sourceLabel": "R2000（平面図）",
+      "interpretation": "平面図の先頭隅に示された半径。側面図のR2000（額部上側円弧）とは別の寸法であり、混同しない。"
+    },
+    "sideDoorOutlineBottomHeightAboveRail": {
+      "value": 565,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸の外形の二重線（外側）",
+      "interpretation": "側扉の外形の下端（2026-10-20、側面図を600 dpiで縦に走査して読んだ）。印字の1700は0.59 mからの内法。"
+    },
+    "sideDoorOutlineTopHeightAboveRail": {
+      "value": 2308,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸の外形の二重線（外側）",
+      "interpretation": "側扉の外形の上端（2026-10-20、側面図を600 dpiで縦に走査して読んだ）。客窓の開口上端2289 mmとほぼ同じ高さ。"
+    },
+    "sideDoorGlassBottomHeightAboveRail": {
+      "value": 1393,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸のガラスの線",
+      "interpretation": "側扉のガラスの下端（2026-10-20、側面図を600 dpiで縦に走査して読んだ）。客窓の下端と同じ高さ。"
+    },
+    "sideDoorGlassTopHeightAboveRail": {
+      "value": 2232,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸のガラスの線",
+      "interpretation": "側扉のガラスの上端（2026-10-20、側面図を600 dpiで縦に走査して読んだ）。客窓のガラス上端より約4 cm低い。"
+    },
+    "doubleDoorGlassBottomHeightAboveRail": {
+      "value": 1411,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸のガラスの線",
+      "interpretation": "両開きの戸のガラスの下端（2026-11-17、vector を高さ寸法の矢印の先で校正して読んだ）。片開きの1393より18 mm高い。"
+    },
+    "doubleDoorGlassTopHeightAboveRail": {
+      "value": 2256,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸のガラスの線",
+      "interpretation": "両開きの戸のガラスの上端（2026-11-17、vector）。片開きの2232より24 mm高い。"
+    },
+    "singleDoorGlassWidth": {
+      "value": 858,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸のガラスの線",
+      "interpretation": "片開きの戸のガラスの幅（2026-11-17、vector）。戸口の内法1057の中に、左右約0.1 mずつ残る。"
+    },
+    "doubleDoorGlassWidth": {
+      "value": 460,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸のガラスの線",
+      "interpretation": "両開きの戸のガラスの幅（2026-11-17、vector）。縦横比1.84は写真 DSC02345 の1.83と合う。"
+    },
+    "endBogieSkirtCutoutLength": {
+      "value": 2300,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "端台車まわりの裾の線",
+      "interpretation": "端台車の前後の裾の切り欠きの長さ（2026-10-20、側面図を600 dpiで縦に走査して読んだ）。台車中心の前後に1150 mmずつ。"
+    },
+    "endBogieSkirtCutoutTopHeightAboveRail": {
+      "value": 504,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "端台車まわりの裾の線",
+      "interpretation": "切り欠きの上端（2026-10-20、側面図を600 dpiで縦に走査して読んだ）。車輪φ510の上端とほぼ同じ高さ。"
+    },
+    "endBogieSkirtCutoutCornerRadius": {
+      "value": 140,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "low",
+      "sourceView": "side",
+      "sourceLabel": "切り欠きの上の角の円弧",
+      "interpretation": "切り欠きの上の角の半径（2026-10-20、側面図を600 dpiで縦に走査して読んだ、円弧の見かけから）。"
+    },
+    "articulationSkirtLiftLength": {
+      "value": 440,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "連接側車端の裾の線",
+      "interpretation": "連接側の車端で裾が切り上がる区間の長さ（2026-10-20、側面図を600 dpiで縦に走査して読んだ）。"
+    },
+    "articulationSkirtLiftBottomHeightAboveRail": {
+      "value": 377,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "連接側車端の裾の線",
+      "interpretation": "切り上げた裾の下端（2026-10-20、側面図を600 dpiで縦に走査して読んだ）。"
+    },
+    "doorStepPanelBottomHeightAboveRail": {
+      "value": 270,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸の下の長方形",
+      "interpretation": "戸の下の板＝せり出すステップ（踏段）の板の下端。observed（判読）：2026-10-20 に側面図を600 dpiで縦に走査して読んだ。板の高さ 230 は『工芸ニュース』1955-09 p.34 と守谷之男「玉電200形 その技術」（『鉄道ピクトリアル』p.129 図-1）の印字。しまうと裾の外板と同じ面になる（守谷 p.132 本文、『工芸ニュース』p.35「収納すると車体下部と同一曲線」。1969年5月の Sassy 0102 でも、戸の下は裾の曲面のまま）。出ると、この下の辺が軸になり、高さを変えずに外へ滑る（inferred：守谷 図-5 の踏段受梁は床下の水平な案内を滑る。図は雑誌を撮った写真の斜めの絵で、線の位置は測っていない）。踏面の高さはこの値。2026-12-19 までは「踏み段の覆い」で、裾より外へ垂れる箱として作っていた。"
+    },
+    "doorStepPanelTopHeightAboveRail": {
+      "value": 500,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "戸の下の長方形",
+      "interpretation": "ステップの板の上端。observed（判読）：2026-10-20 に側面図を600 dpiで縦に走査して読んだ。出るとこの辺が外の縁になり、車体のいちばん広い所の真下まで出る（inferred：守谷 写真⑥、『工芸ニュース』p.35 の写真、1969年5月の Sassy 0103 の見かけ。±50 mm ほど）。1969年にもステップが働いていたこと：observed（Sassy 0103、1969年5月、安全地帯に停まった204の戸の下に、吊棒で吊られた板が出ている）。"
+    },
+    "bodyWallThickness": {
+      "value": 90,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "plan",
+      "sourceLabel": "車体外形の内の太線（平面図）",
+      "interpretation": "車体の壁の厚さ（外板の面から内張りの面まで）。平面図で、外形と同じ線幅0.36の線が外形から90 mm に全長通り、戸口で切れる（PDFのvectorで読んだ、2026-11-02）。作者が撮った保存車の写真5・7の戸口の抱き（約95〜105 mm）と合う。図を見ながら調整する値。"
+    },
+    "doorLeafThickness": {
+      "value": 30,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "plan",
+      "sourceLabel": "戸口の脇の破線（平面図）",
+      "interpretation": "側扉の戸板の厚さ。平面図の戸口の脇に、外形から30 mm と60 mm の細い破線（開いた戸板の通り道）がある（PDFのvectorで読んだ、2026-11-02）。"
+    },
+    "doorLeafOuterRecess": {
+      "value": 30,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "plan",
+      "sourceLabel": "戸口の脇の破線（平面図）",
+      "interpretation": "閉めた戸板の外の面の、外板の面からの奥行き。上と同じ破線の外の線。内吊りの戸板は壁の中を走る（作者が撮った保存車の写真2・5）。"
+    },
+    "doorStepRiserFromPlanOutline": {
+      "value": 440,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "plan",
+      "sourceLabel": "戸口の内の斜線の網目の奥の線（平面図）",
+      "interpretation": "平面図の戸口の内の斜線の網目（外形から255〜440 mm）の奥の線。2026-11-02〜11-12 は、これを室内の踏段の井戸の蹴上げと読んで作った。その読みは誤り：守谷之男「玉電200形 その技術」（『鉄道ピクトリアル』p.131–132）は、室内に固定のステップを置かず、車体からせり出すステップにした、と書く。網目が何かは undetermined（候補：床下にしまったステップの板を上から見た所。断面で、しまった板は外形から約 210〜520 mm にある。または戸口の床の滑り止め）。runtime は読まない。"
+    },
+    "doorStepHangerRodDiameter": {
+      "value": 25,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "low",
+      "sourceView": "derived",
+      "sourceLabel": "p.35 の写真「扉を開いてステップをだしたところ」",
+      "interpretation": "出たステップを吊る棒（吊棒）の太さ。在ること：observed（『工芸ニュース』p.35 の写真、守谷 写真⑥・図-5 の書き込み「吊棒」、1969年5月の Sassy 0103。板の両端に1本ずつ、戸口の下の車体から踏面の外の縁へ斜めに下りる）。太さ：assumed（写真では細い棒としか読めない）。"
+    },
+    "doorStepHangerRodEndInset": {
+      "value": 60,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "low",
+      "sourceView": "derived",
+      "sourceLabel": "p.35 の写真「扉を開いてステップをだしたところ」",
+      "interpretation": "吊棒の、板の前後の端からの寄りと、踏面の外の縁からの寄り。assumed（写真で、棒は板の端の近くに付く、としか読めない）。"
+    },
+    "doorStepFitGap": {
+      "value": 3,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "low",
+      "sourceView": "derived",
+      "sourceLabel": "p.35 の写真「扉を開いてステップをだしたところ」",
+      "interpretation": "ステップの板と、外板の穴のすきま（外板の面に沿って、四辺とも同じ）。assumed：動きの計算では、板の縁が穴の縁にいちばん近いのはしまった姿で、動くための逃げは要らない。幅は、作りと取り付けの誤差の積み上げ（穴と板の出来 各 ±2 mm、板の位置 ±1 mm、車体のたわみ ±0.5 mm、塗り 0.2 mm。どれも置いた値）から片側 約 3 mm。1969年5月の Sassy 0102 は1画素が約 4〜5 mm で、この幅は読める限界の下。上の辺の暗い線とは食い違わない。後ろと下の辺の明るい縁は undetermined（作っていない）。"
+    },
+    "doorStepPinHeightAboveTread": {
+      "value": 50,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "low",
+      "sourceView": "derived",
+      "sourceLabel": "p.35 の写真（機構は守谷 図-5 ステップ作用図）",
+      "interpretation": "板の軸のピンと吊棒のピンの、踏面からの高さ。ピンが踏面の金具の上にあること：observed（守谷 図-5）。高さ：inferred（図に数字なし。斜めの絵で、比を確かめに使っただけ）。sourceRef は、守谷の記事を正本の順のどこに置くかを作者が決めるまで、同じ装置を載せる『工芸ニュース』のまま。"
+    },
+    "doorStepHangerFromPivot": {
+      "value": 230,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "low",
+      "sourceView": "derived",
+      "sourceLabel": "p.35 の写真（機構は守谷 図-5 ステップ作用図）",
+      "interpretation": "板の軸のピンから吊棒のピンまで（踏面に沿って）。inferred（図に数字なし。図では板の幅の約0.6倍）。"
+    },
+    "doorStepHangerLength": {
+      "value": 300,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "low",
+      "sourceView": "derived",
+      "sourceLabel": "p.35 の写真（機構は守谷 図-5 ステップ作用図）",
+      "interpretation": "吊棒の長さ（ピンの中心から中心）。長さの決まった棒であること：observed（守谷 図-5 の書き込み「吊棒」、1969年5月の Sassy 0103）。長さ：inferred（しまうと板が裾と同じ面、出ると踏面が水平、床の板と外板の間に納まる、から決めた。図では板の幅の約0.8倍）。"
+    },
+    "doorStepRailHeightAboveRail": {
+      "value": 500,
+      "sourceRef": "kogei-news-1955-09",
+      "confidence": "low",
+      "sourceView": "derived",
+      "sourceLabel": "p.35 の写真（機構は守谷 図-5 ステップ作用図）",
+      "interpretation": "シリンダの頭（車の付いた頭）が走るレールの高さ。床の面のすぐ下にあること：observed（守谷 図-5 の「床面」「レール」「車」「ピストン桿」「シリンダ」）。高さ：inferred。"
+    },
+    "connectionBoardBottomHeightAboveRail": {
+      "value": 1168,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "Sassy 0070（主行先板と下端がそろう）",
+      "interpretation": "「連結2人のり」板の下端。主行先板の下端（1255−174/2）と同じ。"
+    },
+    "frontFleetNumberCenterHeightAboveRail": {
+      "value": 2540,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "high",
+      "sourceView": "front",
+      "sourceLabel": "201",
+      "interpretation": "正面の車番の字の中心の高さ。正面図の「201」とSassy 0070（標識灯と窓の上端の間の約半分）が一致。"
+    },
+    "frontFleetNumberCenterOffset": {
+      "value": 400,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "Sassy 0070・0110（標識灯の中心までの0.63倍）",
+      "interpretation": "正面の車番の字の中心の、車体中心からの横の距離（向かって右）。正面図の「201」は320 mm。"
+    },
+    "frontFleetNumberLetterHeight": {
+      "value": 100,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "Sassy 0070・0110（並びの幅約0.27 mと字の縦横比）",
+      "interpretation": "正面の車番の字の高さ。正面図の「201」（135 mm）は製図の文字で、写真の横に広い字形でその高さにすると並びの幅が写真を超える（2026-10-22）。"
+    },
+    "sideMarkingCenterHeightAboveRail": {
+      "value": 1103,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "T.K.K.／201",
+      "interpretation": "側面の車番と社紋の字の中心の高さ（2026-10-20、600 dpiの走査）。"
+    },
+    "sideMarkingLetterHeight": {
+      "value": 174,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "T.K.K.／201",
+      "interpretation": "側面の車番と社紋の字の高さ（2026-10-20、600 dpiの走査）。"
+    },
+    "sideCarNumberStationFromBodyTip": {
+      "value": 4730,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "201",
+      "interpretation": "側面の車番の字の中心の、その車体の先端（D-VEH-END）からの距離（2026-10-20、600 dpiの走査）。Sassy 0104・0117でも同じ窓の間。"
+    },
+    "sideMonogramStationFromBodyTip": {
+      "value": 4600,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "T.K.K.",
+      "interpretation": "側面の社紋「T.K.K.」の字の中心の、その車体の先端からの距離（2026-10-20、600 dpiの走査）。Sassy 0117でも同じ窓の間。"
+    },
+    "lifeguardWidth": {
+      "value": 1888,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "排障器の外形",
+      "interpretation": "排障器の先端（短い縦の縁）間の幅（2026-10-20、正面図を600 dpiで走査）。"
+    },
+    "lifeguardCenterHeightAboveRail": {
+      "value": 212,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "排障器の軸（一点鎖線）",
+      "interpretation": "上下の帯の中央の高さ（2026-10-20、側面図を600 dpiで station ごとに走査）。正面図の線からは200 mmと読めるが、形式図は1/100で線の太さが実寸8〜21 mmあり、差（下の帯で約25 mm）は図の精度の内。合流部の形が見える側面図を採る。"
+    },
+    "lifeguardHalfHeight": {
+      "value": 122.5,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "排障器の帯の外縁",
+      "interpretation": "まっすぐな区間での帯の外縁の半分の高さ（2026-10-20、側面図を600 dpiで station ごとに走査、上の帯の外縁334 mm・下の帯の外縁89 mm）。"
+    },
+    "lifeguardFrontSetbackFromBodyTip": {
+      "value": 330,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "排障器の前の縁",
+      "interpretation": "排障器の前の縁の、車端（D-VEH-END）からの後退（2026-10-20、600 dpiの走査）。"
+    },
+    "lifeguardApexDepth": {
+      "value": 228,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "排障器の「く」の字",
+      "interpretation": "まっすぐな区間の前の縁から、曲がった端の先端の帯の前面までの後退（2026-10-20、側面図を station ごとに走査）。帯の奥行きを含めた側面の輪郭の先端は車端から597 mm。"
+    },
+    "lifeguardInnerHalfHeight": {
+      "value": 74.1,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "排障器の帯の内縁",
+      "interpretation": "まっすぐな区間での帯の内縁の半分の高さ（2026-10-20、側面図を600 dpiで station ごとに走査、上286 mm・下138 mm）。帯の間は空洞。"
+    },
+    "lifeguardStraightWidth": {
+      "value": 1372,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "排障器の帯のまっすぐな区間",
+      "interpretation": "帯が水平にまっすぐ続く区間の幅（2026-10-20、正面図を600 dpiで走査）。レール幅と同じ（2026-10-20 作者指摘、Sassy 0070でも支柱の外までまっすぐ）。"
+    },
+    "lifeguardSideStrutOffset": {
+      "value": 548,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "排障器の左右の支柱とボス",
+      "interpretation": "左右の縦の支柱（ボス付き）の中心の、車体中心からの距離（2026-10-20、正面図を600 dpiで走査）。"
+    },
+    "lifeguardStrutDepth": {
+      "value": 53,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "排障器の前の縦の二重線",
+      "interpretation": "縦の支柱の奥行き（2026-10-20、側面図を600 dpiで走査し4倍で読んだ）。"
+    },
+    "lifeguardArmWidth": {
+      "value": 58,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "帯の上の小さな四角",
+      "interpretation": "取付の腕の横幅（正面図、2026-10-20）。腕の側面形は LIFEGUARD_ARM.outline（側面図の平行四辺形）。"
+    },
+    "lifeguardInnerMergeStation": {
+      "value": 535,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "排障器の内の弧が合わさる点",
+      "interpretation": "上下の帯の内縁が合わさる位置の、車端からの距離（2026-10-20、側面図を600 dpiで station ごとに走査）。ここで帯は高さ約0.106 mの一体の棒になり（側面図）、正面図の先端の縦の縁（約0.106 m）と同じものを別の向きから見ている。0.597 mで丸く尖る。"
+    },
+    "lifeguardBandDepth": {
+      "value": 48,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "排障器の帯の端面",
+      "interpretation": "帯の奥行き（2026-10-20、側面図を600 dpiで station ごとに走査、まっすぐな区間の端面）。"
+    },
+    "frontLampPodRadius": {
+      "value": 90,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "標識灯・尾灯の外の輪",
+      "interpretation": "灯の縁の外の半径。正面図の外の輪（径179 mm）。Sassy 0070ではねじの並ぶ太い縁。正面図（1200 dpiで走査、尾灯の中心±752 mm・0.743 mと主行先板の中心1.255 mで較正、2.107 mm/px）（2026-10-22）"
+    },
+    "frontLampInnerRingRadius": {
+      "value": 62,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "標識灯・尾灯の内の輪",
+      "interpretation": "灯の内の輪の半径。正面図（径122〜127 mm）。（2026-10-22）"
+    },
+    "frontLowerLampPodLength": {
+      "value": 220,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "尾灯の「D」",
+      "interpretation": "尾灯の筒の長さ。側面図の「D」の形（590 mmの寸法線で較正、2.88 mm/px）。（2026-10-22）"
+    },
+    "frontUpperLampPodLength": {
+      "value": 190,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "標識灯の「D」",
+      "interpretation": "標識灯の筒の長さ。側面図の「D」の形。（2026-10-22）"
+    },
+    "foreheadHandleCenterOffset": {
+      "value": 295,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "額の取手",
+      "interpretation": "額の取手の中心の横の距離。内の端は前照灯の縁に接する（Sassy 0070・0129と一致）。（2026-10-22）"
+    },
+    "foreheadHandleWidth": {
+      "value": 190,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "額の取手",
+      "interpretation": "額の取手の幅。（2026-10-22）"
+    },
+    "boardHandleCenterOffset": {
+      "value": 206,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "主行先板の下の取手",
+      "interpretation": "主行先板の下の取手の中心の横の距離（Sassy 0070と一致）。（2026-10-22）"
+    },
+    "boardHandleHeightAboveRail": {
+      "value": 1044,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "主行先板の下の取手",
+      "interpretation": "主行先板の下の取手の高さ。（2026-10-22）"
+    },
+    "lowerLampHandleHeightAboveRail": {
+      "value": 855,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "尾灯の上の取手",
+      "interpretation": "尾灯の上の取手の高さ。旧実装は塗りの「雨よけ」と解していた（Sassy 0070では丸棒の取手）。（2026-10-22）"
+    },
+    "lowerLidHeightAboveRail": {
+      "value": 612,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "裾の中央の蓋",
+      "interpretation": "裾の中央の角の丸い蓋の中心の高さ（Sassy 0070と一致）。（2026-10-22）"
+    },
+    "lowerLidSize": {
+      "value": 147,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "裾の中央の蓋",
+      "interpretation": "蓋の一辺。（2026-10-22）"
+    },
+    "headlampRadius": {
+      "value": 178,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "前照灯の外の輪",
+      "interpretation": "前照灯の筒の半径（正面図のvector）。（2026-10-23）"
+    },
+    "headlampLensRadius": {
+      "value": 146,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "前照灯の内の輪",
+      "interpretation": "前照灯のレンズの輪の半径（正面図のvector）。（2026-10-23）"
+    },
+    "headlampFaceStationFromBodyTip": {
+      "value": 420,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "前照灯の面",
+      "interpretation": "前照灯の面の車端からの距離（側面図、590 mmの寸法線で較正）。筒の上端は車体の頂の高さのまま後ろへ続いて屋根へ入る（保存車のカラー写真と一致）。（2026-10-23）"
+    },
+    "foreheadRoofCapSideHeightAboveRail": {
+      "value": 2574,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "額の一点鎖線",
+      "interpretation": "額の屋根の色の範囲の下の縁の、標識灯より外の高さ（正面図のvector）。前照灯の脇では2,866 mmで、弧で下りる。保存車のカラー写真でも屋根の色が標識灯のところまで下りる。（2026-10-23）"
+    },
+    "frontWindowOpeningHeight": {
+      "value": 1016,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "正面図の開口",
+      "interpretation": "外板の開口の面内の高さ。正面図の開口の柱の側の縁の高さ0.951 mを後退20度・面内rollで面内へ戻した値。（2026-10-23）"
+    },
+    "frontWindowGlassWidth": {
+      "value": 845,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "正面図のガラスの枠",
+      "interpretation": "見えるガラス（内側の窓枠の内）の面内の幅。正面図の枠の内の横0.811 mを面内へ戻した値。（2026-10-23）"
+    },
+    "frontWindowGlassHeight": {
+      "value": 932,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "正面図のガラスの枠",
+      "interpretation": "見えるガラスの面内の高さ。正面図の枠の内の高さ0.872 mを面内へ戻した値。（2026-10-23）"
+    },
+    "frontWindowOpeningCornerRadius": {
+      "value": 38,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "開口の角",
+      "interpretation": "外板の開口の角の半径（正面図のvector）。（2026-10-23）"
+    },
+    "frontWindowGlassCornerRadius": {
+      "value": 24,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "ガラスの枠の角",
+      "interpretation": "内側の窓枠の内の角の半径（正面図のvector）。（2026-10-23）"
+    },
+    "frontPillarHalfWidth": {
+      "value": 49,
+      "sourceRef": "REF-VEH-MASTER-001",
+      "confidence": "medium",
+      "sourceView": "front",
+      "sourceLabel": "中央の柱",
+      "interpretation": "左右の開口の柱の側の縁の、中心からの距離（正面図のvector）。（2026-10-23）"
+    },
+    "articulationConduitLength": {
+      "value": 600,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "図-6「600」",
+      "interpretation": "observed。連結管の全長。連接部の長さ（articulationReferenceLength の 600）と同じで、2車体の端から端まで、屋根の下の中央を長手に渡る。ヨーイング止めと電線の渡しを兼ねる（本文 6-2）。"
+    },
+    "articulationConduitRubberLength": {
+      "value": 120,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "図-6「120」（両端に1つずつ）",
+      "interpretation": "observed。両端のゴムの蛇腹の長さ。図では山が2つ。「ゴム」の引出し線。"
+    },
+    "articulationConduitSteelPipeLength": {
+      "value": 360,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "sourceView": "side",
+      "sourceLabel": "図-6「360」（120 と 120 の間）",
+      "interpretation": "observed。あいだの鋼管の長さ。数字は写真で「380」にも見えるが、120＋□＋120＝600 なので 360 と読む。「鋼管」の引出し線。"
+    },
+    "articulationConduitRubberOuterDiameter": {
+      "value": 200,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "図-6「200φ」（左のゴムの脇）",
+      "interpretation": "observed。ゴムの蛇腹の山の外径。"
+    },
+    "articulationConduitRubberBoreDiameter": {
+      "value": 130,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "図-6「130φ」（右のゴムの内）",
+      "interpretation": "observed。ゴムの蛇腹の内径。"
+    },
+    "articulationConduitSteelPipeDiameter": {
+      "value": 140,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "図-6「140φ」（鋼管と右の端）",
+      "interpretation": "observed。鋼管の径。同じ 140φ が右の端のフランジにも付く。"
+    },
+    "articulationConduitFlangeDiameter": {
+      "value": 210,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "sourceView": "derived",
+      "sourceLabel": "図-6「35・140φ・35」（右の端）",
+      "interpretation": "observed の数字からの和（140＋35＋35）。ゴムを締める端のフランジの外径。"
+    },
+    "articulationConduitEndPlateThickness": {
+      "value": 20,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "sourceView": "side",
+      "sourceLabel": "図-6「20」（右の端、600 の外）",
+      "interpretation": "observed。車体の側の取付板の厚さ。600 の外にあり、車体の端の枠の中に入る。"
+    },
+    "articulationConduitCenterHeightAboveRail": {
+      "value": 2780,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "sourceView": "derived",
+      "sourceLabel": "図に高さの寸法は無い。写真①（鋼体内部）の、連接の端の枠の上の辺の中央の受けの金具",
+      "interpretation": "inferred（±80 mm）。写真①で受けの金具は通路の開口より上、枠の上の辺の中にある。通路の開口の上の縁（内幌の付け根、約 2590）と外の幌（約 2975）の間に 210φ のフランジが収まる中心の高さは 2700〜2870 で、その中ほど。保存車の写真6（車内）でも、1969年の Sassy 0117（外）でも、管は内幌と外の幌に隠れて見えない。"
+    },
+    "articulationPassageClearWidth": {
+      "value": 1900,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "sourceView": "plan",
+      "sourceLabel": "図-1 の平面図、連接の端の「200・1900・200」",
+      "interpretation": "observed（数字）。連接の端の通路の開口の幅と読む（inferred）：200 は外板から開口の縁まで（壁 90 ＋ 枠 110）。保存車の 2026-11-07 のスキャンで、連接の端の通路の幅は床から 1.2 m で約 1.906 m。runtime の開口はいちばん広い所で約 1.891 m（内張りの幅から枠 0.11 m ずつ）。"
+    },
+    "wheelBackToBack": {
+      "value": 1305,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面「1,305」、図-3 端面「1305」",
+      "interpretation": "左右の車輪の内面どうしの距離と読んだ。数字は observed。何の幅かは、寸法線が車輪のすぐ内側にあることと、軌間 1372 との差 67（片側 33.5、フランジの厚さと遊び）から。"
+    },
+    "wheelRimWidth": {
+      "value": 110,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面の車輪の脇「110」、図-3 端面の両端「110」",
+      "interpretation": "車輪のリムの幅と読んだ。2つの図で、車輪の所に同じ数字がある。"
+    },
+    "wheelFlangeDiameter": {
+      "value": 538,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "front",
+      "sourceLabel": "図-4 端面の車輪の上「538」",
+      "interpretation": "フランジの外径と読んだ。同じ車輪の踏面が「510φ」で、それより大きい径はフランジしか無い（フランジの高さ 14）。"
+    },
+    "axleEndToEnd": {
+      "value": 1645,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "certainty": "observed",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面のいちばん外「1,645」",
+      "interpretation": "車軸の端の蓋から蓋まで。1軸台車の図の数字。2軸台車の図にこの数字は無く、同じ車輪・同じ軌間なので同じ値を使う（2軸台車については inferred）。"
+    },
+    "wheelDiscHoleCount": {
+      "value": 3,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "certainty": "observed",
+      "sourceView": "side",
+      "sourceLabel": "図-3 側面の車輪、写真④",
+      "interpretation": "2軸台車の車輪の円板の穴の数。図-3 の側面に3つ。1軸台車の車輪の穴は、図-4 にも写真⑤にも写っていない（undetermined。保存車の写真から4つとしたまま）。"
+    },
+    "endBogieSideFrameCentres": {
+      "value": 1160,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "certainty": "observed",
+      "sourceView": "plan",
+      "sourceLabel": "図-3 平面「1160」、端面「1160」",
+      "interpretation": "左右の側ばりの中心の間。平面図では、寸法線が上下の側ばりの中心線に掛かる。側ばりは車輪の内側（インサイドベアリング、本文 p.131）。"
+    },
+    "endBogieSideFrameWidth": {
+      "value": 110,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "certainty": "observed",
+      "sourceView": "plan",
+      "sourceLabel": "図-3 平面の左上「110」",
+      "interpretation": "側ばりの幅。外面どうしは 1160＋110＝1270 で、図-4 の「1,270」と同じ。車輪の内面 1305 の内に収まる。"
+    },
+    "endBogieBolsterWidth": {
+      "value": 300,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "certainty": "observed",
+      "sourceView": "plan",
+      "sourceLabel": "図-3 平面の中央「300」（内に 20・260・20）",
+      "interpretation": "台車の中心の横ばりの前後の幅。本文 p.131「横ハリを剛性の高い構造として端ハリを省略」。端ばりは無い。 両脇の「90」は、横ばりから主電動機の受けの線まで。"
+    },
+    "endBogieMotorAxisFromAxle": {
+      "value": 275,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "side",
+      "sourceLabel": "図-3 側面の左上「275」",
+      "interpretation": "車軸から主電動機の軸までの前後の距離と読んだ。平面図の主電動機の中心線が、車軸からほぼこの距離にある。大歯車・遊び歯車・小歯車の1段減速（本文 p.130）の軸間。"
+    },
+    "endBogieMotorDiameter": {
+      "value": 430,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "side",
+      "sourceLabel": "図-3 側面の引出線「430」（頭の字が φ か 4 か読み分けられない）",
+      "interpretation": "主電動機の胴の径と読んだ。引出線が車軸の内側の円弧に掛かり、平面図の主電動機の前後の幅もほぼこの大きさ。「φ30」（ピンの径）と読む余地が残る。"
+    },
+    "endBogieGearCaseClearanceAboveRail": {
+      "value": 65,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "side",
+      "sourceLabel": "図-3 側面の右下「65」",
+      "interpretation": "歯車箱の下とレール面のあいだと読んだ。数字は車軸の下、歯車箱の輪郭の所にある。"
+    },
+    "endBogieBrakeRodHeightAboveRail": {
+      "value": 110,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "side",
+      "sourceLabel": "図-3 側面の下「110」（引き棒の所）、端面の右下の丸の所「110」",
+      "interpretation": "ブレーキの引き棒のレール面からの高さと読んだ。側面の数字は引き棒の下に並ぶ（あいだの「105」は側ばりの下の面と読んだ）。"
+    },
+    "endBogieMotorLength": {
+      "value": 700,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "plan",
+      "sourceLabel": "図-3 平面の主電動機の輪郭（数字は無い）",
+      "interpretation": "主電動機の胴の長さ。図の見かけから置いた値。主電動機は車軸と平行で、2基を台車の中心について点対称に置く（図-3 平面、本文 p.130）。"
+    },
+    "endBogieSideFrameOverhang": {
+      "value": 200,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "plan",
+      "sourceLabel": "図-3 平面の側ばりの端（数字は無い）",
+      "interpretation": "側ばりが車軸の中心から外へ出る長さ。図の見かけから置いた値。端ばりは無いので、側ばりは軸箱の先で終わる。"
+    },
+    "endBogieBolsterSpringLateralCentres": {
+      "value": 1080,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "end",
+      "sourceLabel": "図-3 端面の上「1080」",
+      "interpretation": "左右の枕ばねの中心の間と読んだ。寸法の引出線が、左右のコイルばねの中心を通る。側ばりの中心（1160）より片側 40 mm 内。"
+    },
+    "endBogieBolsterEndTopAboveRail": {
+      "value": 480,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "end",
+      "sourceLabel": "図-3 端面「480」（レール面に立つ寸法線）",
+      "interpretation": "左右の枕ばねのあいだのはりの、端の上の面の高さとして使った。寸法線はレール面の線に立ち、上の端は枕ばねの脇の黒い帯の高さで止まるが、何の面かは図から決まらない（数字は observed、何の寸法かは置いた）。前は、平面図の 90＋300＋90 と同じ数なので横ばりの根もとの幅と読んでいたが、端面のこの数字は縦の寸法線に付いている。"
+    },
+    "endBogieBodyUndersideAboveRail": {
+      "value": 590,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "end",
+      "sourceLabel": "図-3 端面「590」（レール面に立つ寸法線）",
+      "interpretation": "台車の上の、車体の下の面までの、レール面からの高さと読んだ。寸法線はレール面の線に立ち、上の端は車体の輪郭（一点鎖線）で止まる。枕ばねの上の当ての高さに使う（図-3 の側面で、ばねの重なりがこの高さまで描いてある）。台車の部品は、これより上に出ない。"
+    },
+    "endBogieSpringSeatTopBelowBodyLine": {
+      "value": 50,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "end",
+      "sourceLabel": "図-3 端面「590」の線から下へ（数字は無い）",
+      "interpretation": "枕ばねの上の当ての上の面を、図-3 の「590」の線（endBogieBodyUndersideAboveRail）からこれだけ下に置く。置いた値。形式図の床の高さも 590 で、同じ線を枕ばねの当ての上の面にすると、当てが客室の床の面に出る（2026-12-22、床の点検蓋を入れるときに、座席の蹴込みの前の床に黒い四角として見えた。台車はレール面を y 0.025 に置くので、当ての上は床の面より 25 mm 上だった）。床の板と、ばねを受ける車体の側の座の厚さの分として下げた。実際の厚さは undetermined。"
+    },
+    "endBogieSideFrameBottomAboveRail": {
+      "value": 105,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "side",
+      "sourceLabel": "図-3 側面の下「105」、端面の右半分の断面",
+      "interpretation": "側ばりの中ほどの下の面の、レール面からの高さと読んだ。側面では、車輪のあいだの低いはりの下に「105」、引き棒の所に「110」が並ぶ。端面の右半分（台車の中心の断面）で、側ばりの断面は車軸の中心より下にあり、下の面はこの高さ。"
+    },
+    "endBogieBolsterSpringOuterDiameter": {
+      "value": 150,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "side",
+      "sourceLabel": "図-3 側面・端面のコイルばね、写真④（数字は無い）",
+      "interpretation": "枕ばね（金属のコイルばね、本文 p.131）の外径。側面では前後に2つの山に分かれて見えるので、片側に前後2つとした。数と径は図の見かけから置いた値。ばねは側ばりの中ほどの上から車体の下の面まで（側面で、ブレーキシリンダの上に見える）。"
+    },
+    "endBogieBrakeCylinderLateralCentres": {
+      "value": 1420,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "end",
+      "sourceLabel": "図-3 端面の上「1420」",
+      "interpretation": "左右のブレーキシリンダの中心の間と読んだ。右の引出線が、端面の丸いシリンダの中心を通る。車輪の幅の中心どうし（1305＋110＝1415）とほぼ同じで、基礎ブレーキは車輪と同じ面にある。"
+    },
+    "endBogieBrakeCylinderDiameter": {
+      "value": 160,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "end",
+      "sourceLabel": "図-3 端面・平面のシリンダ、写真④（数字は無い）",
+      "interpretation": "ブレーキシリンダの径。図の見かけから置いた値。平面図で、シリンダとその受けの輪郭は車輪の外の面より外へ出ている（車輪のリムの幅 110 より太い）。"
+    },
+    "endBogieBrakeLeverFromCentre": {
+      "value": 400,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "side",
+      "sourceLabel": "図-3 側面のてこ（数字は無い）",
+      "interpretation": "基礎ブレーキのてこの、台車の中心からの前後の位置。基礎ブレーキは車輪と同じ面、前後の車輪のあいだ（本文 p.131、図-3 平面・端面、写真④）。位置は図の見かけから置いた値。"
+    },
+    "articulationBogieFrameWidth": {
+      "value": 1270,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面「1,270」",
+      "interpretation": "台車枠まわりの、車輪のすぐ内側までの幅と読んだ。車輪の内面 1305 の内。"
+    },
+    "articulationBogieBearingCentres": {
+      "value": 1130,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面「1,130」、端面「1,130」",
+      "interpretation": "左右の軸受の中心の間と読んだ。リンクの端が滑る軸箱の上の溝（本文 p.131）はここに置いた。"
+    },
+    "articulationBogieBearerLateralCentres": {
+      "value": 900,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面「900」",
+      "interpretation": "台車枠の四隅の輪の、左右の中心の間と読んだ。寸法線が左の2つの輪の中心に掛かる。輪が何を受けるかは図から決まらない（undetermined）。"
+    },
+    "articulationBogieBearerLongitudinalCentres": {
+      "value": 800,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面の下「800」",
+      "interpretation": "四隅の輪の、前後の中心の間と読んだ。"
+    },
+    "articulationBogieFrameLength": {
+      "value": 985,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面の下「985」",
+      "interpretation": "台車枠の前後の長さと読んだ。輪の外径は 985−800＝185 になる。"
+    },
+    "articulationBogieCentreFrameWidth": {
+      "value": 300,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "high",
+      "certainty": "observed",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面の右「300」",
+      "interpretation": "心皿を通って前後へのびる帯（両車体の心皿のフレーム）の幅。"
+    },
+    "articulationBogieLinkPinLateralCentres": {
+      "value": 360,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "front",
+      "sourceLabel": "図-4 端面「360」",
+      "interpretation": "操舵のリンクのピンの、左右の中心の間と読んだ。寸法線の両端に小さい円（ピン）がある。平面図では心皿の帯の四隅のピン。"
+    },
+    "articulationBogieSpringLongitudinalCentres": {
+      "value": 480,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面の下「480」",
+      "interpretation": "軸箱の前と後ろのコイルばねの、前後の中心の間と読んだ。平面で、軸箱の前後に破線の円が左右2つずつあり、側面では軸箱の前後にコイルばねが立つ（片方は断面で巻きが描いてある）。写真⑤では枠に隠れて見えない。左右の位置は軸受の中心（1,130）と同じとした。"
+    },
+    "articulationBogieSpringOuterDiameter": {
+      "value": 130,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面の破線の円・側面のコイル（数字は無い）",
+      "interpretation": "1軸台車のコイルばねの外径。図の見かけから置いた値。車輪の内面（1,305）と枠の幅（1,270）の内に収まる。"
+    },
+    "articulationBogieBrakeDrumLateralCentres": {
+      "value": 640,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "inferred",
+      "sourceView": "front",
+      "sourceLabel": "図-4 端面「640」",
+      "interpretation": "左右のドラムブレーキの中心の間と読んだ。端面と平面で、軸箱の内側に細かい横線で描いた筒が左右にあり、寸法線はその中心に掛かる。前は左右のばねの間と読んでいた（2026-12-19 に、ばねは軸箱の前後の4つと読み直した）。筒がドラムかどうかは、スキャンの後に確かめる。"
+    },
+    "articulationBogieBrakeDrumDiameter": {
+      "value": 406,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "medium",
+      "certainty": "inferred",
+      "sourceView": "front",
+      "sourceLabel": "図-4 端面の左下「406」（頭の字が読めない）",
+      "interpretation": "内拡式のドラムブレーキ（本文 p.131）のドラムの径と読んだ。406 mm は 16 インチで、本文の「大形自動車などで実用化されている」ドラムの大きさに合う。ドラムの幅は図から決まらない。左右の位置は「640」に置いた（assumed）。"
+    },
+    "articulationBogieLinkPinLongitudinalCentres": {
+      "value": 390,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "plan",
+      "sourceLabel": "図-4 平面の心皿の帯の四隅のピン（数字は無い）",
+      "interpretation": "リンクのピンの前後の中心の間。図の見かけから置いた値。"
+    },
+    "articulationBogieFrameTopAboveAxle": {
+      "value": 240,
+      "sourceRef": "tetsudo-pictorial-moriya",
+      "confidence": "low",
+      "certainty": "assumed",
+      "sourceView": "front",
+      "sourceLabel": "図-4 下の小さい図、写真⑤（数字は無い）",
+      "interpretation": "台車枠の上面の、車軸の中心からの高さ。写真⑤で、枠の上面は車輪の上端より少し低い。図の見かけから置いた値。"
+    }
+  },
+  "notes": [
+    "正本は、新車の年に出た『工芸ニュース』1955年9月号 p.34 の寸法入りの図（kogei-news-1955-09、2026-12-16 作者判断）。sourceRef が kogei-news-1955-09 の値は、その図に同じ数字があることを確かめた物（屋根の頂 3045 は、車体の底 200 と、そこからの高さ 2845 の和）。図は白黒2値の粗い画像なので、線の位置は測らない。",
+    "REF-VEH-MASTER-001（鉄道CAD製作所の形式図）は、2026-12-16 から補いにした。寸法の数字は正本と一致する。正本に無い所のうち曲面の R と、PDF の vector のまま線を測る所（扉・窓・灯具・排障器などの輪郭）は、こちらから取る。sourceRef が REF-VEH-MASTER-001 の値がそれ。",
+    "tetsudo-pictorial-moriya（守谷之男「玉電200形 その技術」『鉄道ピクトリアル』2004年7月臨時増刊号）は、正本の次に置く（2026-12-19 作者判断）。図-1 は正本と同じ図で、寸法の数字が同じ。車輪径と軌間は、2026-12-19 に REF-VEH-MASTER-001 からこちらへ付け替えた（値は同じ）。前面の絞り（frontWindscreenBandWidthInPlan 2100 と bodyWidth 2300 の差 200）は、p.130 の本文「心皿中心から運転台寄りの車体幅を200mm絞り込んだ」と合う。作者が雑誌を撮った写真なので、線の位置は測らない。平らなスキャンは後で入る。",
+    "2026-08-11 から 2026-12-16 までは、REF-VEH-MASTER-001 が恒常的 geometry の正本だった。",
+    "塗色、標記、広告、個体差、1969年固有の改造状態はこのデータだけで確定しない。",
+    "2026-08-11 Review 1Aで車体横断面を承認し、片側一つのclamped cubic B-spline、8制御点、左右mirror、底面直線としてruntimeへ採用した。",
+    "前面窓は面内900 mmの長方形とし、側面図の鉛直から20度の後退角、平面図の900 mm線分端点から読んだV半角24.5度、正面図で中央pillarの左右縁が平行になる面内roll 8.154度で配置する。V角は図面に角度数値がないため、線幅を含む読取不確かさを約±1度とする。",
+    "前面窓枠は外板開口から内側へ4 mm、ガラス外面は法線方向へ12 mm後退させ、外板より突出させない。",
+    "側面図の開口列を再採寸し、左車体は片開き1・客窓4・両開き1・客窓1、右車体は客窓2・両開き1・客窓4とする。旧runtimeにあった各車端側の余分な客窓1枚ずつを削除した。",
+    "運転台脇窓は側面図の太線に従い、後退する前縁と鉛直な後縁が上端で交わる三角形とする。上辺を持つ四辺形として作らない（2026-08-13の側面図再採寸と2026-08-18の作者確認で四辺形読みを廃止）。",
+    "側面図の21000 mm全長で校正し、運転台脇窓と直後の片開き戸の位置は cabQuarterWindowFrontEdgeInset / cabQuarterWindowRearEdgeInset / cabEndSingleDoorLeadingEdgeInset を正本とする。旧inset 100–570 mmは窓を過度に車端へ寄せ、旧inset 下前630／上前780／後縁1150 mmと戸前縁1235 mmは四辺形読みに基づく値で、いずれも廃止した。",
+    "左右側面の窓・扉列は連接中心を原点とする点対称とし、上面図にない線対称複製を禁止する。左右いずれの側面図表示でも、片開き戸を持つ車体は画面左側に置く。",
+    "パンタグラフは図面の太い実線を採用し、3045 mm屋根datumで校正した接触舟上端約4790 mmへ合わせる。側面図どおり長手方向に幅広い2.44 mの菱形とし、上側破線の可動包絡は高さ形状に採用しない。",
+    "先頭と側面の接合部ではReview 1Aの横断面を縮幅せず、その全幅端面へノーズ曲面を接続する。前後のノーズ法線は横・縦成分を共有し、長手成分だけを反転する。",
+    "前面外板は各高さで単一の半楕円とし、窓の平面へ外板を補間しない。20度直線からR500、R2000、屋根へ接線連続でつなぎ、正面窓上・中央灯下を含め局所的な窪みや余分な変曲を作らない。窓枠の外周だけを外板へ合わせ、内周とガラスを平面のまま後退させる。",
+    "前面下部のクリーム塗り分けは、前面窓幅では窓枠最下点より30 mm以上下を通る図面点線と、中央から外側へ大きく丸く下がる下辺で囲まれる左右二ローブとする。中央pillar平行化後の窓枠最下点1317 mmに対し39 mm離した上辺datum 1280 mmを、前面から側面まで同じ高さで連続させる。",
+    "側扉外周の上隅は側面図の稜線に合わせてR140 mm、扉窓上隅は片開きR100 mm・両開きR90 mmの丸みを持つ推定値としてruntimeへ採用する。",
+    "パンタグラフは四つの碍子上へ下部長手ロッドと横ロッドをつないだ閉じた台枠を置き、菱形リンクを浮かせない。",
+    "正面の主行先板は正面図点線を2300 mm幅で校正した中央720×200 mm、レール面上中心1180 mmの平面板とする。連結二人のり板は向かって右側の340×150 mm平面板、車号204も向かって右側へ置き、いずれも窓枠へ重ねない。",
+    "連結管（守谷之男「玉電200形 その技術」図-6）：図で読めたが使っていない数字。鋼管の左寄りの上下の「32」（何の寸法かは undetermined。140φ の上下に 32 ずつで 204 になり、左のゴムの 200φ とも右のフランジの 210 とも合わない）、管の中の軸に沿う「150」「150」（左右の掛け金の間、破線はばねに見える。何を引くばねかは undetermined）。左上の箱（櫛の歯の形が7本）は電線のツナギ箱とみる（本文「電気のツナギ箱の点検…も屋根上で行う」）が、寸法は無い。締める板の厚さ・ゴムの山の丸み・色は assumed。連結管は内幌と外の幌の間にあって、車内からも外からも見えないので、runtime は作らない（2026-12-19 作者）。寸法は、構造の記録として残す。",
+    "台車（2026-12-19）：sourceRef が tetsudo-pictorial-moriya の値は、守谷之男の記事の図-3・図-4 の寸法の数字と本文から取った。雑誌を撮った写真なので、線の位置は測っていない。certainty は principles.md「確かさ」の4語で、数字を読めて何の寸法かも図で決まる物が observed、数字は読めて何の寸法かを図の様子と構造から決めた物が inferred、数字が無く図の見かけから置いた物が assumed。",
+    "図-3 にあって、何の寸法か決まらなかった数字（undetermined、形には使っていない）：平面の「530」（中心からの引出線）・「100」（中心の円）・「36」、側面の「60」（左の車軸の脇）・「55」（右の軸箱の中）、端面の「380」（レール面に立つ寸法線で、上の端は中心の近く。まくらばりか横ばりのどの面かが決まらない）。図-4 では、端面の「275」。",
+    "台車で、資料から決まらなかった事（undetermined）：2軸台車の側ばりが軸箱の上へ立ち上がる所の形と高さ、枕ばねの数と径と下の端の高さ（上の端は、図-3 の側面のとおり車体の下の面 590 とした。端面ではコイルが低い所に描いてあり、手前のはりに隠れた続きと読んだ。2026-12-19 作者：ばねが見えないのは変）、端面の「480」が何の面か、まくらばりと横ばりの厚さ、軸箱と軸ばねのゴムの寸法、主電動機の高さ、ブレーキシリンダの寸法と高さ、1軸台車の車輪の穴、ドラムの幅、ばねの径と上下の端、軸箱の形、四隅の輪が何を受けるか。これらの形は assumed で、床下の見えにくい所に限って置いた。"
+  ]
+}

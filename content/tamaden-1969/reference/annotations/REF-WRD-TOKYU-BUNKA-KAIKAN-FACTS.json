@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-TOKYU-BUNKA-KAIKAN-FACTS",
+  "displayName": "東急文化会館（五島プラネタリウム）の建築事実",
+  "targetDate": "1969-05-09",
+  "purpose": "渋谷駅東口のlandmark、東急文化会館のモデリング根拠。2026-10-05にweb調査で確認した事実を、出典つきで固定する。位置と外形は1961–1969年の航空写真（GEO-GSI-ORT-02）の判読で、ここは建物の属性（階数・高さ・構成・年代）を扱う。玉電ビル（REF-WRD-TAMADEN-BUILDING-FACTS）と同じ扱い。",
+  "masterEligible": false,
+  "masterEligibleNote": "web二次資料であり、原設計図でも一次資料でもない。座標の正本にはしない。建物の属性については複数ソースの一致をもって採用する。",
+  "facts": [
+    {
+      "attribute": "opened",
+      "value": "1956-12-01",
+      "detail": "渋谷駅東口に開業。1969年5月の玉川線廃止時点で存在する。2003年6月に閉館し、跡地は渋谷ヒカリエ。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "storeys",
+      "value": "地下1階・地上8階・塔屋3階",
+      "detail": "鉄骨鉄筋コンクリート造。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "mainHeightM",
+      "value": 31,
+      "detail": "当初は高さ31 m以内の8階建て（当時の高さ制限）。プラネタリウムの開設に伴い、屋上に突き出る形でドームを設けた。",
+      "confidence": "single-source",
+      "confidenceNote": "31 mという数値は高さ制限としての記述。8階建ての階高と整合する。"
+    },
+    {
+      "attribute": "topHeightM",
+      "value": 43,
+      "detail": "ドームを含めた高さ43 m。",
+      "confidence": "single-source"
+    },
+    {
+      "attribute": "planetariumDomeDiameterM",
+      "value": 20,
+      "detail": "五島プラネタリウム（1957年4月開館）。直径20 mの平床式、453席。航空写真の判読では屋上の円の外径は約21–23 mで、ドームの外殻と台座の輪に対応する。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "floorArea",
+      "value": "延床面積 約30,000 m²",
+      "detail": "外形（判読値 約3,500 m²）×9層とおおむね整合する。",
+      "confidence": "single-source"
+    },
+    {
+      "attribute": "architect",
+      "value": "坂倉準三（坂倉建築研究所）",
+      "detail": "玉電ビル（東急会館）の増築と同じ設計者。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "tenants1969",
+      "value": "映画館（渋谷パンテオン、渋谷東急、東急名画座ほか）、レストラン、書店、屋上のプラネタリウム",
+      "confidence": "single-source"
+    }
+  ],
+  "sources": [
+    { "id": "WEB-JAWIKI-TOKYU-BUNKA-KAIKAN", "title": "東急文化会館（Wikipedia）", "url": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E6%80%A5%E6%96%87%E5%8C%96%E4%BC%9A%E9%A4%A8", "accessed": "2026-10-05" },
+    { "id": "WEB-SHIBUKEI-BUNKA-KAIKAN-SAYONARA", "title": "渋谷のシンボルが47年の歴史に幕 サヨナラ「渋谷東急文化会館」（シブヤ経済新聞）", "url": "https://www.shibukei.com/special/83/", "accessed": "2026-10-05" },
+    { "id": "WEB-TOKYU-100Y-CH2-2-2", "title": "東急100年史 第2章 第2節 第2項 渋谷駅周辺の立体的な開発へ", "url": "https://www.tokyu.co.jp/history/chapter02_2_2/", "accessed": "2026-10-05" },
+    { "id": "WEB-JAWIKI-GOTO-PLANETARIUM", "title": "天文博物館五島プラネタリウム（Wikipedia）", "url": "https://ja.wikipedia.org/wiki/%E5%A4%A9%E6%96%87%E5%8D%9A%E7%89%A9%E9%A4%A8%E4%BA%94%E5%B3%B6%E3%83%97%E3%83%A9%E3%83%8D%E3%82%BF%E3%83%AA%E3%82%A6%E3%83%A0", "accessed": "2026-10-05" }
+  ],
+  "openQuestions": [
+    "外形は航空写真の判読（REC-2）で、北辺を宮益坂、西辺を東横線の線路に沿う平行四辺形として取った。角の位置は±3 m程度の不確かさがある。",
+    "外壁の仕上げ（色・窓割り）は写真で未照合。いまは階ごとの帯と無地の壁で描く。",
+    "塔屋3階のうちドームの下の円筒以外の部分（機械室など）の形は未確認。"
+  ]
+}

@@ -1,0 +1,464 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-RTE-THROAT-ALIGNMENT-PROPOSAL",
+  "displayName": "渋谷スロート 軌道線形の反映案（traceから導出）",
+  "generatedAt": "2026-08-20T12:21:41.045Z",
+  "generatedBy": "content/tamaden-1969/scripts/propose-route-from-trace.mjs",
+  "sourceTraceId": "TRACE-SHIBUYA-THROAT",
+  "frame": "tamaden-local-enu-v1",
+  "status": "applied",
+  "aerialGroundSampleDistanceM": 0.97,
+  "corrections": {
+    "mergedStraights": "1本の直線での最大残差が航空写真の分解能未満になる折れは併合した",
+    "tangencyEnforced": "すべての継ぎ目を接線点として解いた。補正後の折れ角最大は下記 continuity を参照"
+  },
+  "continuity": {
+    "worstKinkDeg": 0.000375,
+    "worstGapM": 0
+  },
+  "totalLengthM": 543.66,
+  "differenceFromCurrentRoute": {
+    "maxM": 9.39,
+    "maxAtRouteDistanceM": 129,
+    "rmsM": 5.28
+  },
+  "segments": [
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        54.87,
+        -2.43
+      ],
+      "end": [
+        -2.73,
+        6.43
+      ],
+      "lengthM": 58.28,
+      "startTangentDeg": 171.2556,
+      "endTangentDeg": 171.2556,
+      "rmsResidualM": 4.440892098500626e-16,
+      "maxResidualM": 4.440892098500626e-16
+    },
+    {
+      "type": "arc",
+      "basis": "reviewer-specified",
+      "start": [
+        -2.73,
+        6.43
+      ],
+      "end": [
+        -22.77,
+        10.94
+      ],
+      "radiusM": 150,
+      "center": [
+        20.07,
+        154.69
+      ],
+      "turn": "right",
+      "sweepDeg": 7.852,
+      "lengthM": 20.56,
+      "startTangentDeg": 171.2556,
+      "endTangentDeg": 163.4036
+    },
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        -22.77,
+        10.94
+      ],
+      "end": [
+        -64.09,
+        23.25
+      ],
+      "lengthM": 43.11,
+      "startTangentDeg": 163.4033,
+      "endTangentDeg": 163.4033,
+      "rmsResidualM": 1.7763568394002505e-15,
+      "maxResidualM": 1.7763568394002505e-15
+    },
+    {
+      "type": "arc",
+      "basis": "derived-max-radius",
+      "start": [
+        -64.09,
+        23.25
+      ],
+      "end": [
+        -93.45,
+        33.24
+      ],
+      "radiusM": 403.64,
+      "center": [
+        51.2,
+        410.07
+      ],
+      "turn": "right",
+      "sweepDeg": 4.403,
+      "lengthM": 31.02,
+      "startTangentDeg": 163.4033,
+      "endTangentDeg": 159.0003
+    },
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        -93.45,
+        33.24
+      ],
+      "end": [
+        -324.8,
+        122.05
+      ],
+      "lengthM": 247.82,
+      "startTangentDeg": 159.0001,
+      "endTangentDeg": 159.0001,
+      "rmsResidualM": 0.11017700377627722,
+      "maxResidualM": 0.13984293053847985
+    },
+    {
+      "type": "arc",
+      "basis": "measured-inscribed",
+      "start": [
+        -324.8,
+        122.05
+      ],
+      "end": [
+        -374.94,
+        165.93
+      ],
+      "radiusM": 96.5,
+      "center": [
+        -290.22,
+        212.14
+      ],
+      "turn": "right",
+      "sweepDeg": 40.388,
+      "lengthM": 68.02,
+      "startTangentDeg": 159.0001,
+      "endTangentDeg": 118.6121
+    },
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        -374.94,
+        165.93
+      ],
+      "end": [
+        -410.78,
+        231.64
+      ],
+      "lengthM": 74.85,
+      "startTangentDeg": 118.6117,
+      "endTangentDeg": 118.6117,
+      "rmsResidualM": 3.552713678800501e-15,
+      "maxResidualM": 3.552713678800501e-15
+    }
+  ],
+  "controlPoints": [
+    {
+      "id": "CP-T000",
+      "longitudeDeg": 139.700706,
+      "latitudeDeg": 35.6587726,
+      "localEnu": [
+        54.87,
+        -2.43
+      ],
+      "tangentDeg": 171.2556,
+      "nearestCurrentRouteM": 0,
+      "offsetFromCurrentRouteM": 5.45
+    },
+    {
+      "id": "CP-T001",
+      "longitudeDeg": 139.7000699,
+      "latitudeDeg": 35.658692,
+      "localEnu": [
+        -2.73,
+        6.43
+      ],
+      "tangentDeg": 171.2556,
+      "nearestCurrentRouteM": 54,
+      "offsetFromCurrentRouteM": 5.81
+    },
+    {
+      "id": "CP-T002",
+      "longitudeDeg": 139.6998486,
+      "latitudeDeg": 35.6586511,
+      "localEnu": [
+        -22.77,
+        10.94
+      ],
+      "tangentDeg": 163.4036,
+      "nearestCurrentRouteM": 74,
+      "offsetFromCurrentRouteM": 7.85
+    },
+    {
+      "id": "CP-T003",
+      "longitudeDeg": 139.6993925,
+      "latitudeDeg": 35.6585396,
+      "localEnu": [
+        -64.09,
+        23.25
+      ],
+      "tangentDeg": 163.4033,
+      "nearestCurrentRouteM": 117,
+      "offsetFromCurrentRouteM": 9.19
+    },
+    {
+      "id": "CP-T004",
+      "longitudeDeg": 139.6990684,
+      "latitudeDeg": 35.6584492,
+      "localEnu": [
+        -93.45,
+        33.24
+      ],
+      "tangentDeg": 159.0003,
+      "nearestCurrentRouteM": 148,
+      "offsetFromCurrentRouteM": 8.97
+    },
+    {
+      "id": "CP-T005",
+      "longitudeDeg": 139.6965145,
+      "latitudeDeg": 35.6576458,
+      "localEnu": [
+        -324.8,
+        122.05
+      ],
+      "tangentDeg": 159.0001,
+      "nearestCurrentRouteM": 396,
+      "offsetFromCurrentRouteM": 1.3
+    },
+    {
+      "id": "CP-T006",
+      "longitudeDeg": 139.6959615,
+      "latitudeDeg": 35.6572497,
+      "localEnu": [
+        -374.94,
+        165.93
+      ],
+      "tangentDeg": 118.6121,
+      "nearestCurrentRouteM": 462,
+      "offsetFromCurrentRouteM": 4.42
+    },
+    {
+      "id": "CP-T007",
+      "longitudeDeg": 139.6955667,
+      "latitudeDeg": 35.656657,
+      "localEnu": [
+        -410.78,
+        231.64
+      ],
+      "tangentDeg": 118.6117,
+      "nearestCurrentRouteM": 536,
+      "offsetFromCurrentRouteM": 3.05
+    }
+  ],
+  "routePatch": {
+    "status": "applied",
+    "replacesControlPointIds": [
+      "CP-000",
+      "CP-001",
+      "CP-002",
+      "CP-003"
+    ],
+    "keepsControlPointIds": [
+      "CP-004",
+      "CP-005",
+      "CP-006",
+      "CP-007",
+      "CP-008",
+      "CP-009",
+      "CP-010"
+    ],
+    "chainageChangeM": 7.66,
+    "followUpRequired": [
+      "integrate-dem-elevation.mjs を再実行して verticalProfile を新しい chainage で作り直す（elevationM は意図的に null）",
+      "distanceM で位置決めしている資産（停留場・渡り線・横道・車庫）の再アンカー",
+      "lengthM の更新"
+    ],
+    "controlPoints": [
+      {
+        "id": "CP-T000",
+        "longitudeDeg": 139.700706,
+        "latitudeDeg": 35.6587726,
+        "elevationM": null,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 3,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T001",
+        "longitudeDeg": 139.7000699,
+        "latitudeDeg": 35.658692,
+        "elevationM": null,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 3,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T002",
+        "longitudeDeg": 139.6998486,
+        "latitudeDeg": 35.6586511,
+        "elevationM": null,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 3,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T003",
+        "longitudeDeg": 139.6993925,
+        "latitudeDeg": 35.6585396,
+        "elevationM": null,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 3,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T004",
+        "longitudeDeg": 139.6990684,
+        "latitudeDeg": 35.6584492,
+        "elevationM": null,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 3,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T005",
+        "longitudeDeg": 139.6965145,
+        "latitudeDeg": 35.6576458,
+        "elevationM": null,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 3,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T006",
+        "longitudeDeg": 139.6959615,
+        "latitudeDeg": 35.6572497,
+        "elevationM": null,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 3,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      },
+      {
+        "id": "CP-T007",
+        "longitudeDeg": 139.6955667,
+        "latitudeDeg": 35.656657,
+        "elevationM": null,
+        "reconstructionLevel": "REC-2",
+        "horizontalUncertaintyM": 3,
+        "sourceIds": [
+          "REF-RTE-AERIAL-TRACK-TRACE",
+          "GEO-GSI-ORT-02"
+        ]
+      }
+    ],
+    "horizontalSegments": [
+      {
+        "id": "ALG-CP-T000-CP-T001-LINEAR",
+        "startControlPointId": "CP-T000",
+        "endControlPointId": "CP-T001",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-T001-CP-T002-ARC",
+        "startControlPointId": "CP-T001",
+        "endControlPointId": "CP-T002",
+        "interpolation": "arc",
+        "radiusM": 150,
+        "startTangentDeg": 171.2556,
+        "endTangentDeg": 163.4036
+      },
+      {
+        "id": "ALG-CP-T002-CP-T003-LINEAR",
+        "startControlPointId": "CP-T002",
+        "endControlPointId": "CP-T003",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-T003-CP-T004-ARC",
+        "startControlPointId": "CP-T003",
+        "endControlPointId": "CP-T004",
+        "interpolation": "arc",
+        "radiusM": 403.64,
+        "startTangentDeg": 163.4033,
+        "endTangentDeg": 159.0003
+      },
+      {
+        "id": "ALG-CP-T004-CP-T005-LINEAR",
+        "startControlPointId": "CP-T004",
+        "endControlPointId": "CP-T005",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-T005-CP-T006-ARC",
+        "startControlPointId": "CP-T005",
+        "endControlPointId": "CP-T006",
+        "interpolation": "arc",
+        "radiusM": 96.5,
+        "startTangentDeg": 159.0001,
+        "endTangentDeg": 118.6121
+      },
+      {
+        "id": "ALG-CP-T006-CP-T007-LINEAR",
+        "startControlPointId": "CP-T006",
+        "endControlPointId": "CP-T007",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-T007-CP-004-LINEAR",
+        "startControlPointId": "CP-T007",
+        "endControlPointId": "CP-004",
+        "interpolation": "linear"
+      }
+    ],
+    "splice": {
+      "fromControlPointId": "CP-T007",
+      "toControlPointId": "CP-004",
+      "interpolation": "linear",
+      "lengthM": 213.8,
+      "headingDeg": 118.5166,
+      "kinkAtPatchEndDeg": 0.0951,
+      "kinkAtKeptControlPointDeg": 0.8184,
+      "note": "traceはここまで。継ぎ戻しの折れ角は、写真の分解能に照らして許容できるかで判断する。"
+    }
+  },
+  "appliedAt": "2026-08-20",
+  "appliedNote": "content/tamaden-1969/scripts/apply-route-proposal.mjs で data/routes/tamagawa-shibuya-ohashi-georeferenced.json へ反映済み。differenceFromCurrentRoute の値は反映「前」の現routeとの差である。反映後に同じtraceをworld-compare /trace で照合すると最大1.3m・RMS0.3mまで縮み、残差はR96.5曲線でtrace点3点に接線拘束をかけた際の残差1.36mと一致する。controlPoints[].horizontalUncertaintyM は当初3mとしていたが6mへ改めた。直線のフィット残差0.00〜0.11mは内部整合であって絶対精度ではなく、絶対精度は航空写真のジオリファレンス誤差に支配される（未測定）。同一写真からの玉電ビルtraceが宣言する6mに揃えた。位置よりも角度の主張のほうが強い: 一様なジオリファレンスのずれは線を平行移動させるだけで回転させないため、ホーム出口接線の161.620°→171.256°という9.6°の変化はこの6mに依存しない。",
+  "followUpCompleted": [
+    "verticalProfile を integrate-dem-elevation.mjs で再生成（DEMとのRMS 1.013m、反映前と同等）",
+    "sharedTrackStartM 364.38→369.29、停留場 上通654→661.4・大橋1684.3→1691.7、lengthM 1684.3→1691.7 を「場所」基準で引き直し",
+    "world corridor/pilot の距離値40個（routeRangeM・zone境界とanchorM・supplementalRanges・車庫entry/fan・traffic配置）を同じ方法で引き直し",
+    "REF-RTE-AERIAL-TRACK-TRACE を REF-RTE-SHIBUYA-OHASHI-SOURCE-REGISTRY へ登録",
+    "ALG-CP-004-CP-005-HERMITE.startTangentDeg 119.335→118.5166（継ぎ戻しの0.818°の折れを解消）"
+  ],
+  "knownRemaining": [
+    "supplementalRanges[0].startM は旧CP-004の場所を指したままで、併用軌道境界(369.29m)とは一致しない。再chainで177→182.11になったのは同じ地面を指し直しただけで、この不一致は未解決のまま。",
+    "R403.6の曲線は2直線から導出した値で実測ではない。R96.5はtrace点3点に対し最大残差1.36mで、航空写真の0.97m/pxを超える。この曲線の打点を増やせば締まる。",
+    "REF-RTE-SHIBUYA-TERMINAL-TRACKS.json の渡り線はroute相対で、線形が変わった分だけ一緒に動いた。元々toe位置がassumedなので精度は変わらないが、再確認の対象。"
+  ]
+}

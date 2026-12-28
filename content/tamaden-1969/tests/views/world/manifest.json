@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "tamaden-world-plan-boards",
+  "note": "出荷パッケージから決定的に生成した平面図。差分は『出荷される街が変わった』ことを意味する。再生成: node content/tamaden-1969/scripts/render-world-boards.mjs",
+  "boards": [
+    {
+      "id": "historical-150-700",
+      "edition": "historical",
+      "fromM": 150,
+      "toM": 700,
+      "sha256": "d65e825852bed6576c2bc3b94dde3dbcad714dc80cf1d2baaec669ab10a2623e"
+    },
+    {
+      "id": "historical-600-900",
+      "edition": "historical",
+      "fromM": 600,
+      "toM": 900,
+      "sha256": "fd447dc634e7f3591cbca74981be9e6aa85af87bfbcdcda0e1685de900eea3eb"
+    },
+    {
+      "id": "modern-150-700",
+      "edition": "modern",
+      "fromM": 150,
+      "toM": 700,
+      "sha256": "96fd92df54ccc2724be77c7a4c091438487095cf2c47ca7506b19686e4e647a4"
+    },
+    {
+      "id": "modern-600-900",
+      "edition": "modern",
+      "fromM": 600,
+      "toM": 900,
+      "sha256": "efd73239d59b7c50b0e54599dc2a4cd15f03d6bf35613070c7da9b5b3a737afa"
+    }
+  ]
+}

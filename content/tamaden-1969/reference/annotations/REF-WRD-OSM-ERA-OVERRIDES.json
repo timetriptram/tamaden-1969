@@ -1,0 +1,796 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-OSM-ERA-OVERRIDES",
+  "note": "OSMの線形・幅を1969年の値として採らない箇所を明示する表。`overrides` はedge/way単位の採否（keyは graph edge id `road-w<wayId>-<n>` または way単位の `w<wayId>`）。`streets` は名前付き街路単位の宣言で、その街路の全wayへ適用される。いずれも1961-69年航空写真に対する人手レビューの結果であり、自動判定の産物ではない。",
+  "overrides": {
+    "road-w59075778-0": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-08-27",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "route 369m・軌道軸から15m、無名のservice 6.5m。全区間レビュー(1/5)で不要と判定。"
+    },
+    "road-w1156909226-0": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅前の北の交差点（神宮通り・道玄坂・旧大山街道、x 43, z −81）から南西へ伸びる神宮通りの短い枝、OSMの幅11.8 m。写真ではハチ公前の広場の縁へ入るだけで、1969年の車道ではない。渋谷駅前のレビュー A。"
+    },
+    "w1115775094": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1143863678": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1143863679": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1330873764": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1379883567": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1380679906": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1380679907": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1391280800": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1391280801": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1391280802": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1414217947": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1463027843": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1470018197": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w215955359": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w258432971": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w261815524": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w265139656": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w274499726": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w277209471": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w282172100": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w310155095": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w310155101": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w375676167": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w390536923": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w390536924": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w858994293": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w87250179": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w282460768": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口（x 0〜110, z −62〜150）の2025年の駅前・バスターミナルの線。写真ではハチ公前の広場（銀座線の高架の北の三角）とバス乗り場（高架の南の分離帯道路2本）で、1969年の車道ではない。西寄りの1本の道は REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit が写真からなぞり直して受け持つ。渋谷駅前のレビュー B。"
+    },
+    "w1033129755": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w31610468": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w1109680532": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w1134562284": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w1143863680": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w1391289379": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w215955234": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w376162311": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w215955235": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w274499717": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w274499718": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w274499723": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "w274499727": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-10-30",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅西口の神宮通りのもう片側の車線とバスターミナルの通路（2025年）。上の西口の線を外すと分離帯の規則が残していた側が出てくるので、同じ判断で外す。写真では広場・バス乗り場と、西の街区の建物の上。渋谷駅前のレビュー B。"
+    },
+    "road-w1134562280-0": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅前の旧大山街道（北の交差点〜宮益坂下）。なぞった道 shibuya-kyu-oyama に置き換えた。"
+    },
+    "road-w1134562280-1": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅前の旧大山街道（北の交差点〜宮益坂下）。なぞった道 shibuya-kyu-oyama に置き換えた。"
+    },
+    "road-w1071930092-0": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅前の旧大山街道（北の交差点〜宮益坂下）。なぞった道 shibuya-kyu-oyama に置き換えた。"
+    },
+    "road-w1071930093-0": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅前の旧大山街道（北の交差点〜宮益坂下）。なぞった道 shibuya-kyu-oyama に置き換えた。"
+    },
+    "road-w213526440-0": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅前の旧大山街道（北の交差点〜宮益坂下）。なぞった道 shibuya-kyu-oyama に置き換えた。"
+    },
+    "road-w213526440-1": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅前の旧大山街道（北の交差点〜宮益坂下）。なぞった道 shibuya-kyu-oyama に置き換えた。"
+    },
+    "w257223011": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口の明治通りの2025年の上下線と、つなぎの短い線。なぞった道 shibuya-east-exit-meiji（1本、15 m）に置き換えた。"
+    },
+    "w319498882": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口の明治通りの2025年の上下線と、つなぎの短い線。なぞった道 shibuya-east-exit-meiji（1本、15 m）に置き換えた。"
+    },
+    "w350053182": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口の明治通りの2025年の上下線と、つなぎの短い線。なぞった道 shibuya-east-exit-meiji（1本、15 m）に置き換えた。"
+    },
+    "w1071930096": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口の明治通りの2025年の上下線と、つなぎの短い線。なぞった道 shibuya-east-exit-meiji（1本、15 m）に置き換えた。"
+    },
+    "w1106270528": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口の明治通りの2025年の上下線と、つなぎの短い線。なぞった道 shibuya-east-exit-meiji（1本、15 m）に置き換えた。"
+    },
+    "w945364031": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口の明治通りの2025年の上下線と、つなぎの短い線。なぞった道 shibuya-east-exit-meiji（1本、15 m）に置き換えた。"
+    },
+    "w1213763565": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口のバスターミナルの中の通路（2025年、service）。1963年の写真ではバス溜まりの中で、広場 shibuya-east-bus-terminal として描く。OSMの幅25.7 m の線は東館の屋根の上に掛かっていた。"
+    },
+    "w257223003": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口のバスターミナルの中の通路（2025年、service）。1963年の写真ではバス溜まりの中で、広場 shibuya-east-bus-terminal として描く。OSMの幅25.7 m の線は東館の屋根の上に掛かっていた。"
+    },
+    "w266086968": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口のバスターミナルの中の通路（2025年、service）。1963年の写真ではバス溜まりの中で、広場 shibuya-east-bus-terminal として描く。OSMの幅25.7 m の線は東館の屋根の上に掛かっていた。"
+    },
+    "w1208277133": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口のバスターミナルの中の通路（2025年、service）。1963年の写真ではバス溜まりの中で、広場 shibuya-east-bus-terminal として描く。OSMの幅25.7 m の線は東館の屋根の上に掛かっていた。"
+    },
+    "w1462557421": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口のバスターミナルの中の通路（2025年、service）。1963年の写真ではバス溜まりの中で、広場 shibuya-east-bus-terminal として描く。OSMの幅25.7 m の線は東館の屋根の上に掛かっていた。"
+    },
+    "w350053196": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口のバスターミナルの中の通路（2025年、service）。1963年の写真ではバス溜まりの中で、広場 shibuya-east-bus-terminal として描く。OSMの幅25.7 m の線は東館の屋根の上に掛かっていた。"
+    },
+    "w350053202": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口のバスターミナルの中の通路（2025年、service）。1963年の写真ではバス溜まりの中で、広場 shibuya-east-bus-terminal として描く。OSMの幅25.7 m の線は東館の屋根の上に掛かっていた。"
+    },
+    "w1106270529": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "渋谷駅東口のバスターミナルの中の通路（2025年、service）。1963年の写真ではバス溜まりの中で、広場 shibuya-east-bus-terminal として描く。OSMの幅25.7 m の線は東館の屋根の上に掛かっていた。"
+    },
+    "w1117318750": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1330873772": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1117318760": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1117793792": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1330873773": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1330873776": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1117318753": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1117318755": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1330873775": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "w1117318751": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り、1964年に国鉄・東横線の下を通して開通）の2025年のつなぎの線（trunk_link）と神宮通りの短い断片。本線の上下2本と重なり、渋谷駅の南で三角形の車道を作っていた。1966年の単写真では上下の本線（首都高3号の高架の下）だけ。"
+    },
+    "road-w759282885-0": {
+      "status": "adopted",
+      "reason": "present-1969-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り）の国鉄・東横線の下をくぐる区間。OSMでは線路の下なので tunnel・layer −1 が付き、立体交差の規則で外れて、渋谷駅の南で道が40 mほど途切れていた。東急100年史（第3章第6節第2項）では、放射22号は1964年に国鉄線と東横線の下を潜って開通し、東横線は架道橋で越えた。地上の道なので採る。"
+    },
+    "road-w759282886-0": {
+      "status": "adopted",
+      "reason": "present-1969-reviewed-on-the-aerial",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "放射22号（玉川通り）の国鉄・東横線の下をくぐる区間。OSMでは線路の下なので tunnel・layer −1 が付き、立体交差の規則で外れて、渋谷駅の南で道が40 mほど途切れていた。東急100年史（第3章第6節第2項）では、放射22号は1964年に国鉄線と東横線の下を潜って開通し、東横線は架道橋で越えた。地上の道なので採る。"
+    },
+    "w282756973": {
+      "status": "rejected",
+      "reason": "crosses-1969-buildings",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "route の西（x −330〜−284, z −37〜33）の無名の service。今まで build-runtime-corridor.mjs の「1969年の建物を6棟以上・25 m以上横切る道は落とす」規則で落ちていた（幅6.25 mで8棟・32 m）。渋谷駅東口の2025年のバスターミナルの通路（幅25.7 mなど）を外したら service の既定幅の中央値が6.25 → 5.85 m に下がり、規則の境を下回って戻ってきた。戻った道の面は1969年の建物に169 m²掛かるので、規則の判断のとおり外す。"
+    },
+    "w1331766062": {
+      "status": "rejected",
+      "reason": "not-a-1969-street-reviewed-on-the-aerial",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-14",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "池尻、玉川通り（route 約2,105 m）から南東へ入る約85 m の道。1961〜69年のオルソ（GEO-GSI-ORT-02）でも1974〜78年のオルソ（GEO-GSI-GAZO1-01）でも、線の上に建物と空き地があり、道の帯が見えない。脇道と空中写真の照合（2026-12-14）で作者が外すと決めた。確かさは中くらい（軒の下の細い路地は写らない）。"
+    },
+    "w48672202": {
+      "status": "rejected",
+      "reason": "replaced-by-aerial-traced-street",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-14",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "三宿の先、玉川通り（route 約2,807 m）から南へ入る道。OSM の線は幅が測れず（PLATEAU の路面の外に出る）、種別の中央値 5.85 m を置いていた。1961〜69年と1974〜78年のオルソのどちらでも、幅約8 m の道が、玉川通り寄りの約80 m で線より南西へ約4.6 m の所に写る。なぞった道 mishuku-south-road（REF-WRD-AERIAL-TRACED-STREETS）で置き換える。"
+    },
+    "w1071659165": {
+      "status": "rejected",
+      "reason": "replaced-by-measured-carriageway",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "note": "上通の停留場のわき（route 約533〜619 m）の道玄坂。同じ車道を、両側の縁石の表（REF-RTE-UEMICHI-KERBS-1966、作者が 2026-12-24 に約15.4 m と決めた幅）から作るようになった。この線を残すと、19〜21 m の帯がその上に重なって、縁石の外まで舗装が出る。"
+    },
+    "w1257445134": {
+      "status": "rejected",
+      "reason": "replaced-by-measured-carriageway",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "note": "上通の停留場のわき（route 約533〜619 m）の道玄坂。同じ車道を、両側の縁石の表（REF-RTE-UEMICHI-KERBS-1966、作者が 2026-12-24 に約15.4 m と決めた幅）から作るようになった。この線を残すと、19〜21 m の帯がその上に重なって、縁石の外まで舗装が出る。"
+    },
+    "w1257445135": {
+      "status": "rejected",
+      "reason": "replaced-by-measured-carriageway",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "note": "上通の停留場のわき（route 約533〜619 m）の道玄坂。同じ車道を、両側の縁石の表（REF-RTE-UEMICHI-KERBS-1966、作者が 2026-12-24 に約15.4 m と決めた幅）から作るようになった。この線を残すと、19〜21 m の帯がその上に重なって、縁石の外まで舗装が出る。"
+    },
+    "w215956959": {
+      "status": "rejected",
+      "reason": "replaced-by-measured-carriageway",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "note": "道玄坂上から玉川通りへ移る2025年の車線（route 約638〜695 m、tertiary_link）。拡幅後の車道の中にあり、これまでも build-runtime-corridor.mjs が、生成する車道と重なる道として落としていた。手前の道玄坂の線を外すと、つながりを保つ規則で戻ってくるので、ここで外す。"
+    }
+  },
+  "streets": {
+    "ref:246": {
+      "widthM": 22.02,
+      "widthBasis": "declared-by-review-2026-08-27",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-08-27",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "玉川通り（国道246号）の1969年幅として22.02mを宣言する。値そのものは2025年PLATEAU路面の直交実測（＝拡幅後）だが、レビューでこれを当面の1969年値として採ることにした。参考：B12の再構成が軌道軸上で測った値は25.7m、航空写真のテクスチャ推定（街路単位）は10.5m。後者は246が方向別に分かれているため片側だけを拾っている疑いが強く、値としては採らない。**実測ではなく宣言された値であり、1969年の地上写真や道路台帳が出れば最初に見直すべき数字である。**"
+    },
+    "name:道玄坂": {
+      "widthM": 19,
+      "widthBasis": "declared-by-review-2026-08-27",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-08-27",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "道玄坂の1969年幅として19.0mを宣言する。全区間レビュー(2/5シート)で航空写真から判定した。参考：OSM/PLATEAUのway単位実測は坂下18.06m〜坂上21.63m、航空写真テクスチャ推定（街路単位）14.5m。宣言は街路単位なので `道玄坂(道玄坂上)` を含む全wayへ及び、実測の坂下→坂上の変化は1本の値に置き換わる。**実測ではなく宣言された値である。**"
+    },
+    "name:宮益坂": {
+      "widthM": 19,
+      "widthBasis": "declared-by-review-2026-11-02",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "宮益坂の1969年幅として19 mを宣言する。OSMでは宮益坂下の手前2本が19 m、その先がPLATEAUの2025年の路面29.5 mで、x 230で段になっていた。1963年の写真では車道の帯が約18 m（建物の前面のあいだ約23 m）、1974–78年の写真でも帯は約16〜20 mで、29.5 mは後の拡幅とみる。旧大山街道・道玄坂と同じ19 mにして、1本の通りとしてつなげる。**実測ではなく宣言した値。**"
+    },
+    "name:明治通り": {
+      "widthM": 15,
+      "widthBasis": "declared-by-review-2026-11-02",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-02",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "note": "明治通り（宮下公園の東、宮益坂下の北）の1969年幅として15 mを宣言する。OSMは2025年の上下線2本で、線ごとに10.7〜19.4 mと変わり、宮益坂下の手前で幅が段になっていた。上下2本の和は1963年の写真の道の帯（約20〜24 m）と合う。**実測ではなく宣言した値。**"
+    },
+    "way:28195686": {
+      "widthM": 14,
+      "widthBasis": "declared-by-review-2026-12-24",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT666X-C7A-13・C7A-14（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-4（1971-04-25）"
+      ],
+      "confidence": "inferred",
+      "note": "山手通りの本線（route 約1,270 m で渡る広い道）の西を、日向道の口（route 約1,403 m）から南へ入る道。OSM では同じ山手通りの名前が付き、2025年の細い車線の幅（約3.8 m）しか無かった。1966年11月の2コマと1971年4月の1コマのどれでも、両側の歩道まで含めた帯が約21 m あり、その中の車道を 14 m と読んだ（±3 m、inferred）。1969年5月の幅は、前と後の写真が同じ帯なので、変わっていないと見る推定。測った値ではなく、写真から読んで宣言した値。"
+    },
+    "way:1093899438": {
+      "widthM": 14,
+      "widthBasis": "declared-by-review-2026-12-24",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT666X-C7A-13・C7A-14（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-4（1971-04-25）"
+      ],
+      "confidence": "inferred",
+      "note": "way:28195686 と同じ1本の道の続き。"
+    },
+    "way:227383684": {
+      "widthM": 14,
+      "widthBasis": "declared-by-review-2026-12-24",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT666X-C7A-13・C7A-14（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-4（1971-04-25）"
+      ],
+      "confidence": "inferred",
+      "note": "way:28195686 と同じ1本の道の続き。"
+    },
+    "way:262007573": {
+      "widthM": 14,
+      "widthBasis": "declared-by-review-2026-12-24",
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT666X-C7A-13・C7A-14（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-4（1971-04-25）"
+      ],
+      "confidence": "inferred",
+      "note": "way:28195686 と同じ1本の道の続き。"
+    },
+    "way:291824527": {
+      "widthM": 12,
+      "footwayWidthM": 2.85,
+      "lateralOffsetM": -1.5,
+      "widthBasis": "declared-by-review-2026-12-25",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 地理院タイル 空中写真（1961〜1969年）",
+        "国土地理院 単写真 MKT666X-C8-12（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3（1971年4月）",
+        "『よみがえる玉電』52頁（1969年3月、荻原二郎）"
+      ],
+      "confidence": "inferred",
+      "note": "三軒茶屋の交差点から西へ向かう世田谷通り。今の PLATEAU の道路の幅（18〜22 m）は後の拡幅を含む。1963年ごろ・1966年11月・1971年4月の空中写真のどれでも、歩道まで含めた帯は約18 m（±2 m）で、その中の車道 12 m・歩道 約3 m ずつの割りは、『よみがえる玉電』52頁の縁石とガードレールに約1 m で合う（inferred。カメラは線路のレールだけで解き、道の縁は使っていない）。1963年ごろの写真では、並木が道の両側に1列ずつ並び、割りと矛盾しない。目青通りより西。帯の中心は今の中心線から南へ 1.5 m（北 7.3 m・南 10.4 m）。"
+    },
+    "way:1033524443": {
+      "widthM": 12,
+      "footwayWidthM": 2.85,
+      "lateralOffsetM": -0.5,
+      "widthBasis": "declared-by-review-2026-12-25",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 地理院タイル 空中写真（1961〜1969年）",
+        "国土地理院 単写真 MKT666X-C8-12（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3（1971年4月）",
+        "『よみがえる玉電』52頁（1969年3月、荻原二郎）"
+      ],
+      "confidence": "inferred",
+      "note": "三軒茶屋の交差点から西へ向かう世田谷通り。今の PLATEAU の道路の幅（18〜22 m）は後の拡幅を含む。1963年ごろ・1966年11月・1971年4月の空中写真のどれでも、歩道まで含めた帯は約18 m（±2 m）で、その中の車道 12 m・歩道 約3 m ずつの割りは、『よみがえる玉電』52頁の縁石とガードレールに約1 m で合う（inferred。カメラは線路のレールだけで解き、道の縁は使っていない）。1963年ごろの写真では、並木が道の両側に1列ずつ並び、割りと矛盾しない。目青通りから三角の街区の先まで。帯の中心は今の中心線から南へ 0.5 m（北 8.6 m・南 9.7 m）。"
+    },
+    "way:1034261843": {
+      "widthM": 12,
+      "footwayWidthM": 2.85,
+      "lateralOffsetM": -0.5,
+      "widthBasis": "declared-by-review-2026-12-25",
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 地理院タイル 空中写真（1961〜1969年）",
+        "国土地理院 単写真 MKT666X-C8-12（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3（1971年4月）",
+        "『よみがえる玉電』52頁（1969年3月、荻原二郎）"
+      ],
+      "confidence": "inferred",
+      "note": "三軒茶屋の交差点から西へ向かう世田谷通り。今の PLATEAU の道路の幅（18〜22 m）は後の拡幅を含む。1963年ごろ・1966年11月・1971年4月の空中写真のどれでも、歩道まで含めた帯は約18 m（±2 m）で、その中の車道 12 m・歩道 約3 m ずつの割りは、『よみがえる玉電』52頁の縁石とガードレールに約1 m で合う（inferred。カメラは線路のレールだけで解き、道の縁は使っていない）。1963年ごろの写真では、並木が道の両側に1列ずつ並び、割りと矛盾しない。三角の街区の先から玉川通りまで。1033524443 と同じ値。"
+    }
+  }
+}

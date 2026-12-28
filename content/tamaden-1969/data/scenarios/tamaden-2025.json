@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../../packages/content-schema/scenario.schema.json",
+  "schemaVersion": "0.1.0",
+  "id": "tamaden-2025",
+  "displayName": "1969年玉電ルート × 現代PLATEAU",
+  "status": "active",
+  "edition": "2025",
+  "representedTime": {
+    "mode": "current",
+    "date": null,
+    "precision": "current"
+  },
+  "worldProfile": {
+    "id": "tokyo-2025-plateau-modern",
+    "geospatialBaseMasterIds": [
+      "REF-GEO-PLATEAU-13113-2025",
+      "REF-GEO-PLATEAU-13110-2025"
+    ],
+    "historicalOverlayRequired": false,
+    "administrativeAreas": [
+      {
+        "code": "13113",
+        "name": "渋谷区",
+        "status": "required"
+      },
+      {
+        "code": "13110",
+        "name": "目黒区",
+        "status": "required"
+      },
+      {
+        "code": "13112",
+        "name": "世田谷区",
+        "status": "planned"
+      }
+    ]
+  },
+  "routePolicy": {
+    "coordinateMode": "georeferenced",
+    "alignmentEdition": "historical-1969",
+    "compressedRouteAllowed": false,
+    "routeIds": [
+      "tamagawa-shibuya-ohashi-georeferenced"
+    ]
+  },
+  "runtime": {
+    "selectable": true,
+    "implementationStatus": "f01b-streets-buildings-elevated"
+  },
+  "worldLayers": [
+    {
+      "id": "modern-fabric",
+      "builder": "modern-fabric",
+      "package": "/tamaden-1969/modern/streets-index.json",
+      "note": "PLATEAU 2025の地形（1969年editionと共有）＋1969年化を適用しない街路網。街路はroute 250mタイルで遅延読込し、2タイル以上にまたがる道路はbaseとして常に読む。",
+      "chunked": "route-250m"
+    },
+    {
+      "id": "modern-road-lod3",
+      "builder": "modern-road-lod3",
+      "package": "/tamaden-1969/modern/road-lod3/index.json",
+      "chunked": "route-250m",
+      "note": "渋谷区のPLATEAU tran LOD3.0（車道部・車道交差部・歩道部・島の実測三角形）。軌道から250 m以内、距離程0–967 m。modern-fabricの中で読み、覆っている所ではOSM由来の帯を外す。縁石と色は REF-WRD-MODERN-ROAD-LOD3-SURFACE の宣言値。"
+    },
+    {
+      "id": "road-area-2025",
+      "builder": "road-area-2025",
+      "package": "/tamaden-1969/modern/road-area/index.json",
+      "chunked": "route-250m",
+      "note": "区境から先の玉川通り（国道246号）の路面。PLATEAU の道路の区域の外形を1枚の面にし、道路台帳附図で読んだ縁石の線（世田谷区の西側は PLATEAU の LOD2 の歩道部）で車道と歩道に分けた。modern-fabricの中で読み、覆っている所ではOSM由来の帯を外す。歩道・縁石の色と段は REF-WRD-MODERN-ROAD-LOD3-SURFACE の宣言値。"
+    },
+    {
+      "id": "modern-buildings",
+      "builder": "modern-buildings",
+      "package": "/tamaden-1969/modern/buildings-index.json",
+      "chunked": "route-250m",
+      "note": "PLATEAU bldg LOD1の多角形footprintをroute 250mタイルで遅延読込し、runtimeで押し出してタイルごとにマージする。"
+    },
+    {
+      "id": "modern-elevated",
+      "builder": "modern-elevated",
+      "package": "/tamaden-1969/modern/elevated/index.json",
+      "chunked": "route-proximity",
+      "note": "渋谷区のPLATEAU brid LOD2（実写テクスチャつき）。構造物ごとに軌道が近づいたときだけ読む。1969年の建築限界へ入る面（橋脚）だけを半透明にし、桁は実体で描く。route 939m以西は目黒区にbrid層が無いので、そこの高架は modern-fabric の街路の package の側で起こす。"
+    },
+    {
+      "id": "modern-landmarks",
+      "builder": "modern-landmarks",
+      "package": "/tamaden-1969/modern/landmarks/index.json",
+      "chunked": "route-proximity",
+      "note": "PLATEAU bldg LOD2（実写テクスチャつき）。対象は REF-WRD-LANDMARK-LOD2-SELECTION が宣言した建物だけで、軌道が近づいたときに読む。1棟のテクスチャが1.58 MBあるので、editionの初回転送には入れない。"
+    }
+  ]
+}

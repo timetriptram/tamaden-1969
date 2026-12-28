@@ -1,0 +1,59 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/.vinext/
+/out/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+
+# vercel
+.vercel
+
+/dist/
+/.wrangler/
+/site/.wrangler/
+/outputs/
+/work/
+*.tsbuildinfo
+
+# Reference originals are local research material and are never published
+# (principles.md「資料の権利」). Everything under reference/raw/ is ignored,
+# including the records of the local copies (file names, hashes, how each was
+# fetched): those are working notes and stay next to the originals, outside this
+# repository (2026-12-16). reference/raw/ has its own local git for those
+# records (2026-12-17, see publish/README.md). What git tracks is what may be published.
+/content/*/reference/raw/
+
+# Videos are never published: field recordings show faces and number plates.
+*.mp4
+*.MP4
+
+# Diagnostic images written by the probe scripts are crops of restricted
+# local-research aerial imagery. Regenerate them with the script instead.
+/content/*/reference/geospatial-derived/probe-*.png
+/content/*/reference/geospatial-derived/probe-*.jpg

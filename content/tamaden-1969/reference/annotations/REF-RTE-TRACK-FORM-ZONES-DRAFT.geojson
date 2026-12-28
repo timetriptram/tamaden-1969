@@ -1,0 +1,137 @@
+{
+  "type": "FeatureCollection",
+  "name": "Tamaden track-form evidence zones, provisional",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "status": "Draft v0.1",
+    "target_date": "1969-05-09",
+    "purpose": "Classify dedicated versus street-running evidence corridors before independent up/down centerline tracing.",
+    "warning": "Coordinates are coarse corridor hypotheses with 80-150 m boundary uncertainty. They are not surveyed rail centerlines."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "TMD-FORM-01",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[139.7001035, 35.6587510], [139.6975000, 35.6572000]]
+      },
+      "properties": {
+        "track_form": "dedicated",
+        "section": "Shibuya station vicinity",
+        "confidence": "medium",
+        "boundary_uncertainty_m": 120,
+        "source": "https://sassy.la.coocan.jp/40s/tamaden/tamaden2.htm",
+        "support": "tamaden_now_shibuya.png; Tokyu photo 1741",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-FORM-02",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[139.6975000, 35.6572000], [139.6944887, 35.6560830], [139.6853754, 35.6511696], [139.6805840, 35.6491360], [139.6764066, 35.6467450], [139.6702065, 35.6432120]]
+      },
+      "properties": {
+        "track_form": "street-running",
+        "section": "Dogenzaka to Sangenjaya",
+        "confidence": "medium",
+        "boundary_uncertainty_m": 120,
+        "source": "https://sassy.la.coocan.jp/40s/tamaden/tamaden2.htm",
+        "support": "1968-1969 ground photographs and GSI aerial imagery",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-FORM-03",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[139.6702065, 35.6432120], [139.6666637, 35.6389430], [139.6640000, 35.6361000]]
+      },
+      "properties": {
+        "track_form": "dedicated",
+        "section": "Sangenjaya through Nakazato to before Kamiuma",
+        "confidence": "medium",
+        "boundary_uncertainty_m": 100,
+        "source": "https://sassy.la.coocan.jp/40s/tamaden/tamaden2.htm",
+        "support": "GSI aerial imagery and 1939-plan-derived Sangenjaya diagram",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-FORM-04",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[139.6640000, 35.6361000], [139.6632825, 35.6352130], [139.6589306, 35.6327960], [139.6542310, 35.6310000], [139.6492326, 35.6312160], [139.6425004, 35.6315000], [139.6380000, 35.6295000]]
+      },
+      "properties": {
+        "track_form": "street-running",
+        "section": "Before Kamiuma to east of Yoga",
+        "confidence": "low-medium",
+        "boundary_uncertainty_m": 150,
+        "source": "https://sassy.la.coocan.jp/40s/tamaden/tamaden2.htm",
+        "support": "GSI aerial imagery and ground photographs",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-FORM-05",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[139.6380000, 35.6295000], [139.6345165, 35.6272060], [139.6318000, 35.6248000]]
+      },
+      "properties": {
+        "track_form": "dedicated",
+        "section": "Yoga station vicinity",
+        "confidence": "medium",
+        "boundary_uncertainty_m": 100,
+        "source": "https://setagaya-line.com/tamaden/now/",
+        "support": "1939-plan-derived Yoga diagram; GSI aerial imagery; Tokyu 1969 Yoga photographs",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-FORM-06",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[139.6318000, 35.6248000], [139.6297645, 35.6204390]]
+      },
+      "properties": {
+        "track_form": "street-running-or-transition",
+        "section": "South of Yoga to Seta",
+        "confidence": "low",
+        "boundary_uncertainty_m": 150,
+        "source": "https://sassy.la.coocan.jp/40s/tamaden/tamaden2.htm",
+        "support": "Boundary wording is non-specific; requires closer aerial/plan calibration",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-FORM-07",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[139.6297645, 35.6204390], [139.6284070, 35.6169110], [139.6268953, 35.6126800]]
+      },
+      "properties": {
+        "track_form": "dedicated",
+        "section": "Seta to Futakotamagawaen",
+        "confidence": "high",
+        "boundary_uncertainty_m": 80,
+        "source": "https://setagaya-line.com/tamaden/now/",
+        "support": "1939-plan-derived Minobusan diagram; GSI aerial imagery; 1968-1969 ground photographs",
+        "master_eligible": false
+      }
+    }
+  ]
+}

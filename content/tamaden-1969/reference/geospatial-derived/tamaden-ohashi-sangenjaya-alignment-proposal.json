@@ -1,0 +1,1256 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL",
+  "displayName": "大坂—三軒茶屋 軌道線形の反映案（F03-2a、F03-R1で大坂まで延長）",
+  "generatedAt": "2026-10-14T20:27:58.480Z",
+  "generatedBy": "content/tamaden-1969/scripts/trace-ohashi-sangenjaya.mjs",
+  "frame": "tamaden-local-enu-v1",
+  "status": "approved-r1-applied-running-route",
+  "review": {
+    "history": [
+      {
+        "id": "F03-2a Review 1",
+        "date": "2026-10-15",
+        "decisions": {
+          "lateralPosition": "1a: 拡幅（1962年）後の道路区域の中央。拡幅前の舗装帯は採らない",
+          "ohashiJoint": "2a: 大橋の継ぎ目は今routeを引き直してつなぐ"
+        }
+      },
+      {
+        "id": "F03-R0",
+        "date": "2026-10-15",
+        "decisions": {
+          "lateralPosition": "R0-1: 同じ方法を大坂（CP-006）まで広げる"
+        }
+      }
+    ]
+  },
+  "method": {
+    "guide": "OSM玉川通り（REF-GEO-OSM-CORRIDOR-CONTROL、-OHASHI-SANGENJAYA）上下車線の中間線を±30 m平滑化。道路の同定と歩く向きにだけ使う",
+    "centre": "PLATEAU tran（13113・13110・13112）の道路区域を案内線の直角方向に1 mごとに測り、幅28〜44 mの断面だけで中央のずれを取り、±40 mの中央値を5 mごとのtrace点とする。測れない所（大坂下、三軒茶屋の先）は案内線そのもの",
+    "check": "1961–69年航空写真（GEO-GSI-ORT-02）で、拡幅済み区間の建物並びと拡幅用地の縁がPLATEAUの縁に1〜2 mで重なることを目視確認。1965–68年地形図で路面軌道記号が道路帯の中にあることを確認",
+    "joints": "propose-route-from-trace.mjs と同じ規則。traceした曲線は両直線に接する条件で点に最も合う半径、未traceの継ぎ目は置ける最大半径（derived）"
+  },
+  "reconstruction": {
+    "level": "REC-2（線形）／REC-3（道路内の左右位置）",
+    "horizontalUncertaintyM": 4,
+    "note": "道路区域そのものは実測。軌道を道路の中央に置くのは、1964年頃の道路拡張とともに軌道敷を舗装したという記述と、拡幅済み区間で電車が中央付近を走る航空写真による推定"
+  },
+  "corridor": {
+    "widthMedianM": 39.8,
+    "tracePointsFromPlateau": 495,
+    "tracePointsFromGuide": 43
+  },
+  "continuity": {
+    "worstKinkDeg": 0,
+    "worstGapM": 0
+  },
+  "fitToTracePoints": {
+    "rmsM": 0.4,
+    "maxM": 1.29,
+    "maxAtGuideM": 1541
+  },
+  "startControlPointId": "CP-006",
+  "lengthFromStartM": 2659.01,
+  "ohashiSplit": {
+    "controlPointId": "CP-010",
+    "fromStartM": 778.75,
+    "fromShibuyaM": 1692.75,
+    "offsetFromOldCp010M": 3.48
+  },
+  "currentRouteChange": {
+    "fromRouteM": 914,
+    "maxShiftM": 9.06,
+    "maxShiftAtRouteM": 994,
+    "profile": [
+      {
+        "routeM": 914,
+        "shiftM": 0.21
+      },
+      {
+        "routeM": 924,
+        "shiftM": 0.77
+      },
+      {
+        "routeM": 934,
+        "shiftM": 2.46
+      },
+      {
+        "routeM": 944,
+        "shiftM": 4.54
+      },
+      {
+        "routeM": 954,
+        "shiftM": 6.42
+      },
+      {
+        "routeM": 964,
+        "shiftM": 7.62
+      },
+      {
+        "routeM": 974,
+        "shiftM": 8.4
+      },
+      {
+        "routeM": 984,
+        "shiftM": 8.87
+      },
+      {
+        "routeM": 994,
+        "shiftM": 9.06
+      },
+      {
+        "routeM": 1004,
+        "shiftM": 8.96
+      },
+      {
+        "routeM": 1014,
+        "shiftM": 8.75
+      },
+      {
+        "routeM": 1024,
+        "shiftM": 8.54
+      },
+      {
+        "routeM": 1034,
+        "shiftM": 8.33
+      },
+      {
+        "routeM": 1044,
+        "shiftM": 8.11
+      },
+      {
+        "routeM": 1054,
+        "shiftM": 7.89
+      },
+      {
+        "routeM": 1064,
+        "shiftM": 7.68
+      },
+      {
+        "routeM": 1074,
+        "shiftM": 7.46
+      },
+      {
+        "routeM": 1084,
+        "shiftM": 7.25
+      },
+      {
+        "routeM": 1094,
+        "shiftM": 7.03
+      },
+      {
+        "routeM": 1104,
+        "shiftM": 6.82
+      },
+      {
+        "routeM": 1114,
+        "shiftM": 6.6
+      },
+      {
+        "routeM": 1124,
+        "shiftM": 6.39
+      },
+      {
+        "routeM": 1134,
+        "shiftM": 6.18
+      },
+      {
+        "routeM": 1144,
+        "shiftM": 5.96
+      },
+      {
+        "routeM": 1154,
+        "shiftM": 5.75
+      },
+      {
+        "routeM": 1164,
+        "shiftM": 5.54
+      },
+      {
+        "routeM": 1174,
+        "shiftM": 5.33
+      },
+      {
+        "routeM": 1184,
+        "shiftM": 5.17
+      },
+      {
+        "routeM": 1194,
+        "shiftM": 5.09
+      },
+      {
+        "routeM": 1204,
+        "shiftM": 5.08
+      },
+      {
+        "routeM": 1214,
+        "shiftM": 5.15
+      },
+      {
+        "routeM": 1224,
+        "shiftM": 5.28
+      },
+      {
+        "routeM": 1234,
+        "shiftM": 5.42
+      },
+      {
+        "routeM": 1244,
+        "shiftM": 5.57
+      },
+      {
+        "routeM": 1254,
+        "shiftM": 5.71
+      },
+      {
+        "routeM": 1264,
+        "shiftM": 5.85
+      },
+      {
+        "routeM": 1274,
+        "shiftM": 5.99
+      },
+      {
+        "routeM": 1284,
+        "shiftM": 6.13
+      },
+      {
+        "routeM": 1294,
+        "shiftM": 6.27
+      },
+      {
+        "routeM": 1304,
+        "shiftM": 6.41
+      },
+      {
+        "routeM": 1314,
+        "shiftM": 6.55
+      },
+      {
+        "routeM": 1324,
+        "shiftM": 6.65
+      },
+      {
+        "routeM": 1334,
+        "shiftM": 6.48
+      },
+      {
+        "routeM": 1344,
+        "shiftM": 6.05
+      },
+      {
+        "routeM": 1354,
+        "shiftM": 5.39
+      },
+      {
+        "routeM": 1364,
+        "shiftM": 4.56
+      },
+      {
+        "routeM": 1374,
+        "shiftM": 3.59
+      },
+      {
+        "routeM": 1384,
+        "shiftM": 2.52
+      },
+      {
+        "routeM": 1394,
+        "shiftM": 1.41
+      },
+      {
+        "routeM": 1404,
+        "shiftM": 0.34
+      },
+      {
+        "routeM": 1414,
+        "shiftM": 0.9
+      },
+      {
+        "routeM": 1424,
+        "shiftM": 1.95
+      },
+      {
+        "routeM": 1434,
+        "shiftM": 3.02
+      },
+      {
+        "routeM": 1444,
+        "shiftM": 4.05
+      },
+      {
+        "routeM": 1454,
+        "shiftM": 4.98
+      },
+      {
+        "routeM": 1464,
+        "shiftM": 5.78
+      },
+      {
+        "routeM": 1474,
+        "shiftM": 6.47
+      },
+      {
+        "routeM": 1484,
+        "shiftM": 7.04
+      },
+      {
+        "routeM": 1494,
+        "shiftM": 7.48
+      },
+      {
+        "routeM": 1504,
+        "shiftM": 7.81
+      },
+      {
+        "routeM": 1514,
+        "shiftM": 8.02
+      },
+      {
+        "routeM": 1524,
+        "shiftM": 8.11
+      },
+      {
+        "routeM": 1534,
+        "shiftM": 8.08
+      },
+      {
+        "routeM": 1544,
+        "shiftM": 7.93
+      },
+      {
+        "routeM": 1554,
+        "shiftM": 7.65
+      },
+      {
+        "routeM": 1564,
+        "shiftM": 7.25
+      },
+      {
+        "routeM": 1574,
+        "shiftM": 6.73
+      },
+      {
+        "routeM": 1584,
+        "shiftM": 6.09
+      },
+      {
+        "routeM": 1594,
+        "shiftM": 5.33
+      },
+      {
+        "routeM": 1604,
+        "shiftM": 4.45
+      },
+      {
+        "routeM": 1614,
+        "shiftM": 3.55
+      },
+      {
+        "routeM": 1624,
+        "shiftM": 2.65
+      },
+      {
+        "routeM": 1634,
+        "shiftM": 1.75
+      },
+      {
+        "routeM": 1644,
+        "shiftM": 0.88
+      },
+      {
+        "routeM": 1654,
+        "shiftM": 0.33
+      },
+      {
+        "routeM": 1664,
+        "shiftM": 1.04
+      },
+      {
+        "routeM": 1674,
+        "shiftM": 1.92
+      },
+      {
+        "routeM": 1684,
+        "shiftM": 2.82
+      },
+      {
+        "routeM": 1691.7,
+        "shiftM": 3.49
+      }
+    ],
+    "note": "今routeはCP-006まで変わらない。それより先の停留場・併用軌道境界・world値は、場所を測ってから距離を引き直す（apply-route-proposal.mjs）"
+  },
+  "segments": [
+    {
+      "type": "line",
+      "basis": "kept-current-route",
+      "start": [
+        -621.01,
+        530.32
+      ],
+      "end": [
+        -621.03,
+        530.33
+      ],
+      "lengthM": 0.02,
+      "headingDeg": 145.94979999999998,
+      "fromM": 0
+    },
+    {
+      "type": "arc",
+      "basis": "measured-inscribed",
+      "start": [
+        -621.03,
+        530.33
+      ],
+      "end": [
+        -700.9,
+        570.45
+      ],
+      "center": [
+        -815.88,
+        241.99
+      ],
+      "radiusM": 348,
+      "turn": "left",
+      "sweepDeg": 14.756,
+      "lengthM": 89.63,
+      "startTangentDeg": 145.94979999999998,
+      "endTangentDeg": 160.70596313707847,
+      "tracePointFit": {
+        "rmsM": 0.39,
+        "maxM": 0.61
+      },
+      "note": "大坂上の曲がり",
+      "fromM": 0.02
+    },
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        -700.9,
+        570.45
+      ],
+      "end": [
+        -861.42,
+        626.64
+      ],
+      "lengthM": 170.08,
+      "headingDeg": 160.70596313707847,
+      "rmsResidualM": 0.030739584100576776,
+      "maxResidualM": 0.08351363265228606,
+      "fromM": 89.65
+    },
+    {
+      "type": "arc",
+      "basis": "measured-inscribed",
+      "start": [
+        -861.42,
+        626.64
+      ],
+      "end": [
+        -902.86,
+        641.98
+      ],
+      "center": [
+        -450.05,
+        1801.72
+      ],
+      "radiusM": 1245,
+      "turn": "right",
+      "sweepDeg": 2.034,
+      "lengthM": 44.19,
+      "startTangentDeg": 160.70596313707847,
+      "endTangentDeg": 158.6723974379538,
+      "tracePointFit": {
+        "rmsM": 0.95,
+        "maxM": 1.68
+      },
+      "fromM": 259.73
+    },
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        -902.86,
+        641.98
+      ],
+      "end": [
+        -1107.58,
+        721.91
+      ],
+      "lengthM": 219.78,
+      "headingDeg": 158.6723974379538,
+      "rmsResidualM": 0.3739692033950133,
+      "maxResidualM": 1.0869567544990515,
+      "fromM": 303.92
+    },
+    {
+      "type": "arc",
+      "basis": "measured-inscribed",
+      "start": [
+        -1107.58,
+        721.91
+      ],
+      "end": [
+        -1254.21,
+        796.59
+      ],
+      "center": [
+        -804.26,
+        1498.8
+      ],
+      "radiusM": 834,
+      "turn": "right",
+      "sweepDeg": 11.323,
+      "lengthM": 164.81,
+      "startTangentDeg": 158.6723974379538,
+      "endTangentDeg": 147.3496749699401,
+      "tracePointFit": {
+        "rmsM": 0.42,
+        "maxM": 0.81
+      },
+      "note": "目黒川を渡る曲がり",
+      "fromM": 523.69
+    },
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        -1254.21,
+        796.59
+      ],
+      "end": [
+        -1987.13,
+        1266.21
+      ],
+      "lengthM": 870.47,
+      "headingDeg": 147.3496749699401,
+      "rmsResidualM": 0.22975670387706734,
+      "maxResidualM": 0.7091910111490449,
+      "fromM": 688.5
+    },
+    {
+      "type": "arc",
+      "basis": "derived-max-radius",
+      "start": [
+        -1987.13,
+        1266.21
+      ],
+      "end": [
+        -2004.58,
+        1277.61
+      ],
+      "center": [
+        -1352.84,
+        2256.1
+      ],
+      "radiusM": 1175.66,
+      "turn": "right",
+      "sweepDeg": 1.016,
+      "lengthM": 20.84,
+      "startTangentDeg": 147.3496749699401,
+      "endTangentDeg": 146.33386424243844,
+      "fromM": 1558.97
+    },
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        -2004.58,
+        1277.61
+      ],
+      "end": [
+        -2362.35,
+        1515.91
+      ],
+      "lengthM": 429.87,
+      "headingDeg": 146.33386424243844,
+      "rmsResidualM": 0.12692775514713583,
+      "maxResidualM": 0.41980360677708006,
+      "fromM": 1579.81
+    },
+    {
+      "type": "arc",
+      "basis": "derived-max-radius",
+      "start": [
+        -2362.35,
+        1515.91
+      ],
+      "end": [
+        -2390.81,
+        1536.7
+      ],
+      "center": [
+        -2136.29,
+        1855.31
+      ],
+      "radiusM": 407.79,
+      "turn": "right",
+      "sweepDeg": 4.954,
+      "lengthM": 35.26,
+      "startTangentDeg": 146.33386424243844,
+      "endTangentDeg": 141.38026137769657,
+      "fromM": 2009.68
+    },
+    {
+      "type": "line",
+      "basis": "measured",
+      "start": [
+        -2390.81,
+        1536.7
+      ],
+      "end": [
+        -2441.02,
+        1576.82
+      ],
+      "lengthM": 64.27,
+      "headingDeg": 141.38026137769657,
+      "rmsResidualM": 0.08424807156813843,
+      "maxResidualM": 0.17439811446157094,
+      "fromM": 2044.94
+    },
+    {
+      "type": "arc",
+      "basis": "measured-inscribed",
+      "start": [
+        -2441.02,
+        1576.82
+      ],
+      "end": [
+        -2565.89,
+        1653.07
+      ],
+      "center": [
+        -2804.9,
+        1121.31
+      ],
+      "radiusM": 583,
+      "turn": "left",
+      "sweepDeg": 14.417,
+      "lengthM": 146.7,
+      "startTangentDeg": 141.38026137769657,
+      "endTangentDeg": 155.79726137769657,
+      "tracePointFit": {
+        "rmsM": 0.41,
+        "maxM": 0.71
+      },
+      "fromM": 2109.21
+    },
+    {
+      "type": "line",
+      "basis": "photo-0793-and-1963-aerial",
+      "start": [
+        -2565.89,
+        1653.07
+      ],
+      "end": [
+        -2606.65,
+        1671.38
+      ],
+      "lengthM": 44.68,
+      "headingDeg": 155.79726137769657,
+      "fromM": 2255.91
+    },
+    {
+      "type": "arc",
+      "basis": "photo-0793-and-1963-aerial",
+      "start": [
+        -2606.65,
+        1671.38
+      ],
+      "end": [
+        -2666.21,
+        1719.63
+      ],
+      "center": [
+        -2545.15,
+        1808.2
+      ],
+      "radiusM": 150,
+      "turn": "right",
+      "sweepDeg": 29.608,
+      "lengthM": 77.51,
+      "startTangentDeg": 155.79726137769657,
+      "endTangentDeg": 126.1890737921724,
+      "note": "三軒茶屋の曲がり（玉川通りが南西へ向きを変える）",
+      "fromM": 2300.59
+    },
+    {
+      "type": "line",
+      "basis": "photo-0793-and-1963-aerial",
+      "start": [
+        -2666.21,
+        1719.63
+      ],
+      "end": [
+        -2725.36,
+        1800.48
+      ],
+      "lengthM": 100.17,
+      "headingDeg": 126.1890737921724,
+      "fromM": 2378.1
+    },
+    {
+      "type": "arc",
+      "basis": "parallel-to-road-area",
+      "start": [
+        -2725.36,
+        1800.48
+      ],
+      "end": [
+        -2752.71,
+        1842.04
+      ],
+      "center": [
+        -2318.9,
+        2097.83
+      ],
+      "radiusM": 503.61516032747863,
+      "turn": "right",
+      "sweepDeg": 5.664,
+      "lengthM": 49.79,
+      "startTangentDeg": 126.1890737921724,
+      "endTangentDeg": 120.52549591346548,
+      "fromM": 2478.27
+    },
+    {
+      "type": "line",
+      "basis": "parallel-to-road-area",
+      "start": [
+        -2752.71,
+        1842.04
+      ],
+      "end": [
+        -2819.23,
+        1954.84
+      ],
+      "lengthM": 130.95,
+      "headingDeg": 120.52549591346548,
+      "fromM": 2528.05
+    }
+  ],
+  "routePatch": {
+    "routeId": "tamagawa-shibuya-ohashi-georeferenced",
+    "replacesFromControlPointId": "CP-006",
+    "replacesControlPointIds": [
+      "CP-007",
+      "CP-008",
+      "CP-009",
+      "CP-010"
+    ],
+    "controlPoints": [
+      {
+        "id": "CP-006",
+        "longitudeDeg": 139.6932495,
+        "latitudeDeg": 35.6539621,
+        "elevationM": null,
+        "localEnu": [
+          -621.01,
+          530.32
+        ],
+        "tangentDeg": 145.9498,
+        "role": "kept-current-route"
+      },
+      {
+        "id": "CP-R001",
+        "longitudeDeg": 139.6923679,
+        "latitudeDeg": 35.6535993,
+        "elevationM": null,
+        "localEnu": [
+          -700.9,
+          570.45
+        ],
+        "tangentDeg": 160.706,
+        "role": "curve-end"
+      },
+      {
+        "id": "CP-R002",
+        "longitudeDeg": 139.690596,
+        "latitudeDeg": 35.6530907,
+        "elevationM": null,
+        "localEnu": [
+          -861.42,
+          626.64
+        ],
+        "tangentDeg": 160.706,
+        "role": "line-end"
+      },
+      {
+        "id": "CP-R003",
+        "longitudeDeg": 139.6901386,
+        "latitudeDeg": 35.6529519,
+        "elevationM": null,
+        "localEnu": [
+          -902.86,
+          641.98
+        ],
+        "tangentDeg": 158.6724,
+        "role": "curve-end"
+      },
+      {
+        "id": "CP-R004",
+        "longitudeDeg": 139.6878789,
+        "latitudeDeg": 35.6522287,
+        "elevationM": null,
+        "localEnu": [
+          -1107.58,
+          721.91
+        ],
+        "tangentDeg": 158.6724,
+        "role": "line-end"
+      },
+      {
+        "id": "CP-R005",
+        "longitudeDeg": 139.6862609,
+        "latitudeDeg": 35.6515537,
+        "elevationM": null,
+        "localEnu": [
+          -1254.21,
+          796.59
+        ],
+        "tangentDeg": 147.3497,
+        "role": "curve-end"
+      },
+      {
+        "id": "CP-010",
+        "longitudeDeg": 139.6854225,
+        "latitudeDeg": 35.6511138,
+        "elevationM": null,
+        "localEnu": [
+          -1330.2,
+          845.28
+        ],
+        "tangentDeg": 147.3497,
+        "role": "line-end"
+      }
+    ],
+    "horizontalSegments": [
+      {
+        "id": "ALG-CP-006-CP-R001-ARC",
+        "startControlPointId": "CP-006",
+        "endControlPointId": "CP-R001",
+        "interpolation": "arc",
+        "radiusM": 348,
+        "startTangentDeg": 145.9498,
+        "endTangentDeg": 160.706
+      },
+      {
+        "id": "ALG-CP-R001-CP-R002-LINEAR",
+        "startControlPointId": "CP-R001",
+        "endControlPointId": "CP-R002",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-R002-CP-R003-ARC",
+        "startControlPointId": "CP-R002",
+        "endControlPointId": "CP-R003",
+        "interpolation": "arc",
+        "radiusM": 1245,
+        "startTangentDeg": 160.706,
+        "endTangentDeg": 158.6724
+      },
+      {
+        "id": "ALG-CP-R003-CP-R004-LINEAR",
+        "startControlPointId": "CP-R003",
+        "endControlPointId": "CP-R004",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-R004-CP-R005-ARC",
+        "startControlPointId": "CP-R004",
+        "endControlPointId": "CP-R005",
+        "interpolation": "arc",
+        "radiusM": 834,
+        "startTangentDeg": 158.6724,
+        "endTangentDeg": 147.3497
+      },
+      {
+        "id": "ALG-CP-R005-CP-010-LINEAR",
+        "startControlPointId": "CP-R005",
+        "endControlPointId": "CP-010",
+        "interpolation": "linear"
+      }
+    ]
+  },
+  "extensionPatch": {
+    "startsAtControlPointId": "CP-010",
+    "controlPoints": [
+      {
+        "id": "CP-010",
+        "longitudeDeg": 139.6854225,
+        "latitudeDeg": 35.6511138,
+        "elevationM": null,
+        "localEnu": [
+          -1330.2,
+          845.28
+        ],
+        "tangentDeg": 147.3497,
+        "role": "ohashi-end"
+      },
+      {
+        "id": "CP-E001",
+        "longitudeDeg": 139.678175,
+        "latitudeDeg": 35.6473104,
+        "elevationM": null,
+        "localEnu": [
+          -1987.13,
+          1266.21
+        ],
+        "tangentDeg": 147.3497,
+        "role": "line-end"
+      },
+      {
+        "id": "CP-E002",
+        "longitudeDeg": 139.6779825,
+        "latitudeDeg": 35.6472074,
+        "elevationM": null,
+        "localEnu": [
+          -2004.58,
+          1277.61
+        ],
+        "tangentDeg": 146.3339,
+        "role": "curve-end"
+      },
+      {
+        "id": "CP-E003",
+        "longitudeDeg": 139.6740359,
+        "latitudeDeg": 35.6450543,
+        "elevationM": null,
+        "localEnu": [
+          -2362.35,
+          1515.91
+        ],
+        "tangentDeg": 146.3339,
+        "role": "line-end"
+      },
+      {
+        "id": "CP-E004",
+        "longitudeDeg": 139.673722,
+        "latitudeDeg": 35.6448665,
+        "elevationM": null,
+        "localEnu": [
+          -2390.81,
+          1536.7
+        ],
+        "tangentDeg": 141.3803,
+        "role": "curve-end"
+      },
+      {
+        "id": "CP-E005",
+        "longitudeDeg": 139.6731682,
+        "latitudeDeg": 35.6445042,
+        "elevationM": null,
+        "localEnu": [
+          -2441.02,
+          1576.82
+        ],
+        "tangentDeg": 141.3803,
+        "role": "line-end"
+      },
+      {
+        "id": "CP-E006",
+        "longitudeDeg": 139.6717907,
+        "latitudeDeg": 35.643815,
+        "elevationM": null,
+        "localEnu": [
+          -2565.89,
+          1653.07
+        ],
+        "tangentDeg": 155.7973,
+        "role": "curve-end"
+      },
+      {
+        "id": "CP-E007",
+        "longitudeDeg": 139.671341,
+        "latitudeDeg": 35.6436493,
+        "elevationM": null,
+        "localEnu": [
+          -2606.65,
+          1671.38
+        ],
+        "tangentDeg": 155.7973,
+        "role": "line-end"
+      },
+      {
+        "id": "CP-E008",
+        "longitudeDeg": 139.6706841,
+        "latitudeDeg": 35.6432135,
+        "elevationM": null,
+        "localEnu": [
+          -2666.21,
+          1719.63
+        ],
+        "tangentDeg": 126.1891,
+        "role": "curve-end"
+      },
+      {
+        "id": "CP-E009",
+        "longitudeDeg": 139.6700325,
+        "latitudeDeg": 35.6424839,
+        "elevationM": null,
+        "localEnu": [
+          -2725.36,
+          1800.48
+        ],
+        "tangentDeg": 126.1891,
+        "role": "line-end"
+      },
+      {
+        "id": "CP-E010",
+        "longitudeDeg": 139.6697312,
+        "latitudeDeg": 35.6421089,
+        "elevationM": null,
+        "localEnu": [
+          -2752.71,
+          1842.04
+        ],
+        "tangentDeg": 120.5255,
+        "role": "curve-end"
+      },
+      {
+        "id": "CP-E011",
+        "longitudeDeg": 139.6689987,
+        "latitudeDeg": 35.6410912,
+        "elevationM": null,
+        "localEnu": [
+          -2819.23,
+          1954.84
+        ],
+        "tangentDeg": 120.5255,
+        "role": "line-end"
+      }
+    ],
+    "horizontalSegments": [
+      {
+        "id": "ALG-CP-010-CP-E001-LINEAR",
+        "startControlPointId": "CP-010",
+        "endControlPointId": "CP-E001",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-E001-CP-E002-ARC",
+        "startControlPointId": "CP-E001",
+        "endControlPointId": "CP-E002",
+        "interpolation": "arc",
+        "radiusM": 1175.66,
+        "startTangentDeg": 147.3497,
+        "endTangentDeg": 146.3339
+      },
+      {
+        "id": "ALG-CP-E002-CP-E003-LINEAR",
+        "startControlPointId": "CP-E002",
+        "endControlPointId": "CP-E003",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-E003-CP-E004-ARC",
+        "startControlPointId": "CP-E003",
+        "endControlPointId": "CP-E004",
+        "interpolation": "arc",
+        "radiusM": 407.79,
+        "startTangentDeg": 146.3339,
+        "endTangentDeg": 141.3803
+      },
+      {
+        "id": "ALG-CP-E004-CP-E005-LINEAR",
+        "startControlPointId": "CP-E004",
+        "endControlPointId": "CP-E005",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-E005-CP-E006-ARC",
+        "startControlPointId": "CP-E005",
+        "endControlPointId": "CP-E006",
+        "interpolation": "arc",
+        "radiusM": 583,
+        "startTangentDeg": 141.3803,
+        "endTangentDeg": 155.7973
+      },
+      {
+        "id": "ALG-CP-E006-CP-E007-LINEAR",
+        "startControlPointId": "CP-E006",
+        "endControlPointId": "CP-E007",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-E007-CP-E008-ARC",
+        "startControlPointId": "CP-E007",
+        "endControlPointId": "CP-E008",
+        "interpolation": "arc",
+        "radiusM": 150,
+        "startTangentDeg": 155.7973,
+        "endTangentDeg": 126.1891
+      },
+      {
+        "id": "ALG-CP-E008-CP-E009-LINEAR",
+        "startControlPointId": "CP-E008",
+        "endControlPointId": "CP-E009",
+        "interpolation": "linear"
+      },
+      {
+        "id": "ALG-CP-E009-CP-E010-ARC",
+        "startControlPointId": "CP-E009",
+        "endControlPointId": "CP-E010",
+        "interpolation": "arc",
+        "radiusM": 503.62,
+        "startTangentDeg": 126.1891,
+        "endTangentDeg": 120.5255
+      },
+      {
+        "id": "ALG-CP-E010-CP-E011-LINEAR",
+        "startControlPointId": "CP-E010",
+        "endControlPointId": "CP-E011",
+        "interpolation": "linear"
+      }
+    ],
+    "lengthM": 1880.26
+  },
+  "trackShift": {
+    "script": "content/tamaden-1969/scripts/shift-sangenjaya-track.mjs",
+    "decision": "2026-12-23 作者：三軒茶屋の停留場のあたりで、線路を北西へ約7 m 寄せる。2026-10-15 Review 1 決定1a（道路区域の中央）は、ここより渋谷の側ではそのまま。",
+    "fromRouteM": 3132,
+    "offsetM": 6.9,
+    "confidence": "停留場の前後は observed（東急フォトミュージアム 品番02088000793。軌道中心間隔 2.8 m を物差しに、柵まで 5.37 m、16〜84% で 5.22〜5.53 m）。交差点の中と、停留場から駒沢の側は inferred（1963年の空中写真で読んだ旧道の中心。±2 m）。曲線の半径は assumed。",
+    "evidence": [
+      "東急フォトミュージアム 品番02088000793（三軒茶屋、1969年）：北西の歩道の柵、2本の軌道、島の外の縁（中心から 4.19 m）、破線（8.1 m）、車道の中央の実線（11.3 m）。渋谷ゆきの車が島の南東の側を走る。",
+      "東急フォトミュージアム 品番02088000778・000795：軌道が北西の歩道に近い。",
+      "国土地理院の空中写真（1961〜1969年のタイル。この付近は拡幅の前で、1963年ごろ）：旧道の中心が、道路区域の中央から北西へ 3,140 m で約 2 m、3,200 m で約 4 m、3,300 m から先で約 8 m（目で読んだ値、±1.5 m）。"
+    ],
+    "roadAreaCentreNote": "寄せる前の線＝PLATEAU の道路区域の中央（trace の当てはめ）。車道・縁石・道の車はここを基準に作る（scripts/lib/road-area-centre.mjs）。fitToTracePoints はこの線の値。",
+    "routeMFromChainM": 911.75,
+    "roadAreaCentreSegments": [
+      {
+        "type": "arc",
+        "basis": "measured-inscribed",
+        "start": [
+          -2441.02,
+          1576.82
+        ],
+        "end": [
+          -2533.88,
+          1637.49
+        ],
+        "center": [
+          -2804.9,
+          1121.31
+        ],
+        "radiusM": 583,
+        "turn": "left",
+        "sweepDeg": 10.917,
+        "lengthM": 111.08,
+        "startTangentDeg": 141.38026137769657,
+        "endTangentDeg": 152.297408244576,
+        "tracePointFit": {
+          "rmsM": 0.41,
+          "maxM": 0.71
+        },
+        "fromM": 2109.21
+      },
+      {
+        "type": "line",
+        "basis": "measured",
+        "start": [
+          -2533.88,
+          1637.49
+        ],
+        "end": [
+          -2595.62,
+          1669.91
+        ],
+        "lengthM": 69.74,
+        "headingDeg": 152.297408244576,
+        "rmsResidualM": 0.049436541138629796,
+        "maxResidualM": 0.10540677735457393,
+        "fromM": 2220.29
+      },
+      {
+        "type": "arc",
+        "basis": "measured-inscribed",
+        "start": [
+          -2595.62,
+          1669.91
+        ],
+        "end": [
+          -2665.08,
+          1729.77
+        ],
+        "center": [
+          -2501.25,
+          1849.64
+        ],
+        "radiusM": 203,
+        "turn": "right",
+        "sweepDeg": 26.108,
+        "lengthM": 92.5,
+        "startTangentDeg": 152.297408244576,
+        "endTangentDeg": 126.1890737921724,
+        "tracePointFit": {
+          "rmsM": 0.72,
+          "maxM": 1.27
+        },
+        "note": "三軒茶屋の曲がり（玉川通りが南西へ向きを変える）",
+        "fromM": 2290.03
+      },
+      {
+        "type": "line",
+        "basis": "measured",
+        "start": [
+          -2665.08,
+          1729.77
+        ],
+        "end": [
+          -2719.79,
+          1804.55
+        ],
+        "lengthM": 92.64,
+        "headingDeg": 126.1890737921724,
+        "rmsResidualM": 0.07172978455986417,
+        "maxResidualM": 0.11887594010080349,
+        "fromM": 2382.53
+      },
+      {
+        "type": "arc",
+        "basis": "derived-max-radius",
+        "start": [
+          -2719.79,
+          1804.55
+        ],
+        "end": [
+          -2746.77,
+          1845.54
+        ],
+        "center": [
+          -2318.9,
+          2097.83
+        ],
+        "radiusM": 496.71,
+        "turn": "right",
+        "sweepDeg": 5.664,
+        "lengthM": 49.1,
+        "startTangentDeg": 126.1890737921724,
+        "endTangentDeg": 120.52549591346548,
+        "fromM": 2475.17
+      },
+      {
+        "type": "line",
+        "basis": "measured",
+        "start": [
+          -2746.77,
+          1845.54
+        ],
+        "end": [
+          -2813.29,
+          1958.34
+        ],
+        "lengthM": 130.95,
+        "headingDeg": 120.52549591346548,
+        "rmsResidualM": 0.0706302909722184,
+        "maxResidualM": 0.15235512957243458,
+        "fromM": 2524.27
+      }
+    ]
+  }
+}

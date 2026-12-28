@@ -1,0 +1,103 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-STOREY-HEIGHT-CALIBRATION",
+  "displayName": "階高の較正（同一回廊のPLATEAU実測から）",
+  "targetDate": "1969-05-09",
+  "basis": "assumed-calibrated-to-measured-sample",
+  "purpose": "REF-WRD-BUILDING-TYPOLOGY の階高を、丸めた仮定値から実測標本への当てはめへ移す。階数はREF-WRD-STOREY-OBSERVATIONSで較正済みだったが、その階数に掛ける『1階あたり何メートルか』は3.2mという根拠の無い一つの数のままで、しかも屋根をその上へ積んでいた。作者報告『家の高さが高いように見える』の直接原因。",
+  "why": "階高は建物ごとの個性ではなく、その時代・その用途の建て方の定数である。定数であればこそ、同じ回廊の現存建物から測れる。測れるものを仮定のままにしておく理由が無い。",
+  "sample": {
+    "sourceId": "tamaden-modern-buildings-v1",
+    "derivedFrom": ["REF-GEO-PLATEAU-13113-2025", "REF-GEO-PLATEAU-13110-2025"],
+    "representedYear": 2025,
+    "extent": "軌道中心から120m以内、route 0–1691.7m",
+    "n": 699,
+    "measure": "bldg:storeysAboveGround（階数）と lod1Solid の頂部−地盤（総高。屋根・パラペットを含む）",
+    "note": "階数が欠測(0/9999)または高さが0以下の建物は除く。869棟のうち699棟が両方を持つ。",
+    "medianTotalHeightByStoreys": {
+      "1": { "n": 16, "medianM": 5.3, "p25M": 3.8, "p75M": 7.9 },
+      "2": { "n": 124, "medianM": 6.8, "p25M": 6.3, "p75M": 7.9 },
+      "3": { "n": 118, "medianM": 9.4, "p25M": 8.9, "p75M": 11.4 },
+      "4": { "n": 112, "medianM": 12.3, "p25M": 11.4, "p75M": 13.8 },
+      "5": { "n": 79, "medianM": 15.2, "p25M": 13.7, "p75M": 16.4 },
+      "6": { "n": 50, "medianM": 19.2, "p25M": 17.1, "p75M": 21.2 }
+    }
+  },
+  "method": "類型ごとに『壁高＋屋根＝総高』が上表の中央値に一致するよう階高を解く。屋根の高さはrenderer（corridorFabric.ts buildBuildingMeshes）が実際に積む量を使う：gabled/hipped は max(0.8, 中央値幅/2 × tan(勾配))、flat-parapet は max(0.35, パラペット高)、flat は0（陸屋根は別geometryを持たず heightM がそのまま総高になる）。したがって階高 = (実測総高 − 屋根高) ÷ 階数。",
+  "derivation": [
+    {
+      "typeIds": ["timber-2f"],
+      "storeys": 2,
+      "medianWidthM": 4.7,
+      "roofRiseM": 1.04,
+      "targetTotalM": 6.8,
+      "storeyHeightM": 2.9,
+      "resultingTotalM": 6.84,
+      "note": "(6.8 − 1.04) ÷ 2 = 2.88 を 2.9 へ丸めた。木造2階の階高としても妥当な帯（2.8–2.9m）に落ちる。"
+    },
+    {
+      "typeIds": ["timber-1f"],
+      "storeys": 1,
+      "medianWidthM": 3.6,
+      "roofRiseM": 0.88,
+      "targetTotalM": null,
+      "storeyHeightM": 2.9,
+      "resultingTotalM": 3.78,
+      "note": "1階建ての標本(n=16, 中央値5.3m)は採らない。総高5.3mの『1階建て』は倉庫・車庫・工場の類であって木造平屋ではなく、p25が3.8mまで下がることもそれを示す。木造平屋の階高は木造2階と同じ建て方の定数と見て2.9mを採り、根拠を階数標本ではなく類型の同一性に置く。"
+    },
+    {
+      "typeIds": ["kanban-2f"],
+      "storeys": 3,
+      "medianWidthM": 7.3,
+      "roofRiseM": 0.9,
+      "targetTotalM": 9.4,
+      "storeyHeightM": 2.85,
+      "resultingTotalM": 9.45,
+      "note": "接道なしで2階へ落ちる個体は 5.70 + 0.90 = 6.60 m となり、2階の実測中央値6.8mへ0.2m差で収まる。"
+    },
+    {
+      "typeIds": ["rc-mid"],
+      "storeys": 4,
+      "medianWidthM": 10.3,
+      "roofRiseM": 0,
+      "targetTotalM": 12.3,
+      "storeyHeightM": 3.05,
+      "resultingTotalM": 12.2
+    },
+    {
+      "typeIds": ["rc-5f"],
+      "storeys": 5,
+      "medianWidthM": 9.4,
+      "roofRiseM": 0,
+      "targetTotalM": 15.2,
+      "storeyHeightM": 3.05,
+      "resultingTotalM": 15.25
+    },
+    {
+      "typeIds": ["rc-tall"],
+      "storeys": 6,
+      "medianWidthM": null,
+      "roofRiseM": 0,
+      "targetTotalM": 19.2,
+      "storeyHeightM": 3.05,
+      "resultingTotalM": 18.3,
+      "note": "6階だけ0.9m低く出る。RCの階高を階数ごとに変えるほどの標本(n=50)ではないので、3.05mで通す。"
+    }
+  ],
+  "changeFromPrevious": {
+    "previousStoreyHeightM": 3.2,
+    "previousBasis": "assumed（『1969年の木造2階・中層RCいずれにも共通する概算値』。出典なし）",
+    "effect": "木造2階の総高 7.44 → 6.84 m（−0.60）、看板建築3階 10.5 → 9.45 m（−1.05）、RC4階 12.8 → 12.2 m（−0.60）、RC5階 16.0 → 15.25 m（−0.75）。回廊全体で建物が0.6–1.1m低くなる。",
+    "secondError": "旧値は屋根を壁高の上へそのまま積んでいたため、勾配屋根の類型では二重に高くなっていた。較正後は屋根を含んだ総高が実測へ一致する。"
+  },
+  "doesNotClaim": [
+    "1969年の建物そのものの高さを測ったということ。1969年の建物は現存せず、実測できるのは階高という建て方の定数だけである",
+    "2025年の建物が1969年の建物と同じであること。回廊は1969年以後に建て替わっており、移せるのは定数であって建物ではない",
+    "個々の建物の高さ。階数は依然として面積→類型ラダーによる仮定であり(REF-WRD-BUILDING-TYPOLOGY)、この較正が変えるのはその階数に掛ける数だけである"
+  ],
+  "supersededWhen": "1969年当時の写真から、既知寸法（デハ200形の車体高3.635m、架線高4.79m）を尺度にして沿線建物の階高を実測できれば、2025年からの移送をやめてその実測へ置き換える。",
+  "consumedBy": [
+    "content/tamaden-1969/reference/annotations/REF-WRD-BUILDING-TYPOLOGY.json",
+    "content/tamaden-1969/scripts/lib/resolve-buildings.mjs"
+  ]
+}

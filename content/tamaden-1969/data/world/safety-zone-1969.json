@@ -1,0 +1,298 @@
+{
+  "derivedFrom": "REF-RTE-SAFETY-ZONE-1969",
+  "description": "REF-RTE-SAFETY-ZONE-1969 から runtime が使う値だけを写した物。写真の出典と根拠の文（sources・source・basis・note など）は配信しない。正本は注記のほう。",
+  "routeId": "tamagawa-shibuya-ohashi-georeferenced",
+  "routeDependency": {
+    "contract": "absolute-placement-v1",
+    "note": "座標は持たない。島と横断歩道は停留場の距離程（STOPS）に置き、横の位置は軌道中心からの距離。併用軌道の停留場は線に沿うことが定義である量（B12で距離程のまま残すと決めた物）に当たる。"
+  },
+  "id": "REF-RTE-SAFETY-ZONE-1969",
+  "reconstructionLevel": "REC-3",
+  "safetyZone": {
+    "lengthM": {
+      "value": 30
+    },
+    "lengthByStop": {},
+    "islandEndsByStop_m": {
+      "uemichi": {
+        "down": [2, 29.5],
+        "up": [-32, -2]
+      },
+      "mishuku": {
+        "down": [-17.5, 37.5],
+        "up": [-17.5, 42.5]
+      },
+      "tamaden-ikejiri": {
+        "down": [-50, 17.5],
+        "up": [-23, 17.5]
+      },
+      "ohashi": {
+        "down": [3.85, 39.5],
+        "up": [-37, -3.85]
+      }
+    },
+    "centreOffsetByStop_m": {
+      "uemichi": {
+        "down": 15.75,
+        "up": -17
+      },
+      "ohashi": {
+        "down": 22,
+        "up": -22
+      }
+    },
+    "widthM": {
+      "value": 1.5
+    },
+    "topAboveRoadM": {
+      "value": 0.2
+    },
+    "clearanceFromBodyM": {
+      "value": 0.15
+    },
+    "kerbWidthM": 0.15,
+    "widthByStop_m": { "ohashi": 1.2 },
+    "trackSideNotchByStop": { "ohashi": { "down": { "narrowM": 7, "taperM": 5, "depthM": 0.3 } } },
+    "slabJointByStop": { "ohashi": "grid" }
+  },
+  "furniture": {
+    "stripedPostByStop": {
+      "uemichi": {
+        "fromIslandEndM": 0.3,
+        "diameterM": 0.14,
+        "heightM": 3.0,
+        "colours": {
+          "dark": "#1c2023",
+          "light": "#d1a341"
+        },
+        "stripeRisePerWidth": 0.9,
+        "stripesBySide": {
+          "down": {
+            "pitchM": 0.375,
+            "firstDarkCentreM": 0.04
+          },
+          "up": {
+            "pitchM": 0.54,
+            "firstDarkCentreM": 0.13
+          }
+        },
+        "box": {
+          "widthM": 0.3,
+          "heightM": 0.33,
+          "colour": "#b03446"
+        },
+        "sign": {
+          "on": "down",
+          "sideM": 0.62,
+          "centreAboveIslandM": 1.85,
+          "rimM": 0.02,
+          "ground": "#1b1c1f",
+          "mark": "#d6d3cc"
+        },
+        "rubble": {
+          "on": "down",
+          "widthM": 0.72,
+          "lengthM": 0.55,
+          "heightM": 0.33,
+          "outwardM": 0.35,
+          "beforeIslandEndM": 0.1,
+          "colour": "#9a9188"
+        }
+      }
+    },
+    "approachHatchByStop": {
+      "uemichi": {
+        "down": {
+          "line": {
+            "widthM": 0.15,
+            "nearM": 0,
+            "nearOuterM": 3.74,
+            "farM": 10.9,
+            "farOuterM": 2.9
+          },
+          "bars": {
+            "innerM": 2.75,
+            "widthM": 0.17,
+            "firstM": 1.4,
+            "spacingM": 1.15,
+            "leanM": 0.75
+          }
+        },
+        "up": {
+          "line": {
+            "widthM": 0.17,
+            "nearM": 3.5,
+            "nearOuterM": 3.85,
+            "farM": 10.5,
+            "farOuterM": 2.95
+          }
+        }
+      }
+    },
+    "nameBoardEndByStop": {
+      "ohashi": "approach",
+      "mishuku": "approach",
+      "sangenjaya": "both",
+      "tamaden-ikejiri": "approach"
+    },
+    "approachEndByStop": {
+      "mishuku": {
+        "sign": { "fromIslandEndM": 0.5, "centreAboveRailM": 2.25, "diameterM": 0.6 },
+        "mound": { "fromIslandEndM": 1.2, "lengthM": 2.4, "heightM": 0.14 },
+        "bollard": { "fromIslandEndM": 1.9, "diameterM": 0.85, "heightM": 0.8, "stripeLean": { "down": "/", "up": "\\" } },
+        "nameBox": {
+          "widthM": 0.35,
+          "depthM": 0.35,
+          "heightM": 1.6,
+          "postAboveBollardM": 0.37,
+          "layout": { "firstCentre": 0.235, "pitch": 0.35, "emOfWidth": 0.58 },
+          "letterColour": "#735750",
+          "frame": {
+            "colour": "#735750",
+            "outer": {
+              "left": { "widthM": 0.009, "strength": [0.6, 0.7, 0.5, 0.65, 0.6] },
+              "right": { "widthM": 0.007, "strength": [0.55, 0.45, 0.6, 0.55] },
+              "top": { "widthM": 0.007, "strength": [0.6, 0.5, 0.6] },
+              "bottom": { "widthM": 0.007, "strength": [0.55, 0.5, 0.6] }
+            },
+            "inner": {
+              "left": { "widthM": 0.015, "strength": [0.8, 0.85, 0.8, 0.55, 0.65, 0.75, 0.9, 0.95] },
+              "right": { "widthM": 0.011, "strength": [0.8, 0.8, 0.75, 0.65, 0.65, 0.7] },
+              "top": { "widthM": 0.008, "strength": [0.7, 0.6, 0.7] },
+              "bottom": { "widthM": 0.014, "strength": [0.95, 0.8, 0.7] }
+            }
+          },
+          "postColour": "#735750"
+        },
+        "lamp": { "diameterM": 0.19, "heightM": 0.29, "colour": "#7d2420" }
+      },
+      "tamaden-ikejiri": {
+        "sign": { "fromIslandEndM": 1.0, "centreAboveRailM": 1.95, "diameterM": 0.6 },
+        "mound": { "fromIslandEndM": 1.2, "lengthM": 2.4, "heightM": 0.14 },
+        "bollard": { "fromIslandEndM": 1.9, "diameterM": 0.85, "heightM": 0.8, "stripeLean": { "down": "\\", "up": "/" } },
+        "nameBox": {
+          "widthM": 0.35,
+          "depthM": 0.35,
+          "heightM": 1.6,
+          "postAboveBollardM": 0.37,
+          "layout": { "firstCentre": 0.179, "pitch": 0.167, "emOfWidth": 0.66 },
+          "letterColour": "#735750"
+        },
+        "lamp": { "diameterM": 0.2, "heightM": 0.27, "colour": "#7d2420" }
+      },
+      "ohashi": {
+        "mound": { "fromIslandEndM": 1.2, "lengthM": 2.4, "widthM": 1.45, "heightM": 0.45, "baseAboveRailM": -0.05, "coversIslandEndM": 1.1, "on": ["down"] },
+        "bollard": { "fromIslandEndM": 2.2, "diameterM": 0.9, "heightM": 0.8, "stripeLean": { "down": "\\", "up": "/" } },
+        "nameBox": {
+          "widthM": 0.33,
+          "depthM": 0.33,
+          "heightM": 1.55,
+          "postAboveBollardM": 0.5,
+          "layout": { "firstCentre": 0.15, "pitch": 0.41, "emOfWidth": 0.62 },
+          "letterColour": "#735750"
+        },
+        "lamp": { "diameterM": 0.2, "heightM": 0.27, "colour": "#7d2420" }
+      }
+    },
+    "islandPoleByStop": {
+      "sangenjaya": {
+        "fromDepartEnd_m": 3.7,
+        "lowerDiameterM": 0.216,
+        "upperDiameterM": 0.18,
+        "stepAboveRoadM": 4.95,
+        "topAboveRoadM": 7.2
+      }
+    },
+    "endFurnitureByStop": {
+      "sangenjaya": {
+        "bollard": { "diameterM": 0.9, "heightM": 0.78 },
+        "depart": { "nameBox": { "widthM": 0.35, "heightM": 1.7, "postAboveBollardM": 0.3, "letterColour": "#735750" } },
+        "approach": {
+          "nameBox": { "widthM": 0.3, "heightM": 1.47, "postAboveBollardM": 0.42, "letteredTrackFace": true, "letterColour": "#735750" },
+          "lamp": { "diameterM": 0.18, "heightM": 0.29, "colour": "#7d2420" },
+          "roundBase": { "diameterM": 1.5, "topAboveRoadM": 0.29 }
+        }
+      }
+    },
+    "endBollard": {
+      "diameterM": 0.55,
+      "heightM": 0.55,
+      "where": "列車が出ていく側の端。停留場名の板の台座",
+      "colours": {
+        "dark": "#1c2023",
+        "light": "#d1a341"
+      },
+      "stripePairsAround": 9
+    },
+    "nameBoard": {
+      "widthM": 0.25,
+      "heightM": 1.2,
+      "postAboveBollardM": 0.22,
+      "face": "白地に黒の縦書き、両面、縁取りなし",
+      "where": "縞の円柱の上の短い柱",
+      "postNote": "円柱の上端から板の下端まで。0793で板の高さの約0.18"
+    },
+    "keepLeftSign": {
+      "diameterM": 0.6,
+      "centreHeightM": 2.0,
+      "face": "青地に白の左下向き矢印",
+      "base": {
+        "widthM": 0.45,
+        "lengthM": 0.45,
+        "heightM": 0.45
+      },
+      "where": "車と列車が近づく側の端の台の上"
+    }
+  },
+  "crosswalk": {
+    "pattern": "はしご型（縁線2本の間に横棒）",
+    "widthM": 4,
+    "widthByStop_m": { "uemichi": 5, "ohashi": 6.5 },
+    "edgeLineWidthM": 0.18,
+    "barWidthM": 0.45,
+    "barGapM": 0.45,
+    "barLayoutByStop": { "ohashi": { "inTracks_m": [-1.4, 0, 1.4], "outsideFrom_m": 2.92 } },
+    "gapFromSafetyZoneEnd_m": 5.0,
+    "gapFromSafetyZoneEndByStop_m": {
+      "uemichi": 0.5,
+      "mishuku": 2.5,
+      "tamaden-ikejiri": 2.5,
+      "ohashi": 0.6
+    },
+    "spans": "縁石から縁石まで（axisKerbs）。軌道敷も横切り、レールの所だけ塗らない。",
+    "withoutBarsByStop": ["tamaden-ikejiri"],
+    "acrossIntersectionByStop": {
+      "tamaden-ikejiri": { "centreOffsetM": 41, "stopLineSetbackM": 4 }
+    },
+    "centreOffsetByStop_m": {
+      "ohashi": 0,
+      "uemichi": 32.5
+    },
+    "endByStop": {
+      "uemichi": {
+        "end": 1
+      },
+      "ohashi": {
+        "end": -1
+      },
+      "tamaden-ikejiri": {
+        "end": 1
+      },
+      "mishuku": {
+        "end": -1
+      },
+      "sangenjaya": {
+        "end": 0
+      }
+    }
+  },
+  "safetyZonesByStop": {
+    "default": [
+      "down",
+      "up"
+    ],
+    "sangenjaya": [
+      "down"
+    ]
+  }
+}

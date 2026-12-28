@@ -1,0 +1,1050 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-BUILDING-OVERRIDES",
+  "purpose": "個別建物の例外指定。建物の4段の Dで、類型(C層)とzone規則(B層)の結果を上書きする。",
+  "policy": {
+    "keepSmall": "この層は少数に保つ。件数が増えてきたら『規則が足りない』サインであり、zoneRules(B層)へ一般化する。",
+    "promoteToLandmark": "上書きの理由が『これは特定の既知の建物である』なら、上書きではなくLandmark資産(A層、data/world/*.json)へ昇格させる。玉電ビル・大橋車庫建屋などはそちら。",
+    "reasonRequired": "reason は必須。根拠不明の数値を残さないため。",
+    "removals": "removals は、写真で建物が無いと確かめた所の行を出荷パッケージから外す指定。行は中心の座標で指す（出荷パッケージの行は traced 建物と1対1に対応しないため）。reason と根拠の写真は必須。"
+  },
+  "overrides": {
+    "bldg-0759": {
+      "typeId": "kanban-2f",
+      "storeys": 3,
+      "heightM": 8.6,
+      "reason": "2026-12-24、上通の停留場の北西の並びの1棟。線路と一緒に2.5 m 車道の側へ動かしたら、道玄坂（幅17 m）に面する家と読まれ、類型の決まりでは5階建て（rc-5f 15.3 m）に変わる。動かす前は、幅2.8 m の裏の道に面する家と読んで看板建築にしていた。階数を決める写真はまだ突き合わせていないので、前の形を保つ（assumed）。"
+    },
+    "bldg-2001": {
+      "typeId": "timber-2f",
+      "storeys": 2,
+      "certainty": "assumed",
+      "reason": "2026-12-24、日向道の口から南へ入る道を 14 m に広げたとき、広い道に面する家の規則が rc-mid（4階）を当てた。外形は、車道に掛かる分を切り戻して幅 3.0 m だけ残った物で、4階にすると細い塔になる。1966年11月の空中写真（国土地理院 MKT666X-C7A-13・C7A-14）では、この位置に4階の棟の屋根も影も読めない。規則を当てる前の2階のままにする。"
+    },
+    "bldg-2047": {
+      "typeId": "kanban-2f",
+      "storeys": 2,
+      "certainty": "inferred",
+      "reason": "2026-12-24、日向道の口から南へ入る道を 14 m に広げたとき、広い道に面する家の規則が rc-mid（4階、12.2 m）を当てた。1966年11月の空中写真（国土地理院 MKT666X-C7A-13・C7A-14）では、屋根の北の端から約8〜10 m で影が切れ、その先の屋根に日が当たる。11月の太陽の高さ（正午でも約40°まで）から、高さは8 m 台まで。4階なら影は 14 m 以上になる。規則を当てる前の2階のままにする。"
+    },
+    "bldg-0569": {
+      "typeId": "kanban-2f",
+      "storeys": 3,
+      "reason": "2026-10-28、東急フォトミュージアム 品番02088001900（東急フォトミュージアム 品番02088001900）と同じ位置・向きからsimを撮って対応づけた道玄坂上の出口の南東角。写真では1階がガラス張りの商店で、上は看板の化粧（看板建築）。類型ラダーはrc-mid（4階、窓の帯）を当てていた。階数3は写真に写る範囲（1階の店・看板帯・上の看板）からの読みで、上端は写真の枠外。 2026-10-29、出荷パッケージの行（index 451、xz −317.6, 141.2）の高さが5.7 mで、3階に足りなかった。東急フォトミュージアム 品番02088001900では、1階のガラス張りの店（約3.5 m）、2階の和文の看板の帯、3階の英文の看板の帯があり、その上は写真の枠外。看板建築の較正済み階高（2.85 m、REF-WRD-STOREY-HEIGHT-CALIBRATION）の3階で8.6 mにした。屋上の看板の枠（写真の右上）は描いていない。 2026-11-01、外形を道玄坂上の出口の南東の角まで広げた。東急フォトミュージアム 品番02088001900では、店（洋菓子 ヌーヴェル、仁科屋）は南の擁壁の西端のすぐ先に立ち、北の面は擁壁の面にそろい、正面は交差点（撮影位置）を向く。航空写真（GEO-GSI-ORT-02、z17）では、擁壁の西端のすぐ南から南東へ屋根が切れずに続くが、元の外形は擁壁の面から南東へ7〜12 m離れ（線路に約18°斜め）、角とのあいだは歩道になっていた。traceに同じ屋根の建物があるので、別の1棟を足す（REF-WRD-PHOTO-MATCHED-BUILDINGS、案B）のではなくこの行を直した。案Bも同じ所に置いて比べたが、写真の向きからは見分けがつかず、航空写真では角の建物と元の外形のあいだに境が読めない。外形は線路に沿う矩形で、北の面は軌道中心の南東6.8 m（擁壁の面）、西の面は route 409.5 m（航空写真の屋根の西の縁、±3 m）、東の面は route 391.5 m（元の外形の東の端）、南の面は軌道中心の南東21 m（元の外形の南の面の中ほど。南隣の行と重ならない所まで）。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を直接書き換えた（全体の再生成は道路への当てはめを戻すため行わない）。 2026-10-29、heightDm を57から86へ書き換え、走行時に読むタイル（historical/）も作り直した。 2026-11-01、行の位置・方位・間口・奥行と地面の高さを footprint の値へ書き換え、走行時に読むタイルを作り直した。",
+      "heightM": 8.6,
+      "footprint": {
+        "x": -319.51,
+        "z": 134.91,
+        "headingDeg": 248.8,
+        "widthM": 14.2,
+        "depthM": 18.0,
+        "previous": {
+          "x": -317.55,
+          "z": 141.22,
+          "headingDeg": 50.0,
+          "widthM": 8.19,
+          "depthM": 16.0
+        }
+      }
+    },
+    "hachiko-plaza-flat-west-1968-aerial": {
+      "typeId": "rc-mid",
+      "reason": "2026-11-09、ハチ公前の広場の中ほどの、平らな屋根の2棟（作者の『ホームの建物』と、その東にもう1棟）。前に切妻の小屋（4.5 × 10 m）として置いたが、作者が空撮の拡大に赤ペンで、屋根は平ら（切妻に×、箱に○）、建物は2棟で東西に並ぶ、と描いて返した（『フラットな屋根、もう一つ』）。外形は、コマ780（cm86）の上に作者が描いた2つの四角を、屋根の高さ（街路から3.5 m の宣言値）の面に落とした物。西の棟は屋根が暗く、東の棟は明るい。2棟のあいだは約2 m。屋根の高さを1 m 変えると、外形は約1.2 m 東西にずれる。高さはコマ150 の作者の線（棟の西の縁）とまだ突き合わせきれていない。何の建物かは分かっていない。 この行は西の棟。 コマ780 は駅の西側のコマなので、登録は西へ6 m・南へ6 m ずらした anchor-cm86-w6s6 で落とした（aerial-sfm/README）。ずらさない登録で落とすと、約6 m 南東に出る。 高さは、rc-mid の較正済みの階高3.05 m の1階分（3.1 m）にした（REF-WRD-STOREY-HEIGHT-CALIBRATION）。外形は3.5 m の面に落とした物のままで、0.4 m の違いは外形で約0.5 m。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を直接書き換えた（元は広場の植え込みの縁の timber-2f、(61.07, −44.45)）。走行時に読むタイル（historical/）も作り直した。",
+      "heightM": 3.1,
+      "footprint": {
+        "x": 56.2,
+        "z": -53.7,
+        "headingDeg": 175,
+        "widthM": 8.5,
+        "depthM": 10.4,
+        "previous": {
+          "x": 61.07,
+          "z": -44.45,
+          "headingDeg": 110.5,
+          "widthM": 5.6,
+          "depthM": 9.37,
+          "heightM": 5.8
+        }
+      }
+    },
+    "hachiko-plaza-flat-east-1968-aerial": {
+      "typeId": "rc-mid",
+      "reason": "2026-11-09、ハチ公前の広場の中ほどの、平らな屋根の2棟（作者の『ホームの建物』と、その東にもう1棟）。前に切妻の小屋（4.5 × 10 m）として置いたが、作者が空撮の拡大に赤ペンで、屋根は平ら（切妻に×、箱に○）、建物は2棟で東西に並ぶ、と描いて返した（『フラットな屋根、もう一つ』）。外形は、コマ780（cm86）の上に作者が描いた2つの四角を、屋根の高さ（街路から3.5 m の宣言値）の面に落とした物。西の棟は屋根が暗く、東の棟は明るい。2棟のあいだは約2 m。屋根の高さを1 m 変えると、外形は約1.2 m 東西にずれる。高さはコマ150 の作者の線（棟の西の縁）とまだ突き合わせきれていない。何の建物かは分かっていない。 この行は東の棟。 コマ780 は駅の西側のコマなので、登録は西へ6 m・南へ6 m ずらした anchor-cm86-w6s6 で落とした（aerial-sfm/README）。ずらさない登録で落とすと、約6 m 南東に出る。 高さは、rc-mid の較正済みの階高3.05 m の1階分（3.1 m）にした（REF-WRD-STOREY-HEIGHT-CALIBRATION）。外形は3.5 m の面に落とした物のままで、0.4 m の違いは外形で約0.5 m。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を直接書き換えた（元は kanban-2f）。走行時に読むタイル（historical/）も作り直した。",
+      "heightM": 3.1,
+      "footprint": {
+        "x": 67.7,
+        "z": -54.6,
+        "headingDeg": 174,
+        "widthM": 8.6,
+        "depthM": 10.4,
+        "previous": {
+          "x": 76.61,
+          "z": -65.44,
+          "headingDeg": 273,
+          "widthM": 4.19,
+          "depthM": 8.99,
+          "heightM": 8.6
+        }
+      }
+    }
+  },
+  "movedRows": {
+    "reason": "線路を1968年の空撮に合わせて南東へ引き直し、上通の停留場のわきの縁石も一緒に動かしたので、沿道の家を縁石と並ぶ位置へ動かした（2026-12-24。最後の1行は、神泉町の谷で道への当てはめが0.25 m 動かした棟）。色・窓・店先は家の中心の位置から割り振るので、動かすと別の見た目になる。どちらの見た目にも写真の根拠は無いので、動かす前の物を保つ（from の位置から割り振る。runtime/corridorFabric.ts の movedFrom）。写真で見た目の決まった家は、この表から外して front を書く。屋根の材料と明るさは、この表によらず、新しい位置で空中写真から測った値（tamaden-roof-tones-v1）。",
+    "rows": [
+      {"to": [-424, 227.83], "from": [-424.53, 227.53]},
+      {"to": [-435.06, 226.48], "from": [-436.04, 225.95]},
+      {"to": [-396.11, 246.39], "from": [-396.78, 246.05]},
+      {"to": [-386.46, 255.39], "from": [-388.07, 254.52]},
+      {"to": [-431.22, 234.06], "from": [-432.47, 233.38]},
+      {"to": [-404.23, 258.64], "from": [-405.52, 257.96]},
+      {"to": [-391.46, 265.82], "from": [-393.92, 264.48]},
+      {"to": [-400.64, 262.47], "from": [-402.05, 261.7]},
+      {"to": [-399.12, 268.3], "from": [-400.6, 267.5]},
+      {"to": [-407.46, 265.47], "from": [-408.98, 264.65]},
+      {"to": [-406.4, 274.09], "from": [-408.28, 273.08]},
+      {"to": [-454.46, 256.5], "from": [-456.98, 255.13]},
+      {"to": [-403.91, 281.9], "from": [-406.82, 280.32]},
+      {"to": [-406.79, 288.72], "from": [-408.97, 287.54]},
+      {"to": [-415.66, 289.34], "from": [-417.72, 288.23]},
+      {"to": [-588.12, 451.92], "from": [-587.92, 452.07]}
+    ]
+  },
+  "removals": [
+    {
+      "id": "shibuya-west-exit-nw",
+      "centres": [
+        [
+          26.29,
+          -57.54
+        ],
+        [
+          22.93,
+          -51.21
+        ],
+        [
+          20.42,
+          -48.51
+        ]
+      ],
+      "reviewedBy": "author",
+      "reviewedAt": "2026-11-01",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "GSI MKT636-C10-14 (1963-06-26)",
+        "GSI MKT666X-C7B-4 (1966-06-29)"
+      ],
+      "reason": "渋谷駅西口の道の北の部分（x 16〜30, z −45〜−63）。traced建物が3棟（4.6×10.9 m・6.4×3.0 m・9.3×3.0 m）立っていたが、2026-10-31にオルソ（GEO-GSI-ORT-02）と、それと相関0.85で重なる1963-06-26の単写真で照合すると、そこは道の灰色の地面で、建物は写っていない。1966-06-29の写真でも同じ。西口の道（REF-WRD-AERIAL-TRACED-STREETS の shibuya-west-exit）を写真の位置へ寄せると、この3棟の上を通る。渋谷駅前のレビュー B（作者 2026-11-01）。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す（全体の再生成は道路への当てはめを戻すため行わない）。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "shibuya-west-forecourt-1968",
+      "centres": [
+        [
+          -16.27,
+          -49.47
+        ],
+        [
+          -5.11,
+          -70.8
+        ],
+        [
+          -13.74,
+          -40
+        ],
+        [
+          -13.93,
+          -61.89
+        ],
+        [
+          -22.03,
+          -72.63
+        ],
+        [
+          -41,
+          -72.19
+        ],
+        [
+          -40.45,
+          -65.29
+        ],
+        [
+          -37.12,
+          -53.68
+        ],
+        [
+          -42.15,
+          -30.67
+        ]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-08",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "youtube-xiJIt_cM9lw（1968年正月の渋谷の空撮、1:31〜1:55）"
+      ],
+      "reason": "ハチ公前の向かい（x −47〜−4, z −73〜−30）。1963年のオルソからなぞった小さな家の箱（2階建て・中層）が9棟立っていた。1963年6月から1966年6月の間に、渋谷駅前ビル（shibuya-west-forecourt-grid-building）が建った。2026-12-24 にビルを測量の位置へ動かして見直すと、9棟のうち7棟はそのビルか北西の7階建て（shibuya-west-forecourt-clock-building）に掛かり、残る2棟（−37.12, −53.68）（−42.15, −30.67）は、測量の外形で置いた西の棟（shibuya-dogenzaka-rear-block-east・shibuya-inokashira-west-low-block）の場所に当たる。だから9棟とも外したままにする。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m）。"
+    },
+    {
+      "id": "dogenzaka-roadside-1968-aerial",
+      "centres": [
+        [
+          -114.32,
+          -35.43
+        ],
+        [
+          -130.13,
+          -26.05
+        ],
+        [
+          -138.92,
+          -37.1
+        ],
+        [
+          -138.03,
+          -27.58
+        ],
+        [
+          -175.62,
+          -26.21
+        ],
+        [
+          -187.73,
+          -17.57
+        ],
+        [
+          -244.34,
+          79.27
+        ],
+        [
+          -277.45,
+          54.85
+        ],
+        [
+          -282.53,
+          58.86
+        ],
+        [
+          -288.72,
+          65.2
+        ],
+        [
+          -305.08,
+          97.22
+        ],
+        [
+          -293.15,
+          87.01
+        ],
+        [
+          -165.56,
+          155.8
+        ],
+        [
+          -184.21,
+          141.79
+        ],
+        [
+          -180.97,
+          171.57
+        ],
+        [
+          -297.79,
+          148.25
+        ],
+        [
+          -308.51,
+          140.86
+        ],
+        [
+          -264.18,
+          132.54
+        ]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-08",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "youtube-xiJIt_cM9lw 1:52〜2:32（1968年1月の渋谷の空撮）"
+      ],
+      "reason": "道玄坂の沿道に、1968年の空撮の立体復元から目印の建物を建てた（data/world/dogenzaka-1969.json の大きな箱・6階の棟・縦の看板の8階の棟・10階の板状のビル）。その外形に面積の25%以上がかかる手続き生成の行（9棟）と、10階のビルの東、専用軌道とのあいだで動画では車の並ぶ空き地になっている所（x −276〜−225, z 70〜99）に中心がある行（1棟）を外す。10階のビルの南西、専用軌道とのあいだの rc-5f（15.3 m、x −305, z 97）も、2:13・2:28 のコマでは2階建ての家並みと駐車場なので外す。その東の rc-mid（19×21 m、x −293, z 87）の所も、2:13 のコマでは車の並ぶ駐車場なので外す。リキ・スポーツパレス（riki-sports-palace）と、出口の手前の4階の白い棟（dogenzaka-exit-white-block）の外形にかかる行（それぞれ3棟・2棟）と、専用軌道の南の5階の棟（track-south-five-storey）の外形にかかる行（1棟）も外す。作者 2026-11-08 の方針「今の手続き生成の家は捨ててよい。動画を正本に」による。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "shibuya-kaikan-southeast-1968-aerial",
+      "centres": [
+        [
+          56.01,
+          24.76
+        ],
+        [
+          68.09,
+          26.63
+        ]
+      ],
+      "reviewedBy": "author",
+      "reviewedAt": "2026-11-09",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "youtube-xiJIt_cM9lw 1:31・1:36（1968年1月の渋谷の空撮、cm86 のコマ150・300）"
+      ],
+      "reason": "東急会館の南東、国鉄の線路の東の低い2棟（rc-mid 6.1 m と timber-2f 5.8 m）。空撮と模型を同じ視点で並べた赤ペンのレビューで、作者が2枚のコマ（150・300）で×を付け、そこは道路と描いた（2026-11-09）。空撮では、この所はバスの通る道。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "hachiko-plaza-north-gable-1968-aerial",
+      "centres": [
+        [
+          50.42,
+          -64.61
+        ]
+      ],
+      "reviewedBy": "author",
+      "reviewedAt": "2026-11-09",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "youtube-xiJIt_cM9lw 1968-01 cm86 コマ150・780"
+      ],
+      "reason": "ハチ公前の広場の北の縁（x 50.4, z −64.6）の timber-2f（切妻）。1968年1月の空撮と、平らな屋根の2棟を置いた模型を同じ視点で並べた確かめで、作者がコマ150 とコマ780 の両方でこの建物に×を描いた（2026-11-09）。2棟は『これで良い』。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json（drop-reviewed-buildings.mjs）"
+    },
+    {
+      "id": "dogenzaka-lot-1968-redpen",
+      "centres": [[-230.64, 67.76], [-240.72, 45.04], [-236.02, 54.51], [-237.99, 64.63], [-241.55, 62.08], [-252.13, 51.54], [-247.71, 67.87], [-285.08, 98.03]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-09",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "youtube-xiJIt_cM9lw 2:16・2:20・2:22・2:32（1968年1月の渋谷の空撮）"
+      ],
+      "reason": "道玄坂の10階のビルの脇の駐車場（data/world/dogenzaka-lot-1968.json の polygon）に中心がある行（7棟）と、ビルの南西で線路に面した所の行（1棟、x −285, z 98）。空撮では車の並ぶ駐車場と低い車庫の棟で、家は無い。作者の赤ペン（2:22・2:24・2:32「car」「車」「家もなし」）による。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ginza-depot-west-1963-ortho",
+      "centres": [[-186.9, 81.57], [-198.96, 89.75], [-213.99, 91.01], [-195.7, 94.91]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-09",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "GEO-GSI-ORT-02（1961–69年の航空写真、z17）",
+        "youtube-xiJIt_cM9lw 2:16〜2:20（1968年1月の渋谷の空撮、k112 のコマ280・300）"
+      ],
+      "reason": "銀座線の車庫の床と2線（data/world/shibuya-terminal-rec2.json の shibuya-ginza-line-1969、route 299 m まで延ばした）の上に中心がある行（kanban-2f 2棟・timber-2f・timber-1f、route 257〜286 m、玉電の中心の南 10.7〜20.9 m）。航空写真では、そこは車庫の電車の列と線路で、家は無い。作者の赤ペン（「そこに家があるのはおかしい」）による。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ginza-depot-south-shed-1968-aerial",
+      "centres": [[-224.3, 108.71], [-246.32, 114.75], [-240.63, 122.21], [-249.4, 124.1], [-199.46, 99.29]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-09",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "youtube-xiJIt_cM9lw t135・t138・t141（1968年1月の渋谷の空撮）",
+        "GEO-GSI-ORT-02（1961–69年の航空写真、z17）"
+      ],
+      "reason": "銀座線の検車庫の南の高い棟（data/world/shibuya-terminal-rec2.json の sheds の depot-south-shed、route 約275〜330 m、玉電の中心の南 約16〜34 m）の下に中心がある行（rc-mid・timber-2f 2棟・timber-1f・kanban-2f）。空撮 t138 と1963年の航空写真では、そこは線路に沿う大きな切妻の屋根で、家は無い。質問7の続きの作者の答え（車庫は仮の高さで写真から読んで建てる）による。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "meguro-river-channel-1969",
+      "centres": [[-1275.05, 839.86], [-1331.24, 809.21], [-1429.76, 782.42], [-1417.99, 783.77], [-1427.48, 791.26], [-1397.31, 795.44], [-1423.19, 794.26], [-1376.81, 797.31], [-1366.3, 801.23], [-1383.78, 806.52], [-1376.3, 808.02], [-1353.51, 813.74], [-1432.53, 787.43], [-1442.15, 783.92], [-1369.24, 810], [-1436.64, 779.27]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-28",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["GEO-GSI-ORT-02（1961–69年の航空写真、z17）"],
+      "reason": "目黒川の水路（data/world/uemichi-ohashi-world-rec3.json の surfaces.river.centerline、玉川通りの北は幅 9.5 m・南は幅 10 m）の中へ、建物の面の14%以上か、縁から 1.9 m 以上入る行（kanban-2f 2棟・rc-mid 2棟・timber-2f 9棟・timber-1f 2棟）。航空写真では、そこは水路（北は南の護岸の影の線とその北のまだらの帯、南は建物の列のあいだの帯）で、屋根の自動の切り出しが水路の面を建物に取っていた。縁に 1 m 未満だけ掛かる1棟（(−1436.64, 779.27)）は残した。北の幅を 8 m から 9.5 m に直したとき（同じ日）、(−1369.24, 810.00) を足した。2026-12-24、護岸の上の幅を 13.5 m に直し、残していた (−1436.64, 779.27) も水路へ 2.4 m 入るので足した。1963年6月の空中写真では、そこは川岸の明るい地面で、屋根は見えない。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ohashi-depot-1969-aerial",
+      "centres": [[-1093.7, 825.68], [-1112.05, 836.51], [-1147.41, 838.22], [-1178.74, 810.13], [-1179.98, 816.6], [-1203.24, 805.62]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-11-28",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["GEO-GSI-ORT-02（1961–69年の航空写真、z17）", "Sassy 0122（大橋の車庫の構内）"],
+      "reason": "大橋の車庫（data/world/uemichi-ohashi-world-rec3.json の landmarks.depot）の引込線・構内の線から 2 m 以内か、庫の中に掛かる行（rc-mid 4棟・timber-2f・kanban-2f）。航空写真では、そこは引込線の帯、構内の空き地、庫の長い屋根で、うち rc-mid の2棟（8.6×43 m、10.7×39 m）は屋根の自動の切り出しが庫の屋根そのものを取った物。庫は Landmark として建てる。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ohashi-depot-inspection-hut-1969",
+      "centres": [[-1157.34, 864.12], [-1152.16, 868.0], [-1148.86, 873.43], [-1154.27, 880.71]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-23",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["Sassy 0122（大橋の車庫の構内）", "国土地理院 単写真 MKT636-C10-13（1963-06-26）"],
+      "reason": "大橋の車庫の検車詰所（data/world/uemichi-ohashi-world-rec3.json の landmarks.depot.buildings の inspection-hut）に掛かる行（timber-2f 3棟・timber-1f 1棟）。Sassy 0122 では、そこは波板の平屋の小屋と、線路の脇の空いた地面で、2階建ての木造の家は無い。小屋は sites/ohashi1969.ts で建てる。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "dogenzaka-exit-corner-1968-photo",
+      "centres": [
+        [
+          -319.51,
+          134.91
+        ],
+        [
+          -329.8,
+          149.64
+        ],
+        [
+          -323.66,
+          148.97
+        ]
+      ],
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-23",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "東急フォトミュージアム 品番02088001900",
+        "youtube-xiJIt_cM9lw 2:13〜2:20（空撮、1968年1月）"
+      ],
+      "reason": "道玄坂上の出口の南東の角。2026-11-01 に角まで広げた看板建築の3階（bldg-0569）の所は、写真でも空撮でも空き地で、写真では向こうの灰色のビルが見える。店は約15 m 南西の角にある。前の視点の解がずれていたため、店を線路の際に置いていた。もう1棟（kanban-2f、3階）は、同じ店を航空写真で読んだ行。店は sites/dogenzaka1969.ts で建てる（data/world/dogenzaka-corner-shop-1968.json）。作者が見比べのカードで、動かすと決めた。2026-12-24、店を測り直した位置へ動かし、空撮の屋根の縁で平面を取ると、裏の kanban-2f（x −323.7, z 149.0）の中心が店の中に入るので外す。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "mishuku-east-frontage-1969",
+      "centres": [[-1907.2, 1242.54], [-1910.17, 1250.85], [-1797.53, 1175.57], [-1808.91, 1180.75], [-1930.75, 1199.0], [-1895.19, 1171.14], [-1862.38, 1155.48]],
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-23",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["東急フォトミュージアム 品番02088000796（三宿、昭和40年代）"],
+      "reason": "三宿の停留場から渋谷の側（距離程 2,262〜2,407 m）で、写真に写る3〜4階の5棟（REF-WRD-PHOTO-MATCHED-BUILDINGS の mishuku-east-frontage）に置き換える行。1963年の外形から起こした木造2階 4棟・看板建築 2棟・中層RC 1棟。中層RC（12×13 m）は北d と同じ棟と見て、同じ外形で高さ 12.2 m を 13.5 m にして足し直す。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "mishuku-south-lane-west-1969",
+      "centres": [
+        [
+          -1934.02,
+          1267.5
+        ],
+        [
+          -1945.68,
+          1269.09
+        ]
+      ],
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "1969年5月のカラー写真（三宿の停留場、渋谷を向く）",
+        "東急フォトミュージアム 品番02088000796（三宿、昭和40年代）"
+      ],
+      "reason": "三宿の南の路地の西の角（距離程 2,421〜2,442 m）で、写真に写る3階建てと隣の2階（REF-WRD-PHOTO-MATCHED-BUILDINGS の mishuku-south-lane-west）に置き換える行。1963年の外形から起こした看板建築 1棟・木造2階 1棟。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "shibuya-ginza-viaduct-1969",
+      "centres": [
+        [
+          161.74,
+          -8.42
+        ]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT636-C10-13・C10-14（1963-06-26）"
+      ],
+      "reason": "銀座線の高架を測り直したら、床の真下（中心線から1.4 m）に立つことになった 3.2×4.0 m の行（timber-2f）。1963年の2枚では、そこは駅の棟の屋根の縁で、独立した家は写っていない。屋根の縁を家として切り出した物とみる。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "shibuya-inokashira-station-building-1969",
+      "centres": [
+        [
+          -14.72,
+          -6.54
+        ]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT636-C10-13・C10-14（1963-06-26）、CKT7415-C31A-34・35（1975-01-19）"
+      ],
+      "reason": "井の頭線の駅ビルを測った位置へ動かしたら、その中に丸ごと入ることになった 3.6×13.3 m の行（timber-2f）。1963年の2枚では、そこは駅ビルの屋根で、独立した家は写っていない。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "shibuya-station-front-west-blocks-1969",
+      "centres": [
+        [
+          -25.52,
+          -12.64
+        ],
+        [
+          -48.99,
+          -40.93
+        ],
+        [
+          -59.15,
+          -66.61
+        ],
+        [
+          -55.84,
+          -50.3
+        ],
+        [
+          -54.89,
+          -28.02
+        ],
+        [
+          -58.24,
+          -38.33
+        ],
+        [
+          -63.72,
+          -61.26
+        ]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT636-C10-13・C10-14（1963-06-26）、CKT7415-C31A-34・35（1975-01-19）",
+        "東急フォトミュージアム 品番02088001183"
+      ],
+      "reason": "渋谷駅前ビルの西と、井の頭線の駅ビルの北西の7棟。1963年と1975年の空中写真の両方に、PLATEAU の4棟と同じ外形・ほぼ同じ高さの屋根が写るので、その4棟（shibuya-dogenzaka-rear-block-east・-west、shibuya-inokashira-west-low-block、shibuya-dogenzaka-pilaster-building）を測量の外形で置き、同じ場所に重なる家の箱6棟を外した。残る1棟（−25.52, −12.64）は、測った位置の井の頭線の駅ビルの中に45 m² 入っていた。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "uemichi-nw-stop-frontage-1969",
+      "centres": [[-442.86, 249.91], [-453.84, 269.98], [-456.84, 282.88], [-466.75, 278.21], [-466.18, 292.62], [-471.34, 302.41], [-480.96, 304.92]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["『よみがえる玉電』（学研 2011）p.24–25 の写真（1969年2月、田尻弘行 撮影）", "ANNnewsCH「東京ヘリ撮50年　玉電が渋谷の路面を駆けたころ」（1968年1月撮影）"],
+      "reason": "上通の停留場のわきからクランクまで、北西側の7棟。1963年ごろの輪郭から置いた2〜4階の箱で、写真から起こした10棟（data/world/uemichi-frontage-1969.json）の外形に重なる。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "uemichi-nw-widened-frontage-1969",
+      "centres": [[-488.39, 314.98], [-496.04, 313.28], [-500.86, 313.38], [-494.75, 320.58], [-500.26, 324.11], [-510.41, 317.04], [-512.04, 331.5], [-514.78, 338.62], [-523.84, 351.23], [-521.17, 355.62], [-524.83, 362.62], [-530.07, 360.39], [-535.01, 369.26], [-531.8, 375.06], [-551.5, 399.22], [-557.23, 409.83], [-567.06, 410.2], [-558.47, 417.89], [-569.39, 426.91], [-579.86, 424.64], [-577.68, 435.17], [-575.42, 442.85]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["『よみがえる玉電』（学研 2011）p.28–29 の上の写真（1969年2月、荻原二郎 撮影）", "国土地理院 単写真 MKT666X-C7A-13・C7A-14・C8-12・C8-13（1966-11-04）"],
+      "reason": "上通の停留場の先、北西側（route 約658〜814 m）の22棟。1963年ごろの輪郭から置いた2階家の箱で、1969年2月の写真に写る4〜7階の並びの外形に重なる。写真から起こした9棟（data/world/uemichi-frontage-1969.json）を置き、重なる行を外した。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ikejiri-roadside-photo-blocks-1969",
+      "centres": [[-1734.17, 1132.68], [-1740.87, 1142.3], [-1762.97, 1083.35], [-1787.46, 1106.58], [-1694.72, 1108.62], [-1726.75, 1128.06], [-1722.8, 1135.08], [-1755.06, 1084.79]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": ["『玉電池尻』1968年2月（荻原二郎）"],
+      "reason": "停留場の写真で形を読んだ棟（tamagawa-roadside-1969.json の ikejiri-*）の外形に重なる家の箱と、写真で土手と木立・見通しになっている所の家の箱（南の 2,130〜2,148 m と 2,174〜2,178 m、北の4階の東の壁の前）。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "mishuku-roadside-photo-blocks-1969",
+      "centres": [[-2036.33, 1269.54], [-2044.74, 1269.33], [-2055.17, 1272.92], [-2066.59, 1291.01], [-2070.2, 1282.37], [-2105.49, 1377.98], [-2113.49, 1393.55], [-2059.48, 1346.17], [-2074.59, 1351.52], [-2166.61, 1413.26], [-2156.51, 1437.51], [-2170.87, 1417], [-2165.89, 1424.73], [-2163.64, 1438.76], [-2217.99, 1453.09]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": ["『よみがえる玉電』44〜45頁（三宿）"],
+      "reason": "停留場の写真で間口ごとに読んだ棟（tamagawa-roadside-1969.json の mishuku-*）の外形に重なる家の箱。北の 2,540〜2,560 m の1つの大きな箱は、写真では、2階・空き・2階・3階に分かれる。南の 2,565〜2,596 m の2つの4階の箱は、写真では、下がって立つ瓦屋根・3階・4階に分かれる。10階の先の6行は、写真で足場のかかる8階（2025年の測量に残る外形）と、角の丸い11階に重なる、1963年の外形からの低い家。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "sangenjaya-roadside-photo-blocks-1969",
+      "centres": [[-2535.97, 1593.87], [-2535.88, 1599.06], [-2530.63, 1608.82], [-2541.4, 1599.67], [-2538.37, 1605.36], [-2547.92, 1604.34], [-2561.14, 1605.94],
+        [-2499.1, 1656.98], [-2504.47, 1649.13], [-2513.88, 1652.97], [-2514.59, 1665.12], [-2467.68, 1627.49], [-2523.96, 1657.63], [-2441.05, 1609.52], [-2459.34, 1619.14], [-2462.57, 1625], [-2473.13, 1629.95], [-2485.39, 1641.11], [-2620.17, 1631.12], [-2626.07, 1627.61], [-2626.23, 1642.47], [-2607.29, 1631.28], [-2601.14, 1645.36], [-2605.74, 1645.85], [-2594.17, 1637.66], [-2593.79, 1642.7], [-2574.49, 1631.72], [-2584.6, 1636.64]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": ["東急フォトミュージアム 品番02088000793", "東急フォトミュージアム 品番02088000708"],
+      "reason": "停留場の写真で形を読んだ8階（tamagawa-roadside-1969.json の sangenjaya-north-white-side-eight-storey）の外形に重なる家の箱。西隣の15.3 m と12.2 m の箱は、写真（0793）では8階の側壁がその高さまで見通せるので外し、3階の並び・塔の立つ白い棟・手前の角の3階と、その裏の低い棟（REF-WRD-PHOTO-MATCHED-BUILDINGS の sangenjaya-north-behind）に代えた。2行目の centres は、南の銀行の並び（0708）と、交差点の北の角（0793）の棟に重なる箱。どちらも、写真で低い所に立つ15.3 m と12.2 m の箱を含む。 2026-12-24 に2行を足した：交差点の手前の木造2階（棟 約8.4 m）2軒は、東急フォトミュージアム 品番02088000793 で奥の3階の側壁が約5.4 m の高さまで見通せる所と、棟 約7.0 m の暗い妻の家が写る所に立っていた。妻の家（sangenjaya-north-dark-gable）と平屋（sangenjaya-north-low-house）に置き換えた。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "shibuya-southwest-blocks-1969",
+      "centres": [
+        [
+          11.06,
+          49.11
+        ],
+        [
+          -1.94,
+          58.07
+        ],
+        [
+          -4.69,
+          34.88
+        ],
+        [
+          -11.2,
+          38.15
+        ],
+        [
+          -17.95,
+          40.38
+        ],
+        [
+          -15.34,
+          50.83
+        ],
+        [
+          -25.58,
+          44.58
+        ],
+        [
+          -17.12,
+          65.22
+        ]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT636-C10-13・C10-14（1963-06-26）、MKT666X-C7B-4（1966-06-29）、CKT7415-C31A-34・35（1975-01-19）",
+        "楽天ブログ「気になる広場」の1969年2月の写真"
+      ],
+      "reason": "駅の南西の8棟。5棟は9階建て（shibuya-southwest-banded-block）の測量の外形の中、2棟は1969年に工事中だった南隣の棟（shibuya-southwest-construction-block）の中に立っていた。残る1棟（11.06, 49.11）は、1963〜1975年のどの空中写真でも歩道と車道の上で、建物が無い。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "dogenzaka-track-south-block-1968",
+      "centres": [
+        [
+          -277.29,
+          130.89
+        ]
+      ],
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "東急フォトミュージアム 品番02088001900",
+        "youtube-xiJIt_cM9lw（1968年1月の渋谷の空撮、コマ346〜370）"
+      ],
+      "reason": "軌道南の5階のすぐ西の鉄筋の2階（6.6×14.5 m）。東急フォトミュージアム 品番02088001900 と模型を並べた画で、写真に無い箱として作者が直すよう求めた。空撮では、そこは切妻の家なので、測った形の家（dogenzaka-depot-south-gable）に置き換えた。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "osaka-south-graded-lot-1966",
+      "centres": [
+        [
+          -826.83,
+          639.36
+        ],
+        [
+          -816.4,
+          636.9
+        ],
+        [
+          -819.15,
+          665.28
+        ],
+        [
+          -819.85,
+          672.84
+        ],
+        [
+          -823.64,
+          682.11
+        ],
+        [
+          -829.52,
+          674.89
+        ],
+        [
+          -838.86,
+          668.44
+        ],
+        [
+          -834.41,
+          680.01
+        ],
+        [
+          -826.32,
+          696.51
+        ],
+        [
+          -834.48,
+          688.43
+        ],
+        [
+          -850.71,
+          648.25
+        ],
+        [
+          -847.22,
+          679.33
+        ],
+        [
+          -833.46,
+          706.66
+        ],
+        [
+          -846.32,
+          690.72
+        ],
+        [
+          -861.16,
+          660.64
+        ],
+        [
+          -862.79,
+          667.23
+        ],
+        [
+          -845.63,
+          717.01
+        ],
+        [
+          -859.4,
+          681.45
+        ],
+        [
+          -850.83,
+          706.91
+        ],
+        [
+          -854.45,
+          697.2
+        ],
+        [
+          -858.23,
+          689.03
+        ],
+        [
+          -870.4,
+          657.31
+        ],
+        [
+          -866,
+          692.36
+        ],
+        [
+          -875.71,
+          666.87
+        ],
+        [
+          -864.23,
+          698.65
+        ],
+        [
+          -857.63,
+          714.76
+        ],
+        [
+          -871.59,
+          684.55
+        ],
+        [
+          -874.86,
+          676.78
+        ],
+        [
+          -865.76,
+          707.32
+        ],
+        [
+          -887.03,
+          660.36
+        ],
+        [
+          -874.41,
+          692.21
+        ],
+        [
+          -882.58,
+          676.7
+        ],
+        [
+          -893.08,
+          662.69
+        ],
+        [
+          -886.21,
+          685.65
+        ],
+        [
+          -876.76,
+          713.08
+        ],
+        [
+          -882.22,
+          702.34
+        ]
+      ],
+      "reviewedBy": "author",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT666X-C7A-13（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971-04-25）",
+        "sassy 1969-05 0113"
+      ],
+      "certainty": "undetermined",
+      "reason": "大坂の南、大橋へ下る坂の途中の一画に立っていた家の箱36棟。1966年11月の空中写真では、一画が平らにならされ、家が1軒も無い。1969年5月の姿は、写真で確かめられていない（undetermined）。写真で確かめられる最後の姿として、1966年の造成地のまま空き地にする（作者）。1971年4月の空中写真には、幅 約58 m、奥行き 約36 m、高さ 33〜36 m（約9階と推定）のビルが写る。国土地理院の空中写真は1966年11月と1971年4月の間に無く、竣工年も見つからない。1969年5月の写真（sassy 1969-05 0113）では、この場所は手前のビルにほとんど隠れる。1969年5月に建っていた証拠が無いので、ビルは建てない。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "dogenzaka-ue-corner-on-photographers-1968",
+      "centres": [
+        [
+          -379.22,
+          143.11
+        ]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "東急フォトミュージアム 品番02088001900",
+        "『よみがえる玉電』26頁下（荻原二郎、1968年10月）"
+      ],
+      "reason": "2枚の写真の撮影位置がこの家の中に入る。家は消さず、3.5 m 後ろへ動かした2軒の行（dogenzaka-ue-corner-set-back）に置き換えた。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "uemichi-se-frontage-1969",
+      "centres": [[-468.45, 376.59], [-468.26, 384.21], [-478.26, 396.35], [-484.71, 404.95], [-495.16, 437.46], [-507.78, 445.22], [-605.17, 593.47], [-617.81, 573.97], [-622.07, 577.05], [-619.36, 582.68]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["Sassy 0195（1969年5月10日）", "Sassy 0185（1969年5月10日）", "東急フォトミュージアム 品番02088000787（上通、昭和40年代）", "国土地理院 単写真 MKT666X-C7A-13・C7A-14・C8-12・C8-13（1966-11-04）"],
+      "reason": "国道246号の口の先、南東側の10棟。1963年ごろの輪郭から置いた1〜4階の箱で、写真から起こした棟（data/world/uemichi-frontage-1969.json）の外形に半分以上重なる。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "uemichi-se-beyond-yamate-1969",
+      "centres": [[-609.83, 567.52], [-601.68, 574.55]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-24",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["Sassy 0185（1969年5月10日）", "東急フォトミュージアム 品番02088000787（上通、昭和40年代）", "国土地理院 単写真 MKT666X-C7A-13・C7A-14・C8-12・C8-13（1966-11-04）"],
+      "reason": "旧山手通りの先の南東の2棟（高さ12.2 m と8.6 m の箱）。屋上に看板の5階の、渋谷を向いた壁のすぐ前に立つ。写真2枚は、この壁を地面から約5 m の所まで遮る物なしに写すので、この高さの建物はここに無い。1966年11月の空中写真では壁の影の中で、屋根は読めない（12.2 m の箱の所に、地面に近い低い物が1つ写る）。低い物があったかは決まらないので、何も置かない。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "uemichi-se-yamate-corner-1969",
+      "centres": [[-568.83, 517.61], [-579.09, 539.88], [-571.28, 530.67], [-562.06, 541.07], [-569.34, 551.58]],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": ["Sassy 0185（1969年5月10日）", "東急フォトミュージアム 品番02088000787（上通、昭和40年代）", "国土地理院 単写真 MKT666X-C7A-13・C7A-14・C8-12・C8-13（1966-11-04）"],
+      "reason": "旧山手通りの角の手前、南東側の5棟。道の際の5階の箱（15.3 m）の所は、空中写真4枚で高さ2〜3 m の明るい平らな面（空き地か低い屋根）で、家の屋根は写らない。1969年5月の写真でも、その上を通して奥の5階の壁が見える（この位置の物は約5 m まで）。角の4棟は、同じ場所に写る2階の屋根2つと形も高さも合わないので、REF-WRD-PHOTO-MATCHED-BUILDINGS の uemichi-se-yamate-corner-low に替えた。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ohashi-hikawa-wood",
+      "centres": [
+        [-1055.55, 660.78],
+        [-1070.6, 655.78],
+        [-1068.39, 661.26],
+        [-1077.56, 654.36],
+        [-1064.36, 680.12],
+        [-1082.82, 650.74],
+        [-1081.67, 663.03],
+        [-1075.72, 681.47],
+        [-1094.55, 645.12],
+        [-1092.53, 650.08],
+        [-1089.08, 660.53],
+        [-1103.59, 635.7],
+        [-1086.86, 670.56],
+        [-1101.14, 646.09],
+        [-1083.74, 682.68],
+        [-1087.91, 677.4],
+        [-1099.73, 661.56],
+        [-1089.98, 684.91],
+        [-1097.18, 689.05],
+        [-1104.85, 678.23],
+        [-1118.52, 657.43],
+        [-1108.88, 691.43],
+        [-1119.87, 685.81],
+        [-1149.25, 678.74],
+        [-1172.26, 659.59],
+        [-1170.51, 681.17],
+        [-1165.13, 691.15],
+        [-1193.72, 652.13],
+        [-1190.62, 662.99],
+        [-1185.87, 680.45],
+        [-1195.0, 675.18],
+        [-1186.67, 691.82]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "国土地理院 単写真 MKT636-C10-13（1963-06-26）",
+        "国土地理院 単写真 MKT666X-C7A-13・C8-13（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年4月）",
+        "Sassy 0112",
+        "Sassy 0113",
+        "Sassy 0115",
+        "東急フォトミュージアム 品番02088000579"
+      ],
+      "reason": "大橋の氷川神社の丘と、玉川通りへ下りる斜面。航空写真の trace は、木の樹冠と、明るい境内の地面を家として起こしていた。根拠：1963年・1966年11月・1971年4月の3年の空中写真とも、ここは丸い樹冠の続く木立と、石段の参道、明るい地面で、屋根と影の縁が無い。1969年5月の地上の写真3枚と東急フォトミュージアム 品番02088000579 でも、玉川通りから見えるのは木立だけ。反証：無い（斜面の下の細かい物は、樹冠の陰で読めない）。屋根と影がはっきり読める社殿・社務所などの行は残した。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ohashi-north-photo-frontage",
+      "centres": [
+        [-1108.88, 691.43],
+        [-1122.02, 698.29],
+        [-1130.89, 704.94],
+        [-1139.28, 706.74],
+        [-1146.53, 710.62],
+        [-1155.33, 709.48],
+        [-1157.69, 716.82],
+        [-1163.67, 718.23],
+        [-1174.56, 721.56],
+        [-1203.27, 736.93],
+        [-1212.44, 733.36],
+        [-1213.1, 742.65],
+        [-1220.46, 747.87],
+        [-1040.9, 658.02]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "Sassy 0112",
+        "Sassy 0113",
+        "Sassy 0115",
+        "東急フォトミュージアム 品番02088000579",
+        "国土地理院 単写真 MKT666X-C7A-13・C8-13（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年4月）"
+      ],
+      "reason": "大橋の停留場の東の北側、写真で形を読んだ棟（ohashi-roadside-1969.json）の外形に重なる家の箱。根拠：4枚の写真を同じ座標で解くと、建物線に並ぶのは2階の店と3階が2棟で、高さはレール面から 6.7〜10.6 m。外した行は、1963年の外形に広い道の規則で4〜5階（12.2・15.3 m）を当てた物が5つあり、写真の空と木立の線より高い。反証：1963年と1966年の空中写真の屋根の割りとは、間口が1棟ずつは合わない（拡幅の前後で建て替わったか、屋根の境が読めていないかは分からない）。横長の窓の3階と店のあいだの奥の1棟（12.2 m）は、Sassy 0115 の空の線より約4 m 高くなるので、2階に置き直した（ohashi-north-behind）。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "tamagawa-north-scaffolded-block",
+      "centres": [
+        [-732.06, 548.77],
+        [-735.66, 535.68],
+        [-732.24, 556.74],
+        [-746.44, 536.38],
+        [-740.6, 560.03],
+        [-745.86, 552.03]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "Sassy 0112",
+        "Sassy 0113",
+        "Sassy 0115",
+        "国土地理院 単写真 MKT666X-C7A-13・C8-13（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年4月）"
+      ],
+      "reason": "道の正面の左の奥、足場の掛かった高い棟（ohashi-roadside-1969.json の tamagawa-north-scaffolded-block）の外形に重なる2階建ての行。根拠：1969年5月の写真3枚に高い棟が写り、1971年4月の空中写真2枚で、その視線の上に、1966年11月には無い高い棟がある。反証：1966年の空中写真には低い屋根が並ぶので、行は1966年までは正しい。棟の位置は道に沿って ±8 m なので、縁の行の要否は決めきれない。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ohashi-south-open-lot",
+      "centres": [
+        [-1167.55, 786.38]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "Sassy 0113",
+        "Sassy 0115",
+        "国土地理院 単写真 MKT636-C10-13（1963年6月）",
+        "国土地理院 単写真 MKT666X-C7A-13・C8-13（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年4月）"
+      ],
+      "reason": "大橋の停留場の東の南側、間口 19 m・奥行 27 m の5階建て（赤い壁、15.3 m）。根拠：Sassy 0113・0115 のどちらにも、ここに高い棟は無く、2階の瓦の家と、その西の低い所が写る。1963年6月・1966年11月・1971年4月の空中写真では、奥まで一様に明るい更地で、抽出は地面を屋根と読んでいた。反証：道に面した幅約10 m には瓦の家があるので、それだけを置き直した（REF-WRD-PHOTO-MATCHED-BUILDINGS の ohashi-south-tiled-house）。奥が駐車場か資材置き場かは分からない。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ohashi-south-photo-frontage",
+      "centres": [
+        [-1098.38, 743.76],
+        [-1107.23, 748.61],
+        [-1103.93, 756.8],
+        [-1113.47, 749.66],
+        [-1113.25, 754.4],
+        [-1113.42, 759.41],
+        [-1119.35, 752.06],
+        [-1119.23, 758.06],
+        [-1134.33, 758.43],
+        [-1143.5, 762.49],
+        [-1151.05, 770.47],
+        [-1159.62, 772.32],
+        [-1193.65, 787.22],
+        [-967.28, 699.88],
+        [-979.79, 699.45]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "Sassy 0113",
+        "Sassy 0115",
+        "国土地理院 単写真 MKT666X-C7A-13・C8-13（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年4月）"
+      ],
+      "reason": "大橋の停留場の東の南側、写真で形を読んだ棟（ohashi-roadside-1969.json の ohashi-south-*）の外形に重なる行。根拠：0113 に、東から4階の窓の並ぶ棟（約18 m）、側壁に大きな看板のある5階（約16 m）、2階の店の列（約8 m）が順に写り、0115 の視線とも合う。反証：1963年・1966年の空中写真の屋根の割りは細かく、間口は1棟ずつは合わない。高い棟は、1966年の写真で車道の半ばを越える長い影が続く区間（約1,447〜1,510 m）にある。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "ohashi-north-highrise-apartments",
+      "centres": [
+        [-1404.01, 816.85],
+        [-1417.13, 838.43],
+        [-1420.43, 858.28]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-SINGLE-01",
+      "sourcePhotos": [
+        "Sassy 0110",
+        "Sassy 0104",
+        "国土地理院 単写真 MKT666X-C7A-13・C8-13（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3・C8-4（1971年4月）"
+      ],
+      "reason": "大橋の北の高層の共同住宅（ohashi-roadside-1969.json の ohashi-north-highrise-apartments）の外形に半分以上入る行。根拠：1969年5月の Sassy 0110・0104 の2枚に、屋上の縁が約29.6 m の折れた棟が写り、その角が、1971年4月の空中写真と2025年の PLATEAU の同じ折れた外形に合う。反証：1966年11月の空中写真には、この場所に低い家々が写る。行はその時期の家で、1969年5月までに棟へ建て替わった。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "shimotakaido-strip",
+      "centres": [
+        [-2694.23, 1657.89],
+        [-2729.82, 1638.73],
+        [-2714.25, 1665.36]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 地理院タイル 空中写真（1961〜1969年）",
+        "国土地理院 単写真 MKT666X-C8-12（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3（1971年4月）",
+        "『よみがえる玉電』52頁（1969年3月、荻原二郎）"
+      ],
+      "reason": "下高井戸線の線路敷（世田谷通りの北、REF-RTE-SANGENJAYA-JUNCTION-REC3）に掛かる3棟。根拠：どの年の空中写真でも線路敷が空いた帯で写り、抽出の外形は帯をまたいでいた。東の2棟（看板建築の3階、4階）は、掛かる側だけを下げて REF-WRD-PHOTO-MATCHED-BUILDINGS の shimotakaido-strip-* に置き直した。線路と世田谷通りの間の5階（15.3 m）は、52頁で同じ場所に3階の棟（約9.9 m）が写るので、sangenjaya-setagaya-mouth の棟に替えた。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    },
+    {
+      "id": "setagaya-mouth-fragments",
+      "centres": [
+        [-2678.31, 1699.0],
+        [-2687.15, 1699.78]
+      ],
+      "reviewedBy": "ai",
+      "reviewedAt": "2026-12-25",
+      "aerialSourceMasterId": "GEO-GSI-ORT-02",
+      "sourcePhotos": [
+        "国土地理院 地理院タイル 空中写真（1961〜1969年）",
+        "国土地理院 単写真 MKT666X-C8-12（1966-11-04）",
+        "国土地理院 単写真 MKT712X-C8-3（1971年4月）"
+      ],
+      "reason": "世田谷通りと玉川通りの間の三角の街区の、奥行 3〜4 m の切れ端2つ。今の広い道に合わせて切り戻された残り。道を1969年の幅に戻したので、空中写真の屋根の位置に置いた棟（sangenjaya-setagaya-mouth）に替えた。",
+      "appliedTo": "public/tamaden-1969/buildings-runtime-v1.json の行を drop-reviewed-buildings.mjs で外す。centres はその行の中心（m、出荷パッケージの座標）。"
+    }
+  ]
+}

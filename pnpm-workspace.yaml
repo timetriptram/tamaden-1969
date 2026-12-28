@@ -1,0 +1,6 @@
+# 部品（npm の package）が入れるときに走らせようとするスクリプトの可否。書いていないと pnpm install が途中で止まる。
+# どれも、走らせなくても起動・組み上げ・テストが通るので、走らせない。
+allowBuilds:
+  esbuild: false
+  sharp: false
+  workerd: false

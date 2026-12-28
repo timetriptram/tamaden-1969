@@ -1,0 +1,406 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-PHOTO-MATCHED-BUILDINGS",
+  "purpose": "航空写真のtraceに無いが、実写には写っている建物を出荷パッケージへ足す。建物の4段の C（類型の建物）として足し、外形・向き・階数は写真と街路の面から1棟ずつ決める。名の分かる特定の建物ではないので、Landmark資産（A層）にはしない。",
+  "policy": {
+    "reasonRequired": "1棟ごとに、どの写真のどこに写り、外形をどこから決めたかを書く。",
+    "notInTrace": "航空写真のtraceに同じ位置の建物があるなら、足さずにその行を直す（REF-WRD-BUILDING-OVERRIDES）。1963年の外形を、写真に写る別の間口の棟へ建て替えるときは、元の行を removals で外してから足す。",
+    "front": "看板建築の正面の見た目を1棟ずつ決めるときに書く。壁・横の壁・日よけの色と、窓の割り・店先の名前（runtime/corridorFabric.ts の KANBAN_WINDOW_LAYOUTS・SHOPFRONT_STYLES）。無ければ、位置から割合で決まる。",
+    "heightM": "写真から高さを測れた棟は heightM に書く（地面から屋上の縁まで）。無ければ、階数 × 類型の階高。",
+    "appliedBy": "content/tamaden-1969/scripts/add-photo-matched-buildings.mjs --write。出荷パッケージの渋谷—大橋の行の末尾（extension.fromIndexの前）へ入れる。再実行すると前回足した行を置き換える。"
+  },
+  "groups": [
+    {
+      "id": "dogenzaka-exit-north-shops",
+      "date": "2026-12-23",
+      "photo": "東急フォトミュージアム 品番02088001900",
+      "reason": "東急フォトミュージアム 品番02088001900の左、道玄坂の南東の歩道に面して、低い商店が庇を連ね、線路の側には窓が2つ並ぶ白い切妻の壁が見える。映画の看板「狙撃」（1968年11月23日公開）が写るので、撮影は1968年の終わりごろ。2026-10-29 に2〜3階の細い4棟で足したが、空撮（1968年1月、ANN）の登録を直して（2026-12-23）屋根を1枚ずつ読むと、奥行の長い低い店が道に直角に並び、北東の駐車場まで続いていた。",
+      "footprint": "屋根の境と奥行は、空撮のコマ300・312・320・330 を標高36.5 m の面に起こして読んだ（コマどうしで0.5 m 以内）。道玄坂に沿う間口は3.7・5.9・4.5・7.2・10 m で、実際の店の割りと屋根の境が同じかは分からない。空撮の屋根の前の端は、模型の歩道の裏の線より約3.5 m 車道の側にある。模型の歩道に合わせて、表を歩道の裏の線にそろえ、奥の線を保って奥行を縮めた。線路の側の白い切妻の家と、その隣の店（店1）は、平面が長方形でないので型の建物では建てず、data/world/dogenzaka-exit-north-1968.json から作る（2026-12-24。前は寄棟の茶色い木造と看板建築で、屋根の形・向き・壁の色が写真と違っていた）。店2と店3の境は、空撮の三角測量で約1.5〜2.3 m 南西へ直した（±0.6〜1 m）。店2は表も空撮の屋根の角 (−323.4, 106.6) まで出した。店3・4・5の表の線と、店3と店4の境は決まっていないので動かしていない。",
+      "storeys": "空撮の屋根の高さは標高36〜37 m で、地面から約5.5 m の2階。写真で高く見えるのは、屋根の上に出る看板の板。店2だけは、北東の屋根の縁が標高38.8〜39.5 m（空撮の三角測量を写真の高さに合わせて+0.69 m）で、写真でも切妻の家の後ろに赤い壁が高く出るので、3階とした（2026-12-24）。2026-10-29 は看板の上端までを階と読んで、2棟を3階にしていた。",
+      "notDrawn": "袖看板の文字、映画の看板の枠と絵、街灯、赤い屋根の電話ボックス。看板の文字は書体を選んでから別に入れる。",
+      "uncertaintyM": 5,
+      "buildings": [
+        { "id": "dogenzaka-shop-2", "x": -317.8, "z": 108.65, "headingDeg": 304.5, "widthM": 3.2, "depthM": 9.0, "typeId": "kanban-2f", "storeys": 3 },
+        { "id": "dogenzaka-shop-3", "x": -313.8, "z": 105.77, "headingDeg": 304.5, "widthM": 6.1, "depthM": 8.3, "typeId": "kanban-2f", "storeys": 2 },
+        { "id": "dogenzaka-shop-4", "x": -306.78, "z": 102.51, "headingDeg": 304.5, "widthM": 7.2, "depthM": 16.5, "typeId": "kanban-2f", "storeys": 2 },
+        { "id": "dogenzaka-shop-5", "x": -306.13, "z": 92.03, "headingDeg": 304.5, "widthM": 10.0, "depthM": 5.7, "typeId": "kanban-2f", "storeys": 2 }
+      ]
+    },
+    {
+      "id": "mishuku-east-frontage",
+      "date": "2026-12-23",
+      "photo": "東急フォトミュージアム 品番02088000796",
+      "reason": "東急フォトミュージアム 品番02088000796（三宿、昭和40年代。渋谷を向くので右が南、左が北）で、三宿の停留場から渋谷の側に見える沿道の棟のうち、間口と屋上の縁が枠の中に写る5棟。南a：縦縞の壁に「三茶書房」の袖看板の付く4階。南c：白い無地の西の壁の3階前後。北c：暗い壁の4階。北d：白い西の壁の4階。北e：その渋谷側の隣の4階。模型では、1963年の外形から起こした高さ5.7〜12.2 m の行が立っていた。写真の高さで入れると作者が決めた（2026-12-23）。枠で切れる城南信用金庫（北）と、南の路地の西の棟は入れていない。",
+      "footprint": "道の側の面は、沿道の列の建物線（線路の中心から20.3 m）に置いた。道に沿う位置は、その線の上で、写真の角の横位置に合う所（カメラは距離程 約2,578 m・縦の画角 約12.6°）。渋谷からの距離は、南a 2,387〜2,407 m、南c 2,262〜2,284 m、北c 2,384〜2,396 m、北e 2,303〜2,320 m。道の網と合う：写真で南a のすぐ手前に見える斜めの路地は、模型の道では 2,419〜2,428 m に口がある。北e は、路地（2,321 m）の手前まで。北d だけは、1963年の外形（2,336〜2,352 m、道のすぐ西の角、12×13 m）をそのまま使い、高さを直した。写真の角の位置どおりだと道の上に立つため。画では角が約2 m 左に出る。壁が道へ1 m 寄っていれば約10〜17 m 三軒茶屋の側へ動く（遠い棟ほど大きい）。奥行きは写真に写らず、裏の行に当たらない深さにした（assumed）。",
+      "storeys": "階数は窓の段から（南c は±1階）。高さは、角の上端から出した（observed の横位置と上端からの inferred、±1 m。画角の幅ではほとんど変わらない）。",
+      "notDrawn": "袖看板と屋上の看板、縦縞の壁、塔屋、色（白黒の写真）。窓の並びは類型の中層RC の物。",
+      "uncertaintyM": 15,
+      "buildings": [
+        { "id": "mishuku-south-a", "x": -1909.54, "z": 1246.55, "headingDeg": 327.5, "widthM": 19.7, "depthM": 10.0, "typeId": "rc-mid", "storeys": 4, "heightM": 15.0 },
+        { "id": "mishuku-south-c", "x": -1805.95, "z": 1179.1, "headingDeg": 327.5, "widthM": 22.5, "depthM": 8.2, "typeId": "rc-mid", "storeys": 3, "heightM": 11.2 },
+        { "id": "mishuku-north-c", "x": -1930.61, "z": 1200.78, "headingDeg": 147.5, "widthM": 11.8, "depthM": 8.6, "typeId": "rc-mid", "storeys": 4, "heightM": 13.3 },
+        { "id": "mishuku-north-d", "x": -1895.19, "z": 1171.14, "headingDeg": 300.5, "widthM": 12.22, "depthM": 13.08, "typeId": "rc-mid", "storeys": 4, "heightM": 13.5 },
+        { "id": "mishuku-north-e", "x": -1864.57, "z": 1158.53, "headingDeg": 147.5, "widthM": 17, "depthM": 8.5, "typeId": "rc-mid", "storeys": 4, "heightM": 13.4 }
+      ]
+    },
+    {
+      "id": "mishuku-south-lane-west",
+      "date": "2026-12-24",
+      "photo": "1969年5月のカラー写真（三宿の停留場、渋谷を向く。刊行物に載った写真で、形を読むだけの資料。読んだ事は 作業のノート（公開していない））、東急フォトミュージアム 品番02088000796",
+      "reason": "南の4階のビル（mishuku-south-a）の手前の路地の、西の角に立つ3階建て。1969年5月のカラー写真に、道の側の面・西の面・屋上の縁が切れずに写る（observed）。0796 では枠で切れて東の角だけが見える。模型では、1963年の外形から起こした高さ8.6 m の看板建築の行が、道から3.5 m 引っ込んで立っていた。入れると作者が決めた（2026-12-24）。",
+      "footprint": "道の側の面は、沿道の列の建物線（線路の中心から20.3 m）。間口7.7 m・見えている奥行き6.4 m は、カラー写真のカメラを、下りの2本・上りの1本のレールと、島の端の円柱・名板、南の4階のビルの角から解いて測った（inferred、±1.5 m。4階のビルの間口19.7 m を物差しの1つにしている）。道に沿う位置は、東の角が、建物線の上では 0796 で距離程 約2,415 m、カラー写真で約2,418 m とそろう。模型の道では、そこは路地の口（2,419〜2,431.4 m）に掛かる。写真で路地の西の角に立つので、路地の縁のすぐ西の 2,431.6〜2,439.3 m に置いた（inferred、±15 m）。そのため、4階のビルとの間は、写真の約10 m に対し模型では約24 m ある。",
+      "storeys": "3階（道の側の窓が2段と、1階）。高さ10.8 m は、カラー写真で10.5 m、0796 で11.0〜11.8 m（壁を線路から 17.5〜19 m に置いた幅）と出た間（inferred、±1 m）。",
+      "notDrawn": "道の側の煉瓦色の細かい目地の壁と西の面の薄い桃色、屋上の柵、奥の一段高い部分、袖看板。",
+      "neighbour": "mishuku-south-lane-west-2f は、もとからあった間口4.1 m の木造2階の行を、3階建てに当たらないように西へ約2 m 寄せ、間口を3.6 m にした物（assumed）。写真では、3階建てのすぐ西に2階の店が付いて建つ（observed）。店の間口・看板は合わせていない。",
+      "uncertaintyM": 15,
+      "buildings": [
+        {
+          "id": "mishuku-south-lane-west-3f",
+          "x": -1943.01,
+          "z": 1265.86,
+          "headingDeg": 327.5,
+          "widthM": 7.7,
+          "depthM": 6.4,
+          "typeId": "rc-mid",
+          "storeys": 3,
+          "heightM": 10.8
+        },
+        {
+          "id": "mishuku-south-lane-west-2f",
+          "x": -1947.71,
+          "z": 1269.17,
+          "headingDeg": 327.5,
+          "widthM": 3.6,
+          "depthM": 6.9,
+          "typeId": "timber-2f",
+          "storeys": 2
+        }
+      ]
+    },
+    {
+      "id": "sangenjaya-north-behind",
+      "date": "2026-12-24",
+      "photo": "東急フォトミュージアム 品番02088000793",
+      "reason": "三軒茶屋の交差点の渋谷側の北で、道に面した棟の裏に1963年の外形（15.9×28.2 m）から起こした12.2 m の箱が立っていた。写真では、道の側の低い棟の上に8階の白い側壁が見通せるので、これより高い棟は無い。",
+      "footprint": "1963年の外形のうち、道に面した写真の棟（tamagawa-roadside-1969.json）に重なる前と東の端を除いた。",
+      "storeys": "写真では前の棟の陰。前の棟（9.2〜12 m）を越えない高さとして3階・8.6 m とした（assumed）。",
+      "notDrawn": "壁と窓は類型の物。",
+      "uncertaintyM": 3,
+      "buildings": [
+        {"id": "sangenjaya-north-behind-a", "x": -2563.52, "z": 1603.05, "headingDeg": 156.5, "widthM": 13.83, "depthM": 21.0, "typeId": "rc-mid", "storeys": 3, "heightM": 8.6}
+      ]
+    },
+    {
+      "id": "dogenzaka-depot-south-house",
+      "date": "2026-12-24",
+      "photo": "東急フォトミュージアム 品番02088001900、youtube-xiJIt_cM9lw（1968年1月の空撮、コマ346〜370）",
+      "reason": "銀座線の車庫の掘割の南、軌道南の5階のすぐ西に、棟を南北に向けた切妻の家が空撮に写る。東急フォトミュージアム 品番02088001900 では、架線柱と洋菓子店の袖看板のあいだに、暗い屋根と軒が見える。前にここにあった鉄筋の2階（6.6×14.5 m）は、軌道南の5階に15 m² 入っていて、東急フォトミュージアム 品番02088001900 に写らない箱が見えていた。",
+      "footprint": "棟の両端と北西の軒の角を空撮の3〜5コマで三角測量した（光線のずれ0.1〜0.6 m）。棟は長さ約11.5 m、軒から軒まで約6.5 m。",
+      "storeys": "棟の標高は空撮で41.1〜42.1 m（写真の高さに合わせると+0.69 m）、軒は39.9 m。地面から軒まで約7 m の2階。",
+      "notDrawn": "東の壁に付く低い下屋、北東の庇、壁の窓の並び。",
+      "uncertaintyM": 1,
+      "buildings": [
+        {
+          "id": "dogenzaka-depot-south-gable",
+          "x": -279.9,
+          "z": 130.95,
+          "headingDeg": 147.4,
+          "widthM": 5.3,
+          "depthM": 11.5,
+          "typeId": "timber-2f",
+          "storeys": 2,
+          "heightM": 7.3
+        }
+      ]
+    },
+    {
+      "id": "dogenzaka-ue-corner-set-back",
+      "date": "2026-12-24",
+      "photo": "東急フォトミュージアム 品番02088001900、『よみがえる玉電』26頁下（荻原二郎、1968年10月）",
+      "reason": "道玄坂上の交差点の西の角の家。2枚の写真を解いた撮影位置（軌道の中心から北西へ14.9 m と15.8 m）が、この家の中に入っていた。別の人が別の日に立った所なので、そこは歩道で、家はその後ろにある。",
+      "footprint": "大きさと向きは空中写真から起こした前の行のまま、道から離れる向きへ3.5 m 動かした。前の行は道に沿って9.0 m あり、描くときに2軒の店に割っていた（splitShopFrontages）。写真で決めた棟は割らないので、その割り方のまま2行に分けて書く。空中写真から起こした位置の誤差（4〜13 m）の中。表の面の本当の位置は写真に写らない（撮影位置より後ろ、としか言えない）。",
+      "storeys": "前に描いていた2軒の階数と高さのまま（assumed）。",
+      "notDrawn": "壁の色・窓の割り・店先・日よけは写真に写らない（undetermined）。下げる前に描いていた物を仮に書いて固定した（buildings の front。灰色の塗り、南は青と白の縞・北は青の日よけ。作者 2026-12-24）。書かないと、色は家の位置から割り振られ、下げただけで赤れんが風に変わる。",
+      "uncertaintyM": 3,
+      "buildings": [
+        {"id": "dogenzaka-ue-corner-west-north", "x": -381.01, "z": 139.41, "headingDeg": 212.5, "widthM": 5.41, "depthM": 4.57, "typeId": "kanban-2f", "storeys": 2, "heightM": 6.3, "front": {"finish": "mortar", "wallColorHex": "#bdb7aa", "sideColorHex": "#d8d4c9", "windows": "blank", "shopfront": "open-front", "awningColorHex": "#5e6e80", "awningStripeHex": null}},
+        {"id": "dogenzaka-ue-corner-west-south", "x": -383.44, "z": 143.22, "headingDeg": 212.5, "widthM": 5.41, "depthM": 4.34, "typeId": "kanban-2f", "storeys": 3, "heightM": 8.6, "front": {"finish": "mortar", "wallColorHex": "#8d887e", "sideColorHex": "#dad6cb", "windows": "offset", "shopfront": "open-front", "awningColorHex": "#e7e3d8", "awningStripeHex": "#3f5f80"}}
+      ]
+    },
+    {
+      "id": "sangenjaya-north-low-gap",
+      "date": "2026-12-24",
+      "photo": "東急フォトミュージアム 品番02088000793",
+      "reason": "三軒茶屋の交差点の渋谷側の北で、奥の3階（距離程 約3,151〜3,163 m）の西の側壁が、写真で地面から約5.4 m の高さまで見通せる。だから、その手前の約3,163〜3,171 m には、それより低い物しか無い（observed）。",
+      "footprint": "写真では歩道橋の階段とバスの陰で、何が立つか分からない（undetermined）。前にあった木造2階の代わりに、平屋を1軒置いた（assumed）。",
+      "storeys": "1階。寄棟の棟まで約4.6 m で、見通しの線より低い。",
+      "notDrawn": "空き地か、低い家が何軒かは分からない。",
+      "uncertaintyM": 3,
+      "buildings": [
+        {"id": "sangenjaya-north-low-house", "x": -2575.85, "z": 1631.12, "headingDeg": 154.79, "widthM": 6.6, "depthM": 7, "typeId": "timber-1f", "storeys": 1}
+      ]
+    },
+    {
+      "id": "uemichi-se-yamate-corner-low",
+      "date": "2026-12-25",
+      "photo": "国土地理院 単写真 MKT666X-C7A-13・C7A-14・C8-12・C8-13（1966-11-04）。高さの上限は Sassy 0185（1969年5月10日）と 東急フォトミュージアム 品番02088000787（上通、昭和40年代）",
+      "reason": "旧山手通りの角の手前、南東側の角の2軒。1963年ごろの輪郭から置いた箱は4〜5階（12.2・15.3 m）で、1969年5月の写真で地面近くまで見えている、旧山手通りの先の5階の壁を隠していた。写真2枚の視線から、ここの物の高さは約5 m まで。",
+      "footprint": "空中写真4枚を高さごとに正射すると、明るい屋根2つが高さ5〜6 m で重なる（相関 0.69・0.85）。その屋根の範囲。道の側の角は丸く欠けて見えるが、長方形にした。",
+      "storeys": "高さ5〜6 m から2階（inferred）。",
+      "notDrawn": "壁の色・窓・店先は写真に写らない（undetermined）。類型の見た目のまま。",
+      "uncertaintyM": 2,
+      "buildings": [
+        {"id": "uemichi-se-yamate-corner-front", "x": -573.4, "z": 538.0, "headingDeg": 318, "widthM": 9, "depthM": 8.2, "typeId": "kanban-2f", "storeys": 2, "heightM": 5.7},
+        {"id": "uemichi-se-yamate-corner-side", "x": -566.44, "z": 547.4, "headingDeg": 228, "widthM": 8.5, "depthM": 11, "typeId": "kanban-2f", "storeys": 2, "heightM": 5.7}
+      ]
+    },
+    {
+      "id": "ohashi-hikawa-small-building",
+      "date": "2026-12-25",
+      "photo": "国土地理院の空中写真（1963年6月、1971年4月）",
+      "reason": "境内の庭と小さな建物を、1つの 11×15 m の家として起こしていた行を外し、屋根の読める小さな建物だけを置き直した。",
+      "footprint": "1963年の写真の明るい屋根（約5×8 m）と東の影から（±2 m）。1971年の写真でも同じ所に明るい屋根がある。",
+      "storeys": "平屋は assumed。",
+      "uncertaintyM": 2,
+      "buildings": [
+        {"id": "ohashi-hikawa-small-building-a", "x": -1101.2, "z": 665.0, "headingDeg": 178, "widthM": 4.8, "depthM": 8.0, "typeId": "timber-1f", "storeys": 1}
+      ]
+    },
+    {
+      "id": "ohashi-north-gabled-house",
+      "date": "2026-12-25",
+      "photo": "Sassy 0113（1969年5月、大橋）",
+      "reason": "大橋の停留場の東の北側、看板の店の並びの中に、道の側へ明るい屋根が下り、東に妻の三角を見せる切妻の家が1軒ある。両隣は data/world/ohashi-roadside-1969.json の棟。",
+      "footprint": "正面は建物線（道の中心から20.5 m）の上で 1,474.2〜1,468.1 m（±0.7 m）。奥行 6.4 m は assumed。",
+      "storeys": "2階。軒はレール面から約5.7 m、棟は約7 m（±0.5 m）。",
+      "uncertaintyM": 1,
+      "buildings": [
+        {"id": "ohashi-north-gabled-house-a", "x": -1150.11, "z": 713.92, "headingDeg": 156.2, "widthM": 6.0, "depthM": 6.4, "typeId": "timber-2f", "storeys": 2, "heightM": 5.8}
+      ]
+    },
+    {
+      "id": "ohashi-north-behind",
+      "date": "2026-12-25",
+      "photo": "Sassy 0112・0115（1969年5月、大橋）",
+      "reason": "正面の板の2階の後ろの行は、広い道の規則で4階（12.2 m）になっていた。写真ではその上に空と木立が見えるので、2階に置き直した。",
+      "footprint": "1963年の trace の外形のうち、前の棟（ohashi-roadside-1969.json）に重ならない部分。",
+      "storeys": "2階以下であることは写真から（inferred）。形は写らないので assumed。",
+      "uncertaintyM": 4,
+      "buildings": [
+        {"id": "ohashi-north-behind-a", "x": -1213.09, "z": 734.24, "headingDeg": 151.7, "widthM": 7.0, "depthM": 5.0, "typeId": "timber-2f", "storeys": 2, "heightM": 5.8}
+      ]
+    },
+    {
+      "id": "ohashi-south-tiled-house",
+      "date": "2026-12-25",
+      "photo": "Sassy 0113（1969年5月、大橋）",
+      "reason": "大橋の停留場の東の南側に、道の側へ桟瓦の屋根が下りる2階建ての木造が1軒ある。前は、ここを含む更地に5階建ての大きな棟を起こしていた。東の隣は data/world/ohashi-roadside-1969.json の棟。",
+      "footprint": "正面は建物線の上で、東の端が約1,508.5 m（±0.8 m）。西の端は写真の右の端で切れ、約1,517 m までは続く。約1,519 m までとした。奥行 7 m は assumed。",
+      "storeys": "2階。軒はレール面から約6.3 m（±0.5 m）。",
+      "uncertaintyM": 1.5,
+      "buildings": [
+        {"id": "ohashi-south-tiled-house-a", "x": -1168.45, "z": 775.31, "headingDeg": 243.3, "widthM": 7, "depthM": 10.4, "typeId": "timber-2f", "storeys": 2, "heightM": 6.4}
+      ]
+    },
+    {
+      "id": "dogenzaka-west-of-signboard-house",
+      "date": "2026-12-25",
+      "photo": "国土地理院 単写真 MKT636-C10-14（1963年）、CKT7415-C31A-34（1975-01-19）",
+      "reason": "縦看板の8階（dogenzaka-signboard-tower）が約11 m 西に置かれていたとき、その下になる家として外した行。棟を正しい位置へ動かして空いたので、元の行を戻した。1963年の空中写真では、ここに道玄坂に面した奥行の長い屋根が在る。1975年にも同じ所に奥行の長い屋根が写る。",
+      "footprint": "1963年の trace の外形を道へ当てはめた、元の行のまま。",
+      "storeys": "3階は、道の幅から決める規則の値（assumed）。写真では測っていない。",
+      "uncertaintyM": 2,
+      "buildings": [
+        {"id": "dogenzaka-west-of-signboard-house-a", "x": -187.73, "z": -17.57, "headingDeg": 340, "widthM": 6.98, "depthM": 15.23, "typeId": "kanban-2f", "storeys": 3}
+        ]
+      },
+      {
+      "id": "shimotakaido-strip",
+      "date": "2026-12-25",
+      "photo": "国土地理院 地理院タイル 空中写真（1961〜1969年）",
+      "reason": "下高井戸線の線路敷に掛かる2棟を、掛かる側の面だけ下げて置き直した。",
+      "footprint": "抽出の外形のうち、線路敷の中心から 3.5 m より外の部分。向きと残りの面は動かしていない。",
+      "storeys": "前の行のまま（assumed）。",
+      "uncertaintyM": 3,
+      "buildings": [
+        {
+          "id": "shimotakaido-strip-north-a",
+          "x": -2694.58,
+          "z": 1655.57,
+          "headingDeg": 81.5,
+          "widthM": 7.35,
+          "depthM": 9.78,
+          "typeId": "kanban-2f",
+          "storeys": 3,
+          "heightM": 8.6
+        },
+        {
+          "id": "shimotakaido-strip-north-b",
+          "x": -2730.37,
+          "z": 1636.04,
+          "headingDeg": 78.5,
+          "widthM": 13.9,
+          "depthM": 18.89,
+          "typeId": "rc-mid",
+          "storeys": 4,
+          "heightM": 12.2
+        }
+      ]
+    },
+    {
+      "id": "sangenjaya-setagaya-mouth",
+      "date": "2026-12-25",
+      "photo": "『よみがえる玉電』52頁（1969年3月、荻原二郎）。空中写真は国土地理院の1963年ごろ・1966年11月・1971年4月の3枚",
+      "reason": "世田谷通りの口を1969年の幅（歩道込み 約18 m）に戻すと、今の広い道に合わせて下がっていた家との間に、何も無い地面が残る。そこに、写真に写る家を置いた。",
+      "footprint": "正面は歩道の外の縁。北の角の棟は、52頁のカメラを線路のレールから解き、東の壁の左右の端を地面へ落とした（幅 約7.5 m、±1 m）。奥行と、その西の3棟・目青通りの西の2棟の割りは assumed（写真では歩道のアーケードの陰）。銀行は、1966年の空中写真の屋根の向きと大きさに、52頁の北の角の見える向きを合わせた（±3 m）。南の5棟は、3枚の空中写真の屋根の列と、斜めの横丁2本の口に合わせた（±3 m）。",
+      "storeys": "北の角は3階、壁の縁まで約9.9 m（52頁から、±0.5 m。その上の塔屋は作っていない）。銀行は写真の上の端で切れ、約10.5 m より高い事だけが分かる。4階（12.2 m）は assumed。ほかは2階（空中写真の影が短い。inferred）。",
+      "notDrawn": "歩道のアーケード（高さ 約3 m）、北の角の塔屋、交差点の先の操車塔、看板と字。",
+      "uncertaintyM": 3,
+      "buildings": [
+        {
+          "id": "setagaya-mouth-north-corner",
+          "x": -2706.87,
+          "z": 1673.32,
+          "headingDeg": 172.6,
+          "widthM": 12.1,
+          "depthM": 7.2,
+          "typeId": "rc-mid",
+          "storeys": 3,
+          "heightM": 9.9
+        },
+        {
+          "id": "setagaya-mouth-north-a",
+          "x": -2715.89,
+          "z": 1674.36,
+          "headingDeg": 167.0,
+          "widthM": 4.6,
+          "depthM": 8.0,
+          "typeId": "kanban-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-north-b",
+          "x": -2721.04,
+          "z": 1675.56,
+          "headingDeg": 167.0,
+          "widthM": 5.7,
+          "depthM": 8.0,
+          "typeId": "kanban-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-north-c",
+          "x": -2726.69,
+          "z": 1676.86,
+          "headingDeg": 167.0,
+          "widthM": 5.6,
+          "depthM": 8.0,
+          "typeId": "kanban-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-north-d",
+          "x": -2743.48,
+          "z": 1683.64,
+          "headingDeg": 166.4,
+          "widthM": 6.5,
+          "depthM": 4.6,
+          "typeId": "kanban-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-north-e",
+          "x": -2749.7,
+          "z": 1685.14,
+          "headingDeg": 166.6,
+          "widthM": 6.2,
+          "depthM": 4.6,
+          "typeId": "kanban-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-bank",
+          "x": -2673.8,
+          "z": 1700.4,
+          "headingDeg": 36.2,
+          "widthM": 14.3,
+          "depthM": 12.4,
+          "typeId": "rc-mid",
+          "storeys": 4,
+          "heightM": 12.2
+        },
+        {
+          "id": "setagaya-mouth-south-a",
+          "x": -2688.58,
+          "z": 1695.96,
+          "headingDeg": 352.6,
+          "widthM": 6.0,
+          "depthM": 6.0,
+          "typeId": "kanban-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-south-b",
+          "x": -2694.9,
+          "z": 1696.28,
+          "headingDeg": 352.6,
+          "widthM": 6.4,
+          "depthM": 5.0,
+          "typeId": "timber-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-south-c",
+          "x": -2708.38,
+          "z": 1697.72,
+          "headingDeg": 347.0,
+          "widthM": 5.9,
+          "depthM": 4.5,
+          "typeId": "kanban-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-south-d",
+          "x": -2715.13,
+          "z": 1699.28,
+          "headingDeg": 347.0,
+          "widthM": 5.7,
+          "depthM": 4.5,
+          "typeId": "timber-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-south-e",
+          "x": -2720.68,
+          "z": 1700.57,
+          "headingDeg": 347.0,
+          "widthM": 5.4,
+          "depthM": 4.5,
+          "typeId": "kanban-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        },
+        {
+          "id": "setagaya-mouth-north-behind",
+          "x": -2721.0,
+          "z": 1665.0,
+          "headingDeg": 167.0,
+          "widthM": 10.0,
+          "depthM": 4.5,
+          "typeId": "timber-2f",
+          "storeys": 2,
+          "heightM": 5.8
+        }
+      ]
+    }
+  ]
+}

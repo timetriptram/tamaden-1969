@@ -1,0 +1,270 @@
+{
+ "source": "東京都デジタルツイン実現プロジェクト 区部点群データ（2024年度）",
+ "license": "CC BY 4.0",
+ "where": "OpenStreetMap の railway=subway_entrance の点のまわり（© OpenStreetMap contributors、ODbL 1.0。形と位置は点群から）",
+ "frame": "x 東・z 南、原点 35.65875, 139.7001（平面直角座標 IX 系の差）",
+ "tiles": [
+  "09LD2686",
+  "09LD2696",
+  "09LD3613"
+ ],
+ "parameters": {
+  "cellM": 0.25,
+  "searchM": 3.0,
+  "roofMinM": 2.0,
+  "roofMaxM": 3.8,
+  "flatM": 0.35,
+  "fillMin": 0.8,
+  "trimFlatM": 0.2,
+  "trimOpenM": 2.0
+ },
+ "entrances": [
+  {
+   "osmNode": 501192089,
+   "name": "池尻大橋駅",
+   "nodeM": [
+    -1384.77,
+    860.44
+   ],
+   "rect": null,
+   "why": "点の近くに、地面から 2〜3.8 m の面が無い"
+  },
+  {
+   "osmNode": 3156128708,
+   "name": "世田谷通り口",
+   "nodeM": [
+    -2659.39,
+    1692.14
+   ],
+   "rect": {
+    "centreM": [
+     -2659.22,
+     1691.85
+    ],
+    "axis": [
+     0.5002,
+     0.8659
+    ],
+    "lengthM": 6.76,
+    "widthM": 3.34
+   },
+   "roofAboveGroundM": 2.75,
+   "groundElevationM": 32.72,
+   "fill": 0.85,
+   "flatShare": 1.0,
+   "trimmed": true,
+   "roofOverGroundRgb": [
+    0.955,
+    0.976,
+    0.985
+   ],
+   "nodeAlongAxisM": 0.17
+  },
+  {
+   "osmNode": 3156128709,
+   "name": "北口A",
+   "nodeM": [
+    -2621.35,
+    1661.53
+   ],
+   "rect": {
+    "centreM": [
+     -2620.48,
+     1660.95
+    ],
+    "axis": [
+     -0.9268,
+     0.3756
+    ],
+    "lengthM": 7.47,
+    "widthM": 3.09
+   },
+   "roofAboveGroundM": 2.58,
+   "groundElevationM": 32.79,
+   "fill": 0.89,
+   "flatShare": 0.91,
+   "roofOverGroundRgb": [
+    0.926,
+    0.949,
+    0.96
+   ],
+   "nodeAlongAxisM": 1.03
+  },
+  {
+   "osmNode": 3156128710,
+   "name": "南口A",
+   "nodeM": [
+    -2596.47,
+    1686.12
+   ],
+   "rect": {
+    "centreM": [
+     -2596.83,
+     1686.5
+    ],
+    "axis": [
+     -0.9306,
+     0.3661
+    ],
+    "lengthM": 7.46,
+    "widthM": 3.14
+   },
+   "roofAboveGroundM": 2.79,
+   "groundElevationM": 32.65,
+   "fill": 0.89,
+   "flatShare": 0.99,
+   "roofOverGroundRgb": [
+    0.944,
+    0.965,
+    0.966
+   ],
+   "nodeAlongAxisM": -0.47
+  },
+  {
+   "osmNode": 3166420836,
+   "name": null,
+   "nodeM": [
+    -1387.92,
+    904.64
+   ],
+   "rect": null,
+   "roofAboveGroundM": 2.82,
+   "groundElevationM": 16.34,
+   "fill": 0.78,
+   "flatShare": 0.96,
+   "trimmed": true,
+   "why": "長方形の上屋として測れない（L字・勾配・ほかの屋根とつながる）",
+   "extentM": [
+    12.66,
+    3.95
+   ]
+  },
+  {
+   "osmNode": 3166420837,
+   "name": null,
+   "nodeM": [
+    -1424.18,
+    925.62
+   ],
+   "rect": null,
+   "why": "点の近くに、地面から 2〜3.8 m の面が無い"
+  },
+  {
+   "osmNode": 4887720199,
+   "name": "南口B",
+   "nodeM": [
+    -2624.9,
+    1703.65
+   ],
+   "rect": {
+    "centreM": [
+     -2625.27,
+     1704.07
+    ],
+    "axis": [
+     -0.7575,
+     0.6529
+    ],
+    "lengthM": 7.52,
+    "widthM": 3.44
+   },
+   "roofAboveGroundM": 2.66,
+   "groundElevationM": 32.91,
+   "fill": 0.83,
+   "flatShare": 1.0,
+   "roofOverGroundRgb": [
+    0.912,
+    0.909,
+    0.912
+   ],
+   "nodeAlongAxisM": -0.56
+  },
+  {
+   "osmNode": 4887720200,
+   "name": "北口B",
+   "nodeM": [
+    -2596.36,
+    1652.03
+   ],
+   "rect": {
+    "centreM": [
+     -2596.89,
+     1650.91
+    ],
+    "axis": [
+     -0.9072,
+     0.4207
+    ],
+    "lengthM": 7.48,
+    "widthM": 3.06
+   },
+   "roofAboveGroundM": 2.8,
+   "groundElevationM": 32.58,
+   "fill": 0.88,
+   "flatShare": 1.0,
+   "trimmed": true,
+   "roofOverGroundRgb": [
+    0.867,
+    0.876,
+    0.888
+   ],
+   "nodeAlongAxisM": -0.01
+  },
+  {
+   "osmNode": 4887720201,
+   "name": "三茶パティオ口",
+   "nodeM": [
+    -2711.84,
+    1667.38
+   ],
+   "rect": null,
+   "why": "近くに地盤の点が無い（建物の中か高架の真下）"
+  },
+  {
+   "osmNode": 5406516222,
+   "name": null,
+   "nodeM": [
+    -2582.56,
+    1719.13
+   ],
+   "rect": null,
+   "roofAboveGroundM": 2.84,
+   "groundElevationM": 33.27,
+   "fill": 0.07,
+   "flatShare": 0.35,
+   "why": "長方形の上屋として測れない（L字・勾配・ほかの屋根とつながる）",
+   "extentM": [
+    18.32,
+    17.68
+   ]
+  },
+  {
+   "osmNode": 5792238395,
+   "name": null,
+   "nodeM": [
+    -2762.12,
+    1635.02
+   ],
+   "rect": null,
+   "why": "点群の範囲の外"
+  },
+  {
+   "osmNode": 13607731502,
+   "name": "池尻大橋駅 改札階ゆきエレベーター",
+   "nodeM": [
+    -1411.71,
+    875.04
+   ],
+   "rect": null,
+   "roofAboveGroundM": 3.01,
+   "groundElevationM": 16.45,
+   "fill": 0.19,
+   "flatShare": 0.56,
+   "why": "長方形の上屋として測れない（L字・勾配・ほかの屋根とつながる）",
+   "extentM": [
+    21.75,
+    7.25
+   ]
+  }
+ ]
+}

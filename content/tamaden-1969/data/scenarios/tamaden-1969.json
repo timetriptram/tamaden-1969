@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../packages/content-schema/scenario.schema.json",
+  "schemaVersion": "0.1.0",
+  "id": "tamaden-1969",
+  "displayName": "玉電 1969年5月9日（歴史復元）",
+  "status": "active",
+  "edition": "1969",
+  "representedTime": {
+    "mode": "fixed",
+    "date": "1969-05-09",
+    "localTime": "13:20",
+    "precision": "candidate"
+  },
+  "worldProfile": {
+    "id": "tokyo-1969-historical-overlay",
+    "geospatialBaseMasterIds": [
+      "REF-GEO-PLATEAU-13113-2025",
+      "REF-GEO-PLATEAU-13110-2025"
+    ],
+    "historicalOverlayRequired": true,
+    "administrativeAreas": [
+      { "code": "13113", "name": "渋谷区", "status": "required" },
+      { "code": "13110", "name": "目黒区", "status": "required" },
+      { "code": "13112", "name": "世田谷区", "status": "planned" }
+    ]
+  },
+  "routePolicy": {
+    "coordinateMode": "georeferenced",
+    "alignmentEdition": "historical-1969",
+    "compressedRouteAllowed": false,
+    "routeIds": ["tamagawa-shibuya-ohashi-georeferenced"]
+  },
+  "worldLayers": [
+    {
+      "id": "corridor-fabric",
+      "builder": "corridor-fabric",
+      "package": "/tamaden-1969/corridor-runtime-v1.json",
+      "tiles": "/tamaden-1969/historical/",
+      "note": "PLATEAU 2025の地形と、その上のOSM由来街路網・航空写真traceの建物。1969年化を適用した側の出力。"
+    },
+    {
+      "id": "historical-world-assets",
+      "builder": "historical-world-assets",
+      "note": "上通pilotと上通—大橋corridorの手作業asset。横道、擁壁、目黒川、大橋車庫、TRF-0静的交通。"
+    }
+  ],
+  "runtime": {
+    "selectable": true,
+    "implementationStatus": "available"
+  }
+}

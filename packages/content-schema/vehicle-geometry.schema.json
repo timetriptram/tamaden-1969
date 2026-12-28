@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://historical-railway-simulator.local/schema/vehicle-geometry-0.1.0.json",
+  "title": "Historical Railway Vehicle Geometry Reference",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "displayName",
+    "status",
+    "runtimeAdopted",
+    "unit",
+    "masterRefs",
+    "source",
+    "dimensions",
+    "notes"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": "0.1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["reference-extracted", "provisional", "adopted", "disputed"] },
+    "runtimeAdopted": { "type": "boolean" },
+    "unit": { "const": "mm" },
+    "masterRefs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/sourceId" }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["masterId", "title", "sourceUrl", "page"],
+      "properties": {
+        "masterId": { "$ref": "#/$defs/sourceId" },
+        "title": { "type": "string", "minLength": 1 },
+        "sourceUrl": { "type": "string", "format": "uri" },
+        "page": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "supplementarySources": {
+      "description": "正本に無い所を補う資料。寸法ごとの sourceRef で、どの値をどこから取ったかを示す。",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sourceId", "title", "page", "role"],
+        "properties": {
+          "sourceId": { "$ref": "#/$defs/sourceId" },
+          "title": { "type": "string", "minLength": 1 },
+          "sourceUrl": { "type": "string", "format": "uri", "description": "公開されている所。紙の雑誌など、URL の無い資料では書かない。" },
+          "page": { "type": "integer", "minimum": 1 },
+          "role": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/measurement" }
+    },
+    "notes": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+  },
+  "$defs": {
+    "sourceId": {
+      "description": "資料の名前。前からある REF-VEH- の名前と、小文字とハイフンの名前（kogei-news-1955-09 など）。",
+      "type": "string",
+      "pattern": "^(REF-VEH-[A-Z0-9-]+|[a-z0-9]+(?:-[a-z0-9]+)*)$"
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "confidence", "sourceRef", "sourceView", "sourceLabel", "interpretation"],
+      "properties": {
+        "value": { "type": "number", "exclusiveMinimum": 0 },
+        "sourceRef": { "$ref": "#/$defs/sourceId", "description": "値を取った資料。source.masterId か supplementarySources の sourceId。" },
+        "confidence": { "enum": ["high", "medium", "low"] },
+        "certainty": { "description": "値をどう決めたか（principles.md「確かさ」の4語）。未詳（undetermined）は値が無いので、notes に書く。", "enum": ["observed", "inferred", "assumed"] },
+        "sourceView": { "enum": ["side", "front", "plan", "derived"] },
+        "sourceLabel": { "type": "string", "minLength": 1 },
+        "interpretation": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-RTE-SHIBUYA-TERMINAL-TRACKS",
+  "displayName": "玉電ビル 渋谷ターミナル 構内配線（局所track graph）",
+  "targetDate": "1969-05-09",
+  "frame": "route-relative",
+  "frameNote": "本線からの平行offset処理では表現できない分岐・渡り線のみを扱う局所graph。docs/reference/TRACK_LAYOUT_SOURCE_DRAFT.md の方針4『分岐器・車庫・terminalは本線の平行offset処理から除外し、局所track graphとして別に持つ』に従う。座標は route distanceM / lateralM で表す。本線centerlineは絶対座標で確定しており、そこからの相対量として持つのが分岐器の扱いとして自然なため、ここだけはroute相対を維持する。",
+  "sources": [
+    {
+      "id": "REF-RTE-SHIBUYA-PLAN",
+      "kind": "derived-track-plan",
+      "masterEligible": false,
+      "note": "tamaden_now_shibuya.png（1934/1939年申請図由来の二次作図）。緑線が『玉電ビル完成後の線路』で1969年に対応する。5〜8倍に拡大して判読したが、元画像が800×400pxしかなく、分岐器のtoe位置・番数・渡り線の種別を測ることはできない。線路が建屋内へ入っていること、建屋南東で複数線が収束することまでは読める。"
+    },
+    {
+      "id": "GEO-GSI-ORT-02",
+      "kind": "aerial-photography-local",
+      "masterEligible": true,
+      "note": "z17航空写真。0.97 m/pxで、軌間1372mm・軌道中心間隔3.2mの複線は判別困難。渡り線の分岐器位置を直接測るには解像度が足りない。"
+    }
+  ],
+  "trackSpacingM": 2.8,
+  "trackSpacingNote": "data/routes/tamagawa-shibuya-ohashi-georeferenced.json の trackSpacingM と一致させる。上下線中心は route中心から ±1.4m（2026-11-01、3.2 mから写真の測りの2.8 mにした）。渡り線の振り始めの0.3 mは前と同じ。",
+  "tracks": [
+    {
+      "id": "platform-north",
+      "role": "arrival-departure",
+      "samples": [
+        {
+          "distanceM": -3.5,
+          "lateralM": -1.4
+        },
+        {
+          "distanceM": 40,
+          "lateralM": -1.4
+        },
+        {
+          "distanceM": 130,
+          "lateralM": -1.4
+        }
+      ],
+      "note": "2026-10-28、東の端を車止め（route −3.5 m、東急会館工事報告 1955 の2階平面図）にした。"
+    },
+    {
+      "id": "platform-south",
+      "role": "arrival-departure",
+      "samples": [
+        {
+          "distanceM": -3.5,
+          "lateralM": 1.4
+        },
+        {
+          "distanceM": 40,
+          "lateralM": 1.4
+        },
+        {
+          "distanceM": 130,
+          "lateralM": 1.4
+        }
+      ],
+      "note": "2026-10-28、東の端を車止め（route −3.5 m、東急会館工事報告 1955 の2階平面図）にした。"
+    },
+    {
+      "id": "crossover-single-near",
+      "role": "crossover",
+      "crossoverType": "single",
+      "reconstructionLevel": "REC-3",
+      "samples": [
+        {
+          "distanceM": 53,
+          "lateralM": -1.4
+        },
+        {
+          "distanceM": 59,
+          "lateralM": -1.1
+        },
+        {
+          "distanceM": 69,
+          "lateralM": 1.1
+        },
+        {
+          "distanceM": 75,
+          "lateralM": 1.4
+        }
+      ],
+      "note": "片渡り。手前（玉電ビル寄り）側。作者の指摘による配置。 2026-10-29、route 64〜86 mから53〜75 mへ移した。Sassy 0050（route 約78 mから東）で、前方の南の線に分岐のレールと転てつ棒が写り、Sassy 0047（信号所の脇、route 約73.5 mから西）の手前は砕石の上のただの複線。渡り線は信号所（東の端 route 76 m）より東にある。"
+    },
+    {
+      "id": "crossover-double-far-a",
+      "role": "crossover",
+      "crossoverType": "double",
+      "reconstructionLevel": "REC-3",
+      "samples": [
+        {
+          "distanceM": 104,
+          "lateralM": -1.4
+        },
+        {
+          "distanceM": 110,
+          "lateralM": -1.1
+        },
+        {
+          "distanceM": 120,
+          "lateralM": 1.1
+        },
+        {
+          "distanceM": 126,
+          "lateralM": 1.4
+        }
+      ],
+      "note": "両渡り（シーサス）の一方の斜路。奥側。"
+    },
+    {
+      "id": "crossover-double-far-b",
+      "role": "crossover",
+      "crossoverType": "double",
+      "reconstructionLevel": "REC-3",
+      "samples": [
+        {
+          "distanceM": 104,
+          "lateralM": 1.4
+        },
+        {
+          "distanceM": 110,
+          "lateralM": 1.1
+        },
+        {
+          "distanceM": 120,
+          "lateralM": -1.1
+        },
+        {
+          "distanceM": 126,
+          "lateralM": -1.4
+        }
+      ],
+      "note": "両渡りのもう一方の斜路。2本が交差してシーサスを構成する。"
+    },
+    {
+      "id": "building-interior-north",
+      "role": "terminal-interior",
+      "reconstructionLevel": "REC-3",
+      "samples": [
+        {
+          "distanceM": -3.5,
+          "lateralM": -1.4
+        },
+        {
+          "distanceM": 0,
+          "lateralM": -1.4
+        }
+      ],
+      "note": "玉電ビル内の線路。線路平面図の緑線が建屋内へ入ることは読めるが、本数と引上線・留置線の有無は判読できない。現状は本線2線の延長として置く。 2026-10-28、東の端を車止め（route −3.5 m、東急会館工事報告 1955 の2階平面図）にした。"
+    },
+    {
+      "id": "building-interior-south",
+      "role": "terminal-interior",
+      "reconstructionLevel": "REC-3",
+      "samples": [
+        {
+          "distanceM": -3.5,
+          "lateralM": 1.4
+        },
+        {
+          "distanceM": 0,
+          "lateralM": 1.4
+        }
+      ],
+      "note": "同上。 2026-10-28、東の端を車止め（route −3.5 m、東急会館工事報告 1955 の2階平面図）にした。"
+    }
+  ],
+  "provenance": {
+    "existence": {
+      "basis": "derived",
+      "sourceId": "REF-RTE-SHIBUYA-PLAN",
+      "note": "手前の片渡りが在ることは、Sassy 0050 に写る分岐のレールと転てつ棒による。奥の両渡りと、片渡りが手前・両渡りが奥という構成は、線路平面図からの作者の読みで、写真では確かめていない（推定）。"
+    },
+    "configuration": {
+      "basis": "measured",
+      "note": "片渡り／両渡りの別と前後関係は作者が線路平面図の『玉電ビル完成後の線路』から読み取って指示したもの。"
+    },
+    "position": {
+      "basis": "assumed",
+      "note": "分岐器のtoe位置・番数は測れない。線路平面図は800x400pxで、5〜8倍拡大しても分岐器の描線を分離できなかった。platform終端(route 59m)の直後に片渡り、その先に両渡りを置き、渡り長はいずれも22mとした。TRACK_LAYOUT_SOURCE_DRAFTが分岐器へ求める±3〜5mの精度には達していない。"
+    },
+    "buildingInterior": {
+      "basis": "assumed",
+      "note": "建屋内へ線路が入ることは図から読めるが本数が読めないため、本線2線の延長としている。"
+    }
+  },
+  "openQuestions": [
+    "分岐器の番数とtoe位置。より大縮尺の配線図が要る。",
+    "玉電ビル内の引上線・留置線の本数。線路平面図では判読できない。"
+  ]
+}

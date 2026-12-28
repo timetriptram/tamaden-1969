@@ -1,0 +1,1027 @@
+@import "tailwindcss";
+
+/* 要る字だけ取り出して同梱する（scripts/build-hud-fonts.py）。端末が違っても、形も幅も同じになる。 */
+@font-face { font-family: "Hud Stop Name"; src: url("../content/tamaden-1969/assets/fonts/hud-stop-name.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Hud Number"; src: url("../content/tamaden-1969/assets/fonts/hud-number.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  /* 画面の書体は役目ごとに1つ（2026-12-25 作者）。案内と年代＝--font-sans、カメラの細かい
+     値＝--font-number、駅名＝--font-stop（街の停留場の名板と同じ字）。計器と把手の刻印は実物の側の字で、別。 */
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Meiryo", system-ui, sans-serif;
+  --font-number: "Hud Number", var(--font-sans);
+  --font-stop: "Hud Stop Name", var(--font-sans);
+  /* 読む物の色（2026-12-26 作者「でかい読み物の所だけ、出典とか遊び方とか」）。紙の地に紺の字、見出し・済んだ物・押して
+     ほしい物は玉電の車体の緑。運転のボタンと一覧には使わない。決まりは docs/ui-ux-guide.md「色」。 */
+  --ink: #1c2231;
+  /* 車体のクリームの帯（deha200Geometry.ts の BODY_CREAM_RGB #D8CBA5）を白に半分混ぜた色。下の .sources-modal h2 の帯も同じ色。 */
+  --paper: #ece5d2;
+  --paper-veil: rgba(236,229,210,.5);
+  --paper-line: rgba(28,34,49,.22);
+  --green: #3f7043;
+  --green-deep: #1c3520;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #171d1b; color: var(--ink); }
+/* iPhone の Safari は、下へのドラッグを引っ張って更新にし、最初から読み込み直すことがある（2026-11-02 作者）。 */
+html, body { overscroll-behavior: none; }
+body { font-family: var(--font-sans); overflow-x: hidden; }
+button, a { font: inherit; }
+button { color: inherit; }
+
+
+.three-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.three-canvas[data-dragging="true"] { cursor: grabbing; }
+/* 開いた直後の画（openingFilm.ts）。出典だけを残して、操作の部品は出さない。言葉は下の真ん中。飛ばすのは下のボタンだけで、ほかはなぞって見回せる。 */
+.held-picture { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.held-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sim-shell[data-film="true"] .top-actions,
+.sim-shell[data-film="true"] .scene-label,
+.sim-shell[data-film="true"] .cab-console,
+.sim-shell[data-film="true"] .camera-controls,
+.sim-shell[data-film="true"] .debug-metrics-panel { visibility: hidden; }
+/* 操作の部品が無いあいだ、出典は画面のいちばん上へ寄せる（2026-12-27 作者）。 */
+.sim-shell[data-film="true"] .map-credit { top: calc(12px + env(safe-area-inset-top)); }
+.film-caption { position: fixed; z-index: 45; inset: 0; padding: 0; border: 0; color: #f8f3e6; background: linear-gradient(to top, rgba(12,20,30,.62), rgba(12,20,30,0) 38%); font: inherit; text-align: center; pointer-events: none; }
+.film-words { position: absolute; left: 20px; right: 20px; bottom: calc(max(16svh, 98px) + env(safe-area-inset-bottom)); display: grid; gap: 6px; animation: film-words .9s ease-out both; }
+.film-words b { font-size: clamp(20px, 5.4vw, 38px); font-weight: 700; letter-spacing: .04em; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.film-words small { font-size: clamp(13px, 3.4vw, 19px); font-weight: 600; line-height: 1.5; }
+/* 読み込みの帯の続き。済んだら、同じ大きさのまま「とばす」のボタンになる。 */
+.film-skip { --film-skip-h: 50px; padding: 0; border: 0; font-family: inherit; pointer-events: auto; cursor: pointer; position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); width: min(320px, calc(100% - 40px)); height: var(--film-skip-h); display: grid; place-items: center; overflow: hidden; transform: translateX(-50%); color: #1c2231; background: #e0a458; border-radius: 8px; font-size: 18px; font-weight: 700; transition: background .5s ease, color .5s ease; }
+.film-skip[data-loading="true"] { color: #f8f3e6; background: rgba(28,34,49,.78); }
+.film-skip > span:last-child { position: relative; font-variant-numeric: tabular-nums; }
+.film-skip b { display: inline-block; min-width: 3.1em; text-align: right; }
+@media (max-height: 500px) { .film-skip { --film-skip-h: 42px; bottom: 12px; font-size: 16px; } .film-words { bottom: 66px; } .film-words b { font-size: 22px; } .film-words small { font-size: 13px; } }
+@keyframes film-words { from { opacity: 0; transform: translateY(8px); } }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 39%, transparent 44%, rgba(10,18,16,.32) 118%); z-index: 1; }
+.grain { position: absolute; inset: 0; opacity: .06; pointer-events: none; z-index: 2; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
+
+/* 上の段は「年代・視点」の2つだけ（2026-10-25、UI整理 案A）。2段にしない。 */
+.camera-controls { position: relative; display: flex; flex-wrap: nowrap; justify-content: center; align-items: stretch; gap: 6px; white-space: nowrap; }
+/* 視点の一覧は、視点のボタンではなく年代と視点のまとまりに付ける（スマホは左端、ほかは真ん中にそろう）。 */
+.view-switch { position: static; display: flex; }
+/* 画面の部品の絵（HudIcon.tsx）。塗りと、下地の色で線を抜く所。 */
+/* 絵はマウス・指を受けない（押した先をボタンにする）。絵の中身が押してから離すまでの間に描き直されると、
+   押した物と離した物が別になり、ブラウザがクリックにしない（メニューのボタンが時々開かなかった、2026-11-16）。 */
+.hud-icon { display: block; flex: none; pointer-events: none; }
+.hud-icon .f { fill: currentColor; stroke: none; }
+.hud-icon .k { stroke: var(--icon-knock, #1a2320); stroke-width: 4.5; }
+/* 視点のボタンは今の視点の絵と ▾ だけ。幅は固定（視点の名前の長さで上の段が動かない）。 */
+.view-button { width: 56px; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0; color: #f1e9d6; background: rgba(23,32,29,.82); border: 1px solid rgba(244,232,198,.22); border-radius: 5px; backdrop-filter: blur(8px); cursor: pointer; }
+.view-button .hud-icon { width: 20px; height: 20px; }
+.view-button:hover,.view-button.active { border-color: rgba(244,232,198,.5); }
+.view-button.reviewing { color: #d6c27f; border-color: #d6c27f; }
+.view-button.reviewing .view-caret { color: #d6c27f; }
+.view-caret { color: #cfc8b6; font-size: 11px; transition: transform .15s ease; }
+.view-button.active .view-caret { transform: rotate(180deg); }
+/* 視点の一覧（2026-11-12 作者）：視点の6つ、仕切り、線画と透過、色の5つの札。升は 40、すき間は 4。
+   形は視点で変わらない。幅は視点の6つの升（6×40＋5×4）と余白で決まる。 */
+.view-menu { position: absolute; z-index: 30; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; padding: 8px; background: rgba(18,26,23,.94); border: 1px solid rgba(244,232,198,.3); border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.3); --icon-knock: rgba(18,26,23,1); }
+.view-menu[hidden] { display: none; }
+.view-menu-tiles,.sight-aid-switch,.color-look-switch { display: flex; gap: 4px; }
+.menu-tile { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; color: #e6e0cf; background: rgba(18,26,23,.78); border: 1px solid rgba(244,232,198,.22); border-radius: 6px; cursor: pointer; }
+/* 視点の一覧の、絵の下の名前。升の高さは変えず、名前の分だけ段を空ける。名前を押しても選べる。 */
+.view-menu-tiles,.sight-aid-switch,.color-look-switch { padding-bottom: 15px; }
+.view-menu-tiles .menu-tile,.sight-aid-switch .menu-tile,.look-swatch { position: relative; }
+.tile-name { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); padding: 3px 2px 0; font-size: 10px; line-height: 12px; letter-spacing: 0; white-space: nowrap; color: #e6e0cf; }
+.menu-tile:hover { border-color: rgba(244,232,198,.5); }
+.menu-tile.active { color: #1b2521; background: #e9dfc6; border-color: #e9dfc6; --icon-knock: #e9dfc6; }
+/* 撮影の記録の間（filmTape.ts）。レビューの間の視点のボタンと同じ金色。 */
+.menu-tile.film-recording { color: #d6c27f; border-color: #d6c27f; }
+.menu-tile:disabled { opacity: .32; cursor: default; }
+.menu-separator { display: block; height: 1px; background: rgba(244,232,198,.16); }
+/* 色の札：上 55% が空、下が地面。選んだ札は明るい輪で囲む。 */
+.look-swatch { width: 49px; height: 32px; padding: 0; border: 1px solid rgba(244,232,198,.22); border-radius: 4px; cursor: pointer; background-clip: padding-box; }
+.look-swatch.active { outline: 2px solid #e9dfc6; outline-offset: 1px; }
+/* 見どころの名前（SightCaption.tsx）。入ったときだけ、下の中ほどに字幕のように出して消す。 */
+.sight-caption { position: absolute; left: 50%; bottom: 32%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); text-align: center; color: #f4ecd8; text-shadow: 0 1px 3px rgba(0,0,0,.75), 0 0 14px rgba(0,0,0,.45); pointer-events: none; animation: sight-caption 4.2s ease-in-out both; }
+.sight-caption p { margin: 0; }
+.sight-caption-ja { font-size: clamp(20px, 3.2vw, 34px); font-weight: 600; letter-spacing: .08em; }
+.sight-caption-en { margin-top: 4px !important; font-size: clamp(12px, 1.6vw, 17px); letter-spacing: .04em; opacity: .9; }
+@keyframes sight-caption { 0% { opacity: 0; transform: translate(-50%, 6px); } 14% { opacity: 1; transform: translate(-50%, 0); } 86% { opacity: 1; } 100% { opacity: 0; } }
+.view-menu-hint { margin: 2px 8px 4px; color: #8f9a93; font-size: 10px; letter-spacing: .04em; }
+/* 焦点距離は変えたときだけ出す。 */
+/* 俯瞰で電車から離れているあいだだけ、上の段の下に出す。 */
+.focal-hint { padding: 5px 12px; color: #f1e9d6; background: rgba(18,26,23,.78); border-radius: 14px; font: 16px/1 var(--font-number); pointer-events: none; }
+.focal-hint small { margin-left: 2px; color: #aeb8b1; font-size: 9px; }
+
+/* レビュー視点のレイヤ切替。カメラ操作の下へ置く。 */
+.review-layers { position: absolute; z-index: 7; left: 14px; bottom: 14px; max-width: calc(100% - 28px); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; background: rgba(18,26,23,.94); border: 1px solid rgba(244,232,198,.3); border-radius: 8px; }
+.review-layers .review-hint { padding: 0 6px; color: #aeb8b1; font-size: 10px; }
+
+/* 年代トグル。カメラ切替と同じ言語で、年だけを出す。
+   タッチ用に最小44pxの当たり判定を確保する。 */
+.era-switch { display: flex; padding: 3px; background: rgba(23,32,29,.82); border: 1px solid rgba(214,194,127,.34); border-radius: 5px; backdrop-filter: blur(8px); }
+.era-switch button { width: 38px; height: 32px; padding: 0; color: #d6c27f; background: transparent; border: 0; border-radius: 3px; cursor: pointer; font: 700 11px/1 var(--font-sans); letter-spacing: .02em; transition: background .18s ease, color .18s ease; }
+.era-switch button.active { color: #1b2521; background: #d6c27f; }
+.era-switch button:focus-visible { outline: 2px solid #e9dfc6; outline-offset: 1px; }
+/* 透過ビューの入・切。年代と同じ枠の中、2025の右に細い仕切りを挟んで置く。金色は年代と同じ高さ。 */
+.era-switch .sight-aid-button { position: relative; width: 32px; margin-left: 7px; display: inline-grid; place-items: center; padding: 0; }
+.era-switch .sight-aid-button::before { content: ""; position: absolute; left: -4px; top: 6px; bottom: 6px; width: 1px; background: rgba(214,194,127,.34); }
+.era-switch .sight-aid-button svg { width: 16px; height: 16px; }
+
+
+.debug-metrics-panel { width: min(620px, 100%); overflow: hidden; color: #dce7df; background: rgba(13,22,19,.9); border: 1px solid rgba(218,206,168,.34); border-radius: 5px; box-shadow: 0 14px 40px rgba(0,0,0,.32); backdrop-filter: blur(12px); font-family: var(--font-number); }
+.debug-metrics-panel header { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; color: #9fb0a6; border-bottom: 1px solid rgba(218,206,168,.18); font-size: 8px; letter-spacing: .13em; }
+.debug-metrics-panel header b { color: #d6c27f; font-size: 9px; }
+.debug-metrics-panel[data-recording="true"] header b { color: #ff806e; }
+.debug-metrics-panel dl { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); margin: 0; }
+.debug-metrics-panel dl > div { min-width: 0; padding: 8px 9px; border-right: 1px solid rgba(218,206,168,.12); }
+.debug-metrics-panel dl > div:last-child { border-right: 0; }
+.debug-metrics-panel dt { color: #83958b; font-size: 7px; letter-spacing: .08em; }
+.debug-metrics-panel dd { margin: 4px 0 0; overflow: hidden; color: #f0ead8; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.debug-metrics-panel .debug-coordinate { grid-column: 1 / -1; border-top: 1px solid rgba(218,206,168,.12); border-right: 0; }
+.debug-metrics-panel footer { display: flex; align-items: center; gap: 7px; padding: 7px 9px; border-top: 1px solid rgba(218,206,168,.18); }
+.debug-metrics-panel footer span { min-width: 0; margin-right: auto; overflow: hidden; color: #87988f; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.debug-metrics-panel footer button { min-height: 28px; padding: 0 9px; color: #e3ddca; background: #26342f; border: 1px solid #46564f; border-radius: 3px; cursor: pointer; font-size: 9px; white-space: nowrap; }
+.debug-metrics-panel footer button:disabled { cursor: default; opacity: .42; }
+
+.inspection-button.active { color: #18231f; background: #d8d1b8; border-color: #ece3c5; }
+.sim-stage[data-inspection="true"] .vignette,.sim-stage[data-inspection="true"] .grain { display: none; }
+
+.modal-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; padding: 24px; background: rgba(9,15,13,.73); backdrop-filter: blur(12px); }
+/* 「乗り方」と「出典と謝辞」の窓は、開いた直後の札と同じ紙の地（2026-12-26 作者）。題の帯は、デハ200形の前面の塗り分け：
+   緑の地に、左右から来た白い帯が中央ですぼまる。形は前面の輪郭（deha200Geometry.ts の FRONT_CREAM_*_OUTLINE）を、
+   弧の比を残して少ない曲線にした絵で、色は紙に合わせて実物のクリームより白い（2026-12-26 作者）。
+   上の緑・帯・下の緑の高さは、車体の裾から屋根まで（レール上 0.20〜3.05 m）を 1 m＝30 px で縮めた物。 */
+.sources-modal { position: relative; width: min(760px, 100%); max-height: 88dvh; overflow: auto; padding: 0 36px 36px; color: var(--ink); background: var(--paper); box-shadow: 0 30px 100px rgba(0,0,0,.45); }
+.sources-modal h2 { position: sticky; z-index: 2; top: 0; margin: 0 -36px 18px; padding: 9px 76px 40px 36px; color: #fff; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='36' viewBox='0 0 1600 36'%3E%3Cpath fill='%23ece5d2' d='M0,2.7L787.4,2.7C794.0,2.7 798.6,6.0 798.6,12.0 C798.6,17.4 790.4,24.3 778.4,24.3L0,24.3ZM1600,2.7L812.6,2.7C806.0,2.7 801.4,6.0 801.4,12.0 C801.4,17.4 809.6,24.3 821.6,24.3L1600,24.3Z'/%3E%3C/svg%3E") center bottom / auto 36px no-repeat, var(--green); font-size: 24px; line-height: 36px; font-weight: 700; letter-spacing: .05em; }
+.sources-modal h3 { margin: 20px 0 6px; color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.sources-modal h4 { margin: 14px 0 5px; font-size: 12px; font-weight: 700; }
+.about-work { margin: 0; padding: 0 0 0 1.2em; list-style: disc; display: grid; gap: 4px; font-size: 13px; line-height: 1.6; }
+.credit-list { margin: 0; border-top: 1px solid var(--paper-line); }
+.credit-note { margin: 8px 0 0; font-size: 12px; line-height: 1.6; }
+.credit-list div { display: grid; grid-template-columns: 9em 1fr; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--paper-line); font-size: 12px; line-height: 1.6; }
+.credit-list dt { color: var(--green-deep); font-weight: 600; }
+.credit-list dd { margin: 0; }
+.phrase { white-space: nowrap; }
+.sources-modal a { color: #2f6135; text-decoration: underline; text-underline-offset: 2px; }
+.sources-lead { margin: 0 0 8px; font-size: 12px; line-height: 1.7; }
+.credit-list dd small { display: block; color: #5b6070; font-size: 11px; }
+.acknowledgements { margin: 0; padding: 9px 2px; border-top: 1px solid var(--paper-line); border-bottom: 1px solid var(--paper-line); font-size: 12px; line-height: 1.7; }
+.acknowledgements b { display: block; font-size: 13px; }
+/* 「乗り方」の窓。色は「出典と謝辞」の窓と同じ。 */
+.how-to { width: min(620px, 100%); }
+/* 乗る順。停留場を線でつないだ路線図の形で、上から下へ。 */
+.how-to-steps { margin: 0; padding: 0; list-style: none; counter-reset: ride; }
+.how-to-steps > li { --dot: 30px; counter-increment: ride; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 14px; align-items: center; min-height: 92px; padding: 6px 0 6px calc(var(--dot) + 16px); }
+.how-to-steps > li::before { content: counter(ride); position: absolute; z-index: 1; left: 0; top: calc(50% - var(--dot) / 2); width: var(--dot); height: var(--dot); display: grid; place-items: center; color: #fff; background: var(--green); border-radius: 50%; font-size: 16px; font-weight: 800; }
+.how-to-steps > li::after { content: ""; position: absolute; left: calc(var(--dot) / 2 - 2px); top: 0; bottom: 0; width: 4px; background: var(--green); opacity: .35; }
+.how-to-steps > li:first-child::after { top: 50%; }
+.how-to-steps > li:last-child::after { bottom: 50%; }
+.how-to-steps h3 { margin: 0 0 3px; font-size: 18px; letter-spacing: .02em; color: var(--ink); }
+.how-to p,.how-to dd,.how-to h3 { text-wrap: pretty; word-break: auto-phrase; }
+.how-to-steps p { margin: 0; font-size: 13.5px; line-height: 1.65; }
+.how-to-picture { display: grid; place-items: center; }
+.how-to-step { grid-column: 1 / -1; margin: 0; }
+.how-to-step img { display: block; width: 100%; max-width: 400px; height: auto; border-radius: 6px; }
+.how-to-step figcaption { margin-top: 5px; word-break: auto-phrase; font-size: 12.5px; line-height: 1.5; }
+/* 把手の図。起動直後の案内と同じ部品を、触れない絵として出す。手前へ回した矢印は枠の下へ少しはみ出す。 */
+.lever-figure { display: block; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+/* 把手の図の刻印と点線は、運転の画面の暗い地で読む色。紙の上では同じように暗い板に載せる。 */
+.how-to .lever-figure { box-sizing: border-box; padding: 10px 12px; background: var(--green-deep); border-radius: 8px; }
+.how-to-steps > .with-lever { grid-template-columns: minmax(0, 1fr) 200px; padding-block: 8px; }
+.how-to-brake { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 18px; align-items: center; padding-top: 10px; border-top: 1px solid var(--paper-line); }
+.how-to-brake p { margin: 6px 0 0; font-size: 13px; line-height: 1.65; }
+.how-to-key { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: 12.5px; }
+.how-to-key li { display: flex; align-items: center; gap: 4px; min-height: 26px; }
+.how-to-key b { flex: none; min-width: 20px; padding: 1px 6px; text-align: center; color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--paper-line); border-radius: 10px; font-size: 12px; }
+.how-to-key .strong { color: #fff; background: #b4543f; }
+.how-to-key .emergency { color: #fff; background: #c3271b; }
+.how-to-key span { margin-left: 5px; }
+.how-to-chip { display: grid; place-items: center; width: 40px; height: 40px; color: #f1e9d6; background: #121a17; border-radius: 6px; --icon-knock: #121a17; }
+.how-to-years { display: flex; padding: 3px; background: #17201d; border-radius: 5px; }
+.how-to-years b { padding: 9px 10px; font-size: 14px; color: #d6c27f; border-radius: 3px; }
+.how-to-years b:last-child { color: #1b2521; background: #d6c27f; }
+/* 練習を始めるボタン。開いた直後のカードと同じ緑を、緑の窓の上なのでクリームに返す。 */
+.how-to-practice { display: block; width: 100%; margin: 0 0 14px; padding: 12px; color: #fff; background: var(--green); border: 0; border-radius: 7px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+/* 6つの視点。写真に、上のボタンと一覧と同じ絵を添える。 */
+.how-to-views > p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.9; }
+.how-to-view-button { display: inline-flex; align-items: center; gap: 3px; height: 30px; margin: 0 3px; padding: 0 8px; vertical-align: middle; color: #f1e9d6; background: #121a17; border: 1px solid rgba(244,232,198,.4); border-radius: 6px; font-size: 11px; }
+.how-to-views ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; margin: 0 0 20px; padding: 0; list-style: none; }
+.how-to-views img { display: block; width: 100%; height: auto; border-radius: 5px; }
+.how-to-views li b { display: flex; align-items: center; gap: 7px; margin: 7px 0 3px; font-size: 14px; }
+.how-to-views li .how-to-chip { flex: none; width: 26px; height: 26px; border-radius: 5px; }
+.how-to-views li > span { display: block; font-size: 12px; line-height: 1.5; }
+.how-to-views .swipe-hint { margin: 0 auto 8px; }
+.how-to-help { margin: 0; font-size: 13px; line-height: 1.65; }
+.how-to-help > div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 12px; padding: 6px 0; border-top: 1px solid var(--paper-line); }
+.how-to-help dt { font-weight: 700; }
+.how-to-help dd { margin: 0; }
+.how-to-help kbd { padding: 1px 6px; font: inherit; background: transparent; border: 1px solid var(--paper-line); border-radius: 4px; }
+@media (pointer: coarse) { .how-to-help .how-to-keys { display: none; } }
+@media (max-width: 520px) { .how-to-views ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .how-to-steps > li { grid-template-columns: minmax(0, 1fr) 112px; gap: 10px; } .how-to-steps > .with-lever { grid-template-columns: minmax(0, 1fr); } .with-lever .lever-figure { width: 214px; } .how-to-years b { padding: 8px 9px; font-size: 13px; } .how-to-help > div { grid-template-columns: 8.2em minmax(0, 1fr); gap: 8px; } .how-to-brake { grid-template-columns: minmax(0, 1fr); gap: 10px; } .how-to-brake .lever-figure { width: 240px; margin: 0 auto; } }
+/* 題の帯と一緒に上に残る（窓を下まで送っても閉じられる）。 */
+.modal-close { position: sticky; z-index: 3; float: right; top: 12px; margin: 12px -18px -46px 0; width: 34px; height: 34px; color: #f3eee4; background: transparent; border: 1px solid rgba(243,238,228,.55); cursor: pointer; font-size: 20px; }
+/* Attribution for the lazily-fetched corridor and building packages, which the
+   source terms require (reference/licenses/); matches the sources list it
+   sits under rather than introducing a second visual language. */
+
+/* 運転画面（2026-10-04 UI整理）。3Dを全面に敷き、その上へ要るものだけを
+   四隅に浮かせる。左上＝現在地、上中央＝年代と視点、右上＝音・一時停止・
+   メニュー、下＝速度計と主幹制御器。題字・課業・進行図の帯は置かない。 */
+/* 高さは画面ちょうど。最低の高さを置くと、スマホを横にしたとき（高さ約390 px）に
+   ページが縦にはみ出してスクロールし、計器が画面の下へ逃げる（2026-10-21）。 */
+.sim-shell { position: relative; height: 100dvh; overflow: hidden; overscroll-behavior: none; background: #1b2522; }
+.sim-stage { position: absolute; inset: 0; overflow: hidden; background: #9eaea4; isolation: isolate;
+  /* 把手の絵の幅。ほかの計器の大きさはここから決める（2026-10-30、把手を大きく）。
+     絵は350×258（作者が撮った保存車の写真1の横の画素）なので高さは幅の0.737倍。眉型の速度計は把手の
+     0.62倍の幅で、縦横は200×112。 */
+  --handle-w: clamp(170px, min(32vh, 20vw), 300px);
+  --handle-h: calc(var(--handle-w) * .737);
+  --meter-w: calc(var(--handle-w) * .62);
+  --meter-h: calc(var(--meter-w) * .56);
+  /* 運転の道具の見た目の約束（2026-10-30 案3）：角は4、すき間は4の倍数、下地と縁は1色ずつ。
+     字はゴシック。計器の数字と把手の刻印だけは、実物の字に合わせる。 */
+  --ui-radius: 4px;
+  --ui-gap: 8px;
+  --ui-surface: rgba(18,26,23,.72);
+  --ui-line: rgba(244,232,198,.16);
+  --font-gauge: "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif; }
+/* 計器の大きさは1つの単位で決める（2026-10-09：画面の高さ・幅の約20%）。
+   右の把手まわり（主幹制御器1.3＋ブレーキ弁1.13）は幅の約26%になる。 */
+.sim-stage[data-inspection="true"] .scene-label,.sim-stage[data-inspection="true"] .start-guide,.sim-stage[data-inspection="true"] .cab-console,.sim-stage[data-inspection="true"] .camera-controls,.sim-stage[data-inspection="true"] .debug-metrics-panel { display: none; }
+.sim-shell[data-title-capture="true"] .top-actions { visibility: hidden; }
+.sim-shell[data-title-capture="true"] .scene-label,
+.sim-shell[data-title-capture="true"] .start-guide,
+.sim-shell[data-title-capture="true"] .cab-console,
+.sim-shell[data-title-capture="true"] .camera-controls,
+.sim-shell[data-title-capture="true"] .debug-metrics-panel { display: none; }
+
+/* 現在地は1行（2026-10-25）。運転中に読む情報なので、操作より薄く。 */
+.scene-label { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; color: #efe8d5; background: rgba(18,26,23,.5); border-radius: 4px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+/* 駅名・残り・勾配・カメラの値は、どれも行の高さ1で上下の真ん中にそろえる。同梱の2書体は、字の真ん中が行の
+   真ん中に来るように作ってある。残りと勾配は駅名のすぐ後ろ、カメラの値は右の端（駅名が替わっても動かない）。 */
+.scene-label b { flex: none; display: inline-flex; align-items: center; font-family: var(--font-stop); font-size: 14px; font-weight: 400; line-height: 1; }
+.scene-label b .hud-icon { margin: 0 1px; color: #e2cf9c; }
+.scene-label > span { flex: none; display: inline-flex; align-items: center; gap: 3px; color: #d3d6cd; padding-bottom: 1px; font: 700 11px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+/* 残りは升の右へ寄せ、「あと」と数を離さない。升の幅は TrainSimulator.tsx が桁数から決める。 */
+.scene-label > .stop-remaining { justify-content: flex-end; gap: 2px; color: #e2cf9c; }
+.scene-label small { font: 10px/1 var(--font-sans); }
+/* カメラの値。記録のための細かい数字なので、札の中でいちばん小さく、少し薄く。 */
+.camera-readout { font: 10px/1 var(--font-number); color: #efe8d5; opacity: .85; white-space: nowrap; }
+.camera-readout p { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.camera-readout p > span { display: inline-flex; align-items: center; gap: 1.5px; }
+.camera-readout .hud-icon { flex: none; color: #e2cf9c; }
+.map-credit .camera-readout .hud-icon { filter: drop-shadow(0 1px 1px rgba(0,0,0,.85)); }
+.scene-label .camera-readout { flex: none; margin-left: auto; display: grid; gap: 2px; }
+/* 札に入らない幅（下の media で切り替える）では、出典の上に1行で置く。 */
+.map-credit .camera-readout { display: none; gap: 4px 10px; }
+.map-credit .camera-readout p { gap: 8px; }
+/* 走りながら変わる値の升（HudValue.tsx）。いちばん長い字を見えない字として重ね、桁・符号・名前が変わっても
+   幅を変えない。後ろの絵と値が動かず、札そのものの幅も動かない（2026-12-25 作者）。 */
+.hud-value { display: inline-grid; min-width: 0; font-variant-numeric: tabular-nums; }
+.hud-value::before { content: attr(data-widest); visibility: hidden; }
+.hud-value::before,.hud-value > span { grid-area: 1 / 1; min-width: 0; white-space: nowrap; }
+.hud-value[data-align="right"] > span { text-align: right; }
+/* 札の幅が限られる画面（スマホ、年代・視点と1段に並ぶ 880 以下）は、余白と字間を詰めて名前に回す。 */
+@media (max-width: 880px) { .scene-label { gap: 6px; padding: 0 8px; } }
+/* 縦のスマホでは、いちばん長い区間（6字）でもカメラの値まで入るように、すき間と駅名を詰める。 */
+@media (max-width: 760px) and (orientation: portrait) {
+  .scene-label { gap: 3px; padding: 0 6px; }
+  .scene-label b { font-size: 12px; }
+  .scene-label b .hud-icon { width: 11px; height: 11px; margin: 0; }
+  .scene-label > span { gap: 2px; }
+  .scene-label > span > .hud-icon { width: 11px; height: 11px; }
+}
+/* 幅が中身で決まる画面では、いちばん長い区間が入る幅を先に取り、駅名が替わっても札の右端を動かさない。 */
+@media (min-width: 761px) { .scene-label { min-width: 238px; } }
+@media (min-width: 1100px) and (min-height: 501px) { .scene-label { min-width: 388px; } }
+
+.hud-top { position: absolute; z-index: 7; top: 14px; left: 14px; right: 206px; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; transition: top .18s ease; }
+.hud-center { flex: 1 1 auto; min-width: 200px; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.hud-top > *,.hud-center > * { pointer-events: auto; }
+/* 左上：現在地の札と、その下に行き先・ワープ。 */
+.hud-left { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hud-left .scene-label { max-width: 100%; }
+/* 年代・視点のまとまりは画面の真ん中に固定する。現在地の札の字数（停留場名・次までの距離）で
+   横へ動かないように（2026-10-30 作者、iPad横）。札は真ん中のまとまりの手前で切る。 */
+@media (min-width: 761px) {
+  .hud-center { position: absolute; top: 0; left: calc(50vw - 14px); transform: translateX(-50%); }
+  /* 札は真ん中のまとまり（約 190 px）の手前まで（模型と同じ 50vw − 116）。 */
+  .hud-left { max-width: calc(50vw - 116px); }
+}
+/* タブレットと PC（横長で、低い横向きではない）：年代は大事な操作なので、年代のボタンを視点のボタンと
+   同じ 64 にし、年の字も大きくする（2026-11-12 作者「字は大きくしても良い」）。高さは 40 のまま。
+   真ん中のまとまりは 3＋64＋64＋8＋44＋3＋2（年代の枠）＋6＋64（視点）＝258。札はその手前 8 まで：
+   50vw − 129 − 14 − 8 ≒ 50vw − 152。スマホ（縦・低い横向き）は今のまま。 */
+@media (min-width: 761px) and (min-height: 501px) {
+  .era-switch button { width: 64px; font-size: 14px; }
+  .era-switch .sight-aid-button { width: 44px; }
+  .era-switch .sight-aid-button svg { width: 18px; height: 18px; }
+  .view-button { width: 64px; }
+  /* まとまりは真ん中の近くに置き、札と重ならない分だけ右へずらす（2026-11-12 作者「横に寄りすぎ、
+     あくまで中心付近、重ならない」）。札に 310 を空ける（渋谷駅の札が余白込みで約 304）：まとまりの中心は
+     max(50vw, 14＋310＋8＋129＝461)。768・820 の縦だけ少し右へ寄り、1024 以上は真ん中のまま。位置は札の
+     字数では動かない。 */
+  .hud-center { left: calc(max(50vw, 461px) - 14px); }
+  .hud-left { max-width: calc(max(50vw, 461px) - 151px); }
+  /* 電車の札も上の段と同じ高さ 40 にし、ボタンと上下の線をそろえる。カメラの値は上の段の 8 下（62）、
+     左端は札とそろう（2026-11-12 作者「数字の箱とも適切なすきまで整然と」）。 */
+  .scene-label { height: 40px; }
+}
+/* レビューは街を点検する視点なので、運転台の計器は畳む。 */
+.sim-stage[data-camera-mode="review"] .cab-console { display: none; }
+
+.top-actions { position: absolute; z-index: 20; top: 14px; right: 14px; display: flex; gap: 6px; }
+.hud-button { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; color: #e6e0cf; background: rgba(18,26,23,.72); border: 1px solid rgba(244,232,198,.16); border-radius: 6px; backdrop-filter: blur(8px); cursor: pointer; transition: background .15s ease, color .15s ease; }
+.hud-button:hover,.hud-button.active { color: #1b2521; background: #e9dfc6; }
+.audio-button.active { color: #9fd3a8; background: rgba(18,26,23,.72); }
+.audio-button.active:hover { color: #1b2521; background: #e9dfc6; }
+.pause-button.paused { color: #1b2521; background: #e2c57a; }
+/* 5 秒戻す：戻れないときは薄くして押せなくする（2026-12-03）。 */
+.hud-button:disabled,.hud-button:disabled:hover { color: #e6e0cf; background: rgba(18,26,23,.72); opacity: .38; cursor: default; }
+/* 右上のメニュー：リセット・全画面・乗り方・出典の升を横に並べ、下に早送り。ツール（手元の版だけ）はその1段下で、
+   同じ所に、戻る（くの字）とツールの絵を頭に置いて開く。 */
+.hud-menu { position: absolute; top: 46px; right: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; background: rgba(18,26,23,.94); border: 1px solid rgba(244,232,198,.3); border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.3); }
+.hud-menu[hidden] { display: none; }
+/* 絵の下の名前（.tile-name）の分だけ下を空ける。ツールの段の升には名前を付けない。 */
+.menu-tiles { display: flex; gap: 6px; }
+.menu-tiles > .menu-tile { position: relative; margin-bottom: 15px; }
+.hud-menu > .time-scale-control { height: 36px; padding: 0 2px 0 4px; font-size: 12px; white-space: nowrap; border-top: 1px solid rgba(244,232,198,.16); }
+/* 年代の切り替えの見せ方の3つ。早送りの下に、名前と絵の升を1段。 */
+.edition-style-switch { display: flex; align-items: center; gap: 6px; padding: 6px 2px 15px 4px; font-size: 12px; color: #e6e0cf; border-top: 1px solid rgba(244,232,198,.16); }
+.edition-style-switch > span { flex: 1; white-space: nowrap; }
+.edition-style-switch .menu-tile { position: relative; flex: none; }
+.tool-drawer { width: 264px; display: flex; flex-direction: column; gap: 8px; color: #c7d1ca; }
+.menu-header { display: flex; align-items: center; gap: 4px; }
+.menu-header-icon { margin-left: 10px; color: #aeb8b1; }
+.tool-row { display: flex; align-items: center; gap: 4px; }
+.tool-select { height: 40px; min-width: 0; flex: 1; padding: 0 6px; color: #e8e1d1; background: #202c28; border: 1px solid #46534d; border-radius: 4px; font-size: 11px; }
+.time-scale-control { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 10px; color: #e6e0cf; }
+.time-scale-control input { flex: 1; min-width: 0; accent-color: #d7b35d; }
+.time-scale-control output { width: 40px; text-align: right; color: #ead28f; font: 15px var(--font-number); font-variant-numeric: tabular-nums; }
+
+/* 開いた直後のカード（StartGuide.tsx）・練習（Practice.tsx）・視点の案内（ViewTips.tsx）の重ねる層。カードのほかは指を受けない。 */
+.start-guide { position: fixed; z-index: 40; inset: 0; pointer-events: none; }
+.start-guide[data-placed="false"] { visibility: hidden; }
+.start-tip { position: absolute; margin: 0; padding: 9px 11px; white-space: nowrap; font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--ink); background: var(--paper); border-radius: var(--ui-radius); }
+.start-tip[data-side]::after { content: ""; position: absolute; border: 7px solid transparent; }
+.start-tip[data-side="below"]::after { left: calc(var(--arrow) - 7px); bottom: 100%; border-bottom-color: var(--paper); }
+.start-tip[data-side="above"]::after { left: calc(var(--arrow) - 7px); top: 100%; border-top-color: var(--paper); }
+.start-tip[data-side="right"]::after { top: calc(var(--arrow) - 7px); right: 100%; border-right-color: var(--paper); }
+.start-tip small { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; }
+/* 練習するかを聞くカードと、練習の札。出典の下、電車の顔の上に置く。角は運転の部品と同じ 4（2026-12-26 作者「ポップアップの UI は他のデザインともあわせて」）。
+   デハ200形の帯は付けない。帯は「乗り方」「出典と謝辞」の窓だけ（2026-12-27 作者）。 */
+.start-card { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); box-sizing: border-box; width: min(340px, calc(100% - 28px)); padding: 13px 14px; color: var(--ink); background: var(--paper); border-radius: var(--ui-radius); box-shadow: 0 8px 28px rgba(0,0,0,.35); }
+.start-choice { pointer-events: auto; }
+.start-choice h2 { margin: 0; text-align: center; font-size: 17px; font-weight: 700; }
+.start-choice p { margin: 4px 0 11px; text-align: center; font-size: 13px; font-weight: 600; }
+.start-choice > div { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.start-choice button { min-height: 56px; padding: 8px 4px; color: var(--green-deep); background: transparent; border: 1.5px solid var(--green); border-radius: var(--ui-radius); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.start-choice button.primary { color: #fff; background: var(--green); }
+.start-choice small { display: block; margin-top: 4px; font-size: 10.5px; font-weight: 600; }
+.practice-card small svg,.start-choice small svg { display: inline-block; vertical-align: -2px; }
+/* この幅だけ、出典がカメラの値の分だけ下がる。 */
+@media (min-width: 360px) and (max-width: 389px) and (orientation: portrait) { .start-card { top: 164px; } }
+/* 視点の一覧が開いているあいだは、その下へよける。 */
+.practice[data-menu-open="true"] .practice-card { top: 274px; }
+/* 横向きのスマホは縦が足りないので、電車の左の空いた所に置く。なぞる図は電車の上。 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .start-card,.practice[data-menu-open="true"] .practice-card { left: 14px; top: 58px; transform: none; width: 266px; }
+  .start-choice { width: 292px; padding: 7px 12px 8px; }
+  .start-choice h2 { font-size: 15px; line-height: 1.3; }
+  .start-choice p { margin: 1px 0 5px; font-size: 12px; line-height: 1.35; }
+  .start-choice button { min-height: 44px; padding-block: 4px; font-size: 13px; }
+  .start-choice small { margin-top: 1px; }
+  /* 停止目標の計器と、指す先の扉のボタンの右へよける。 */
+  .practice[data-doors="true"] .practice-card,.sim-stage:has(.stop-gauge) .practice .practice-card { left: 98px; }
+  /* 視点の一覧が開いたら、計器に重ねても一覧の左へ収める（札が指す「運転席」の升を隠さない）。 */
+  .sim-stage .practice[data-menu-open="true"] .practice-card { left: 14px; }
+  /* 止まるときは、札が言う左の目盛り（停止目標の計器）を隠さないよう、右のブレーキの上へ移す。 */
+  .sim-stage .practice[data-braking="true"] .practice-card { left: auto; right: 14px; top: 121px; padding-bottom: 6px; }
+  .practice[data-braking="true"] .practice-how { display: none; }
+  .practice-card .practice-cue { margin-top: 5px; }
+  /* 一覧の左に収める。「とばす」は一覧の升と近すぎて押し間違えるので、開いているあいだは出さない。 */
+  .practice[data-menu-open="true"] .practice-card { width: min(266px, calc(50vw - 161px)); }
+  /* 大橋の車庫を外から見るあいだは、左の計器と拡大の棒も、まん中の車庫も隠さないよう、右へ移す。 */
+  .sim-stage .practice[data-depot="true"] .practice-card { left: auto; right: 14px; top: 121px; width: 266px; }
+}
+/* 大橋の車庫を外から見るあいだは、札を電車の下、停止目標の計器の右へよける。 */
+@media (orientation: portrait), (min-height: 501px) { .practice[data-depot="true"] .practice-card { top: calc(50% - 16px); } }
+@media (orientation: portrait) and (max-width: 500px) { .practice[data-depot="true"] .practice-card { left: 98px; width: calc(100% - 112px); transform: none; } .practice[data-depot="true"] .practice-line { gap: 7px; } }
+@media (orientation: portrait) and (max-width: 359px) { .practice[data-depot="true"] .practice-head { gap: 6px; } .practice[data-depot="true"] .practice-line { gap: 1px; } }
+.practice-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.practice-line { position: relative; display: flex; gap: 13px; margin: 0; padding: 0; list-style: none; }
+.practice-line::before { content: ""; position: absolute; left: 6px; right: 6px; top: 5px; height: 3px; background: #8b8574; }
+.practice-line li { position: relative; box-sizing: border-box; width: 13px; height: 13px; border-radius: 50%; background: var(--paper); border: 2.5px solid #6d6857; }
+.practice-line li[data-state="done"] { background: var(--green); border-color: var(--green); }
+.practice-line li[data-state="now"] { border-color: var(--green); box-shadow: 0 0 0 3px rgba(63,112,67,.28); }
+.practice-skip { position: relative; flex: none; white-space: nowrap; pointer-events: auto; padding: 5px 11px; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: var(--ui-radius); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.practice-skip::after { content: ""; position: absolute; inset: -9px; }
+@media (max-height: 500px) and (orientation: landscape) { .practice[data-menu-open="true"] .practice-head { display: none; } }
+.practice-card p { min-height: 41px; margin: 7px 0 0; word-break: auto-phrase; }
+.practice-card b { display: block; font-size: 16px; line-height: 1.35; }
+.practice-card b.practice-done { padding-top: 8px; color: #173c1d; font-size: 18px; }
+.practice-card b.practice-done:not(:last-child) { padding-top: 0; font-size: 16px; }
+.practice-card small { margin-top: 4px; font-size: 12px; font-weight: 700; line-height: 1.4; }
+.practice-card p > small { display: block; }
+/* 言う事が替わるたびに、ふっと出す。間を置く所では札ごと消す。 */
+.practice-card { background: var(--paper-veil); box-shadow: none; transition: opacity .5s ease; }
+.practice[data-hushed="true"] .practice-card { opacity: 0; pointer-events: none; }
+.practice-card p { animation: practice-say .6s ease both; }
+@keyframes practice-say { from { opacity: 0; } }
+/* 札が何で次へ進むか（操作・待つ・押して閉じる）。待つ物だけ帯があり、満ちると次へ進む。 */
+.practice-card .practice-cue { position: relative; overflow: hidden; display: flex; align-items: center; gap: 5px; min-height: 0; margin-top: 8px; padding: 5px 0 0; border-top: 1px solid rgba(60,55,40,.4); font-size: 12px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; animation: none; }
+.practice-cue[data-kind="wait"] { padding: 5px 9px; border-top: 0; border-radius: var(--ui-radius); background: rgba(63,112,67,.2); }
+.practice-cue i { position: absolute; inset: 0; background: rgba(63,112,67,.34); transform-origin: left; transition: transform .3s linear; }
+.practice-cue i[data-timed="true"] { animation: practice-fill linear both; }
+@keyframes practice-fill { from { transform: scaleX(0); } }
+.practice-cue span { position: relative; }
+.practice-cue svg { width: 19px; height: 23px; margin: -2px 0; }
+.practice-step { margin-top: 8px; }
+.practice-step img { display: block; width: 100%; height: auto; border-radius: 6px; }
+/* 縦の画面では、扉を見せる電車の2両が札の下に収まるように、絵を小さくする。 */
+@media (orientation: portrait) and (max-width: 500px) { .practice-step img { width: auto; height: 56px; } }
+@media (max-height: 500px) and (orientation: landscape) {
+  .practice-line { gap: 7px; }
+  .practice-step { margin-top: 5px; }
+  .practice-step img { width: auto; height: 46px; }
+}
+.joint-beat { --beat-s: 5s; display: block; margin-top: 8px; }
+.joint-beat-track { position: relative; display: block; overflow: hidden; border-bottom: 2px solid #6d6857; }
+.joint-beat-track::after { content: ""; position: absolute; left: calc(50% - 1px); bottom: 0; width: 2px; height: 5px; background: var(--paper); }
+.joint-beat-track img { display: block; width: 68%; height: auto; mix-blend-mode: multiply; animation: joint-beat-run var(--beat-s) linear infinite; }
+.joint-beat-dots { position: relative; display: block; height: 34px; margin-top: 4px; }
+.joint-beat-dots::before { content: ""; position: absolute; left: 8%; right: 8%; top: 27px; height: 1px; background: #b9b29f; }
+.joint-beat-dots i { position: absolute; top: 0; transform: translateX(-50%); padding-bottom: 14px; font-style: normal; font-size: 12px; font-weight: 700; line-height: 18px; animation: joint-beat-1 var(--beat-s) step-end infinite; }
+.joint-beat-dots i::after { content: ""; position: absolute; left: calc(50% - 4px); top: 23px; width: 8px; height: 8px; border-radius: 50%; background: #b3372b; }
+/* 横の位置は時刻と同じ割合。車軸の間（1.5・6.235・6.235・1.5 m、工芸ニュース 1955）から。 */
+.joint-beat-dots i:nth-child(1) { left: 8%; }
+.joint-beat-dots i:nth-child(2) { left: 16.1%; animation-name: joint-beat-2; }
+.joint-beat-dots i:nth-child(3) { left: 50%; animation-name: joint-beat-3; }
+.joint-beat-dots i:nth-child(4) { left: 83.9%; animation-name: joint-beat-4; }
+.joint-beat-dots i:nth-child(5) { left: 92%; animation-name: joint-beat-5; }
+@keyframes joint-beat-run { 0% { transform: translateX(-21%); opacity: 0; } 5% { opacity: 1; } 95% { opacity: 1; } 100% { transform: translateX(82.7%); opacity: 0; } }
+@keyframes joint-beat-1 { 0% { opacity: .22; } 8% { opacity: 1; } }
+@keyframes joint-beat-2 { 0% { opacity: .22; } 14.8% { opacity: 1; } }
+@keyframes joint-beat-3 { 0% { opacity: .22; } 43% { opacity: 1; } }
+@keyframes joint-beat-4 { 0% { opacity: .22; } 71.2% { opacity: 1; } }
+@keyframes joint-beat-5 { 0% { opacity: .22; } 78% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .joint-beat-track img { animation: none; transform: translateX(23.7%); } .joint-beat-dots i { animation: none; } }
+.practice-card .swipe-arrow { position: absolute; left: 50%; top: calc(100% + 16px); transform: translateX(-50%); }
+/* 横向きのスマホでは、絵まで入れると行き先と把手に重なるので、字だけにする。 */
+@media (max-height: 500px) and (orientation: landscape) { .joint-beat { display: none; } }
+@media (max-height: 500px) and (orientation: landscape) { .practice-card .swipe-arrow { left: calc(100% + 142px); top: 58px; } }
+@media (pointer: coarse) { .practice-card p > small.for-mouse { display: none; } }
+/* 押す部品を指す輪と指。 */
+.tap-hint { position: fixed; z-index: 40; pointer-events: none; box-sizing: border-box; border: 3px solid #ffd45e; border-radius: 9px; box-shadow: 0 0 0 4px rgba(255,212,94,.35); }
+/* 指先は部品の右下の角。真ん中に置くと、部品の字と絵が隠れる。 */
+.tap-hint svg { position: absolute; left: 88%; top: 88%; width: 48px; height: auto; margin: -16px 0 0 -19px; overflow: visible; }
+.tap-hint-move { animation: tap-hint 1.6s ease-in-out infinite; }
+@keyframes tap-hint { 0%,100% { transform: translate(8px, 16px); } 45%,60% { transform: none; } }
+/* 把手の図の中に重ねる使い方（LeverGuide.tsx）。進むは力行のボタンの緑、止まるは制動のボタンの赤茶の仲間。 */
+.lever-guide,.lever-guide-ghost { pointer-events: none; }
+.lever-guide-zone { fill: rgba(255,236,170,.2); stroke: #ffecaa; stroke-width: 3; stroke-dasharray: 9 7; }
+.lever-guide-arrow { stroke: var(--paper); stroke-width: 2.5; stroke-linejoin: round; }
+.lever-guide.go .lever-guide-arrow { fill: #3f8a57; }
+.lever-guide.stop .lever-guide-arrow { fill: #b4543f; }
+.lever-guide-stop rect { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+.lever-guide-stop text { fill: var(--ink); font-size: 24px; font-weight: 800; text-anchor: middle; }
+.lever-guide-stop.selected rect { fill: #ffd45e; }
+.lever-guide-stop.emergency rect { fill: #c3271b; stroke: var(--paper); }
+.lever-guide-stop.off text { font-size: 20px; }
+.lever-guide-stop.emergency text { fill: #fff; font-size: 20px; }
+.lever-guide-end { fill: #fff; font-size: 20px; font-weight: 800; text-anchor: middle; }
+.lever-guide-now { pointer-events: none; }
+.lever-guide-now circle { fill: #ffd45e; stroke: var(--ink); stroke-width: 2.5; }
+.lever-guide-now text { fill: var(--ink); font-size: 26px; font-weight: 800; text-anchor: middle; }
+.lever-guide-now text[data-long="true"] { font-size: 17px; }
+.lever-guide-ghost { transform-origin: 0 0; animation: lever-ghost 3.2s ease-in-out infinite; }
+.lever-guide-ghost path { stroke: rgba(255,255,255,.55); stroke-width: 16; stroke-linecap: round; }
+/* 指（TouchHint.tsx）。把手の手本でも、画面をなぞる所でも同じ絵。 */
+.touch-finger circle { fill: rgba(255,255,255,.35); stroke: #fff; stroke-width: 4; }
+.touch-finger path { fill: #fff; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.touch-finger .touch-finger-lines { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.lever-guide-finger { animation: lever-finger 3.2s ease-in-out infinite; }
+@keyframes lever-ghost {
+  0% { transform: rotate(var(--ghost-from)); opacity: 0; }
+  12%,22% { transform: rotate(var(--ghost-from)); opacity: 1; }
+  72%,86% { transform: rotate(var(--ghost-to)); opacity: 1; }
+  100% { transform: rotate(var(--ghost-to)); opacity: 0; }
+}
+@keyframes lever-finger {
+  0%,22% { transform: rotate(calc(var(--ghost-from) * -1)); }
+  72%,100% { transform: rotate(calc(var(--ghost-to) * -1)); }
+}
+@media (prefers-reduced-motion: reduce) { .lever-guide-ghost { display: none; } .swipe-hint-move,.tap-hint-move { animation: none; } }
+/* 画面をなぞる図と札（TouchHint.tsx の SwipeHint）。案内では、電車の顔と上下の札をよけた空の所に置く。 */
+.swipe-hint { display: grid; justify-items: center; gap: 6px; width: max-content; }
+.swipe-arrow { display: block; width: 130px; height: auto; overflow: visible; }
+.swipe-hint-arrow { fill: var(--paper); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.swipe-hint-move { animation: swipe-hint 3.2s ease-in-out infinite; }
+.swipe-hint .start-tip { position: static; text-align: center; }
+.start-guide .swipe-hint { position: absolute; left: 50%; top: 27%; transform: translate(-50%, -50%); }
+/* 横向きのスマホは縦が足りないので、図と札を横に並べ、上の札と電車のあいだに収める。 */
+@media (max-height: 500px) and (orientation: landscape) { .start-guide .swipe-hint { grid-auto-flow: column; align-items: center; gap: 12px; top: 37%; } .swipe-arrow { width: 100px; } }
+@keyframes swipe-hint { 0%,100% { transform: translateX(-64px); } 50% { transform: translateX(64px); } }
+.for-touch { display: none; }
+@media (pointer: coarse) { .for-touch { display: inline; } .for-mouse { display: none; } }
+@media (pointer: coarse) { .start-tip-keys { display: none; } }
+/* キーの一覧（? で開く、2026-12-03 作者）。キーボードで開く物なので、触る端末では出ない。 */
+.key-list { position: absolute; z-index: 20; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(760px, calc(100% - 32px)); max-height: calc(100% - 32px); overflow: auto; padding: 14px 18px 18px; color: var(--ink); background: var(--paper); border-radius: var(--ui-radius); box-shadow: 0 8px 28px rgba(0,0,0,.35); }
+.key-list header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.key-list header b { font-size: 14px; font-weight: 600; letter-spacing: .06em; }
+.key-list header button { color: var(--ink); background: transparent; border: 0; cursor: pointer; font-size: 18px; }
+.key-list-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 10px 26px; }
+.key-list h3 { margin: 6px 0 4px; color: var(--green); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+.key-list dl { margin: 0; }
+.key-list dl > div { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; }
+.key-list dt { flex: none; width: 96px; display: flex; gap: 4px; }
+.key-list dd { margin: 0; font-size: 12px; line-height: 1.4; }
+.key-list kbd { min-width: 22px; padding: 1px 6px; text-align: center; font-family: inherit; font-size: 11px; color: var(--ink); background: transparent; border: 1px solid var(--paper-line); border-radius: 4px; }
+
+/* 計器。帯を敷かず、器物として画面の下隅に置く。 */
+.cab-console { position: absolute; z-index: 5; right: 14px; bottom: 12px; left: 14px; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+.cab-console > * { pointer-events: auto; }
+/* 左右の塊は縮めず、把手の塊は右端に留める。停止目標のように出たり消えたり
+   するものは流れの外に置く——流れに入れると、出た瞬間に把手が横へ押される
+   （iPhone縦で停留場が近づくと把手が約30 pxずれていた。2026-10-21）。 */
+.controller { flex: none; }
+.controller { margin-left: auto; }
+/* 行き先と停留場（2026-10-31 作者、B2・M2）。主幹制御器のすぐ上のボタンから、上へメニューを開く。
+   スマホ縦は主幹制御器の上の空き（圧力計を省いた所）に置き、ほかは把手の段の左上に浮かせる。 */
+.route-switch { position: relative; z-index: 3; align-self: flex-start; }
+/* 行き先：ハチ公と矢印は左に固定、停留場名は残りの幅の中央。上りと下りで幅は同じ（150、レンズのスライダと同じ）。 */
+.route-button { position: relative; width: var(--route-w, 168px); height: 32px; display: inline-flex; align-items: center; gap: 1px; padding: 0 8px; color: #f1e9d6; background: rgba(18,26,23,.5); backdrop-filter: blur(8px); border: 1px solid rgba(244,232,198,.22); border-radius: var(--ui-radius); cursor: pointer; font-size: 12px; letter-spacing: .06em; white-space: nowrap; }
+.route-button:hover,.route-button.active { border-color: rgba(244,232,198,.5); }
+.route-button .route-name { flex: 1; min-width: 0; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+.route-caret { flex: none; margin-left: 3px; color: #cfc8b6; font-size: 11px; letter-spacing: 0; transition: transform .15s ease; }
+.route-button.active .route-caret { transform: rotate(180deg); }
+/* 32 の部品も、指が反応する範囲は 44 まで広げる。 */
+.route-button::after,.aux-button::after,.lens-slider::after,.fixed-rise button::after { content: ""; position: absolute; inset: -6px; }
+.route-direction { display: flex; gap: 4px; }
+.route-direction .route-button { flex: 1 1 0; width: auto; }
+.route-direction .route-button.active { color: #1b2521; background: #e9dfc6; text-shadow: none; }
+/* 地は現在地の札と同じ薄さ（2026-10-31 作者「黒だと目立つ」）。景色をぼかして字を読ませる。 */
+.route-menu { position: absolute; z-index: 30; left: 0; bottom: calc(100% + 6px); width: min(300px, calc(100vw - 28px)); display: flex; flex-direction: column; gap: 4px; padding: 4px; background: rgba(18,26,23,.5); backdrop-filter: blur(8px); border: 1px solid rgba(244,232,198,.18); border-radius: 6px; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.route-menu[hidden] { display: none; }
+/* 路線図：横線の上に停留場の点を均等に並べ、名前はその下に1段で点の真下。両端の名前（4文字まで）が収まるだけ左右を空ける。 */
+.route-line { position: relative; height: 44px; margin: 0 28px 2px; border-top: 1px solid rgba(244,232,198,.12); }
+.route-line-rail { position: absolute; left: 0; right: 0; top: 14px; height: 3px; background: #e2cf9c; border-radius: 2px; }
+.route-line-here { position: absolute; top: 6px; width: 4px; height: 19px; margin-left: -2px; background: #f0c45c; border-radius: 2px; box-shadow: 0 0 0 2px rgba(18,26,23,.6); transition: left .1s linear; }
+.route-line button { position: absolute; top: 0; width: 40px; height: 44px; margin-left: -20px; padding: 0; color: #efe8d5; background: transparent; border: 0; cursor: pointer; }
+.route-line button::before { content: ""; position: absolute; left: 50%; top: 10px; width: 11px; height: 11px; margin-left: -5.5px; background: #efe8d5; border: 2px solid rgba(18,26,23,.6); border-radius: 50%; }
+.route-line button:hover::before { background: #f0c45c; }
+.route-line button span { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); font-size: 11px; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+/* 速度計は把手の台と同じく少し透かし、めっきと文字板も灰色寄りにして、画面の中で浮かない
+   ようにする（2026-10-30 作者「目立ちすぎ」）。 */
+.speedometer { width: var(--meter-w); height: var(--meter-h); filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+.speedometer svg { display: block; width: 100%; height: 100%; }
+.speedometer-body,.pressure-gauge-body { opacity: .35; }
+/* 計器の数字は細めのゴシック（明朝は印刷物の字で、計器の文字板には無い）。字の高さは
+   文字板の高さの約1/6。 */
+.speedometer-numerals text { font-family: var(--font-gauge); font-size: 14px; font-weight: 500; text-anchor: middle; dominant-baseline: middle; }
+.speedometer-unit { fill: #3b3c38; font-family: var(--font-gauge); font-size: 10px; letter-spacing: .08em; text-anchor: middle; }
+.speedometer-needle { transform-box: view-box; transition: transform .12s linear; }
+/* 停留場の案内（停止目標）は、左下の段のいちばん上。地は、行き先のボタンと同じ透け方（2026-12-26 作者「左側にホームがあるから左側に停車位置と縦」）。 */
+.stop-guide { transition: opacity .3s ease; }
+/* 見どころの名前の字幕（4 秒ほど）と場所が重なるので、字幕が出ているあいだは引っ込める。 */
+.sim-stage:has(.sight-caption) .stop-guide { opacity: 0; }
+.stop-gauge { box-sizing: border-box; width: 76px; padding: 7px 8px 9px; color: #f1e9d6; background: rgba(18,26,23,.5); backdrop-filter: blur(8px); border: 1px solid rgba(244,232,198,.22); border-radius: var(--ui-radius); }
+.stop-gauge b { display: block; font-family: var(--font-stop); font-size: 14px; font-weight: 400; line-height: 1.2; white-space: nowrap; }
+.stop-gauge small { font-size: 10px; font-weight: 600; white-space: nowrap; }
+.stop-gauge-scale { position: relative; height: var(--stop-gauge-h, 132px); margin-top: 9px; }
+.stop-gauge-scale > span { position: absolute; right: 0; bottom: -2px; display: grid; justify-items: end; font-size: 14px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stop-gauge-name { position: absolute; left: 17px; transform: translateY(50%); }
+.stop-gauge-track { position: absolute; left: 3px; top: 0; bottom: 0; width: 8px; background: rgba(255,255,255,.18); border-radius: 4px; }
+.stop-gauge-window { position: absolute; left: 0; right: 0; background: rgba(120,196,130,.62); border-radius: 4px; }
+.stop-gauge-target { position: absolute; left: -3px; right: -3px; height: 2px; margin-bottom: -1px; background: #f1e9d6; }
+.stop-gauge-mark { position: absolute; left: -4px; right: -4px; height: 5px; margin-bottom: -2.5px; background: #f0c45c; border-radius: 2px; box-shadow: 0 0 0 1px rgba(18,26,23,.7); transition: bottom .1s linear; }
+/* 着いたときの知らせ（StopNotice.tsx）。計器と同じ所に、計器と入れ替わりで出す。 */
+.stop-notice { box-sizing: border-box; width: max-content; min-width: 150px; padding: 7px 10px 8px; color: #f1e9d6; background: rgba(18,26,23,.5); backdrop-filter: blur(8px); border: 1px solid rgba(244,232,198,.22); border-radius: var(--ui-radius); text-align: center; white-space: nowrap; animation: stop-notice .25s ease-out; }
+.stop-notice p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.stop-notice b { font-family: var(--font-stop); font-size: 19px; font-weight: 400; }
+.stop-notice small { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; line-height: 1.3; }
+@keyframes stop-notice { from { opacity: 0; } }
+
+/* 客席のスティック（2026-10-30）。把手の左の空いた下隅に置く（スマホ縦は把手が幅いっぱい
+   なので、主幹制御器の上の行き先のさらに上）。上下で前後、左右で回る。玉は外の丸の半径の
+   6割まで動く。座る・立つはその右に、席の近くでだけ出す。 */
+/* 左下の段（2026-11-12 作者）。下から行き先、切り替えと動作の段（32）、動かす物の段。行き先の上に積み、
+   左端を行き先にそろえる。スマホ縦は行き先が計器の段（速度計の左）にあるので、その段の上に置く。 */
+.view-aux { position: absolute; left: 0; bottom: calc(100% + 8px); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+/* 行き先のメニューは上へ開いて左下の段と同じ所に出る。開いている間は左下の段を隠して、メニューを押せるようにする
+   （スマホ縦では段が手前にあり、停留場の点を押すと扉やスライダが受けてワープできなかった。ほかの画面でも段が透けて見えた）。 */
+.cab-console:has(#route-menu:not([hidden])) .view-aux { visibility: hidden; }
+.view-aux-row { display: flex; align-items: center; gap: 6px; }
+.view-aux-row > * { pointer-events: auto; }
+.view-aux-movers { gap: 8px; }
+.view-aux-toggles { height: 32px; }
+.aux-button { position: relative; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; color: #f1e9d6; background: rgba(18,26,23,.5); border: 1px solid rgba(244,232,198,.22); border-radius: var(--ui-radius); backdrop-filter: blur(8px); cursor: pointer; }
+/* 扉が開いたまま力行を入れたときの字。3.5 秒で消える。 */
+.door-control { position: relative; display: flex; }
+.door-note { position: absolute; z-index: 6; left: 0; bottom: calc(100% + 9px); pointer-events: none; }
+.door-note .start-tip { left: 0; bottom: 0; --arrow: 16px; animation: door-note 3.5s step-end forwards; }
+@keyframes door-note { to { visibility: hidden; } }
+.aux-button:hover { border-color: rgba(244,232,198,.5); }
+.aux-button.active { color: #1b2521; background: #e9dfc6; border-color: #e9dfc6; }
+/* 使えない物は消さずに薄くして押せなくする。 */
+.aux-button:disabled { opacity: .32; cursor: default; }
+.passenger-stick { position: relative; width: 104px; height: 104px; border-radius: 50%; background: rgba(18,26,23,.55); border: 1.5px solid rgba(244,232,198,.38); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.passenger-stick:active { cursor: grabbing; }
+.passenger-stick-mark { position: absolute; color: rgba(244,232,198,.7); pointer-events: none; }
+.passenger-stick-mark.forward { top: 6px; left: 50%; transform: translateX(-50%); }
+.passenger-stick-mark.back { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.passenger-stick-mark.left { left: 6px; top: 50%; transform: translateY(-50%); }
+.passenger-stick-mark.right { right: 6px; top: 50%; transform: translateY(-50%); }
+.passenger-stick-knob { position: absolute; left: 30px; top: 30px; width: 44px; height: 44px; border-radius: 50%; background: rgba(233,223,198,.82); box-shadow: 0 2px 6px rgba(0,0,0,.4); pointer-events: none; }
+/* 定点の高さ：1つの枠に上と下を入れた1つの部品（32×70）。スティックの右に置く。 */
+.fixed-rise { width: 32px; height: 70px; display: flex; flex-direction: column; overflow: hidden; background: rgba(18,26,23,.5); border: 1px solid rgba(244,232,198,.22); border-radius: var(--ui-radius); backdrop-filter: blur(8px); }
+.fixed-rise button { position: relative; flex: 1; display: grid; place-items: center; padding: 0; color: #f1e9d6; background: transparent; border: 0; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.fixed-rise button + button { border-top: 1px solid rgba(244,232,198,.22); }
+.fixed-rise button::after { inset: -6px -6px 0; }
+.fixed-rise button + button::after { inset: 0 -6px -6px; }
+.fixed-rise button:active { color: #1b2521; background: #e9dfc6; }
+.lens-slider { position: relative; width: var(--aux-w, 150px); display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; color: #f1e9d6; background: rgba(18,26,23,.5); border: 1px solid rgba(244,232,198,.22); border-radius: var(--ui-radius); backdrop-filter: blur(8px); }
+.lens-slider::after { pointer-events: none; }
+.lens-slider input { flex: 1; min-width: 0; accent-color: #e9dfc6; touch-action: none; }
+
+/* 把手ごとの列：上に計器、真ん中に把手、下にボタン。主幹制御器の上は行き先・ワープと
+   圧力計、ブレーキ弁の上は速度計（実車も速度計はブレーキ弁の奥）。計器の段の高さを
+   2つで揃えるので、把手の軸の高さも揃う。 */
+.cab-handles { display: flex; align-items: stretch; gap: var(--ui-gap); }
+.handle-column { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.handle-instruments { position: relative; height: var(--meter-h); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: calc(var(--ui-gap) / 2); }
+/* メーター板（案1）：1999年の写真のねじ止めの灰色の鋼板。色は3Dの計器盤の塗装（#62656a）を
+   透かしたもの、四隅にねじ。狭い画面では速度計だけを載せる。 */
+.meter-plate { position: absolute; z-index: 0; left: 50%; bottom: -6px; width: calc(var(--meter-w) + 20px); height: calc(var(--meter-h) + 12px); transform: translateX(-50%); background-color: rgba(98,101,106,.5); background-image: radial-gradient(circle, #b9bcc0 0 1.6px, #45484c 2.2px, transparent 2.8px), radial-gradient(circle, #b9bcc0 0 1.6px, #45484c 2.2px, transparent 2.8px), radial-gradient(circle, #b9bcc0 0 1.6px, #45484c 2.2px, transparent 2.8px), radial-gradient(circle, #b9bcc0 0 1.6px, #45484c 2.2px, transparent 2.8px); background-size: 8px 8px; background-position: 3px 3px, calc(100% - 3px) 3px, 3px calc(100% - 3px), calc(100% - 3px) calc(100% - 3px); background-repeat: no-repeat; border: 1px solid rgba(255,255,255,.14); border-radius: var(--ui-radius); box-shadow: 0 6px 16px rgba(0,0,0,.3); pointer-events: none; }
+.speedometer,.pressure-gauge { position: relative; z-index: 1; }
+/* 手前へ回した把手は枠の下へはみ出すので、ボタンを上に重ねて押せるようにする。 */
+.handle-column > button { position: relative; z-index: 2; height: clamp(30px, calc(var(--handle-w) * .13), 40px); border-radius: var(--ui-radius); cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: .1em; transition: background .15s ease; }
+.master-controller,.brake-valve { position: relative; display: flex; flex-direction: column; align-items: center; filter: drop-shadow(0 8px 16px rgba(0,0,0,.45)); }
+/* 2つの枠は縦の範囲が同じ（主幹制御器 350×258、ブレーキ弁 350×258。単位は作者が撮った保存車の写真1の
+   横の画素）。高さを揃えれば、把手の軸と奥（北）の稜線の高さが揃う。 */
+.master-controller svg,.brake-valve svg { width: var(--handle-w); height: var(--handle-h); }
+/* 台と蓋は透かして景色を通し、触る所（把手・握り・鍵）をはっきり見せる（.25、2026-11-13 作者）。 */
+.handle-body { opacity: .25; }
+.grip-ring { fill: rgba(255, 236, 170, .18); stroke: rgba(255, 236, 170, .85); stroke-width: 2.5; }
+.master-controller svg,.brake-valve svg { display: block; overflow: visible; touch-action: none; outline: none; }
+.master-controller svg:focus-visible,.brake-valve svg:focus-visible { filter: drop-shadow(0 0 0 2px #e9dfc6); }
+/* 札の文字の長さで列が太らないように（列の幅は把手の図が決め、力行・制動のボタンと揃う）。 */
+.handle-caption { box-sizing: border-box; width: 100%; contain: inline-size; text-align: center; margin-top: -2px; padding: 2px 8px; color: #d8d2c0; background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: var(--ui-radius); font-size: 9px; letter-spacing: .06em; white-space: nowrap; }
+.handle-caption b { margin-left: 4px; color: #f4d98e; font-size: 12px; font-weight: 700; }
+/* 蓋の文字は鋳出しの角ゴシック（写真の「断」「前・断・後」は太い角張った字が浮き出ている）。 */
+.mc-rim-marks text { fill: #e2b45a; font-family: "Hiragino Kaku Gothic StdN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 14px; font-weight: 900; text-anchor: middle; }
+.mc-rim-marks text.selected { fill: #ffe9ac; }
+.mc-reverser-key { transition: transform .22s ease; }
+/* 前後のレバーの触る所。主幹制御器の図（350×258）の、逆転器と「前・断・後」の字の上に重ねる。 */
+.reverser-lever { position: absolute; left: calc(50% - var(--handle-w) * .495); top: calc(var(--handle-h) * .12); width: calc(var(--handle-w) * .34); height: calc(var(--handle-h) * .78); padding: 0; background: none; border: 0; border-radius: var(--ui-radius); cursor: pointer; touch-action: none; }
+.reverser-lever:focus-visible { outline: 2px solid #e9dfc6; }
+/* 字が出ているあいだは、上の行き先のボタンより手前に出す。 */
+.master-controller:has(.reverser-note .start-tip) { z-index: 5; }
+.reverser-note { position: absolute; z-index: 6; left: calc(50% - var(--handle-w) * .495); top: calc(var(--handle-h) * .12 - 9px); pointer-events: none; }
+.reverser-note .start-tip { left: 0; bottom: 0; --arrow: calc(var(--handle-w) * .17); }
+.mc-notch-label { fill: #d8a948; font-family: "Hiragino Kaku Gothic StdN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 22px; font-weight: 900; text-anchor: middle; }
+.mc-notch-mark { fill: #d0a04a; stroke: none; }
+.mc-notch-label.selected,.mc-notch-mark.selected { fill: #f4d98e; }
+.brake-notch line { stroke: #2d2f2d; }
+.brake-notch text { fill: #f1ecdf; font-size: 13px; paint-order: stroke; stroke: rgba(0,0,0,.65); stroke-width: 3px; }
+.brake-notch.emergency text { fill: #ff8c78; }
+.brake-notch.selected text { fill: #f4d98e; }
+.brake-tick { stroke: #2d2f2d; stroke-width: 1.6; }
+.brake-tick.major { stroke-width: 3; }
+.brake-label { fill: #f1ecdf; font-family: var(--font-gauge); font-size: 13px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: rgba(0,0,0,.65); stroke-width: 3px; }
+.brake-label.small { font-size: 11px; }
+.brake-label.emergency { fill: #ff8c78; }
+.brake-label.selected { fill: #f4d98e; }
+.air-gauges { display: flex; gap: 8px; }
+.pressure-gauge { width: max(36px, calc(var(--meter-h) - 34px)); height: max(36px, calc(var(--meter-h) - 34px)); filter: drop-shadow(0 6px 12px rgba(0,0,0,.45)); }
+.pressure-gauge svg { display: block; width: 100%; height: 100%; font-family: var(--font-gauge); }
+.pressure-numerals text { font-size: 9px; font-weight: 600; text-anchor: middle; }
+.pressure-label { fill: #e9e4d4; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-anchor: middle; }
+.rotary-handle { transform-box: view-box; transition: transform .14s cubic-bezier(.3,1.3,.6,1); }
+.power-button,.brake-button { display: grid; place-items: center; }
+.brake-button { color: #f0d6cf; background: #5a322c; border: 1px solid #8a5248; }.brake-button:hover { background: #73403a; }
+.power-button { color: #dcebdb; background: #31503b; border: 1px solid #4f7a5a; }.power-button:hover { background: #3f664b; }
+
+
+/* 出典は地図の出典表示に倣い、地の文字で出す。リンクにはしない（リンクは「出典と謝辞」の窓だけ）。上の段
+   （年代・視点のメニュー）より奥に置く。手前だと、開いたメニューの上に字が乗る（2026-11-02 作者、iPhone）。 */
+.map-credit { position: absolute; z-index: 6; top: 62px; left: 14px; right: 14px; margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: rgba(250,246,234,.92); font-size: 11px; line-height: 1.45; text-align: left; text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.55); pointer-events: none; }
+/* 「この作品は、何から、どう作ったか」を読ませる並び（2026-12-25 作者）。色は2つ：何に使ったかは黄、何から
+   どう作ったかは白。提供元の名前はどれも同じ明るさ（出典の礼儀として差を付けない）。屋号だけ少し大きい。
+   広い画面では1行で、句の切れ目だけで折る。 */
+.credit-line { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; color: #fbf6e8; }
+.credit-line > span,.credit-item > * { white-space: nowrap; }
+.credit-house { font-size: 13px; line-height: 1; }
+.credit-item { display: inline-flex; align-items: baseline; gap: 4px; }
+.credit-item small { color: #c9b58a; font-size: inherit; }
+.credit-more { display: inline-flex; align-items: center; gap: 3px; }
+/* 字の影（text-shadow）は絵には付かないので、明るい街の上でも見えるよう同じ影を付ける。 */
+.credit-more .hud-icon { color: #fbf6e8; filter: drop-shadow(0 1px 1px rgba(0,0,0,.85)) drop-shadow(0 0 3px rgba(0,0,0,.55)); }
+/* 版は右下、力行・制動の下の余白（どの並べ方でも 10〜14）に収める。スクショから読み取る字なので、灰色には
+   しない。画面の角は丸いので、隅まで寄せると字が欠ける（2026-12-25 作者）。下の端から 1 の高さで欠けるのは、
+   半径 25 のタブレットで 18、半径 62 のスマホで 51 まで。真ん中のホームバーにも掛けない。 */
+.work-version { position: absolute; z-index: 4; right: 26px; bottom: 1px; margin: 0; color: rgba(251,246,232,.8); font: 8px/1 var(--font-number); text-shadow: 0 1px 2px rgba(0,0,0,.85); pointer-events: none; }
+/* カメラの値の置き場所。札に入るのは、縦のスマホ（幅 390 以上）と、横の広い画面（1100 以上）。ほかの幅と、札を隠す
+   車体検査では、出典の上の1行に出す。 */
+@media (max-width: 389px), (min-width: 761px) and (max-width: 1099px), (max-height: 500px) and (orientation: landscape) {
+  .scene-label .camera-readout { display: none; }
+  .map-credit .camera-readout { display: flex; }
+}
+.sim-stage[data-inspection="true"] .map-credit .camera-readout { display: flex; }
+/* 定点の視点の値の窓（視点の一覧の1段下）。頭に戻る（くの字）と視点の値の絵、欄の頭は値の名前の絵。 */
+.fixed-view-panel { width: 260px; display: flex; flex-direction: column; gap: 6px; }
+.fixed-view-header { display: flex; align-items: center; gap: 4px; }
+.fixed-view-fields { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.fixed-view-fields label { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: center; gap: 4px; color: #e2cf9c; }
+.fixed-view-field-icon { display: grid; place-items: center; }
+.fixed-view-fields input { grid-column: 2; grid-row: 1; min-width: 0; height: 28px; padding: 0 30px 0 6px; text-align: right; color: #f1e9d6; background: rgba(0,0,0,.35); border: 1px solid rgba(244,232,198,.25); border-radius: 4px; font: 16px/1.3 var(--font-number); font-variant-numeric: tabular-nums; }
+.fixed-view-fields small { grid-column: 2; grid-row: 1; justify-self: end; width: 26px; color: #8f9a93; font-size: 10px; pointer-events: none; }
+.fixed-view-actions { display: flex; align-items: center; gap: 4px; }
+.fixed-view-photo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; margin-left: 8px; color: #e2cf9c; }
+.fixed-view-photo select { flex: 1; min-width: 0; height: 28px; color: #e8e1d1; background: #202c28; border: 1px solid #46534d; border-radius: 4px; font-size: 11px; }
+/* 低い横向きでは、欄を2列に並べて窓を低くする。 */
+@media (max-height: 480px) and (orientation: landscape) { .fixed-view-panel { width: 400px; } .fixed-view-fields { grid-template-columns: 1fr 1fr; } }
+/* キーの一覧は、キーの無い触る画面では出さない。 */
+@media (pointer: coarse) { .key-list { display: none; } }
+/* 運転画面ではドラッグで文字や要素が選ばれないようにする。史料と入力欄は選べる。 */
+.sim-shell { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* 運転画面ではドラッグをページのスクロールにしない。canvas の外（札・ボタン）から
+   ドラッグを始めても、引っ張って更新が起きないように。横に送る道具の段と、出典の窓だけはスクロールする。 */
+.sim-shell { touch-action: none; }
+.sim-shell .sources-modal { touch-action: pan-y; }
+.sim-shell .sources-modal,.sim-shell .sources-modal *,.sim-shell input,.sim-shell select { -webkit-user-select: text; user-select: text; }
+.sim-shell svg,.sim-shell canvas { -webkit-user-drag: none; }
+/* 把手は握って回す。台や刻印は触っても動かない。 */
+.grip { cursor: grab; }
+.grip:active { cursor: grabbing; }
+.grip .hit { fill: none; stroke: transparent; }
+
+@media (max-width: 980px) {
+}
+
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) { .work-version { right: 56px; } }
+/* 1行に入らない幅では、屋号・見出し・説明の3列にして、1969年と2025年を上下にそろえる。「街路」は「地形」の真下。 */
+@media (max-width: 800px), (max-height: 500px) and (orientation: landscape) {
+  .credit-line { display: grid; grid-template-columns: repeat(3, max-content); gap: 0 8px; text-align: left; }
+  .credit-house { margin-right: 6px; font-size: 12px; }
+  .credit-item { display: contents; }
+  .credit-item small { grid-column: 2; }
+  .credit-item > span { grid-column: 3; }
+  .credit-item:last-child small { justify-self: end; }
+}
+@media (max-width: 374px) { .credit-house { margin-right: 2px; font-size: 11px; } }
+@media (max-width: 760px) {
+  .sim-stage { --handle-w: clamp(110px, 30vw, 177px); }
+  .cab-console { bottom: 14px; }
+  /* 現在地の札は上の段の下に固定、行き先・ワープはその下、出典はさらにその下。 */
+  .hud-left { display: contents; }
+  .map-credit { top: 96px; font-size: 10px; line-height: 1.4; }
+  .credit-line { align-self: flex-end; }
+  /* 狭い画面では、操作を上段、現在地（出典つき）をその下に置く。 */
+  /* 上の段：左に年代・視点、右に音・5 秒戻す・再生・メニュー。現在地はその下へ1行の薄い帯で重ねる。 */
+  .hud-top { top: 14px; right: 200px; flex-direction: column; align-items: flex-start; }
+  .hud-center { order: -1; align-items: flex-start; }
+  .view-menu { left: 0; transform: none; }
+  .scene-label { position: fixed; top: 60px; left: 14px; right: 14px; max-width: none; }
+  .focal-hint { position: fixed; z-index: 6; top: 98px; left: 50%; transform: translateX(-50%); }
+  .handle-caption { display: none; }
+  .debug-metrics-panel { width: 100%; }.debug-metrics-panel dl { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .sources-modal { padding: 0 20px 28px; }
+  .sources-modal h2 { margin: 0 -20px 16px; padding-left: 20px; }
+  .modal-close { margin-right: -6px; }
+}
+
+/* 320 級でも「三軒茶屋ゆき」が切れないよう、行き先の字を1段小さくする。 */
+@media (max-width: 359px) and (orientation: portrait) { .route-button { padding: 0 4px !important; font-size: 11px; letter-spacing: 0 !important; } }
+
+/* スマホ縦：主幹制御器とブレーキ弁で画面の幅を2つに分ける（2026-10-30）。上の段は
+   主幹制御器の上に行き先とワープ、ブレーキ弁の上に速度計。圧力計は省く。客席の
+   スティックは行き先のさらに上（速度計とは左右で分かれて重ならない）。 */
+@media (max-width: 760px) and (orientation: portrait) {
+  .sim-stage { --handle-w: calc((100vw - 28px - 6px) / 2); --aux-w: clamp(124px, calc(var(--handle-w) - 46px), 150px); --route-w: clamp(143px, calc(var(--handle-w) - 12px), 168px); }
+  /* 左下の段はメーター板より手前（320 級では俯瞰の段が板に掛かる）。字間と余白を詰め、▴ を足しても「二子玉川園ゆき」が 393 で切れないようにする。 */
+  .route-button { letter-spacing: 0; padding: 0 6px; }
+  .view-aux { z-index: 4; }
+  .handle-column > button { height: 30px; letter-spacing: .04em; }
+  .air-gauges { display: none; }
+  /* 行き先は計器の段の下の端（速度計の左）にあるので、左下の段はその 8 px 上に積む。俯瞰の段（スライダと
+     ボタン2つ）がメーター板に届かないよう、行き先とスライダの幅を把手の幅から決める。 */
+  .view-aux { bottom: calc(100% - var(--meter-h) + 32px + 8px); }
+  /* 速度計が幅110 px前後と小さいので、数字を少し大きく。 */
+  .speedometer-numerals text { font-size: 17px; }
+}
+
+/* タブレット・大きな画面・スマホ横：主幹制御器を左下、ブレーキ弁を右下に分け、そのあいだに
+   メーター板（2026-10-30 作者）。把手の列と計器の入れ物は display: contents で解き、cab-console の格子へ
+   直に置く（計器の要素は1つのまま、スマホでは把手の上に戻る）。客席のスティックは主幹制御器の上。 */
+@media (min-width: 1024px) and (min-height: 640px) and (orientation: landscape), (min-width: 761px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  .sim-stage { --handle-w: clamp(240px, min(36vh, 22vw), 340px); --meter-w: calc(var(--handle-w) * .86); }
+  /* 計器は下の縁に1列：主幹制御器 | 余白 | BC | MR | 速度計 | 余白 | ブレーキ弁。メーター板の
+     下の縁を力行・制動のボタンの下の縁に揃える。板の上は実車と同じく左から圧力計・圧力計・
+     速度計（1999年の写真）。どちらがBCかMRかは写真から読めないので、BCを左に置く。 */
+  .cab-console { display: grid; grid-template-columns: auto 1fr auto auto auto 1fr auto; grid-template-rows: auto auto; align-items: end; column-gap: var(--ui-gap); row-gap: var(--ui-gap); }
+  .cab-handles,.handle-column,.handle-instruments,.air-gauges { display: contents; }
+  .master-controller { grid-column: 1; grid-row: 1; }
+  .power-button { grid-column: 1; grid-row: 2; }
+  .brake-valve { grid-column: 7; grid-row: 1; }
+  .brake-button { grid-column: 7; grid-row: 2; }
+  /* 状態の札（力行1・切）は、把手の向きと刻印で読めるので出さない。 */
+  .handle-caption { display: none; }
+  .pressure-gauge,.speedometer { grid-row: 1 / 3; margin-bottom: 12px; }
+  .pressure-gauge { width: calc(var(--meter-h) * .7); height: calc(var(--meter-h) * .7); }
+  .pressure-gauge:first-child { grid-column: 3; }
+  .pressure-gauge:last-child { grid-column: 4; }
+  .speedometer { grid-column: 5; }
+  .meter-plate { position: static; grid-column: 3 / 6; grid-row: 1 / 3; align-self: end; width: auto; height: calc(var(--meter-h) + 24px); margin: 0 -12px; transform: none; }
+  .route-switch { position: absolute; left: 0; bottom: calc(100% + 8px); }
+  /* 左下の段は行き先のボタン（32 px）のさらに上。 */
+  .view-aux { bottom: calc(100% + 8px + 32px + 8px); }
+}
+
+/* タブレット縦：把手のあいだにメーター板が収まるよう、把手と速度計を幅で決める。 */
+@media (min-width: 761px) and (orientation: portrait) {
+  .sim-stage { --handle-w: clamp(170px, 28vw, 300px); --meter-w: calc(var(--handle-w) * .56); }
+}
+
+/* 横長（PC・iPad横・スマホ横）：力行・制動は把手の下に並べず、右端に上下に積む（2026-10-31 作者、
+   L3）。運転の値は1本のノッチなので、上で1段力行側、下で1段制動側——ワンハンドルの向き。
+   2つ合わせた高さは把手の枠と同じで、下の段は把手の高さだけになり、計器・把手・ボタンの下の縁が揃う。 */
+@media (min-width: 1024px) and (min-height: 640px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) {
+  .cab-console { grid-template-columns: auto 1fr auto auto auto 1fr auto auto; grid-template-rows: 1fr 1fr; }
+  .master-controller,.brake-valve { grid-row: 1 / 3; }
+  .cab-console .power-button,.cab-console .brake-button { grid-column: 8; align-self: stretch; width: clamp(64px, calc(var(--handle-w) * .3), 96px); height: auto; letter-spacing: .04em; }
+  .cab-console .power-button { grid-row: 1; }
+  .cab-console .brake-button { grid-row: 2; }
+}
+
+/* 大きな画面でも幅が1280未満（iPad横など）は、圧力計を少し小さく。 */
+@media (min-width: 1024px) and (max-width: 1279px) and (min-height: 640px) and (orientation: landscape) {
+  .pressure-gauge { width: calc(var(--meter-h) * .66); height: calc(var(--meter-h) * .66); }
+}
+
+/* スマホ横（高さが低い）：高さを基準に大きさを決める。 */
+@media (max-height: 500px) and (orientation: landscape) {
+  /* 把手は高さで決める。 */
+  .sim-stage { --handle-w: clamp(120px, 38vh, 200px); }
+  /* 客席のスティックは左手で届く主幹制御器のすぐ上（真ん中は指が届かない、作者）。上の出典に
+     届かないよう少し小さく（92 px、玉は真ん中に置き直す）。 */
+  .passenger-stick { width: 92px; height: 92px; }
+  .passenger-stick-knob { left: 24px; top: 24px; }
+  /* 停留場の案内は短くして左端に立てる。スティックのある客席と定点では、高さが足りないのでその右どなりに。 */
+  .stop-guide { --stop-gauge-h: 78px; }
+  .view-aux:has(.view-aux-movers) .stop-guide { position: absolute; left: 100px; bottom: 40px; }
+  .view-aux:has(.fixed-rise) .stop-guide { left: 140px; }
+  /* 幅760以下の横向き（iPhone SEなど）も、上の段はスマホ縦の積み方にせず横向きの並べ方：
+     左に現在地と行き先、真ん中に年代・視点、その下に出典。 */
+  .hud-top { top: 14px; right: 206px; flex-direction: row; align-items: flex-start; }
+  .hud-center { order: 0; position: absolute; top: 0; left: calc(50vw - 14px); transform: translateX(-50%); align-items: center; }
+  .hud-left { display: flex; max-width: calc(50vw - 116px); }
+  .scene-label { position: static; max-width: 100%; }
+  /* カメラの値と出典は右上（右の3つのボタンの下）へ寄せ、右にそろえる。左のままだと、左下のスティックと
+     重なる（2026-11-12 作者）。 */
+  .map-credit { top: 60px; left: auto; right: 14px; width: min(46vw, 430px); align-items: flex-end; text-align: right; font-size: 10px; }
+  .cab-console { bottom: 10px; }
+}
+
+/* 右上の 4 つ（音・5 秒戻す・再生・メニュー、幅 40×4＋すき間 6×3＝178）が年代・視点と1段に入らない幅では、
+   4 つのすき間を 2 に詰めてひとまとまりにし、それでも足りない分だけ升の横幅を縮める（高さ 40 と絵の大きさは
+   そのまま。2026-12-03 作者「右の4つのX軸だけ縮めては」「4つだけ隙間を詰めて、視点と分ける」）。入る幅（PC・
+   タブレット・スマホ横）は元のまま。年代・視点はこの作品の要なので縮めない。値は TrainSimulator.tsx が、
+   年代・視点の右端から 10 空けて入るように測って決める。 */
+.top-actions { gap: var(--actions-gap, 6px); }
+.top-actions > .hud-button { width: calc(40px * var(--actions-zoom, 1)); }
+
+/* 幅 360 未満（320 級）：上の段・電車の札・カメラの値と出典を、360 の幅で組んだまま縮める（--ui-zoom は
+   TrainSimulator.tsx が画面の幅から決める）。運転台は画面の幅から大きさを決めているので縮めない。 */
+@media (max-width: 359px) {
+  .hud-top,.top-actions,.map-credit { zoom: var(--ui-zoom, 1); }
+}
+
+
+/* 起動の待ち画面（B10、2026-10-28）。操作ガイド（.modal-backdrop、100）より上に
+   重ね、閉じたら下のガイドがそのまま見える。帯の光は transform だけで流す——
+   組み立て中はメインスレッドが塞がるが、compositor の animation は止まらない。
+   並べ方は3つ（2026-12-25 作者）。どの形でも題と電車が見えるようにする。
+   1. 横長：左の紺に字、右に電車。
+   2. 縦長と細い窓：上に絵と題、下に進み具合。
+   3. 横向きのスマホ：左の半分に絵と題、右の半分に進み具合。
+   高さが足りないときに題が上へ切れないよう、縦の真ん中寄せは auto の余白で行う
+   （align-content: center は、あふれた分を上にも出し、そこへはスクロールできない）。 */
+.loading-screen { --pad: clamp(16px, 6.5vw, 128px); position: fixed; z-index: 120; inset: 0; overflow: hidden; color: #f3eee4; background: #1c2231; font-family: var(--font-sans); transition: opacity .6s ease, visibility 0s linear .6s; }
+.loading-screen[data-done="true"] { opacity: 0; visibility: hidden; pointer-events: none; }
+/* 字だけを、絵の手前の箱で送る（絵がスクロールバーを隠さない）。2. の並べ方だけは、絵ごと送る。 */
+.loading-scroll { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 16px var(--pad) max(24px, env(safe-area-inset-bottom)); overflow: hidden auto; }
+/* 地の絵は、発表のキービジュアルの絵（字なし）。字の側を紺で沈める。 */
+.loading-kv, .loading-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loading-kv { object-fit: cover; object-position: 80% 100%; }
+/* 途中で替わる運転席の眺め（道玄坂上で専用軌道から道へ出る所）。マスコンとブレーキが字に隠れないよう、横長では字の右だけに置く。 */
+.loading-cab { opacity: 0; transition: opacity 1.6s ease; }
+.loading-cab[data-shown="true"] { opacity: 1; }
+@media (min-width: 761px) and (min-height: 501px) { .loading-cab { left: calc(var(--pad) + 520px); width: calc(100% - var(--pad) - 520px); object-position: 30% 100%; } }
+.loading-shade { background: linear-gradient(90deg, #1c2231 0%, #1c2231 calc(var(--pad) + 530px), rgba(28,34,49,.5) calc(var(--pad) + 660px), rgba(28,34,49,.1) 88%); }
+.loading-head, .loading-card { position: relative; flex: none; width: min(520px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.loading-card { gap: 14px; }
+.loading-head { margin-top: auto; }
+.loading-card { margin-bottom: auto; }
+.loading-house { margin-right: .45em; font-weight: 800; }
+.loading-years { white-space: nowrap; }
+.loading-title { margin: 0 0 2px; font-size: 31px; font-weight: 700; letter-spacing: .02em; line-height: 1.25; white-space: nowrap; }
+.loading-title b { font-weight: 800; }
+.loading-title i { font-style: normal; font-weight: 400; margin: 0 .22em; }
+.loading-title em { font-style: normal; color: #e0a458; }
+.loading-tagline { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; line-height: 1.4; white-space: nowrap; }
+.loading-sub { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: .04em; line-height: 1.5; }
+.loading-sub span { margin-right: .3em; }
+.loading-source { margin: 4px 0 0; font-size: 11.5px; color: rgba(243,238,228,.7); }
+.loading-source a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.loading-label { margin: 0 0 7px; font-size: 13px; font-weight: 700; color: #f3eee4; }
+/* どんな体験かの説明と、誰の物か。折り返しは画面の幅に任せる（2026-12-27 作者）。行の長さをそろえる text-wrap: pretty は、
+   iPhone の Safari では段落全体に効き、右に2〜4字の空きを残して言葉の途中で折れる。 */
+.loading-pitch p { margin: 0; font-size: 14px; line-height: 1.65; color: #e6e0d4; }
+/* 日本語は段落の頭を1字あける（2026-12-28 作者）。字の間は、幅 390 のスマホで5行に収まるだけ詰める。 */
+.loading-pitch:lang(ja) p { text-indent: 1em; letter-spacing: -.02em; }
+.loading-notes { margin: 0; padding: 0 0 0 1em; list-style: disc; display: grid; gap: 2px; font-size: 12px; line-height: 1.45; letter-spacing: -.01em; color: #e6e0d4; }
+/* 2. 縦長と細い窓。字まで1画面に収め、残りの高さを絵にする（svh は、iPhone の上下の帯が出ているときの高さ）。 */
+@media (max-width: 760px), (max-aspect-ratio: 6/5) and (max-width: 1100px) {
+  .loading-screen { --kv: clamp(184px, calc(100svh - 468px), 56svh); overflow: hidden auto; }
+  .loading-scroll { position: relative; inset: auto; align-items: center; padding-top: 0; overflow: visible; }
+  .loading-kv, .loading-shade { inset: 0 0 auto; }
+  .loading-kv { height: var(--kv); object-position: 85% 100%; }
+  .loading-cab { left: 0; width: 100%; object-position: 30% 100%; }
+  .loading-shade { height: calc(var(--kv) + 1px); background: linear-gradient(180deg, rgba(28,34,49,0) 72%, #1c2231 100%), linear-gradient(170deg, rgba(28,34,49,.9) 0%, rgba(28,34,49,.68) 34%, rgba(28,34,49,0) 58%); }
+  .loading-head, .loading-card { width: min(620px, 100%); }
+  .loading-head { height: calc(var(--kv) - 16px); margin-top: 0; align-content: start; padding-top: max(28px, env(safe-area-inset-top)); gap: 8px; }
+}
+@media (max-width: 380px) { .loading-screen { --kv: clamp(148px, calc(100svh - 488px), 56svh); } }
+@media (max-width: 760px) {
+  .loading-screen { --pad: 20px; }
+  .loading-screen:lang(en) { --kv: clamp(140px, calc(100svh - 520px), 56svh); }
+  .loading-scroll { gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .loading-head { padding-top: max(18px, env(safe-area-inset-top)); gap: 3px; }
+  .loading-card { gap: 14px; }
+  .loading-pitch p { font-size: 13.5px; }
+  .loading-title { font-size: min(20px, 5.3vw); }
+  .loading-title i { margin: 0 .12em; }
+  .loading-tagline, .loading-sub { font-size: 13px; }
+}
+/* 3. 横向きのスマホ。左の絵と題は動かず、右の字だけが送れる。 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .loading-screen { overflow: hidden; }
+  .loading-scroll { position: absolute; inset: 0; overflow: hidden auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 0 32px; padding: 9px max(24px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+  .loading-kv, .loading-shade { inset: 0; height: 100%; }
+  .loading-kv { width: 52%; object-position: 78% 100%; }
+  .loading-cab { left: 0; object-position: 30% 100%; }
+  .loading-shade { background: linear-gradient(180deg, rgba(28,34,49,.88) 0%, rgba(28,34,49,.6) 30%, rgba(28,34,49,0) 52%), linear-gradient(90deg, rgba(28,34,49,0) 44%, #1c2231 52%); }
+  .loading-head, .loading-card { width: 100%; margin: 0; }
+  .loading-head { position: sticky; top: 0; height: auto; padding-top: 0; gap: 6px; }
+  .loading-card { gap: 5px; }
+  .loading-pitch p { font-size: 13px; line-height: 1.38; }
+  .loading-notes { font-size: 11.5px; line-height: 1.32; gap: 1px; }
+  .loading-title { font-size: min(22px, 2.6vw); }
+  .loading-tagline, .loading-sub { font-size: 13px; }
+}
+.loading-now { margin: 0; font-weight: 700; color: #e0a458; }
+.loading-failed p { margin: 0; font-size: 13.5px; line-height: 1.7; }
+.loading-failed .loading-now { margin-bottom: 4px; font-size: 19px; }
+.loading-again { margin-top: 12px; padding: 11px 22px; color: #1c2231; background: #e0a458; border: 0; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+/* 進み具合の帯。字を帯に重ねて1行にする。 */
+.loading-bar { position: relative; height: 26px; overflow: hidden; background: rgba(239,232,213,.13); border-radius: 5px; }
+.loading-bar .loading-now { position: relative; height: 100%; padding: 0 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; color: #f3eee4; }
+.loading-bar b { font-variant-numeric: tabular-nums; }
+.loading-remaining { margin-left: auto; font-variant-numeric: tabular-nums; }
+.loading-fill { position: absolute; inset: 0; background: rgba(224,164,88,.55); transform-origin: left center; transition: transform .45s ease-out; }
+.loading-shimmer { position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, rgba(255,250,236,0), rgba(255,250,236,.22), rgba(255,250,236,0)); transform: translateX(-100%); animation: loading-shimmer 1.6s ease-in-out infinite; will-change: transform; }
+@keyframes loading-shimmer { to { transform: translateX(260%); } }
+/* 英語は字が長いので、副題を1段小さくする。 */
+.loading-screen:lang(en) .loading-sub { font-size: 18px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
+  .loading-screen:lang(en) .loading-sub { font-size: 13px; letter-spacing: 0; }
+}
+/* 言葉を替える口（「出典と謝辞」の窓の頭）。 */
+.locale-choice { margin: 0 0 4px; display: flex; gap: 6px; }
+.locale-choice button { min-height: 32px; padding: 0 12px; font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; opacity: .55; cursor: pointer; }
+/* クリームの地では、選んでいない側の字が薄くなりすぎる。 */
+.sources-modal .locale-choice button:not([aria-pressed="true"]) { opacity: .7; }
+.locale-choice button.active { opacity: 1; font-weight: 700; }
+/* 読み込みの画面の見出しの右に置く、枠なしの小さな字。押せる高さは 32 のまま。 */
+.loading-about-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.loading-about-head .loading-label { margin-bottom: 0; }
+.loading-about-head { margin: -4px 0 -4px; }
+.loading-about-head .locale-choice { margin-right: -8px; }
+.locale-choice.quiet { margin: 0; gap: 0; align-items: center; }
+.locale-choice.quiet button { min-height: 32px; padding: 0 8px; font-size: 12.5px; border: 0; }
+.locale-choice.quiet button + button { background: linear-gradient(rgba(243,238,228,.35), rgba(243,238,228,.35)) left center / 1px 13px no-repeat; }
+/* 軽さと画質のボタン（スマホは3つ、大きい画面は4つ）。どの幅でも横1列で、幅はそろえる（2026-12-28 作者）。すぐ上の進み具合の帯と見分けがつくよう、棒の形にしない（2026-12-25 作者）。 */
+.device-kind-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+/* server が描く最初の HTML には4つある。スマホで、プログラムが届いたときに1つ消えて幅が変わらないよう、始めから隠す。
+   600 は deviceBudget.ts の PHONE_SHORT_SIDE_MAX_PX。窓でなく端末の画面の大きさなので device- を使う。 */
+@media (max-device-width: 599.98px), (max-device-height: 599.98px) { .device-kind-choice button:nth-child(4) { display: none; } }
+.device-kind-choice button { min-height: 44px; padding: 0; white-space: nowrap; font: inherit; font-size: min(13px, 3.7vw); color: rgba(239,232,213,.78); background: transparent; border: 1px solid rgba(239,232,213,.28); border-radius: 6px; cursor: pointer; }
+.device-kind-choice small { display: block; margin-top: 1px; font-size: min(11px, 3.2vw); font-weight: 400; line-height: 1.3; }
+.device-kind-choice button.active { font-weight: 700; color: #f3eee4; background: rgba(224,164,88,.16); border-color: #e0a458; }
+/* 描き始めると替えられない。選んだ物は読めるまま、ほかを沈める。 */
+.device-kind-choice button:disabled { cursor: default; opacity: .38; }
+.device-kind-choice button.active:disabled { opacity: .75; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .loading-screen:lang(en) .loading-sub { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-shimmer { animation: none; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

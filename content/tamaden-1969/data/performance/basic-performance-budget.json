@@ -1,0 +1,436 @@
+{
+  "schemaVersion": "1.1.0",
+  "blockId": "B10",
+  "status": "measurement-pending",
+  "scope": "basic-1969-shibuya-ohashi",
+  "buildProfile": "production",
+  "measurementProtocol": {
+    "warmupSeconds": 10,
+    "sampleSecondsPerView": 60,
+    "soakMinutes": 30,
+    "routePasses": 2,
+    "cameraModes": [
+      "cab",
+      "follow",
+      "map"
+    ],
+    "routeAnchorsM": [
+      0,
+      712.8,
+      1204.8,
+      1510.8,
+      1676.6
+    ],
+    "rejectDevelopmentServerFps": true
+  },
+  "profiles": [
+    {
+      "id": "desktop-high-reference",
+      "viewport": {
+        "width": 1280,
+        "height": 720,
+        "devicePixelRatio": 1
+      },
+      "minimumAverageFps": 30,
+      "minimumOnePercentLowFps": 20,
+      "maximumDrawCalls": 2000,
+      "maximumTriangles": 3000000,
+      "maximumInitialLoadSeconds": 5
+    },
+    {
+      "id": "narrow-high-reference",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "devicePixelRatio": 2
+      },
+      "minimumAverageFps": 24,
+      "minimumOnePercentLowFps": 16,
+      "maximumDrawCalls": 2000,
+      "maximumTriangles": 3000000,
+      "maximumInitialLoadSeconds": 6
+    }
+  ],
+  "stabilityAcceptance": {
+    "maximumWebglContextLosses": 0,
+    "maximumUnhandledErrors": 0,
+    "maximumCameraPoseErrorM": 0.02,
+    "maximumHeapGrowthPercentAfterWarmup": 15,
+    "requiresVisualEvidenceAtEveryRouteAnchor": true
+  },
+  "implementation": {
+    "overheadRendering": "four-instanced-draws",
+    "ibl": "sky-pmrem",
+    "normalMaps": true
+  },
+  "approval": {
+    "thresholdOwnerApproval": "pending",
+    "productionMeasurement": "pending",
+    "soak": "pending"
+  },
+  "transferBudget": {
+    "definition": "gzip転送バイト。dist/client の初期chunkと、そのeditionが走り出すまでにfetchするpackageの合計。chunkかpublic/かは問わない。public/ へ移しても転送は減らないので、移しただけでは予算を通らない。",
+    "measuredAt": "2026-09-08 production build",
+    "tiers": {
+      "vendorAndApp": {
+        "chunks": [
+          "TrainSimulator",
+          "framework",
+          "index",
+          "layout-segment-context",
+          "rolldown-runtime"
+        ],
+        "baselineGzipBytes": 518016,
+        "maxGzipBytes": 1500000,
+        "note": "three.js を独立のchunkに分けることはできていない。vinextが自前のmanualChunksでclient buildのchunk分割を握っており、vite.config.tsのrollupOptions.output.manualChunksは上書きされる。分離できるまで vendor と app は1つの層として測る。参考値として three.module.min+three.core.min の素の gzip は 187,547 byte（tree-shake前の上限）。",
+        "baselineHistory": [
+          {
+            "date": "2026-09-08",
+            "gzipBytes": 386243,
+            "note": "地形の穴の直しと街路のタイル分けのときの計測"
+          },
+          {
+            "date": "2026-10-09",
+            "gzipBytes": 431565,
+            "note": "作者承認で見直し。デハ200の車内・屋根・幌で約15 KB（同じ作業ツリーで作業前415,314→後430,431、python gzip -9の比較）、残りは9月以降の他の作業の積み増し。"
+          },
+          {
+            "date": "2026-10-20",
+            "gzipBytes": 454097,
+            "note": "作者承認で見直し。架線・軌道の作り直し（101ef4f）で452,320、デハ200の戸の縁・裾の台車の切り欠き・戸の下の板・屋根の端の箱で+1,777（TessellateModifierを自前の分割に置き換えて+2,698から減らした）。"
+          },
+          {
+            "date": "2026-10-24",
+            "gzipBytes": 479972,
+            "note": "作者承認で見直し。デハ200の運転台（主幹制御器・ブレーキ弁・計器盤・窓枠・窓開けを作者が撮った保存車の写真1に合わせ、アトラス1枚の質感を付けた、deha200CabDetail.ts）が増分の大半。同じ作業ツリーの客席視点（passengerView.ts）などの別作業の分も入った計測。"
+          },
+          {
+            "date": "2026-10-28",
+            "gzipBytes": 518016,
+            "note": "作者判断で転送を律速にしない（下の decision）。10-24の479,972からの増分：道路の車+25.3 KB、縁石表+1.2 KB、対向列車の簡略化など（perf）+4.5 KB、安全地帯の駅名標の字形+21.5 KB。各コミットをproduction buildして測った。"
+          }
+        ]
+      },
+      "contentInitial": {
+        "note": "editionごとに、起点で読むpackageの合計がこれ以下（2026-10-28 作者承認の上限）。基準線は editions を見ること。 2026-11-06、canvas で描いていた大きいテクスチャを build のときに焼いた KTX2（baked/、14枚 1,752,646 byte）を、両方の版の起点に足した（runtime/bakedTextures.ts。起動はいつも両方の版のテクスチャを読む）。GPU のメモリを iPhone の大きさで約 72 MB 減らすため（作者が選んだ）。上限までの残りは、1969年版 約 96 KB、2025年版 約 15 KB。 2026-11-09、計器の文字板を描き足して運転台の atlas が増え、上限を越えたので、文字板だけを別の絵（cab-dials、UASTC）に分け、残りの atlas を ETC1S にした（作者が選んだ）。上限までの残りは、1969年版 約 305 KB、2025年版 約 221 KB。 2026-12-24、1969年の家の壁を作り直し（木造の正面・下見板・モルタル・RC の4枚を足し、machiya・mortar・timber を外した）、4枚は縮めて焼いた。上限までの残りは、1969年版 約 133 KB、2025年版 約 51 KB。 2026-12-27、組んで間引いた電車（vehicle/deha200.tree、3,052,564 byte）を両方の版の起点に足し、上限を 2.0 MB から 5.2 MB へ上げた（作者「電車の組み立て配りも考えて、回線より CPU のほうがいまや問題」）。電車の組み立ての CPU（Mac で約 3.5 秒、スマホではその数倍）が無くなる。上限まで読んで 4G 9 Mbps で約 6 秒。スマホ（「軽さ優先」）は、代わりに粗く間引いた電車（vehicle/deha200-light.tree、2,338,604 byte）を読むので、合計はこれより小さい。",
+        "maxGzipBytes": 5200000
+      },
+      "contentStreamed": {
+        "maxGzipBytesPerRouteKm": null,
+        "maxConcurrentFetches": 2,
+        "measuredMaxTileGzipBytes": 22741,
+        "note": "現代の街路と建物は route 250m のタイルで、前後1枚を保持する。走行中の追加転送は街路タイル最大 22,562 byte ＋ 建物タイル最大 17,346 byte。地形と高架は一括で読む——高架は83,693 byteあり、タイル化が要る。 LOD2の建物はこれとは別枠で、`landmarks` に実測がある。",
+        "landmarks": {
+          "note": "LOD2（実写テクスチャつき）の建物は建物タイルとは別枠で、軌道が近づいたときだけ読む。合計が桁で大きいので、editionの初回転送に入るのは index.json だけである（走行中に読む分は contentStreamed）。",
+          "selectionId": "REF-WRD-LANDMARK-LOD2-SELECTION",
+          "approachM": 200,
+          "maxInFlight": 4,
+          "measuredAt": "2026-09-09（棟数を絞ったあと）",
+          "total": {
+            "buildingCount": 27,
+            "coveredRouteRangeM": [
+              0,
+              800.5
+            ],
+            "triangleCount": 13724,
+            "geometryGzipBytes": 227653,
+            "textureCount": 119,
+            "textureBytes": 3494093,
+            "indexGzipBytes": 2806,
+            "note": "1棟だった2026-09-08から面での宣言へ変え、いったん123棟にしたらFPSが落ちた。高さ12 m・底面積150 m²で足切りして27棟。同時に載る draw call は 240 → 115 と2分の1になり、実写テクスチャの容量は4.84 → 3.49 MB（72%）が残る——大きい建物ほどテクスチャも大きいので、落ちるのは数だけである。距離程 800.5 m以西にLOD2は無い（PLATEAU 13110 はLOD1まで）。"
+          },
+          "concurrent": {
+            "approachM": 200,
+            "maxBuildings": 20,
+            "maxBytes": 3280142,
+            "maxDrawCalls": 115,
+            "atRouteM": 455,
+            "note": "走行中に同時に載る最大。draw callは実写テクスチャ1枚につき1つと、裏面だけの殻1つ。読み込みは同時4本までで、近い棟から順に投げる（1本終わるごとに次を投げる。`updateEditionForRoute` は距離程125 m刻みでしか呼ばれないので、その1回で4本しか投げないと残りが次の刻みまで止まる）。"
+          },
+          "largest": [
+            {
+              "id": "shibuya-station-block",
+              "routeRangeM": [
+                61.94,
+                332.42
+              ],
+              "geometryGzipBytes": 70707,
+              "textureBytes": 1577636,
+              "textureCount": 8,
+              "triangleCount": 4885,
+              "drawCalls": 9,
+              "note": "テクスチャは2048×2048のJPEGが2枚（屋根762,179・壁658,488）で、これで全体の90%。屋根は運転席からは見えずレビュー視点でだけ見える。縮小する手段（画像デコーダ）を持っていないので、いまはそのまま配る。27棟の合計3.49 MBのうち45%がこの1棟である。"
+            },
+            {
+              "id": "b-27afc0e5",
+              "textureBytes": 348762,
+              "note": "2番目に大きい。1棟あたりの中央値は小さく、ほとんどの棟は32×32〜256×256のJPEGしか持たない。"
+            }
+          ]
+        },
+        "elevated": {
+          "note": "高架（PLATEAU brid LOD2、実写テクスチャつき）は構造物ごとに、軌道が近づいたときだけ読む。indexだけがeditionの初回転送に入る。",
+          "approachM": 200,
+          "maxInFlight": 3,
+          "measuredAt": "2026-09-10",
+          "total": {
+            "structureCount": 16,
+            "triangleCount": 14492,
+            "texturedPolygons": 4003,
+            "untexturedPolygons": 3243,
+            "textureCount": 49,
+            "textureBytes": 6805561,
+            "geometryGzipBytes": 141174,
+            "indexGzipBytes": 5007,
+            "note": "テクスチャの内訳は路面（OuterFloorSurface）15枚3,887,276 byteが57%、桁の側面（WallSurface）16枚2,665,756 byteが39%で、残りは橋脚・屋根・桁下面。桁の下面はPLATEAUに2枚6,589 byteしか無く、下から見上げる面ほどテクスチャが薄い。"
+          },
+          "concurrent": {
+            "approachM": 200,
+            "maxStructures": 12,
+            "maxBytes": 5450262,
+            "maxDrawCalls": 73,
+            "atRouteM": 170,
+            "note": "渋谷駅前は首都高の出入口が重なるので、ここが最大になる。テクスチャの寸法は最大2048×2048が1枚で、あとは1024²以下。"
+          }
+        },
+        "landmarksFar": {
+          "note": "LOD2 の棟の遠景用（landmarks-far/）。帯の中の棟と、渋谷駅の円で足した棟。建物のタイルと同じ route 250 m の区切り・同じ窓（前後1枚＋俯瞰で見ている範囲）で読む。起点で読むのは index.json だけで、タイルは走行中に読む分（contentStreamed）。同じ棟の形は、近づくと1棟ずつの package でもう一度読む。",
+          "measuredAt": "2026-12-26",
+          "atlasScale": 0.25,
+          "total": {
+            "tileCount": 7,
+            "buildingCount": 1259,
+            "bandBuildingCount": 717,
+            "stationDiscBuildingCount": 542,
+            "triangleCount": 228254,
+            "geometryGzipBytes": 1987855,
+            "ktx2Bytes": 3343425,
+            "atlasPx": 31412096,
+            "indexGzipBytes": 1523
+          },
+          "concurrent": {
+            "window": "前後1枚（運転席・追尾）",
+            "maxBytes": 4629834,
+            "maxDrawCalls": 4,
+            "note": "渋谷（タイル 0〜1、起点の窓）で約 4.1 MB。"
+          }
+        }
+      }
+    },
+    "editions": {
+      "tamaden-1969": {
+        "packages": [
+          "corridor-runtime-v1.json",
+          "historical/streets-index.json",
+          "historical/streets-base.json",
+          "historical/streets-0.json",
+          "historical/streets-1.json",
+          "historical/buildings-index.json",
+          "historical/buildings-0.json",
+          "historical/buildings-1.json",
+          "baked/asphalt-normal.ktx2",
+          "baked/asphalt.ktx2",
+          "baked/cab-atlas-roughness-metalness.ktx2",
+          "baked/cab-atlas.ktx2",
+          "baked/cab-dials.ktx2",
+          "baked/facade-detail-kanban-brick.ktx2",
+          "baked/facade-detail-kanban-tile.ktx2",
+          "baked/facade-detail-kanban.ktx2",
+          "baked/facade-detail-mortar-1969.ktx2",
+          "baked/facade-detail-rc-1969.ktx2",
+          "baked/facade-detail-rc.ktx2",
+          "baked/facade-detail-shopfront.ktx2",
+          "baked/facade-detail-timber-1969.ktx2",
+          "baked/facade-detail-timber-front.ktx2",
+          "baked/kawara-roof-normal.ktx2",
+          "baked/kawara-roof.ktx2",
+          "baked/manifest.json",
+          "vehicle/deha200.tree"
+        ],
+        "contentInitialGzipBytes": 4919259,
+        "totalBaselineGzipBytes": 5437275,
+        "packageBaselinesGzipBytes": {
+          "corridor-runtime-v1.json": 55291,
+          "historical/streets-index.json": 25251,
+          "historical/streets-base.json": 23686,
+          "historical/streets-0.json": 20735,
+          "historical/streets-1.json": 14287,
+          "historical/buildings-index.json": 2896,
+          "historical/buildings-0.json": 4502,
+          "historical/buildings-1.json": 4788,
+          "baked/asphalt-normal.ktx2": 113634,
+          "baked/asphalt.ktx2": 242493,
+          "baked/cab-atlas-roughness-metalness.ktx2": 33505,
+          "baked/cab-atlas.ktx2": 128522,
+          "baked/cab-dials.ktx2": 117830,
+          "baked/facade-detail-kanban-brick.ktx2": 200200,
+          "baked/facade-detail-kanban-tile.ktx2": 193196,
+          "baked/facade-detail-kanban.ktx2": 221841,
+          "baked/facade-detail-mortar-1969.ktx2": 45912,
+          "baked/facade-detail-rc-1969.ktx2": 55036,
+          "baked/facade-detail-rc.ktx2": 13402,
+          "baked/facade-detail-shopfront.ktx2": 52945,
+          "baked/facade-detail-timber-1969.ktx2": 76049,
+          "baked/facade-detail-timber-front.ktx2": 130833,
+          "baked/kawara-roof-normal.ktx2": 35732,
+          "baked/kawara-roof.ktx2": 53875,
+          "baked/manifest.json": 254,
+          "vehicle/deha200.tree": 3052564
+        },
+        "note": "2026-09-08、地形の回廊を bbox+150 m から bbox+320 m へ広げ（現代版の街が120 mで切れていたため）、さらにPLATEAUのDEMの欠測を周囲3セルから埋めた（600 sample）。corridor-runtime 26,573 → 38,846 byte。1969年editionは建物が航空写真traceの±123 mしか無いので、広がるのは地形だけで街の広さは変わらない。**街路はまだ一括で読む**——タイル化したのは現代版だけで、1969年側は同じ工事が残っている。 2026-10-15、街路と建物を現代版と同じroute 250 mタイルへ分けた（scripts/build-runtime-historical-tiles.mjs）。起点で index＋base＋タイル2枚ずつを読み、窓の外は読まない。初回は 198,219 → 110,446 byte。地面の色分け（plotness）は全街路から測る値なので、ビルド時に格子点ごとに測って街路indexへ持たせた（16段階、約10 KB）。一括パッケージ（corridor-streets-osm-v1.json、buildings-runtime-v1.json）は作業・検査用に残すが、ブラウザはもう読まない。 2026-10-16、延伸区間（大橋—三軒茶屋）の地形と街路が入った。地形 38,816 → 55,280 byte（格子を延伸区間の帯まで広げた。既存の格子点は動かしていない）、街路index 13,883 → 25,214 byte（同じ格子のplotness）、base 11,000 → 23,219 byte（2タイル以上にまたがる道路が148 → 348本。延伸区間の玉川通りの生成車道と長い街路）。電車はまだ大橋までしか走らないが、俯瞰で延伸区間を見られるよう、窓の外のタイルは読まず、地形とbaseだけ全線ぶんを起点で読む。地形のタイル化は、まだしていない。"
+      },
+      "tamaden-2025": {
+        "packages": [
+          "corridor-runtime-v1.json",
+          "modern/streets-index.json",
+          "modern/streets-base.json",
+          "modern/streets-0.json",
+          "modern/streets-1.json",
+          "modern/elevated/index.json",
+          "modern/buildings-index.json",
+          "modern/buildings-0.json",
+          "modern/buildings-1.json",
+          "modern/landmarks/index-all.json",
+          "modern/landmarks-far/index.json",
+          "baked/asphalt-normal.ktx2",
+          "baked/asphalt.ktx2",
+          "baked/cab-atlas-roughness-metalness.ktx2",
+          "baked/cab-atlas.ktx2",
+          "baked/cab-dials.ktx2",
+          "baked/facade-detail-kanban-brick.ktx2",
+          "baked/facade-detail-kanban-tile.ktx2",
+          "baked/facade-detail-kanban.ktx2",
+          "baked/facade-detail-mortar-1969.ktx2",
+          "baked/facade-detail-rc-1969.ktx2",
+          "baked/facade-detail-rc.ktx2",
+          "baked/facade-detail-shopfront.ktx2",
+          "baked/facade-detail-timber-1969.ktx2",
+          "baked/facade-detail-timber-front.ktx2",
+          "baked/kawara-roof-normal.ktx2",
+          "baked/kawara-roof.ktx2",
+          "baked/manifest.json",
+          "vehicle/deha200.tree"
+        ],
+        "contentInitialGzipBytes": 5001484,
+        "totalBaselineGzipBytes": 5519500,
+        "packageBaselinesGzipBytes": {
+          "corridor-runtime-v1.json": 55291,
+          "modern/streets-index.json": 2844,
+          "modern/streets-base.json": 42054,
+          "modern/streets-0.json": 22716,
+          "modern/streets-1.json": 14490,
+          "modern/elevated/index.json": 5154,
+          "modern/buildings-index.json": 1449,
+          "modern/buildings-0.json": 26563,
+          "modern/buildings-1.json": 17487,
+          "modern/landmarks/index-all.json": 44090,
+          "modern/landmarks-far/index.json": 1523,
+          "baked/asphalt-normal.ktx2": 113634,
+          "baked/asphalt.ktx2": 242493,
+          "baked/cab-atlas-roughness-metalness.ktx2": 33505,
+          "baked/cab-atlas.ktx2": 128522,
+          "baked/cab-dials.ktx2": 117830,
+          "baked/facade-detail-kanban-brick.ktx2": 200200,
+          "baked/facade-detail-kanban-tile.ktx2": 193196,
+          "baked/facade-detail-kanban.ktx2": 221841,
+          "baked/facade-detail-mortar-1969.ktx2": 45912,
+          "baked/facade-detail-rc-1969.ktx2": 55036,
+          "baked/facade-detail-rc.ktx2": 13402,
+          "baked/facade-detail-shopfront.ktx2": 52945,
+          "baked/facade-detail-timber-1969.ktx2": 76049,
+          "baked/facade-detail-timber-front.ktx2": 130833,
+          "baked/kawara-roof-normal.ktx2": 35732,
+          "baked/kawara-roof.ktx2": 53875,
+          "baked/manifest.json": 254,
+          "vehicle/deha200.tree": 3052564
+        },
+        "note": "街路も建物も走行位置に応じて読む。起点で index＋base＋タイル2枚ずつ。2026-09-08に街路をroute 250mタイルへ分け、一括 132,683 → 初回 57,012 byte（index 2,011＋base 17,952＋タイル2枚）。2タイル以上にまたがる道路192本は `base` として常に読む——玉川通りのような幹線が窓から外れると走っている道が消えるため。editionの初回転送は 235,565 → **160,633 byte**（−32%）で、1969年edition（198,219）より軽い。残る最大項目は地形の38,846で、これは両editionが共有する。 2026-09-08、OSMの `layer` と実測した桁高（6.5 m）を街路へ足したので +993 byte。 2026-09-09、トンネルの印を街路へ足したので +63 byte。 2026-09-09、`portal`（軌道がその中を通る建物6棟）の印を建物タイルへ足したので +248 byte。 2026-09-09、LOD2の宣言を1棟ずつから面（軌道中心±40 m）へ変え、123棟をLOD1から抜いてLOD2側へ移した。LOD1のタイルが 2,338 → 2,216 棟に減って −2,636 byte、代わりにランドマークの index.json 8,173 byte が初回転送に加わり、161,937 → 167,462 byte。 2026-09-09、報告を受けて2つ直した。(1) LOD2を123→27棟へ絞った（高さ12 m・底面積150 m²の足切り。同時 draw call 240→115）。(2) **高架の横方向の足切りを90 mから250 mへ広げた**——首都高3号線は route 181–542 m で軌道から113–167 m離れるので、そこだけ高架が消えていた（「高速が途中で途切れている」）。穴は塞がったが `modern/elevated-v1.json` が 34,198 → **77,696 byte** に増え、初回転送は **207,527 byte**（161,937比 +28%、許容5%超）。さらに2026-09-10、帯の境目で桁が真っ直ぐ切り落とされて空中で終わっていたので、切り方を多角形ごとから**構造物ごと**へ変えた（1本でも帯の中に入っていれば丸ごと出す）。77,696 → 83,693 byte、初回転送 213,524 byte。 同日、**高架にも実写テクスチャを貼り、構造物ごとの遅延読込へ移した**。一括の 83,693 byte が index の **5,007 byte** になり、初回転送は **134,838 byte**——タイル化前の 161,937 より軽い。ジオメトリ141 KBとテクスチャ6.81 MBは近づいたときだけ読む。テクスチャ3.49 MBとジオメトリ228 KBは初回転送に入らず、距離程で近づいたときだけ読む。 2026-10-04、「渋谷駅の周囲のビルはさらにたてて欲しい」で、建物の帯（軌道±250 m）に渋谷駅（距離程0 m）から半径400 mの円を足した（LOD1だけ。LOD2の円は渋谷で写真が20 → 144 Mpx・draw call約3,200と重く、アトラス化のあとへ回した）。LOD1は2,339 → 2,620棟で起点タイルが 13,880 → 26,822 byte。あわせて、**LOD2の既定を全棟にしたとき、初回に読む `landmarks/index-all.json`（31,975 byte）を予算に入れ忘れていた**（`index.json` 2,806 byte のまま測っていた）。これを入れて初回転送は **179,597 byte**（134,838比 +33%）。index-all.json は棟ごとの範囲と大きさだけを使うので、削る余地がある。 2026-10-16、地形は1969年editionと共有なので 55,280 byte になった。現代の街路は渋谷—大橋の箱のまま（延伸区間はF03-5）だが、道路グラフを作り直した（レビュー済みの年代判定の反映、2つ目のOSM抽出との結合で辺が分かれた）ため base が 18,494 → 24,396 byte。 2026-10-16、現代版を三軒茶屋まで延ばした。200,755 → 232119 byte。増えたのは全線ぶんを起点で読む2つ：街路base 24,396 → 42,054 byte（延伸区間の2タイル以上にまたがる街路と、OSMの層から外挿した首都高3号の大橋—三軒茶屋）、LOD2全棟の目録 index-all 31,975 → 44,090 byte（三軒茶屋の世田谷区LOD2が加わった）。1969年版の151 KB（作者が受け入れ）と同じ性質の増え方として基準線を引き直した。"
+      }
+    },
+    "retired": {
+      "maximumClientChunkGzipBytes": "2026-09-02 に廃止。TrainSimulator chunk 1本だけを見ており、実転送 564,241 byte のうち 267,204 byte（47%）しか測っていなかった。しかもその大半は three.js で、content側のどんな判断でも動かない値だった。"
+    },
+    "approval": {
+      "thresholds": "approved-by-author-2026-10-28",
+      "note": "作者：ロード時間は待つだけなら長くてよい（長くなるならローディング画面・プログレスバーを出してよい）。走らせる長さが十分あるので、転送速度を律速にせず、描画できるデータ量を見ること。"
+    },
+    "decision": {
+      "date": "2026-10-28",
+      "basis": "author-approved",
+      "summary": "転送は律速にしない。上限は『回線で待つ時間が、シーンを組むCPUの時間を超えない』ところに置く。描画と記憶容量（draw call・三角形・fps・heap）を実際の限界として見る。",
+      "derivation": "下の loadMeasurements で、起動の大半はCPU（シーンの組み立て）だった：desktop 4.1 s（回線なし）、スマホ相当（CPU×4）15.1 s。上限の合計3.5 MB（chunk 1.5 MB＋起点のcontent 2.0 MB）は、固定回線20 Mbpsで約1.4 s、4G 9 Mbpsで約3.1 s、低速4G 1.6 Mbpsで約17.5 sの追加で、前2つはCPUの時間より短い。低速4Gでは待ちが長いので、ローディング画面とプログレスバーを出す前提（未実装）。",
+      "replaces": "2026-09-02 に置いた『上限は未承認、基準線+5%の回帰ガード』。基準線は記録として残し、testは上限で判定する。"
+    },
+    "networkProfiles": [
+      {
+        "id": "fixed-line",
+        "downMbps": 20,
+        "upMbps": 5,
+        "rttMs": 40,
+        "appliesTo": [
+          "desktop-high-reference"
+        ]
+      },
+      {
+        "id": "mobile-4g",
+        "downMbps": 9,
+        "upMbps": 1.5,
+        "rttMs": 85,
+        "appliesTo": [
+          "narrow-high-reference"
+        ]
+      },
+      {
+        "id": "mobile-slow-4g",
+        "downMbps": 1.6,
+        "upMbps": 0.75,
+        "rttMs": 150,
+        "appliesTo": [],
+        "note": "最悪の場合として見るだけ。ここではプログレスバーで待たせる。"
+      }
+    ],
+    "loadMeasurements": {
+      "measuredAt": "2026-10-28、6d53ed9 の production build（vinext start、localhost）、headless Chrome、cacheなし、CDPで回線とCPUを絞る。2回ずつ",
+      "definition": "ready＝`data-world-lifecycle=ready`（操作できる）。settled＝起点のタイルまで届いて1.5 s何も来なくなった時刻",
+      "rows": [
+        {
+          "condition": "desktop 1280×720、CPU×1、回線なし",
+          "readyS": 4.1,
+          "settledS": 4.3
+        },
+        {
+          "condition": "desktop、CPU×1、固定回線20 Mbps/40 ms",
+          "readyS": 4.7,
+          "settledS": 7.2
+        },
+        {
+          "condition": "narrow 390×844@2、CPU×4、回線なし",
+          "readyS": 15.1,
+          "settledS": 23.6
+        },
+        {
+          "condition": "narrow、CPU×4、4G 9 Mbps/85 ms",
+          "readyS": 16.7,
+          "settledS": 26.1
+        },
+        {
+          "condition": "narrow、CPU×4、低速4G 1.6 Mbps/150 ms",
+          "readyS": 23.7,
+          "settledS": 41
+        }
+      ],
+      "note": "回線が足すのは desktop 0.6 s、4G 1.6 s。起動はCPU（シーンの組み立て）が律速で、`maximumInitialLoadSeconds`（desktop 5 s／narrow 6 s）はスマホ相当では回線と関係なく満たしていない。"
+    },
+    "renderingMeasurements": {
+      "measuredAt": "2026-10-28、同じ production build、headless Chrome（M2 Max の GPU）。路線の目印7点×運転席・追尾・俯瞰",
+      "summary": {
+        "fps": "全点で58–60（GPUが強いので上限に張り付く。スマホのGPUはここでは測れない）",
+        "drawCalls": "運転席 262–1,107、追尾 895–2,120、俯瞰 359–1,398（profiles の上限 2,000 を超えたのは渋谷の追尾 2,120 だけ）",
+        "triangles": "運転席 2.5–3.3 M、追尾・俯瞰 5.0–6.6 M（profiles の上限 3 M を追尾・俯瞰では常に超える）",
+        "heapMB": "desktop 880–1,040（走行に沿って約+160）、narrow 194–291",
+        "startup": "渋谷（0 m）の起動直後だけ 1% low が 7–18 fps に落ちる"
+      },
+      "note": "描画できる量の限界は、転送ではなく三角形数とheap。profiles の draw call・三角形の上限は未承認（approval.thresholdOwnerApproval が pending）のままで、ここでは変えていない。"
+    }
+  }
+}

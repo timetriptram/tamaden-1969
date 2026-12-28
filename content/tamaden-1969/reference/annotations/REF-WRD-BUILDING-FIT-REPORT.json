@@ -1,0 +1,504 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-BUILDING-FIT-REPORT",
+  "builtAt": "2026-10-14T20:33:50.034Z",
+  "constants": {
+    "maxShiftM": 13,
+    "setbackM": 0.5,
+    "frontageReachM": 25,
+    "residualShiftM": 4,
+    "trackClearanceHalfWidthM": 3.15,
+    "minSideM": 2,
+    "minAreaM2": 8
+  },
+  "conflictBefore": {
+    "any": 99,
+    "quarter": 0,
+    "half": 0
+  },
+  "movedCount": 73,
+  "trimmedCount": 26,
+  "droppedCount": 0,
+  "keptCount": 2511,
+  "stillOverlapping": 0,
+  "residualSeverity": {
+    "graze": 0,
+    "quarter": 0,
+    "half": 0,
+    "buried": 0,
+    "track": 0
+  },
+  "note": "B0-B4で平行移動し、それでも車道・軌道に残るものをB6で切り戻すか描画から外した。trimmed/dropped は実測footprintを引いた記録であり、1棟ずつ航空写真へ戻して判断できるよう原寸を残してある。",
+  "residual": [],
+  "trimmed": [
+    {
+      "index": 23,
+      "widthM": 3.44,
+      "depthM": 10.2,
+      "trimmedWidthM": 3.44,
+      "trimmedDepthM": 9.7,
+      "lostFraction": 0.05
+    },
+    {
+      "index": 70,
+      "widthM": 5.86,
+      "depthM": 16.68,
+      "trimmedWidthM": 5.86,
+      "trimmedDepthM": 15.68,
+      "lostFraction": 0.06
+    },
+    {
+      "index": 90,
+      "widthM": 2.71,
+      "depthM": 9.03,
+      "trimmedWidthM": 2.71,
+      "trimmedDepthM": 8.53,
+      "lostFraction": 0.06
+    },
+    {
+      "index": 102,
+      "widthM": 10.48,
+      "depthM": 11.87,
+      "trimmedWidthM": 10.48,
+      "trimmedDepthM": 11.37,
+      "lostFraction": 0.04
+    },
+    {
+      "index": 105,
+      "widthM": 7.94,
+      "depthM": 8.92,
+      "trimmedWidthM": 7.94,
+      "trimmedDepthM": 8.67,
+      "lostFraction": 0.03
+    },
+    {
+      "index": 111,
+      "widthM": 6.44,
+      "depthM": 2.88,
+      "trimmedWidthM": 5.94,
+      "trimmedDepthM": 2.88,
+      "lostFraction": 0.08
+    },
+    {
+      "index": 176,
+      "widthM": 8.98,
+      "depthM": 16.08,
+      "trimmedWidthM": 8.98,
+      "trimmedDepthM": 15.83,
+      "lostFraction": 0.02
+    },
+    {
+      "index": 187,
+      "widthM": 2.75,
+      "depthM": 6.32,
+      "trimmedWidthM": 2.75,
+      "trimmedDepthM": 6.07,
+      "lostFraction": 0.04
+    },
+    {
+      "index": 238,
+      "widthM": 7.91,
+      "depthM": 7.49,
+      "trimmedWidthM": 7.66,
+      "trimmedDepthM": 7.49,
+      "lostFraction": 0.03
+    },
+    {
+      "index": 1043,
+      "widthM": 6.87,
+      "depthM": 5.38,
+      "trimmedWidthM": 6.62,
+      "trimmedDepthM": 5.38,
+      "lostFraction": 0.04
+    },
+    {
+      "index": 1190,
+      "widthM": 5.22,
+      "depthM": 22.37,
+      "trimmedWidthM": 5.22,
+      "trimmedDepthM": 22.12,
+      "lostFraction": 0.01
+    },
+    {
+      "index": 1198,
+      "widthM": 6.02,
+      "depthM": 10.03,
+      "trimmedWidthM": 6.02,
+      "trimmedDepthM": 9.78,
+      "lostFraction": 0.02
+    },
+    {
+      "index": 1199,
+      "widthM": 5.42,
+      "depthM": 18.05,
+      "trimmedWidthM": 5.42,
+      "trimmedDepthM": 17.8,
+      "lostFraction": 0.01
+    },
+    {
+      "index": 1331,
+      "widthM": 3.78,
+      "depthM": 3.62,
+      "trimmedWidthM": 3.53,
+      "trimmedDepthM": 3.62,
+      "lostFraction": 0.07
+    },
+    {
+      "index": 1353,
+      "widthM": 15.8,
+      "depthM": 42.69,
+      "trimmedWidthM": 15.8,
+      "trimmedDepthM": 30.94,
+      "lostFraction": 0.28
+    },
+    {
+      "index": 1419,
+      "widthM": 4.26,
+      "depthM": 5.4,
+      "trimmedWidthM": 4.26,
+      "trimmedDepthM": 4.9,
+      "lostFraction": 0.09
+    },
+    {
+      "index": 1515,
+      "widthM": 12.63,
+      "depthM": 14.94,
+      "trimmedWidthM": 12.63,
+      "trimmedDepthM": 14.44,
+      "lostFraction": 0.03
+    },
+    {
+      "index": 1713,
+      "widthM": 7.16,
+      "depthM": 20,
+      "trimmedWidthM": 7.16,
+      "trimmedDepthM": 19.25,
+      "lostFraction": 0.04
+    },
+    {
+      "index": 1744,
+      "widthM": 14.03,
+      "depthM": 20.61,
+      "trimmedWidthM": 14.03,
+      "trimmedDepthM": 20.36,
+      "lostFraction": 0.01
+    },
+    {
+      "index": 1814,
+      "widthM": 6.08,
+      "depthM": 14.1,
+      "trimmedWidthM": 6.08,
+      "trimmedDepthM": 13.85,
+      "lostFraction": 0.02
+    },
+    {
+      "index": 1886,
+      "widthM": 12.79,
+      "depthM": 20.21,
+      "trimmedWidthM": 12.79,
+      "trimmedDepthM": 18.46,
+      "lostFraction": 0.09
+    },
+    {
+      "index": 2040,
+      "widthM": 8.23,
+      "depthM": 13.85,
+      "trimmedWidthM": 8.23,
+      "trimmedDepthM": 13.6,
+      "lostFraction": 0.02
+    },
+    {
+      "index": 2162,
+      "widthM": 8.94,
+      "depthM": 13.73,
+      "trimmedWidthM": 8.19,
+      "trimmedDepthM": 13.73,
+      "lostFraction": 0.08
+    },
+    {
+      "index": 2250,
+      "widthM": 3.33,
+      "depthM": 10.96,
+      "trimmedWidthM": 3.33,
+      "trimmedDepthM": 10.71,
+      "lostFraction": 0.02
+    },
+    {
+      "index": 2288,
+      "widthM": 3.67,
+      "depthM": 8.2,
+      "trimmedWidthM": 3.67,
+      "trimmedDepthM": 7.95,
+      "lostFraction": 0.03
+    },
+    {
+      "index": 2479,
+      "widthM": 6.46,
+      "depthM": 9.62,
+      "trimmedWidthM": 5.96,
+      "trimmedDepthM": 9.62,
+      "lostFraction": 0.08
+    }
+  ],
+  "dropped": [],
+  "reported": [
+    {
+      "index": 1198,
+      "x": -664.65,
+      "z": 430.9560837947676,
+      "widthM": 6.02,
+      "depthM": 10.03,
+      "deepestM": 0,
+      "coveredFraction": 0.02
+    },
+    {
+      "index": 1353,
+      "x": -680.55,
+      "z": 587.0681447963983,
+      "widthM": 15.8,
+      "depthM": 42.69,
+      "deepestM": 7.9,
+      "coveredFraction": 0.1
+    },
+    {
+      "index": 23,
+      "x": 146.52767567779208,
+      "z": -64.51464864441584,
+      "widthM": 3.44,
+      "depthM": 10.2,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.03,
+      "neighbourOverlapAfter": 0.07
+    },
+    {
+      "index": 70,
+      "x": -6.177638464629539,
+      "z": 15.384723070740922,
+      "widthM": 5.86,
+      "depthM": 16.68,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.05,
+      "neighbourOverlapAfter": 0.08
+    },
+    {
+      "index": 90,
+      "x": -18.33385714724976,
+      "z": 38.992285705500485,
+      "widthM": 2.71,
+      "depthM": 9.03,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.09,
+      "neighbourOverlapAfter": 0.14
+    },
+    {
+      "index": 102,
+      "x": -25.222567933098038,
+      "z": 45.93486413380393,
+      "widthM": 10.48,
+      "depthM": 11.87,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.19,
+      "neighbourOverlapAfter": 0.21
+    },
+    {
+      "index": 105,
+      "x": -54.710487304609046,
+      "z": -27.180974609218087,
+      "widthM": 7.94,
+      "depthM": 8.92,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0,
+      "neighbourOverlapAfter": 0.01
+    },
+    {
+      "index": 111,
+      "x": -22.079935185289994,
+      "z": 103.32012962942001,
+      "widthM": 6.44,
+      "depthM": 2.88,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.07,
+      "neighbourOverlapAfter": 0.13
+    },
+    {
+      "index": 176,
+      "x": -117.02517639108031,
+      "z": 7.769647217839395,
+      "widthM": 8.98,
+      "depthM": 16.08,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.52,
+      "neighbourOverlapAfter": 0.54
+    },
+    {
+      "index": 187,
+      "x": -118.75425111289324,
+      "z": 1.9214977742135215,
+      "widthM": 2.75,
+      "depthM": 6.32,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.85,
+      "neighbourOverlapAfter": 0.93
+    },
+    {
+      "index": 238,
+      "x": -103.03176616262434,
+      "z": 141.19646767475135,
+      "widthM": 7.91,
+      "depthM": 7.49,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.02,
+      "neighbourOverlapAfter": 0.03
+    },
+    {
+      "index": 1043,
+      "x": -606.09,
+      "z": 390.5221974794677,
+      "widthM": 6.87,
+      "depthM": 5.38,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.05,
+      "neighbourOverlapAfter": 0.09
+    },
+    {
+      "index": 1190,
+      "x": -580.98,
+      "z": 537.8918774516121,
+      "widthM": 5.22,
+      "depthM": 22.37,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.01,
+      "neighbourOverlapAfter": 0.06
+    },
+    {
+      "index": 1199,
+      "x": -544.02,
+      "z": 582.2850015385078,
+      "widthM": 5.42,
+      "depthM": 18.05,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.51,
+      "neighbourOverlapAfter": 0.53
+    },
+    {
+      "index": 1331,
+      "x": -653.72,
+      "z": 639.4172008659367,
+      "widthM": 3.78,
+      "depthM": 3.62,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.49,
+      "neighbourOverlapAfter": 0.57
+    },
+    {
+      "index": 1419,
+      "x": -755.1,
+      "z": 507.0097190772634,
+      "widthM": 4.26,
+      "depthM": 5.4,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.15,
+      "neighbourOverlapAfter": 0.26
+    },
+    {
+      "index": 1515,
+      "x": -779.14,
+      "z": 618.807424950321,
+      "widthM": 12.63,
+      "depthM": 14.94,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.1,
+      "neighbourOverlapAfter": 0.13
+    },
+    {
+      "index": 1713,
+      "x": -872.05,
+      "z": 743.2485366736418,
+      "widthM": 7.16,
+      "depthM": 20,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.37,
+      "neighbourOverlapAfter": 0.43
+    },
+    {
+      "index": 1744,
+      "x": -894.84,
+      "z": 734.5490611241493,
+      "widthM": 14.03,
+      "depthM": 20.61,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0,
+      "neighbourOverlapAfter": 0
+    },
+    {
+      "index": 1814,
+      "x": -992.3761334101864,
+      "z": 650.893987166464,
+      "widthM": 6.08,
+      "depthM": 14.1,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.04,
+      "neighbourOverlapAfter": 0.06
+    },
+    {
+      "index": 1886,
+      "x": -1075.6327319655186,
+      "z": 597.0108653332039,
+      "widthM": 12.79,
+      "depthM": 20.21,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.09,
+      "neighbourOverlapAfter": 0.12
+    },
+    {
+      "index": 2040,
+      "x": -1083.2520703797145,
+      "z": 816.6045638253116,
+      "widthM": 8.23,
+      "depthM": 13.85,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.24,
+      "neighbourOverlapAfter": 0.25
+    },
+    {
+      "index": 2162,
+      "x": -1236.1907911666124,
+      "z": 722.6185092455013,
+      "widthM": 8.94,
+      "depthM": 13.73,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.08,
+      "neighbourOverlapAfter": 0.14
+    },
+    {
+      "index": 2250,
+      "x": -1296.1833404463416,
+      "z": 721.4727756891821,
+      "widthM": 3.33,
+      "depthM": 10.96,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0,
+      "neighbourOverlapAfter": 0.11
+    },
+    {
+      "index": 2288,
+      "x": -1334.7457115133802,
+      "z": 713.107944886546,
+      "widthM": 3.67,
+      "depthM": 8.2,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0.03,
+      "neighbourOverlapAfter": 0.05
+    },
+    {
+      "index": 2479,
+      "x": -1306.742134574863,
+      "z": 916.5854385101643,
+      "widthM": 6.46,
+      "depthM": 9.62,
+      "reason": "moving-it-clear-of-the-road-would-push-it-further-into-a-neighbour-than-the-road-it-left",
+      "neighbourOverlapBefore": 0,
+      "neighbourOverlapAfter": 0.06
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://historical-railway-simulator.local/schema/content-pack-0.2.0.json",
+  "title": "Historical Railway Simulator Content Pack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "version",
+    "displayName",
+    "status",
+    "locale",
+    "representedPeriod",
+    "engineCompatibility",
+    "data",
+    "governance"
+  ],
+  "properties": {
+    "schemaVersion": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "status": {
+      "enum": ["prototype", "development", "release-candidate", "released"]
+    },
+    "locale": { "type": "string", "minLength": 2 },
+    "representedPeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "precision"],
+      "properties": {
+        "from": { "type": "string", "format": "date" },
+        "to": { "type": "string", "format": "date" },
+        "precision": { "enum": ["confirmed", "candidate", "range"] }
+      }
+    },
+    "engineCompatibility": { "type": "string" },
+    "runtimeEntry": { "type": "string" },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vehicles", "routes", "world", "scenarios", "geospatial"],
+      "properties": {
+        "vehicles": { "type": "string" },
+        "routes": { "type": "string" },
+        "world": { "type": "string" },
+        "scenarios": { "type": "string" },
+        "geospatial": { "type": "string" }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workMaster", "workHistory", "requirements", "masterIndex", "licenses", "tests"],
+      "properties": {
+        "workMaster": { "type": "string" },
+        "workHistory": { "type": "string" },
+        "requirements": { "type": "string" },
+        "masterIndex": { "type": "string" },
+        "licenses": { "type": "string" },
+        "tests": { "type": "string" }
+      }
+    }
+  }
+}

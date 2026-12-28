@@ -1,0 +1,181 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-RTE-SHIBUYA-OHASHI-SOURCE-REGISTRY",
+  "routeId": "tamagawa-shibuya-ohashi-georeferenced",
+  "targetDate": "1969-05-09",
+  "status": "adopted-provisional-rec2-source-registry",
+  "updatedAt": "2026-10-15",
+  "adoption": {
+    "masterId": "REF-RTE-SHIBUYA-OHASHI-REC2",
+    "runtimeAdopted": true,
+    "reconstructionLevel": "REC-2",
+    "horizontalUncertaintyM": [
+      6,
+      10
+    ],
+    "verticalUncertaintyM": [
+      1.5,
+      2.5
+    ],
+    "limitations": [
+      "正式曲線表、縦断図、事業者距離程の代替ではない。",
+      "1961–1969航空写真は撮影時点がpixel単位で特定できず、PLATEAU標高は2025年の地形基盤である。",
+      "国道246号の現況controlは回廊確認に限り、1969年軌道位置は航空写真と歴史資料を優先する。",
+      "始端中心線はB04Aで渋谷終端復元図に合わせて直線拘束した。上下線中心、分岐器、停留場ホーム、架線柱は引き続き採用範囲外である。"
+    ]
+  },
+  "sources": [
+    {
+      "id": "REF-RTE-1969-STOPS",
+      "kind": "historical-stop-seed",
+      "path": "REF-RTE-1969-STOPS.geojson",
+      "role": "1969年運行停留場の名称・初期位置seed",
+      "masterEligible": false
+    },
+    {
+      "id": "REF-RTE-SHIBUYA-PLAN",
+      "kind": "derived-track-plan",
+      "role": "渋谷終端と専用軌道出口の平面関係",
+      "masterEligible": false,
+      "rights": "reference-only-not-distributed"
+    },
+    {
+      "id": "REF-RTE-SHIBUYA-PHOTO-1969",
+      "kind": "historical-ground-photo",
+      "sourceUrl": "https://tokyu.shibuyaphotomuseum.jp/detail/1741/",
+      "role": "専用軌道、勾配、路面への接続形状",
+      "masterEligible": false,
+      "rights": "reference-only-not-distributed"
+    },
+    {
+      "id": "REF-RTE-OHASHI-PHOTO-1969",
+      "kind": "historical-ground-photo-set",
+      "sourceUrls": [
+        "https://tokyu.shibuyaphotomuseum.jp/detail/579/",
+        "https://tokyu.shibuyaphotomuseum.jp/detail/767/",
+        "https://tokyu.shibuyaphotomuseum.jp/detail/790/"
+      ],
+      "role": "大橋停留場と道路内軌道の時代整合",
+      "masterEligible": false,
+      "rights": "reference-only-not-distributed"
+    },
+    {
+      "id": "REF-RTE-SASSY-OHASHI-1969",
+      "kind": "historical-ground-photo-set",
+      "role": "大坂の縦断・道路断面・歩道橋、目黒川、大橋車庫建屋・fan配線の1969年形態",
+      "masterEligible": false,
+      "rights": "reference-only-not-distributed"
+    },
+    {
+      "id": "REF-RTE-OHASHI-DEPOT-AERIAL",
+      "kind": "historical-aerial-and-derived-plan-set",
+      "role": "大橋車庫の敷地、入出庫方向、fan位相の補完。1947年像は1969年転轍器数の根拠にしない",
+      "masterEligible": false,
+      "rights": "reference-only-not-distributed"
+    },
+    {
+      "id": "REF-RTE-OPENCV-EDGE-TRACE-2026-08-13",
+      "kind": "derived-trace-method",
+      "role": "CP-001以降の全区間centerline再trace。手描きガイド(専用/併用区分の参考)をスケルトン化・グラフ探索で順序付けし、無加工のGEO-GSI-ORT-01航空写真へCanny法エッジ検出＋確率的Hough変換（ガイド方位±15度でノイズ除去）で裏付けたのち、実長メートル単位のDouglas-Peucker簡略化で直線・曲線境界点を抽出した。曲線区間はcubic-hermiteの連鎖、直線区間はlinearとし、Catmull-Romは使用しない。",
+      "method": "opencv-canny-hough-edge-validated-skeleton-trace",
+      "derivedFrom": [
+        "GEO-GSI-ORT-01"
+      ],
+      "masterEligible": true,
+      "limitations": [
+        "z16航空写真（約1.57–1.9m/px）を情報源とし、道路半幅の実測中央値は約8.7mだった。制御点のhorizontalUncertaintyM=8はこの値に基づく。",
+        "手描きガイドは方向性の参考に留め、最終座標は無加工写真へのエッジ検出結果を優先した。",
+        "標高はこのtraceの対象外。旧REC-2縦断からの最近傍継承値を暫定使用する。"
+      ]
+    },
+    {
+      "id": "REF-WRD-TAMADEN-BUILDING-TRACE-2026-08-16",
+      "kind": "derived-trace-method",
+      "role": "CP-000（玉電ビル中心・route距離0m基準点）の再較正。作者がGEO-GSI-ORT-02（z17）をNorth-up・正投影で表示するNode CLIツール（content/tamaden-1969/scripts/aerial-compare.ts）上で、玉電ビル外壁輪郭を11点、続けてroute距離0m基準点と考える1点を直接クリックし、そのlat/lonを新CP-000として採用した。",
+      "method": "user-click-trace-getScreenCTM-corrected",
+      "derivedFrom": [
+        "GEO-GSI-ORT-02"
+      ],
+      "masterEligible": true,
+      "limitations": [
+        "z17航空写真（約1.6–1.9m/px）と作者目視・クリック精度に依存する単一分析による1点測定であり、複数回・複数分析者による測量的検証は未実施。",
+        "『route距離0m基準点』の定義（軌道のどの地点を指すか）は作者判断によるもので、正式な事業者距離程の定義とは独立している。",
+        "旧CP-000（REF-RTE-SHIBUYA-PLAN由来、二次平面図ベース）からの移動量は約50.0m（東へ約49.7m、北へ約4.9m）。"
+      ]
+    },
+    {
+      "id": "GEO-GSI-ORT-01",
+      "kind": "aerial-photography",
+      "period": "1961-1969",
+      "role": "渋谷—大橋軌道回廊の主たる平面trace",
+      "masterEligible": true,
+      "provider": "国土地理院"
+    },
+    {
+      "id": "GEO-GSI-ORT-02",
+      "kind": "aerial-photography-local",
+      "period": "1961-1969",
+      "role": "上通・大橋の局所校正",
+      "masterEligible": true,
+      "provider": "国土地理院"
+    },
+    {
+      "id": "GEO-KTGIS-MAP-01",
+      "kind": "historical-map",
+      "period": "1965-1968",
+      "role": "道路・地名・回廊の年代照合",
+      "masterEligible": true,
+      "provider": "今昔マップ"
+    },
+    {
+      "id": "REF-RTE-246-CURRENT-CONTROL",
+      "kind": "modern-map-control",
+      "sourceId": "GEO-GSI-STD-CTRL",
+      "role": "現・国道246号の回廊確認のみ",
+      "masterEligible": false,
+      "runtimeAdopted": false
+    },
+    {
+      "id": "REF-GEO-PLATEAU-13113-2025",
+      "kind": "geospatial-base-master",
+      "role": "渋谷区CRS・地形標高",
+      "masterEligible": true
+    },
+    {
+      "id": "REF-GEO-PLATEAU-13110-2025",
+      "kind": "geospatial-base-master",
+      "role": "目黒区CRS・地形標高",
+      "masterEligible": true
+    },
+    {
+      "id": "REF-RTE-AERIAL-TRACK-TRACE",
+      "kind": "aerial-manual-centreline-trace",
+      "path": "REF-RTE-AERIAL-TRACK-TRACE.json",
+      "role": "渋谷スロート(CP-T000〜CP-T007)の軌道中心線。GEO-GSI-ORT-02 z17上でreviewerが直線区間・曲線区間を宣言しながら打点し、区間種別ごとにフィットしたもの",
+      "masterEligible": false,
+      "masterEligibleNote": "手trace由来で、原設計図でも事業者距離程でもない。0.97 m/pxが分解能の上限。曲線半径のうちR403.6は2直線から導出した値であり実測ではない（同fileのsegments.basisを参照）。",
+      "adoptedAt": "2026-08-20",
+      "note": "この区間は2026-08-13のOpenCVエッジ検証traceの対象外で、route内で唯一その検証を経ていなかった。自動抽出は輝度リッジ法・テクスチャ平滑度法とも±50m規模で発散して不成立（同fileのnegativeResultsに記録）。併用軌道で軌道敷が舗装として分離されていないことが理由で、人手traceを正とした。"
+    },
+    {
+      "id": "REF-RTE-OHASHI-SANGENJAYA-ALIGNMENT-PROPOSAL",
+      "kind": "plateau-road-area-midline-trace",
+      "path": "../geospatial-derived/tamaden-ohashi-sangenjaya-alignment-proposal.json",
+      "role": "大坂（CP-006）以降、目黒川・大橋までの軌道中心線。大橋より先は延伸区間のroute",
+      "masterEligible": false,
+      "masterEligibleNote": "PLATEAU道路区域（2025年、1962年拡幅後の区域と一致することを航空写真で確認）の中央を5 mごとに測って直線・円曲線で当てはめた派生値。軌道を道路の中央に置くことはREC-3の推定。大坂下（約1,300〜1,400 m）は道路区域を測れずOSM案内線そのもの",
+      "adoptedAt": "2026-10-15",
+      "note": "2026-08-13のOpenCVエッジ検証traceは拡幅工事中の航空写真の縁を拾い、大坂で5〜9 m北、目黒川で5〜8 m南にずれていた。導出は content/tamaden-1969/scripts/trace-ohashi-sangenjaya.mjs"
+    },
+    {
+      "id": "REF-RTE-UEMICHI-CRANK-ALIGNMENT",
+      "kind": "photo-and-film-fitted-alignment",
+      "path": "../geospatial-derived/tamaden-uemichi-crank-alignment.json",
+      "role": "道玄坂上の出口の円の終わり（CP-T006）から、上通の先のクランクを通って大坂上（CP-R001）までの軌道中心線（CP-T006・CP-K01〜CP-K06）",
+      "masterEligible": false,
+      "masterEligibleNote": "1968年の空撮（ANNnewsCH、2021年11月19日公開）・1963年と1966年の空中写真・1969年の写真・8ミリから読んだ点に、直線と円で当てはめた派生値。横の位置は 606 m まで ±0.5 m、665 m まで ±0.7 m、780 m まで ±0.7〜1 m、870 m まで ±1 m、半径は1つ目 70〜80 m・2つ目 80〜90 m のあいだで決まらない",
+      "adoptedAt": "2026-12-24",
+      "note": "それまでの線は、拡幅の前（1963年ごろ）の空中写真でなぞった旧道の線路だった。導出は content/tamaden-1969/scripts/shift-uemichi-crank.mjs"
+    }
+  ]
+}

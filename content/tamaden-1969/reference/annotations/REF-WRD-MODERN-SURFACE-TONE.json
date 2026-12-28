@@ -1,0 +1,315 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-MODERN-SURFACE-TONE",
+  "displayName": "現代edition 面の色の実測（外壁・高架）",
+  "targetDate": "2025",
+  "status": "measured",
+  "purpose": "LOD1の押し出しで描く建物と、高架の色を、発明ではなく実測から決める。PLATEAUのLOD1と brid のジオメトリには色の情報が無いが、同じ回廊のLOD2には実写テクスチャがあるので、その平均色を代表色にする。",
+  "frame": "sRGB",
+  "sourceMasterId": "REF-GEO-PLATEAU-13113-2025",
+  "basis": "measured",
+  "method": {
+    "note": "テクスチャをmacOSの `sips` でPNGへ変換し `lib/png.mjs` で復号して測った。外壁は出荷済みLOD2のアトラスを壁の面に貼られた所だけ拾い、1棟1票（棟の中は面積で重みづけ、linearで平均）。高架の `roles` は1枚ごとの平均sRGBを1枚1票、`rolesAsMapped` は貼られた所を面積で重みづけた。画素は再符号化していない（測るだけ）。 2026-11-04 は外壁（facade）だけを測り直して差し替えた。高架（elevated）は2026-10-07の値のまま（同じスクリプトを --write すると、その後に増えた高架で elevated も測り直される）。",
+    "measuredBy": "content/tamaden-1969/scripts/survey-modern-surface-tone.mjs",
+    "measuredAt": "2026-09-10T12:48:57.796Z",
+    "limitation": "テクスチャは渋谷区側（距離程 0–882 m）にしか無い。目黒区側が同じ色分布である保証は無く、そこは**この分布を当てはめている**——`derived` である。またLOD2のテクスチャは航空写真由来で、日陰や斜め入射を含む。したがってこれは『素材の反射率』ではなく『この街がPLATEAUでどう写っているか』の実測である。同じ画面にLOD2の建物が並ぶので、そろえる基準としてはこちらが正しい。",
+    "rolesAsMappedMeasuredAt": "2026-10-07",
+    "facadeMeasuredAt": "2026-11-04T09:18:33.050Z"
+  },
+  "facade": {
+    "note": "bldg LOD2 の壁の面に貼られた実写テクスチャ（2026-11-04 に測り直し。前は1枚の全画素の平均で、アトラスの余白により約4割暗く青みも強かった）。sampleCount は棟数。建物ごとの決定的なjitterでこの分位から1色を選ぶ。",
+    "sampleCount": 712,
+    "meanRgb": [
+      0.3828,
+      0.4107,
+      0.4266
+    ],
+    "meanHex": "#62696d",
+    "palette": [
+      {
+        "quantile": 0.05,
+        "rgb": [
+          0.2454,
+          0.2345,
+          0.2304
+        ],
+        "hex": "#3f3c3b",
+        "luminance": 0.2365,
+        "from": "b-43a7f329.json"
+      },
+      {
+        "quantile": 0.2,
+        "rgb": [
+          0.3593,
+          0.3509,
+          0.3428
+        ],
+        "hex": "#5c5957",
+        "luminance": 0.3521,
+        "from": "b-5125235b.json"
+      },
+      {
+        "quantile": 0.35,
+        "rgb": [
+          0.3951,
+          0.3903,
+          0.3873
+        ],
+        "hex": "#656463",
+        "luminance": 0.3911,
+        "from": "b-5849cd02.json"
+      },
+      {
+        "quantile": 0.5,
+        "rgb": [
+          0.3822,
+          0.4255,
+          0.454
+        ],
+        "hex": "#616d74",
+        "luminance": 0.4184,
+        "from": "b-0ee19de8.json"
+      },
+      {
+        "quantile": 0.65,
+        "rgb": [
+          0.4103,
+          0.4477,
+          0.4648
+        ],
+        "hex": "#697277",
+        "luminance": 0.4409,
+        "from": "b-589c7ede.json"
+      },
+      {
+        "quantile": 0.8,
+        "rgb": [
+          0.4397,
+          0.4763,
+          0.4896
+        ],
+        "hex": "#70797d",
+        "luminance": 0.4695,
+        "from": "b-f402ef98.json"
+      },
+      {
+        "quantile": 0.95,
+        "rgb": [
+          0.548,
+          0.5233,
+          0.5094
+        ],
+        "hex": "#8c8582",
+        "luminance": 0.5276,
+        "from": "b-9948b090.json"
+      }
+    ]
+  },
+  "elevated": {
+    "note": "brid の面種ごと。テクスチャのファイル名に面種が入っているので分けられる。`OuterFloorSurface` が車道の路面、`OuterCeilingSurface` が桁の下面（常に日陰なので最も暗い）、`WallSurface` が桁の側面、`BridgeConstructionElement` が橋脚である。",
+    "roles": {
+      "BridgeConstructionElement": {
+        "sampleCount": 15,
+        "rgb": [
+          0.298,
+          0.3091,
+          0.3078
+        ],
+        "hex": "#4c4f4e",
+        "luminance": 0.3067
+      },
+      "OuterCeilingSurface": {
+        "sampleCount": 5,
+        "rgb": [
+          0.1965,
+          0.2001,
+          0.2002
+        ],
+        "hex": "#323333",
+        "luminance": 0.1994
+      },
+      "OuterFloorSurface": {
+        "sampleCount": 35,
+        "rgb": [
+          0.2777,
+          0.2838,
+          0.2802
+        ],
+        "hex": "#474847",
+        "luminance": 0.2823
+      },
+      "RoofSurface": {
+        "sampleCount": 18,
+        "rgb": [
+          0.3221,
+          0.3303,
+          0.3282
+        ],
+        "hex": "#525454",
+        "luminance": 0.3284
+      },
+      "WallSurface": {
+        "sampleCount": 39,
+        "rgb": [
+          0.288,
+          0.2973,
+          0.296
+        ],
+        "hex": "#494c4b",
+        "luminance": 0.2952
+      }
+    },
+    "rolesAsMapped": {
+      "note": "面に貼られている画素だけを、面の実面積で重みづけて linear で平均した色（2026-10-07）。`roles` は画像の全画素の平均で、アトラスの余白を含むため暗い（床版で sRGB 0.28 に対しこちらは約0.38）。描画で写真の桁と並べて違和感が無いのはこちら。出荷済みの構造物パッケージのUVで測る。",
+      "roles": {
+        "BridgeConstructionElement": {
+          "texturedAreaM2": 1925,
+          "structureCount": 7,
+          "rgb": [
+            0.405,
+            0.4134,
+            0.408
+          ],
+          "hex": "#676968",
+          "luminance": 0.4112
+        },
+        "OuterCeilingSurface": {
+          "texturedAreaM2": 88,
+          "structureCount": 2,
+          "rgb": [
+            0.3587,
+            0.37,
+            0.3718
+          ],
+          "hex": "#5b5e5f",
+          "luminance": 0.3678
+        },
+        "OuterFloorSurface": {
+          "texturedAreaM2": 30680,
+          "structureCount": 15,
+          "rgb": [
+            0.4,
+            0.4078,
+            0.4024
+          ],
+          "hex": "#666867",
+          "luminance": 0.4058
+        },
+        "RoofSurface": {
+          "texturedAreaM2": 1665,
+          "structureCount": 9,
+          "rgb": [
+            0.4614,
+            0.4706,
+            0.4659
+          ],
+          "hex": "#767877",
+          "luminance": 0.4683
+        },
+        "WallSurface": {
+          "texturedAreaM2": 34403,
+          "structureCount": 16,
+          "rgb": [
+            0.4537,
+            0.4602,
+            0.4503
+          ],
+          "hex": "#747573",
+          "luminance": 0.4581
+        }
+      },
+      "byStructure": {
+        "brid_8996dcd7-c2af-4c1b-8ab7-d2a7bab2bab8": {
+          "name": "渋谷入口",
+          "roles": {
+            "BridgeConstructionElement": {
+              "texturedAreaM2": 32,
+              "rgb": [
+                0.5644,
+                0.5685,
+                0.5534
+              ],
+              "hex": "#90918d",
+              "luminance": 0.5665
+            },
+            "OuterFloorSurface": {
+              "texturedAreaM2": 1159,
+              "rgb": [
+                0.4872,
+                0.4927,
+                0.4808
+              ],
+              "hex": "#7c7e7b",
+              "luminance": 0.4907
+            },
+            "RoofSurface": {
+              "texturedAreaM2": 15,
+              "rgb": [
+                0.596,
+                0.6014,
+                0.5894
+              ],
+              "hex": "#989996",
+              "luminance": 0.5994
+            },
+            "WallSurface": {
+              "texturedAreaM2": 1564,
+              "rgb": [
+                0.4825,
+                0.4866,
+                0.4758
+              ],
+              "hex": "#7b7c79",
+              "luminance": 0.485
+            }
+          }
+        },
+        "brid_91a2c62e-7994-45e5-a966-5d6fb53f3012": {
+          "name": "首都高速3号渋谷線",
+          "roles": {
+            "BridgeConstructionElement": {
+              "texturedAreaM2": 600,
+              "rgb": [
+                0.3726,
+                0.383,
+                0.3826
+              ],
+              "hex": "#5f6262",
+              "luminance": 0.3807
+            },
+            "OuterCeilingSurface": {
+              "texturedAreaM2": 9,
+              "rgb": [
+                0.4197,
+                0.4266,
+                0.4208
+              ],
+              "hex": "#6b6d6b",
+              "luminance": 0.4247
+            },
+            "OuterFloorSurface": {
+              "texturedAreaM2": 4877,
+              "rgb": [
+                0.3704,
+                0.3831,
+                0.3819
+              ],
+              "hex": "#5e6261",
+              "luminance": 0.3803
+            },
+            "WallSurface": {
+              "texturedAreaM2": 3103,
+              "rgb": [
+                0.3945,
+                0.4066,
+                0.4069
+              ],
+              "hex": "#656868",
+              "luminance": 0.4041
+            }
+          }
+        }
+      }
+    }
+  }
+}

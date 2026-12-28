@@ -1,0 +1,52 @@
+{
+  "id": "REF-RTE-SHIMOTAKAIDO-STOP-AERIAL-COVERAGE",
+  "routeId": "shimotakaido-1969-candidate",
+  "targetDate": "1969-05-09",
+  "status": "stop-area-coverage-acquired-not-calibrated",
+  "retrievedAt": "2026-08-10",
+  "seedControlId": "REF-RTE-SHIMOTAKAIDO-CURRENT-CONTROL",
+  "source": {
+    "provider": "国土地理院",
+    "layer": "ort_old10",
+    "period": "1961-1969",
+    "tileUrlTemplate": "https://cyberjapandata.gsi.go.jp/xyz/ort_old10/{z}/{x}/{y}.png",
+    "sourceIndexUrl": "https://maps.gsi.go.jp/development/ichiran.html",
+    "attribution": "国土地理院"
+  },
+  "tileMatrix": {
+    "zoom": 17,
+    "areaWidthTiles": 3,
+    "areaHeightTiles": 3,
+    "filesPerStop": 9,
+    "uniqueFileCount": 66,
+    "reusedFileCount": 4,
+    "downloadedFileCount": 62,
+    "bytes": 5762190,
+    "aggregateSha256": "d6735ea10093021ff610164dc37661d2514e1f48d831a41438cec3c282b8e68f",
+    "aggregateMethod": "path-sorted SHA-256 lines, then SHA-256 of the UTF-8 manifest"
+  },
+  "stationAreas": [
+    { "stopId": "sangenjaya", "currentName": "三軒茶屋", "centerTile": [116387, 51629], "xRange": [116386, 116388], "yRange": [51628, 51630], "files": 9, "bytes": 774818, "aggregateSha256": "2594adf49b52c491f11aef34532bec221812e02678e587792901f728c6ebdddc" },
+    { "stopId": "nishi-taishido", "currentName": "西太子堂", "centerTile": [116386, 51629], "xRange": [116385, 116387], "yRange": [51628, 51630], "files": 9, "bytes": 781744, "aggregateSha256": "fae67b79268503ba52b46e06972ea94d22b98043d2b1a6cce1dd14f74670484e" },
+    { "stopId": "tamaden-wakabayashi", "currentName": "若林", "centerTile": [116384, 51629], "xRange": [116383, 116385], "yRange": [51628, 51630], "files": 9, "bytes": 786781, "aggregateSha256": "c38450b7b198a0410638385fe04a450049e2099b809e170905b8f2a823ffab79" },
+    { "stopId": "shoin-jinja-mae", "currentName": "松陰神社前", "centerTile": [116382, 51629], "xRange": [116381, 116383], "yRange": [51628, 51630], "files": 9, "bytes": 784873, "aggregateSha256": "75e84099b22b8d625b2cba5a66a977dff2bb5cb92f2251b3e9116d9c00a64c1d" },
+    { "stopId": "setagaya", "currentName": "世田谷", "centerTile": [116381, 51630], "xRange": [116380, 116382], "yRange": [51629, 51631], "files": 9, "bytes": 773992, "aggregateSha256": "aad845a2f764203e0782497aca1b8e4cc9e869b4cfe44199f4497c6240bad7da" },
+    { "stopId": "kamimachi", "currentName": "上町", "centerTile": [116379, 51630], "xRange": [116378, 116380], "yRange": [51629, 51631], "files": 9, "bytes": 775824, "aggregateSha256": "ddc93a82827972db2c6910b4a729674e611492d6b837024cc21d7ded4bbcb46f" },
+    { "stopId": "miyanosaka", "currentName": "宮の坂", "centerTile": [116379, 51628], "xRange": [116378, 116380], "yRange": [51627, 51629], "files": 9, "bytes": 787420, "aggregateSha256": "222af46c8cdbc5d12bb240822d19e069a4d45b1b52cdfd812fa5f300320c6fa0" },
+    { "stopId": "tamaden-yamashita", "currentName": "山下", "centerTile": [116379, 51625], "xRange": [116378, 116380], "yRange": [51624, 51626], "files": 9, "bytes": 794372, "aggregateSha256": "e0f169a3ef1040d9d6e5bfcd472ac4e32b8ea7364d85e42939bd9010a8e88ee8" },
+    { "stopId": "tamaden-matsubara", "currentName": "松原", "centerTile": [116378, 51622], "xRange": [116377, 116379], "yRange": [51621, 51623], "files": 9, "bytes": 780605, "aggregateSha256": "92acb7d3811d4f9159cdd2c2782e0a0f38d8ed18ea980adbbe88ff82841537ef" },
+    { "stopId": "shimotakaido", "currentName": "下高井戸", "centerTile": [116377, 51620], "xRange": [116376, 116378], "yRange": [51619, 51621], "files": 9, "bytes": 800560, "aggregateSha256": "0a40ea6d2187c07b128df853c9fa175d3a454fd01604f0b6e39a0881e1acd115" }
+  ],
+  "storage": {
+    "localPath": "reference/raw/maps/gsi-ort-old10-1961-1969/z17/",
+    "binaryPolicy": "local-reference-only",
+    "repositoryIncludesBinary": false,
+    "publicBuildIncludesBinary": false
+  },
+  "limitations": [
+    "Current OpenStreetMap station points were used only to choose the initial 3x3 tile areas.",
+    "ort_old10 combines photographs from 1961 through 1969 and does not identify the capture date of each pixel.",
+    "Acquiring an area does not establish the 1969 platform center, stop distance, track geometry, or object inventory.",
+    "Each area must be visually traced and cross-checked against period plans before historical adoption."
+  ]
+}

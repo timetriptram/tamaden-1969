@@ -1,0 +1,2381 @@
+{
+ "schemaVersion": "0.1.0",
+ "id": "tamaden-modern-interference-v1",
+ "frame": "tamaden-local-enu-v1",
+ "provenance": {
+  "measuredBy": "content/tamaden-1969/scripts/sweep-modern-interference.mjs",
+  "measuredAt": "2026-12-24T13:35:17.619Z",
+  "envelopeId": "REF-INT-CLEARANCE-ENVELOPE-1969",
+  "envelope": {
+   "halfWidthM": 2.95,
+   "heightM": 5.8
+  },
+  "edgeStepM": 0.75,
+  "inputs": [
+   "tamaden-corridor-bldg-2025-v1",
+   "tamaden-corridor-brid-2025-v1",
+   "public/tamaden-1969/modern/streets-osm-v1.json (derived expressway decks)",
+   "reference/raw/osm/*-highways.json (identification only)"
+  ],
+  "coverage": {
+   "buildingsRangeM": [
+    0,
+    3308.3
+   ],
+   "elevatedRangeM": [
+    0,
+    3308.3
+   ],
+   "elevatedBasis": "PLATEAU brid (measured) for 0-939 m (Shibuya) and round 三軒茶屋 (Setagaya 53393573); elsewhere the expressway decks the modern edition draws from the OSM layer at a derived height (entries with sourceLayer derived-deck). Those heights are declared, not measured.",
+   "notMeasured": [
+    "frn (street furniture)",
+    "veg (street trees)",
+    "central reservations",
+    "piers of the derived decks (only the deck slab and walls are modelled)"
+   ]
+  },
+  "note": "Geometric measurement only. `policy` is deliberately absent: how each entry is drawn is a human decision recorded separately, and construction years are not in any of these sources.",
+  "runtimeDistribution": false
+ },
+ "counts": {
+  "entries": 67,
+  "byKind": {
+   "footprint": 9,
+   "clearance": 35,
+   "crosses-above": 23
+  },
+  "routeMetresObstructed": 1162
+ },
+ "entries": [
+  {
+   "modernRef": "plateau:bldg/bldg_84560e8a-53da-47bf-a0c8-93a0e6d434b5",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 18.9,
+   "measuredHeightM": 18.9,
+   "storeysAboveGround": 24,
+   "groundElevationM": 15.4,
+   "railElevationM": 19.68,
+   "topAboveRailM": 14.62,
+   "centroid": {
+    "latitudeDeg": 35.658775,
+    "longitudeDeg": 139.700438
+   },
+   "conflict": {
+    "routeRangeM": [
+     13.68,
+     62.04
+    ],
+    "routeLengthM": 48.35,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.9,
+    "closestApproachM": 0,
+    "samples": 161
+   }
+  },
+  {
+   "modernRef": "plateau:brid/brid_bd5e7fe1-da73-494d-83a9-2dfdb790bb3d",
+   "sourceLayer": "brid",
+   "kind": "clearance",
+   "identifiedAs": {
+    "via": "osm:way/906194249",
+    "name": null,
+    "ref": null,
+    "highway": "footway",
+    "layer": 1,
+    "supportEvidenceM": 43,
+    "alsoOver": [
+     "しぶにしデッキ 10m"
+    ]
+   },
+   "heightM": 17.7,
+   "centroid": {
+    "latitudeDeg": 35.658786,
+    "longitudeDeg": 139.700249
+   },
+   "conflict": {
+    "routeRangeM": [
+     19.8,
+     62.07
+    ],
+    "routeLengthM": 42.27,
+    "lateralRangeM": [
+     -1.11,
+     -0.1
+    ],
+    "lateralOverlapM": 1.01,
+    "closestApproachM": 0.1,
+    "samples": 88
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0.04,
+    "highestAboveRailM": 5.65
+   },
+   "obstructingSamples": 88,
+   "clearSamples": 539
+  },
+  {
+   "modernRef": "plateau:bldg/bldg_884b7aea-8fa7-4447-8d45-d691cfec7237",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 48.7,
+   "measuredHeightM": 98,
+   "storeysAboveGround": 23,
+   "groundElevationM": 15.6,
+   "railElevationM": 24.65,
+   "topAboveRailM": 39.65,
+   "centroid": {
+    "latitudeDeg": 35.658161,
+    "longitudeDeg": 139.698411
+   },
+   "conflict": {
+    "routeRangeM": [
+     61.94,
+     332.42
+    ],
+    "routeLengthM": 270.48,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.9,
+    "closestApproachM": 0,
+    "samples": 785
+   }
+  },
+  {
+   "modernRef": "plateau:bldg/bldg_f788c5ff-4127-4e57-893a-835fdcaa99c7",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 21.5,
+   "measuredHeightM": 21.5,
+   "storeysAboveGround": null,
+   "groundElevationM": 21.6,
+   "railElevationM": 27.38,
+   "topAboveRailM": 15.72,
+   "centroid": {
+    "latitudeDeg": 35.658127,
+    "longitudeDeg": 139.697859
+   },
+   "conflict": {
+    "routeRangeM": [
+     257.76,
+     274.99
+    ],
+    "routeLengthM": 17.23,
+    "lateralRangeM": [
+     -2.95,
+     -0.67
+    ],
+    "lateralOverlapM": 2.28,
+    "closestApproachM": 0.67,
+    "samples": 48
+   }
+  },
+  {
+   "modernRef": "plateau:bldg/bldg_88bf6c8d-2f8f-42b3-9453-7c351b7469e9",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 5,
+   "measuredHeightM": 5,
+   "storeysAboveGround": null,
+   "groundElevationM": 30,
+   "railElevationM": 30.89,
+   "topAboveRailM": 4.11,
+   "centroid": {
+    "latitudeDeg": 35.657756,
+    "longitudeDeg": 139.696704
+   },
+   "conflict": {
+    "routeRangeM": [
+     379,
+     380.17
+    ],
+    "routeLengthM": 1.17,
+    "lateralRangeM": [
+     -2.95,
+     -2.12
+    ],
+    "lateralOverlapM": 0.83,
+    "closestApproachM": 2.12,
+    "samples": 7
+   }
+  },
+  {
+   "modernRef": "plateau:bldg/bldg_96852095-e347-47e5-836a-9aaa99f002cc",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 6.8,
+   "measuredHeightM": 6.8,
+   "storeysAboveGround": 2,
+   "groundElevationM": 30.2,
+   "railElevationM": 31.26,
+   "topAboveRailM": 5.74,
+   "centroid": {
+    "latitudeDeg": 35.657731,
+    "longitudeDeg": 139.696545
+   },
+   "conflict": {
+    "routeRangeM": [
+     389.39,
+     395.32
+    ],
+    "routeLengthM": 5.93,
+    "lateralRangeM": [
+     -2.95,
+     -2.63
+    ],
+    "lateralOverlapM": 0.32,
+    "closestApproachM": 2.63,
+    "samples": 16
+   }
+  },
+  {
+   "modernRef": "plateau:bldg/bldg_8f4b9c16-93d7-4a3d-a060-894441b47f17",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 13.1,
+   "measuredHeightM": 13.1,
+   "storeysAboveGround": 4,
+   "groundElevationM": 30.4,
+   "railElevationM": 31.49,
+   "topAboveRailM": 12.01,
+   "centroid": {
+    "latitudeDeg": 35.657671,
+    "longitudeDeg": 139.696478
+   },
+   "conflict": {
+    "routeRangeM": [
+     395.95,
+     406
+    ],
+    "routeLengthM": 10.05,
+    "lateralRangeM": [
+     -2.95,
+     -2.14
+    ],
+    "lateralOverlapM": 0.81,
+    "closestApproachM": 2.14,
+    "samples": 27
+   }
+  },
+  {
+   "modernRef": "plateau:brid/brid_8996dcd7-c2af-4c1b-8ab7-d2a7bab2bab8",
+   "sourceLayer": "brid",
+   "kind": "clearance",
+   "identifiedAs": {
+    "via": "osm:way/311740424",
+    "name": "渋谷入口",
+    "ref": null,
+    "highway": "motorway_link",
+    "layer": 3,
+    "supportEvidenceM": 140,
+    "alsoOver": [
+     "首都高速3号渋谷線 (3) 123m",
+     "首都高速3号渋谷線 (3) 123m",
+     "首都高速3号渋谷線 (3) 109m"
+    ]
+   },
+   "heightM": 15.29,
+   "centroid": {
+    "latitudeDeg": 35.655521,
+    "longitudeDeg": 139.694805
+   },
+   "conflict": {
+    "routeRangeM": [
+     641.69,
+     701.5
+    ],
+    "routeLengthM": 59.81,
+    "lateralRangeM": [
+     -2.94,
+     2.94
+    ],
+    "lateralOverlapM": 5.88,
+    "closestApproachM": 0.01,
+    "samples": 680
+   },
+   "verticalM": {
+    "lowestAboveRailM": 3.16,
+    "highestAboveRailM": 5.79
+   },
+   "obstructingSamples": 680,
+   "clearSamples": 1150
+  },
+  {
+   "modernRef": "plateau:bldg/bldg_1cf0c6a1-6215-4499-9f55-345733ef3b2f",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 13.7,
+   "measuredHeightM": 13.7,
+   "storeysAboveGround": null,
+   "groundElevationM": 35.3,
+   "railElevationM": 35.3,
+   "topAboveRailM": 13.7,
+   "centroid": {
+    "latitudeDeg": 35.655639,
+    "longitudeDeg": 139.694804
+   },
+   "conflict": {
+    "routeRangeM": [
+     670.82,
+     687.12
+    ],
+    "routeLengthM": 16.3,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.9,
+    "closestApproachM": 0,
+    "samples": 62
+   }
+  },
+  {
+   "modernRef": "plateau:brid/brid_91a2c62e-7994-45e5-a966-5d6fb53f3012",
+   "sourceLayer": "brid",
+   "kind": "clearance",
+   "identifiedAs": {
+    "via": "osm:way/254992124",
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "highway": "motorway",
+    "layer": 3,
+    "supportEvidenceM": 298,
+    "alsoOver": [
+     "首都高速3号渋谷線 (3) 298m",
+     "首都高速3号渋谷線 (3) 298m",
+     "首都高速3号渋谷線 (3) 298m"
+    ]
+   },
+   "heightM": 10.6,
+   "centroid": {
+    "latitudeDeg": 35.654863,
+    "longitudeDeg": 139.694296
+   },
+   "conflict": {
+    "routeRangeM": [
+     718.34,
+     720.03
+    ],
+    "routeLengthM": 1.69,
+    "lateralRangeM": [
+     -2.93,
+     -2.07
+    ],
+    "lateralOverlapM": 0.86,
+    "closestApproachM": 2.07,
+    "samples": 154
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0.08,
+    "highestAboveRailM": 5.53
+   },
+   "obstructingSamples": 154,
+   "clearSamples": 3579
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w254992124-3~0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.653513,
+    "longitudeDeg": 139.69191
+   },
+   "conflict": {
+    "routeRangeM": [
+     916.29,
+     1173.08
+    ],
+    "routeLengthM": 256.8,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.9,
+    "closestApproachM": 0,
+    "samples": 2267
+   },
+   "verticalM": {
+    "lowestAboveRailM": 7.71,
+    "highestAboveRailM": 11.34
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 2267
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w203832852-1~0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.653335,
+    "longitudeDeg": 139.691575
+   },
+   "conflict": {
+    "routeRangeM": [
+     917.37,
+     1238.83
+    ],
+    "routeLengthM": 321.46,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.89,
+    "closestApproachM": 0,
+    "samples": 2707
+   },
+   "verticalM": {
+    "lowestAboveRailM": 7.53,
+    "highestAboveRailM": 12.77
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 2707
+  },
+  {
+   "modernRef": "road-ledger-pier/-85483,62408",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.653114,
+    "longitudeDeg": 139.690669
+   },
+   "conflict": {
+    "routeRangeM": [
+     1163.3,
+     1165.45
+    ],
+    "routeLengthM": 2.15,
+    "lateralRangeM": [
+     -1.32,
+     0.83
+    ],
+    "lateralOverlapM": 2.15,
+    "closestApproachM": 0.22,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w254992124-2",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.652038,
+    "longitudeDeg": 139.687482
+   },
+   "conflict": {
+    "routeRangeM": [
+     1173.02,
+     1782.76
+    ],
+    "routeLengthM": 609.73,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.9,
+    "closestApproachM": 0,
+    "samples": 4571
+   },
+   "verticalM": {
+    "lowestAboveRailM": 6.81,
+    "highestAboveRailM": 15.16
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 4571
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w84619193-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": null,
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.652855,
+    "longitudeDeg": 139.689618
+   },
+   "conflict": {
+    "routeRangeM": [
+     1173.11,
+     1353.93
+    ],
+    "routeLengthM": 180.82,
+    "lateralRangeM": [
+     -2.94,
+     2.94
+    ],
+    "lateralOverlapM": 5.89,
+    "closestApproachM": 0,
+    "samples": 1156
+   },
+   "verticalM": {
+    "lowestAboveRailM": 11.34,
+    "highestAboveRailM": 16.7
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 1156
+  },
+  {
+   "modernRef": "road-ledger-pier/-87364,63065",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.653054,
+    "longitudeDeg": 139.690461
+   },
+   "conflict": {
+    "routeRangeM": [
+     1183.26,
+     1185.33
+    ],
+    "routeLengthM": 2.07,
+    "lateralRangeM": [
+     -1.36,
+     0.71
+    ],
+    "lateralOverlapM": 2.07,
+    "closestApproachM": 0.18,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-89249,63733",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652994,
+    "longitudeDeg": 139.690253
+   },
+   "conflict": {
+    "routeRangeM": [
+     1203.25,
+     1205.32
+    ],
+    "routeLengthM": 2.07,
+    "lateralRangeM": [
+     -1.65,
+     0.42
+    ],
+    "lateralOverlapM": 2.08,
+    "closestApproachM": 0.09,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-90590,64248",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652947,
+    "longitudeDeg": 139.690105
+   },
+   "conflict": {
+    "routeRangeM": [
+     1217.61,
+     1219.68
+    ],
+    "routeLengthM": 2.06,
+    "lateralRangeM": [
+     -1.68,
+     0.39
+    ],
+    "lateralOverlapM": 2.06,
+    "closestApproachM": 0.12,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-92423,64963",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652883,
+    "longitudeDeg": 139.689903
+   },
+   "conflict": {
+    "routeRangeM": [
+     1237.25,
+     1239.39
+    ],
+    "routeLengthM": 2.15,
+    "lateralRangeM": [
+     -1.72,
+     0.42
+    ],
+    "lateralOverlapM": 2.15,
+    "closestApproachM": 0.1,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w203832852-2",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.652389,
+    "longitudeDeg": 139.688533
+   },
+   "conflict": {
+    "routeRangeM": [
+     1238.79,
+     1504.11
+    ],
+    "routeLengthM": 265.33,
+    "lateralRangeM": [
+     -0.45,
+     2.95
+    ],
+    "lateralOverlapM": 3.4,
+    "closestApproachM": 0,
+    "samples": 1311
+   },
+   "verticalM": {
+    "lowestAboveRailM": 12.77,
+    "highestAboveRailM": 17.6
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 1311
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w78334075-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速中央環状線",
+    "ref": "C2",
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.652471,
+    "longitudeDeg": 139.688987
+   },
+   "conflict": {
+    "routeRangeM": [
+     1239.31,
+     1269.07
+    ],
+    "routeLengthM": 29.76,
+    "lateralRangeM": [
+     -0.89,
+     2.94
+    ],
+    "lateralOverlapM": 3.83,
+    "closestApproachM": 0.01,
+    "samples": 107
+   },
+   "verticalM": {
+    "lowestAboveRailM": 12.79,
+    "highestAboveRailM": 13.36
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 107
+  },
+  {
+   "modernRef": "road-ledger-pier/-97996,67239",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652677,
+    "longitudeDeg": 139.689288
+   },
+   "conflict": {
+    "routeRangeM": [
+     1297.26,
+     1299.77
+    ],
+    "routeLengthM": 2.51,
+    "lateralRangeM": [
+     -0.97,
+     1.54
+    ],
+    "lateralOverlapM": 2.51,
+    "closestApproachM": 0.28,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-100313,68129",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652596,
+    "longitudeDeg": 139.689032
+   },
+   "conflict": {
+    "routeRangeM": [
+     1322.27,
+     1324.39
+    ],
+    "routeLengthM": 2.11,
+    "lateralRangeM": [
+     -0.91,
+     1.2
+    ],
+    "lateralOverlapM": 2.11,
+    "closestApproachM": 0.14,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-103571,69436",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652478,
+    "longitudeDeg": 139.688672
+   },
+   "conflict": {
+    "routeRangeM": [
+     1357.38,
+     1359.49
+    ],
+    "routeLengthM": 2.12,
+    "lateralRangeM": [
+     -0.58,
+     1.53
+    ],
+    "lateralOverlapM": 2.12,
+    "closestApproachM": 0.04,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-105891,70369",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652394,
+    "longitudeDeg": 139.688416
+   },
+   "conflict": {
+    "routeRangeM": [
+     1382.38,
+     1384.5
+    ],
+    "routeLengthM": 2.12,
+    "lateralRangeM": [
+     -0.33,
+     1.79
+    ],
+    "lateralOverlapM": 2.12,
+    "closestApproachM": 0.19,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w766679307-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": null,
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.652171,
+    "longitudeDeg": 139.688016
+   },
+   "conflict": {
+    "routeRangeM": [
+     1418.62,
+     1459.07
+    ],
+    "routeLengthM": 40.45,
+    "lateralRangeM": [
+     -2.93,
+     2.94
+    ],
+    "lateralOverlapM": 5.87,
+    "closestApproachM": 0,
+    "samples": 265
+   },
+   "verticalM": {
+    "lowestAboveRailM": 22.92,
+    "highestAboveRailM": 25.46
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 265
+  },
+  {
+   "modernRef": "road-ledger-pier/-110341,72132",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652234,
+    "longitudeDeg": 139.687925
+   },
+   "conflict": {
+    "routeRangeM": [
+     1430.45,
+     1432.16
+    ],
+    "routeLengthM": 1.72,
+    "lateralRangeM": [
+     0.11,
+     1.82
+    ],
+    "lateralOverlapM": 1.72,
+    "closestApproachM": 0.11,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-113120,73254",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652133,
+    "longitudeDeg": 139.687618
+   },
+   "conflict": {
+    "routeRangeM": [
+     1460.45,
+     1462.16
+    ],
+    "routeLengthM": 1.72,
+    "lateralRangeM": [
+     0.05,
+     1.77
+    ],
+    "lateralOverlapM": 1.72,
+    "closestApproachM": 0.05,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-115927,74368",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.652032,
+    "longitudeDeg": 139.687308
+   },
+   "conflict": {
+    "routeRangeM": [
+     1490.68,
+     1492.29
+    ],
+    "routeLengthM": 1.62,
+    "lateralRangeM": [
+     -1.22,
+     0.4
+    ],
+    "lateralOverlapM": 1.62,
+    "closestApproachM": 0,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w766667671-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.651418,
+    "longitudeDeg": 139.686108
+   },
+   "conflict": {
+    "routeRangeM": [
+     1504.25,
+     1734.37
+    ],
+    "routeLengthM": 230.12,
+    "lateralRangeM": [
+     -2.95,
+     2.94
+    ],
+    "lateralOverlapM": 5.89,
+    "closestApproachM": 0,
+    "samples": 2072
+   },
+   "verticalM": {
+    "lowestAboveRailM": 15.02,
+    "highestAboveRailM": 17.52
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 2072
+  },
+  {
+   "modernRef": "road-ledger-pier/-118657,75635",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.651917,
+    "longitudeDeg": 139.687007
+   },
+   "conflict": {
+    "routeRangeM": [
+     1520.71,
+     1522.39
+    ],
+    "routeLengthM": 1.67,
+    "lateralRangeM": [
+     -1.94,
+     -0.26
+    ],
+    "lateralOverlapM": 1.68,
+    "closestApproachM": 0.26,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-121252,76943",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.651799,
+    "longitudeDeg": 139.686721
+   },
+   "conflict": {
+    "routeRangeM": [
+     1549.71,
+     1551.39
+    ],
+    "routeLengthM": 1.69,
+    "lateralRangeM": [
+     -2.7,
+     -1.01
+    ],
+    "lateralOverlapM": 1.69,
+    "closestApproachM": 1.01,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-124267,78738",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.651637,
+    "longitudeDeg": 139.686388
+   },
+   "conflict": {
+    "routeRangeM": [
+     1584.75,
+     1586.38
+    ],
+    "routeLengthM": 1.63,
+    "lateralRangeM": [
+     -2.47,
+     -0.84
+    ],
+    "lateralOverlapM": 1.64,
+    "closestApproachM": 0.84,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w94938038-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": null,
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.651458,
+    "longitudeDeg": 139.687016
+   },
+   "conflict": {
+    "routeRangeM": [
+     1606.37,
+     1643.86
+    ],
+    "routeLengthM": 37.49,
+    "lateralRangeM": [
+     -2.89,
+     2.93
+    ],
+    "lateralOverlapM": 5.83,
+    "closestApproachM": 0,
+    "samples": 274
+   },
+   "verticalM": {
+    "lowestAboveRailM": 8.76,
+    "highestAboveRailM": 10.03
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 274
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w766667673-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": null,
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.65118,
+    "longitudeDeg": 139.685717
+   },
+   "conflict": {
+    "routeRangeM": [
+     1610.43,
+     1734.04
+    ],
+    "routeLengthM": 123.61,
+    "lateralRangeM": [
+     -2.24,
+     2.94
+    ],
+    "lateralOverlapM": 5.18,
+    "closestApproachM": 0,
+    "samples": 595
+   },
+   "verticalM": {
+    "lowestAboveRailM": 15.02,
+    "highestAboveRailM": 16.93
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 595
+  },
+  {
+   "modernRef": "road-ledger-pier/-127222,80629",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.651466,
+    "longitudeDeg": 139.686062
+   },
+   "conflict": {
+    "routeRangeM": [
+     1619.8,
+     1621.44
+    ],
+    "routeLengthM": 1.64,
+    "lateralRangeM": [
+     -2.36,
+     -0.73
+    ],
+    "lateralOverlapM": 1.64,
+    "closestApproachM": 0.73,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w78334077-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": null,
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.651049,
+    "longitudeDeg": 139.685216
+   },
+   "conflict": {
+    "routeRangeM": [
+     1642.55,
+     1783.33
+    ],
+    "routeLengthM": 140.78,
+    "lateralRangeM": [
+     -2.94,
+     2.92
+    ],
+    "lateralOverlapM": 5.86,
+    "closestApproachM": 0,
+    "samples": 965
+   },
+   "verticalM": {
+    "lowestAboveRailM": 6.89,
+    "highestAboveRailM": 8.76
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 965
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227383685-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "池尻入口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.650702,
+    "longitudeDeg": 139.684726
+   },
+   "conflict": {
+    "routeRangeM": [
+     1729.4,
+     1804.99
+    ],
+    "routeLengthM": 75.6,
+    "lateralRangeM": [
+     -2.93,
+     2.95
+    ],
+    "lateralOverlapM": 5.88,
+    "closestApproachM": 0,
+    "samples": 1132
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 4.77
+   },
+   "obstructingSamples": 1132,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w766667672-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.649817,
+    "longitudeDeg": 139.683105
+   },
+   "conflict": {
+    "routeRangeM": [
+     1734.24,
+     2156.26
+    ],
+    "routeLengthM": 422.02,
+    "lateralRangeM": [
+     -1.75,
+     2.95
+    ],
+    "lateralOverlapM": 4.7,
+    "closestApproachM": 0,
+    "samples": 1830
+   },
+   "verticalM": {
+    "lowestAboveRailM": 7.26,
+    "highestAboveRailM": 15.02
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 1830
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w254992124-1",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.650154,
+    "longitudeDeg": 139.683422
+   },
+   "conflict": {
+    "routeRangeM": [
+     1782.91,
+     2018.01
+    ],
+    "routeLengthM": 235.11,
+    "lateralRangeM": [
+     -2.95,
+     -0.41
+    ],
+    "lateralOverlapM": 2.54,
+    "closestApproachM": 0.41,
+    "samples": 924
+   },
+   "verticalM": {
+    "lowestAboveRailM": 6.48,
+    "highestAboveRailM": 7.63
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 924
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w199152228-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "池尻入口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.650026,
+    "longitudeDeg": 139.683375
+   },
+   "conflict": {
+    "routeRangeM": [
+     1804.87,
+     1890.7
+    ],
+    "routeLengthM": 85.83,
+    "lateralRangeM": [
+     -2.85,
+     2.67
+    ],
+    "lateralOverlapM": 5.52,
+    "closestApproachM": 0.15,
+    "samples": 1560
+   },
+   "verticalM": {
+    "lowestAboveRailM": 1.12,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 1560,
+   "clearSamples": 1098
+  },
+  {
+   "modernRef": "plateau:bldg/bldg_1ca496f6-6e7d-44a3-8b92-82ecd17fcea7",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 16.1,
+   "measuredHeightM": 16.7,
+   "storeysAboveGround": null,
+   "groundElevationM": 19.88,
+   "railElevationM": 19.95,
+   "topAboveRailM": 16.03,
+   "centroid": {
+    "latitudeDeg": 35.649614,
+    "longitudeDeg": 139.682583
+   },
+   "conflict": {
+    "routeRangeM": [
+     1992.41,
+     2003.13
+    ],
+    "routeLengthM": 10.72,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.9,
+    "closestApproachM": 0,
+    "samples": 49
+   }
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w199152232-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "池尻入口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.649143,
+    "longitudeDeg": 139.681755
+   },
+   "conflict": {
+    "routeRangeM": [
+     2013.54,
+     2156.75
+    ],
+    "routeLengthM": 143.21,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.9,
+    "closestApproachM": 0,
+    "samples": 1020
+   },
+   "verticalM": {
+    "lowestAboveRailM": 7.66,
+    "highestAboveRailM": 8.03
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 1020
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w254992124-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.648676,
+    "longitudeDeg": 139.680578
+   },
+   "conflict": {
+    "routeRangeM": [
+     2018,
+     2398.3
+    ],
+    "routeLengthM": 380.3,
+    "lateralRangeM": [
+     -2.94,
+     -0.79
+    ],
+    "lateralOverlapM": 2.15,
+    "closestApproachM": 0.79,
+    "samples": 1251
+   },
+   "verticalM": {
+    "lowestAboveRailM": 7.08,
+    "highestAboveRailM": 7.95
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 1251
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213864-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "池尻出口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.648826,
+    "longitudeDeg": 139.681069
+   },
+   "conflict": {
+    "routeRangeM": [
+     2129.21,
+     2190.96
+    ],
+    "routeLengthM": 61.75,
+    "lateralRangeM": [
+     -2.94,
+     2.94
+    ],
+    "lateralOverlapM": 5.88,
+    "closestApproachM": 0.01,
+    "samples": 1100
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 1100,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w199152174-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.647268,
+    "longitudeDeg": 139.678307
+   },
+   "conflict": {
+    "routeRangeM": [
+     2156.26,
+     2766.94
+    ],
+    "routeLengthM": 610.68,
+    "lateralRangeM": [
+     1.6,
+     2.95
+    ],
+    "lateralOverlapM": 1.35,
+    "closestApproachM": 1.6,
+    "samples": 1090
+   },
+   "verticalM": {
+    "lowestAboveRailM": 6.84,
+    "highestAboveRailM": 7.73
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 1090
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213871-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": null,
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.64852,
+    "longitudeDeg": 139.680501
+   },
+   "conflict": {
+    "routeRangeM": [
+     2190.8,
+     2246.81
+    ],
+    "routeLengthM": 56.01,
+    "lateralRangeM": [
+     -2.93,
+     2.71
+    ],
+    "lateralOverlapM": 5.64,
+    "closestApproachM": 0.07,
+    "samples": 1020
+   },
+   "verticalM": {
+    "lowestAboveRailM": 2.17,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 1020,
+   "clearSamples": 42
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213875-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "池尻出口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.648037,
+    "longitudeDeg": 139.679514
+   },
+   "conflict": {
+    "routeRangeM": [
+     2252.58,
+     2400.09
+    ],
+    "routeLengthM": 147.51,
+    "lateralRangeM": [
+     -2.94,
+     2.95
+    ],
+    "lateralOverlapM": 5.89,
+    "closestApproachM": 0,
+    "samples": 1337
+   },
+   "verticalM": {
+    "lowestAboveRailM": 6.19,
+    "highestAboveRailM": 7.69
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 1337
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w24334645-1",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.64766,
+    "longitudeDeg": 139.678644
+   },
+   "conflict": {
+    "routeRangeM": [
+     2398.09,
+     2429.65
+    ],
+    "routeLengthM": 31.56,
+    "lateralRangeM": [
+     -2.65,
+     2.88
+    ],
+    "lateralOverlapM": 5.53,
+    "closestApproachM": 0.12,
+    "samples": 288
+   },
+   "verticalM": {
+    "lowestAboveRailM": 7.35,
+    "highestAboveRailM": 7.73
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 288
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w24334645-0~0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.645986,
+    "longitudeDeg": 139.675605
+   },
+   "conflict": {
+    "routeRangeM": [
+     2447.66,
+     3064.56
+    ],
+    "routeLengthM": 616.9,
+    "lateralRangeM": [
+     -2.95,
+     1.74
+    ],
+    "lateralOverlapM": 4.69,
+    "closestApproachM": 0.01,
+    "samples": 1522
+   },
+   "verticalM": {
+    "lowestAboveRailM": 7.4,
+    "highestAboveRailM": 10.95
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 1522
+  },
+  {
+   "modernRef": "plateau:bldg/bldg_0102bd57-519b-4221-b73a-968ce15c244a",
+   "sourceLayer": "bldg",
+   "kind": "footprint",
+   "identifiedAs": null,
+   "heightM": 16.8,
+   "measuredHeightM": 17.3,
+   "storeysAboveGround": null,
+   "groundElevationM": 32.19,
+   "railElevationM": 32.4,
+   "topAboveRailM": 16.59,
+   "centroid": {
+    "latitudeDeg": 35.646628,
+    "longitudeDeg": 139.676926
+   },
+   "conflict": {
+    "routeRangeM": [
+     2602.5,
+     2613.13
+    ],
+    "routeLengthM": 10.63,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.9,
+    "closestApproachM": 0,
+    "samples": 49
+   }
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213878-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "三軒茶屋入口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.646938,
+    "longitudeDeg": 139.677478
+   },
+   "conflict": {
+    "routeRangeM": [
+     2643.87,
+     2668.4
+    ],
+    "routeLengthM": 24.54,
+    "lateralRangeM": [
+     -2.68,
+     2.41
+    ],
+    "lateralOverlapM": 5.09,
+    "closestApproachM": 0.32,
+    "samples": 456
+   },
+   "verticalM": {
+    "lowestAboveRailM": 4.94,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 456,
+   "clearSamples": 1949
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213867-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "三軒茶屋入口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.646074,
+    "longitudeDeg": 139.675928
+   },
+   "conflict": {
+    "routeRangeM": [
+     2668.39,
+     2767.2
+    ],
+    "routeLengthM": 98.81,
+    "lateralRangeM": [
+     -2.85,
+     2.16
+    ],
+    "lateralOverlapM": 5.01,
+    "closestApproachM": 0.15,
+    "samples": 1812
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0.9,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 1812,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213874-0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "三軒茶屋出口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.645455,
+    "longitudeDeg": 139.674874
+   },
+   "conflict": {
+    "routeRangeM": [
+     2766.42,
+     2895.54
+    ],
+    "routeLengthM": 129.12,
+    "lateralRangeM": [
+     -2.95,
+     2.95
+    ],
+    "lateralOverlapM": 5.89,
+    "closestApproachM": 0,
+    "samples": 942
+   },
+   "verticalM": {
+    "lowestAboveRailM": 7.17,
+    "highestAboveRailM": 7.83
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 942
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213866-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "三軒茶屋入口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.645692,
+    "longitudeDeg": 139.67521
+   },
+   "conflict": {
+    "routeRangeM": [
+     2767.08,
+     2824.94
+    ],
+    "routeLengthM": 57.86,
+    "lateralRangeM": [
+     -2.94,
+     2.95
+    ],
+    "lateralOverlapM": 5.89,
+    "closestApproachM": 0.01,
+    "samples": 1040
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 4.54
+   },
+   "obstructingSamples": 1040,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-231462,148185",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.645362,
+    "longitudeDeg": 139.674562
+   },
+   "conflict": {
+    "routeRangeM": [
+     2862.03,
+     2863.56
+    ],
+    "routeLengthM": 1.53,
+    "lateralRangeM": [
+     -2.66,
+     -1.12
+    ],
+    "lateralOverlapM": 1.53,
+    "closestApproachM": 1.12,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-233951,149849",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.645212,
+    "longitudeDeg": 139.674288
+   },
+   "conflict": {
+    "routeRangeM": [
+     2891.95,
+     2893.53
+    ],
+    "routeLengthM": 1.58,
+    "lateralRangeM": [
+     -2.63,
+     -1.05
+    ],
+    "lateralOverlapM": 1.58,
+    "closestApproachM": 1.05,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-236404,151620",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.645052,
+    "longitudeDeg": 139.674017
+   },
+   "conflict": {
+    "routeRangeM": [
+     2922.21,
+     2923.73
+    ],
+    "routeLengthM": 1.52,
+    "lateralRangeM": [
+     -1.46,
+     0.06
+    ],
+    "lateralOverlapM": 1.52,
+    "closestApproachM": 0.03,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213873-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "三軒茶屋出口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.644923,
+    "longitudeDeg": 139.673885
+   },
+   "conflict": {
+    "routeRangeM": [
+     2936.18,
+     2985.61
+    ],
+    "routeLengthM": 49.43,
+    "lateralRangeM": [
+     -0.52,
+     2.95
+    ],
+    "lateralOverlapM": 3.47,
+    "closestApproachM": 0,
+    "samples": 520
+   },
+   "verticalM": {
+    "lowestAboveRailM": 3.15,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 520,
+   "clearSamples": 192
+  },
+  {
+   "modernRef": "road-ledger-pier/-238847,153386",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.644892,
+    "longitudeDeg": 139.673748
+   },
+   "conflict": {
+    "routeRangeM": [
+     2952.3,
+     2953.83
+    ],
+    "routeLengthM": 1.53,
+    "lateralRangeM": [
+     -1.54,
+     -0.01
+    ],
+    "lateralOverlapM": 1.53,
+    "closestApproachM": 0.01,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "road-ledger-pier/-241284,155184",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.64473,
+    "longitudeDeg": 139.673479
+   },
+   "conflict": {
+    "routeRangeM": [
+     2982.41,
+     2984.23
+    ],
+    "routeLengthM": 1.82,
+    "lateralRangeM": [
+     -2.83,
+     -1.01
+    ],
+    "lateralOverlapM": 1.82,
+    "closestApproachM": 1.01,
+    "samples": 50
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 50,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w227213869-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "三軒茶屋出口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.644577,
+    "longitudeDeg": 139.673329
+   },
+   "conflict": {
+    "routeRangeM": [
+     2985.62,
+     3020.88
+    ],
+    "routeLengthM": 35.26,
+    "lateralRangeM": [
+     0.19,
+     2.32
+    ],
+    "lateralOverlapM": 2.14,
+    "closestApproachM": 0.19,
+    "samples": 330
+   },
+   "verticalM": {
+    "lowestAboveRailM": 1,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 330,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w1033419592-0",
+   "sourceLayer": "derived-deck",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "三軒茶屋出口",
+    "ref": null,
+    "osmKind": "motorway_link"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.644201,
+    "longitudeDeg": 139.672706
+   },
+   "conflict": {
+    "routeRangeM": [
+     3020.71,
+     3119.11
+    ],
+    "routeLengthM": 98.4,
+    "lateralRangeM": [
+     -2.95,
+     2.94
+    ],
+    "lateralOverlapM": 5.89,
+    "closestApproachM": 0,
+    "samples": 1646
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 4.64
+   },
+   "obstructingSamples": 1646,
+   "clearSamples": 0
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w199152174-1",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.645018,
+    "longitudeDeg": 139.674183
+   },
+   "conflict": {
+    "routeRangeM": [
+     3048.28,
+     3054.21
+    ],
+    "routeLengthM": 5.94,
+    "lateralRangeM": [
+     2.71,
+     2.93
+    ],
+    "lateralOverlapM": 0.22,
+    "closestApproachM": 2.71,
+    "samples": 11
+   },
+   "verticalM": {
+    "lowestAboveRailM": 10.56,
+    "highestAboveRailM": 10.57
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 11
+  },
+  {
+   "modernRef": "osm-derived-deck/road-w23349659-0~0",
+   "sourceLayer": "derived-deck",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "osmKind": "motorway"
+   },
+   "heightBasis": "derived (OSM layer, build-runtime-modern.mjs). Not measured.",
+   "centroid": {
+    "latitudeDeg": 35.644242,
+    "longitudeDeg": 139.672855
+   },
+   "conflict": {
+    "routeRangeM": [
+     3054.69,
+     3065.7
+    ],
+    "routeLengthM": 11.02,
+    "lateralRangeM": [
+     1.96,
+     2.91
+    ],
+    "lateralOverlapM": 0.94,
+    "closestApproachM": 1.96,
+    "samples": 18
+   },
+   "verticalM": {
+    "lowestAboveRailM": 10.59,
+    "highestAboveRailM": 10.98
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 18
+  },
+  {
+   "modernRef": "plateau:brid/brid_3c7800e7-6df2-4077-b2fe-e7fd1fd8275a",
+   "sourceLayer": "brid",
+   "kind": "crosses-above",
+   "identifiedAs": {
+    "via": "osm:way/47097301",
+    "name": "首都高速3号渋谷線",
+    "ref": "3",
+    "highway": "motorway",
+    "layer": 2,
+    "supportEvidenceM": 447,
+    "alsoOver": [
+     "首都高速3号渋谷線 (3) 443m",
+     "trunk (246) 318m",
+     "首都高速3号渋谷線 (3) 187m"
+    ]
+   },
+   "heightM": 12.6,
+   "centroid": {
+    "latitudeDeg": 35.64222,
+    "longitudeDeg": 139.670562
+   },
+   "conflict": {
+    "routeRangeM": [
+     3065.61,
+     3308
+    ],
+    "routeLengthM": 242.39,
+    "lateralRangeM": [
+     -2.94,
+     2.94
+    ],
+    "lateralOverlapM": 5.88,
+    "closestApproachM": 0,
+    "samples": 2634
+   },
+   "verticalM": {
+    "lowestAboveRailM": 11.96,
+    "highestAboveRailM": 20.48
+   },
+   "obstructingSamples": 0,
+   "clearSamples": 2634
+  },
+  {
+   "modernRef": "road-ledger-pier/-267102,173178",
+   "sourceLayer": "ledger-pier",
+   "kind": "clearance",
+   "identifiedAs": {
+    "name": "首都高速3号渋谷線の橋脚",
+    "ref": null,
+    "osmKind": null
+   },
+   "heightBasis": "位置は道路台帳附図、高さは真上の床の下面まで（build-runtime-modern.mjs）。",
+   "centroid": {
+    "latitudeDeg": 35.643104,
+    "longitudeDeg": 139.670631
+   },
+   "conflict": {
+    "routeRangeM": [
+     3301.75,
+     3303.16
+    ],
+    "routeLengthM": 1.41,
+    "lateralRangeM": [
+     2.58,
+     2.95
+    ],
+    "lateralOverlapM": 0.37,
+    "closestApproachM": 2.58,
+    "samples": 18
+   },
+   "verticalM": {
+    "lowestAboveRailM": 0,
+    "highestAboveRailM": 5.8
+   },
+   "obstructingSamples": 18,
+   "clearSamples": 0
+  }
+ ]
+}

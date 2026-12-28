@@ -1,0 +1,16 @@
+TimeTripTram 玉電1969 (tamaden-1969)
+Copyright 2026 tabitoland
+This notice covers only what the author made. The name "Tamaden" (玉電), other names, and the reference materials
+belong to their respective owners.
+作者が作った部分についての表示です。「玉電」などの名前と資料の権利は、それぞれの持ち主にあります。
+
+The Apache License 2.0 in LICENSE-APACHE-2.0 covers the program code only. 3D shapes (including the code that describes
+them), period data, text and images are under other terms. See docs/terms-of-use.md.
+LICENSE-APACHE-2.0 の Apache License 2.0 が及ぶのは、プログラムのコードだけです。形（形を書いたコードも含む）・年代の
+データ・文章・画像の条件は、docs/terms-of-use.md（利用の条件）にあります。
+
+content/tamaden-1969/runtime/nodeSkyMesh.js is a modified copy of examples/jsm/objects/SkyMesh.js from three.js
+(MIT License, Copyright © 2010-2026 three.js authors). See public/licenses/three-mit.txt.
+
+Licences of the bundled fonts and libraries are in public/licenses/.
+Sources and acknowledgements / 出典と謝辞: content/tamaden-1969/docs/sources.md

@@ -1,0 +1,16 @@
+[
+  {
+    "file": "hud-stop-name.woff2",
+    "font": "Klee One SemiBold",
+    "source": "https://github.com/google/fonts/tree/main/ofl/kleeone",
+    "licence": "SIL Open Font License 1.1 (Copyright 2020 The Klee Project Authors)",
+    "text": "三上大宿尻屋橋池渋玉茶谷軒通電"
+  },
+  {
+    "file": "hud-number.woff2",
+    "font": "Inconsolata（wdth 75・wght 500）",
+    "source": "https://github.com/google/fonts/tree/main/ofl/inconsolata",
+    "licence": "SIL Open Font License 1.1 (Copyright 2006 The Inconsolata Project Authors)",
+    "text": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°−‰×"
+  }
+]

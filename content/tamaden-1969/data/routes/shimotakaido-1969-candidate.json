@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../packages/content-schema/route.schema.json",
+  "schemaVersion": "0.1.0",
+  "id": "shimotakaido-1969-candidate",
+  "displayName": "下高井戸線 三軒茶屋—下高井戸（調査候補）",
+  "historicalName": "下高井戸線",
+  "modernReferenceName": "現・世田谷線",
+  "targetDate": "1969-05-09",
+  "status": "research-candidate",
+  "coordinateMode": "unresolved",
+  "lengthM": null,
+  "trackSpacingM": null,
+  "sharedTrackStartM": null,
+  "trainStartOffsetM": null,
+  "trafficSide": "left",
+  "notes": [
+    "停留場順と対象日名称だけを調査候補として登録する。距離程・線形・platform位置は未確定。",
+    "現行世田谷線はgeoreference controlに限定し、1969年構造を直接転用しない。"
+  ],
+  "junctions": [
+    {
+      "id": "sangenjaya-tamagawa-shimotakaido-junction",
+      "stopId": "sangenjaya",
+      "connectsToRouteId": "tamagawa-ohashi-sangenjaya-georeferenced",
+      "status": "candidate"
+    }
+  ],
+  "stops": [
+    { "id": "sangenjaya", "name": "三軒茶屋", "sub": "玉川線分岐", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": null, "aliases": [] },
+    { "id": "nishi-taishido", "name": "西太子堂", "sub": "専用軌道", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": null, "aliases": [] },
+    { "id": "tamaden-wakabayashi", "name": "玉電若林", "sub": "環七通り交差", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": "1969-05-10", "aliases": ["若林"] },
+    { "id": "shoin-jinja-mae", "name": "松陰神社前", "sub": "専用軌道", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": null, "aliases": [] },
+    { "id": "setagaya", "name": "世田谷", "sub": "専用軌道", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": null, "aliases": [] },
+    { "id": "kamimachi", "name": "上町", "sub": "運行施設周辺", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": null, "aliases": [] },
+    { "id": "miyanosaka", "name": "宮の坂", "sub": "豪徳寺周辺", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": null, "aliases": [] },
+    { "id": "tamaden-yamashita", "name": "玉電山下", "sub": "小田急線交差", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": "1969-05-10", "aliases": ["山下"] },
+    { "id": "tamaden-matsubara", "name": "玉電松原", "sub": "専用軌道", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": "1969-05-10", "aliases": ["松原"] },
+    { "id": "shimotakaido", "name": "下高井戸", "sub": "京王線接続・終端", "distanceM": null, "historicalStatus": "candidate", "validFrom": null, "validTo": null, "aliases": [] }
+  ]
+}

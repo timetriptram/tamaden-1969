@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-RTE-TAMAGAWA-1969-TIMETABLE",
+  "displayName": "1969年 玉川線の運転間隔・所要時分（時刻表要約欄と写真記録）",
+  "targetDate": "1969-05-09",
+  "status": "partial-summary-acquired",
+  "purpose": "対向列車を『運転間隔・周期・すれ違い』で走らせるための数を1箇所に置く。列車ごとの時刻（運行図表）は無い。要約欄の数と、そこから導いた値を分けて書く。runtimeは直接読まず、`REF-RTE-TAMAGAWA-1969-SERVICE-PATTERN` がここを参照して宣言値を置き換える。",
+  "scope": "1969-05-09（金曜、平日）の昼間。朝夕のラッシュ・休日・最終日（5月10日）の特別な賑わいは扱わない。",
+  "sources": [
+    {
+      "id": "SRC-JTB-1969-04-VIA-SETAGAYA-LINE",
+      "kind": "secondary-transcription-of-primary",
+      "masterEligible": true,
+      "title": "日本交通公社『交通公社の時刻表』昭和44年4月 通巻第518号（世田谷線データベース「運転時刻の変遷」の転記表）",
+      "url": "https://setagaya-line.com/tamaden/history/timetable_history/",
+      "accessedOn": "2026-10-22",
+      "note": "原本（時刻表518号）には当たっていない。転記表のHTMLでは『時隔 7〜13分間隔』のセルが二子玉川園行と下高井戸行の4行にまたがる（rowspan=4）。同じ頁に1950・1956年の要約欄と、1969年5月11日改正（世田谷線）の運行図表由来の値もある。"
+    },
+    {
+      "id": "SRC-WIKIPEDIA-JA-TOKYU-TAMAGAWA",
+      "kind": "secondary-encyclopedia",
+      "masterEligible": false,
+      "title": "東急玉川線（日本語版Wikipedia）運行形態の節",
+      "url": "https://ja.wikipedia.org/wiki/東急玉川線",
+      "accessedOn": "2026-10-22",
+      "note": "廃止間際は全線の通し運転が基本で、渋谷—二子玉川園と渋谷—下高井戸（直通）が交互。平日ラッシュに渋谷—三軒茶屋ほかの区間運転。原典は示されていない。"
+    },
+    {
+      "id": "SRC-SASSY-1969-05-CAPTIONS",
+      "kind": "eyewitness-photo-captions",
+      "masterEligible": false,
+      "title": "Sassy『さよなら玉電』昭和44年5月5日の撮影記",
+      "url": "https://sassy.la.coocan.jp/archives/archives_s44-05a.html",
+      "accessedOn": "2026-10-22",
+      "note": "写真はlocal copyあり（IMAGE_ACQUISITION_INDEX）。5月5日は祝日。キャプションは要約して使い、本文は保存しない。"
+    },
+    {
+      "id": "SRC-SASSY-1969-02-CAPTIONS",
+      "kind": "eyewitness-photo-captions",
+      "masterEligible": false,
+      "title": "Sassy『玉電、廃止まで3ヶ月』昭和44年2月23日（日曜）の撮影記",
+      "url": "https://sassy.la.coocan.jp/archives/archives_s44-02.html",
+      "accessedOn": "2026-10-22"
+    }
+  ],
+  "printed": {
+    "note": "時刻表要約欄に印刷されている数。転記のまま。",
+    "shibuyaFutakotamagawaenRunMin": { "value": 28, "sourceId": "SRC-JTB-1969-04-VIA-SETAGAYA-LINE" },
+    "shibuyaShimotakaidoRunMin": { "value": 25, "sourceId": "SRC-JTB-1969-04-VIA-SETAGAYA-LINE" },
+    "headwayRangeMin": { "value": [7, 13], "sourceId": "SRC-JTB-1969-04-VIA-SETAGAYA-LINE", "note": "二子玉川園行・下高井戸行の両方にかかる1つのセル。" },
+    "firstLastFromShibuya": { "value": ["5:00", "24:20"], "sourceId": "SRC-JTB-1969-04-VIA-SETAGAYA-LINE" },
+    "setagayaLineAfterClosure": {
+      "value": { "sangenjayaShimotakaidoRunMin": 16, "weekdayDaytimeHeadwayMin": 8, "weekdayDaytimeUnits": 5, "weekdayMorningHeadwayMin": 5.5, "weekdayEveningHeadwayMin": 7 },
+      "sourceId": "SRC-JTB-1969-04-VIA-SETAGAYA-LINE",
+      "note": "1969年5月11日改正の世田谷線（運行図表による）。玉川線廃止の翌日の値で、1969-05-09そのものではない。転記元は『全電車が2両編成化されたことから輸送力は若干向上』と書く。"
+    }
+  },
+  "derived": {
+    "note": "印刷された数から導いた値。いずれも史料に直接は書かれていない。",
+    "headwayIsPerSystem": {
+      "value": true,
+      "basis": "interpretation",
+      "reasoning": "『7〜13分』を系統ごとの間隔と読む。逆に渋谷—三軒茶屋の合計間隔と読むと、下高井戸系統は14〜26分おきになり、廃止翌日の世田谷線（日中8分・5運用）で本数がほぼ倍増したことになる。転記元はその変化を『2両編成化で輸送力が若干向上』としか書いておらず、本数の倍増とは合わない。Sassyの5月5日の記録でも、大橋で200形4編成が『短い時間に』通過している。",
+      "alternative": "合計間隔7〜13分と読む解釈。採用しないが、運行図表が取れたら確かめる。"
+    },
+    "systemsAlternate": { "value": true, "basis": "secondary", "sourceId": "SRC-WIKIPEDIA-JA-TOKYU-TAMAGAWA" },
+    "daytimeSystemHeadwayMin": {
+      "value": 10,
+      "basis": "declared-within-printed-range",
+      "reasoning": "日中の値は要約欄に無い。7〜13分の中央を取った。1967年に二子玉川園系統を減らして下高井戸系統に重点を置いた（転記元の記述）ので、実際には二子玉川園系統が長め・下高井戸系統が短めだった可能性がある。差は資料が無いので付けない。"
+    },
+    "daytimeTrunkHeadwayMin": {
+      "value": 5,
+      "basis": "derived",
+      "reasoning": "2系統が交互に10分おき → 渋谷—三軒茶屋は5分おき。"
+    },
+    "shibuyaSangenjayaRunMin": {
+      "value": 9,
+      "uncertaintyMin": 1.5,
+      "basis": "derived",
+      "reasoning": "渋谷→下高井戸25分から、三軒茶屋→下高井戸16分（世田谷線初日の運行図表、同じ線路）を引いた。全線平均速度（9.1 km/28分＝19.5 km/h）で3.307 kmを走ると10.2分で、範囲に入る。三軒茶屋以遠は専用軌道を含むので、併用軌道だけの渋谷—三軒茶屋は平均より遅くてもおかしくない。",
+      "currentModel": "宣言値（巡航32 km/h、停車18秒）では約8.2分。F05-3bで合わせる。"
+    },
+    "trainsOnRouteAtOnce": {
+      "value": "約4本（片道9分×2÷5分）＋渋谷の折返し中",
+      "basis": "derived"
+    },
+    "expectedMeetingsPerOneWayTrip": {
+      "value": "約3〜4回（自列車が片道9分、対向が5分おき）",
+      "basis": "derived",
+      "note": "すれ違いの間隔は時間で約2.5分、距離で約0.9 km。場所は自列車の発車時刻（位相）で動く。"
+    }
+  },
+  "fleet": {
+    "note": "1969年5月に走っていた形式。外観はF05-3bではデハ200のまま変えない（作者の指定）。比率は後の車両追加のための記録。",
+    "types": {
+      "value": ["デハ200形（連接車）", "デハ150形", "デハ80形（単行と連結2人のり）", "デハ70形（2両連結）", "デハ30形・40形（主に平日ラッシュ）"],
+      "sourceId": "SRC-SASSY-1969-05-CAPTIONS"
+    },
+    "deha200InService": {
+      "value": 4,
+      "of": 6,
+      "sourceId": "SRC-SASSY-1969-05-CAPTIONS",
+      "note": "『残っている4編成』（5月5日、大橋で）。日中の運用数は約13（二子玉川園系統 往復約66分÷10分、下高井戸系統 往復約60分÷10分、いずれも導いた値）なので、デハ200は3割前後。"
+    }
+  },
+  "destinationBoards": {
+    "value": { "下高井戸": "赤地に白字", "二子玉川園": "白地" },
+    "sourceId": "SRC-SASSY-1969-02-CAPTIONS",
+    "note": "写真でも、デハ206（1969-05）は『渋谷—下高井戸』、デハ92・150形は二子玉川園の板を掲げている（東急フォトミュージアム 品番02088000793、Sassy 0114）。"
+  },
+  "observedMeetings": {
+    "note": "写真・撮影記にあるすれ違い。場所は時刻表で決まるものではないので、検査値ではなく『この区間で起きても不自然でない』ことの確認に使う。",
+    "value": [
+      { "place": "大橋停留場", "evidence": "東急フォトミュージアム 品番02088000579（デハ200どうし）、Sassy 0115（201と205、1969-05-05）" },
+      { "place": "大坂の歩道橋の手前", "evidence": "Sassy 0114 キャプション（デハ206と150形）、Sassy 0113（遠方に2両）" },
+      { "place": "渋谷の専用軌道の坂", "evidence": "Sassy 0046（70形が坂を下ってきてすれ違い）" }
+    ]
+  },
+  "unresolved": [
+    "列車ごとの時刻（運行図表）。『昭和44年 玉川線電車運行図表』は未発見。1955年9月1日改正の運行図表は存在が知られる（転記元）。",
+    "系統ごとの間隔の差（二子玉川園系統の減便の幅）。",
+    "渋谷の折返し時分。資料が無いので、2線と運転間隔の制約だけで決める。",
+    "時刻表518号の原本照合。"
+  ]
+}

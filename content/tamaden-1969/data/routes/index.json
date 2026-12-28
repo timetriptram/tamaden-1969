@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "0.1.0",
+  "routes": [
+    {
+      "id": "tamagawa-shibuya-ohashi-georeferenced",
+      "path": "tamagawa-shibuya-ohashi-georeferenced.json",
+      "runtimeStatus": "active-provisional-rec2"
+    },
+    {
+      "id": "tamagawa-ohashi-sangenjaya-georeferenced",
+      "path": "tamagawa-ohashi-sangenjaya-georeferenced.json",
+      "runtimeStatus": "active-provisional-rec2-continues-shibuya-ohashi"
+    },
+    {
+      "id": "shimotakaido-1969-candidate",
+      "path": "shimotakaido-1969-candidate.json",
+      "runtimeStatus": "research-only"
+    }
+  ],
+  "note": "渋谷—大橋と大橋—三軒茶屋の2本をつないで、渋谷—三軒茶屋の1本として走る。下高井戸線は調べかけの案で、作品では使っていない。"
+}

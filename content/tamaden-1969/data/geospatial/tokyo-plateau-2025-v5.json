@@ -1,0 +1,125 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "tokyo-plateau-2025-v5",
+  "displayName": "PLATEAU 2025 v5 渋谷区・目黒区 共通座標基盤",
+  "status": "adopted-b03",
+  "sourceCrs": {
+    "epsg": 6697,
+    "name": "JGD2011 + JGD2011 (vertical) height",
+    "coordinateOrder": ["latitudeDeg", "longitudeDeg", "elevationM"],
+    "heightDatum": "Tokyo Peil orthometric elevation"
+  },
+  "authoringCrs": {
+    "epsg": 6677,
+    "name": "JGD2011 / Japan Plane Rectangular CS IX",
+    "coordinateOrder": ["northingM", "eastingM"]
+  },
+  "runtimeFrame": {
+    "id": "tamaden-local-enu-v1",
+    "handedness": "right",
+    "axes": { "x": "east", "y": "up", "z": "south" },
+    "unit": "metre",
+    "origin": {
+      "id": "D-GEO-SHIBUYA-IMMUTABLE-01",
+      "latitudeDeg": 35.65875,
+      "longitudeDeg": 139.7001,
+      "elevationM": 0,
+      "policy": "immutable-through-setagaya-extension"
+    },
+    "implementation": "../../runtime/geospatialTransform.ts"
+  },
+  "corridor": {
+    "id": "REF-GEO-SHIBUYA-OHASHI-CORRIDOR",
+    "annotation": "../../reference/annotations/REF-GEO-SHIBUYA-OHASHI-CORRIDOR.geojson",
+    "bufferM": 250,
+    "selectedThirdMeshes": ["53393563", "53393573", "53393574", "53393575", "53393583", "53393584", "53393585", "53393586", "53393595", "53393596"],
+    "selectionStatus": "source-mesh-subset-built-spatial-feature-clip-deferred-to-b04-f01b",
+    "localSubset": {
+      "file": "../../reference/raw/geospatial/plateau-2025/shibuya-ohashi-plateau-source-subset-v3.zip",
+      "bytes": 102901462,
+      "sha256": "b37b71ab6408212c13f6bd5ebfb756cdced6dfb3afbcf52e5d6e0832e4f66468",
+      "runtimeAsset": false
+    }
+  },
+  "meshOwnership": [
+    { "mesh": "53393563", "masterId": "REF-GEO-PLATEAU-13112-2025" },
+    { "mesh": "53393573", "masterId": "REF-GEO-PLATEAU-13112-2025" },
+    { "mesh": "53393574", "masterId": "REF-GEO-PLATEAU-13110-2025" },
+    { "mesh": "53393575", "masterId": "REF-GEO-PLATEAU-13113-2025" },
+    { "mesh": "53393583", "masterId": "REF-GEO-PLATEAU-13112-2025" },
+    { "mesh": "53393584", "masterId": "REF-GEO-PLATEAU-13110-2025" },
+    { "mesh": "53393585", "masterId": "REF-GEO-PLATEAU-13113-2025" },
+    { "mesh": "53393586", "masterId": "REF-GEO-PLATEAU-13113-2025" },
+    { "mesh": "53393595", "masterId": "REF-GEO-PLATEAU-13113-2025" },
+    { "mesh": "53393596", "masterId": "REF-GEO-PLATEAU-13113-2025" }
+  ],
+  "terrainOwnership": [
+    {
+      "administrativeAreaCode": "13113",
+      "secondMesh": "533935",
+      "masterId": "REF-GEO-PLATEAU-13113-2025",
+      "member": "udx/dem/533935_dem_6697_op.gml",
+      "sha256": "08dd2a06bdb5ea7eb1423cca6e9f06ad7516b270412068afe2a078f650bf9d40"
+    },
+    {
+      "administrativeAreaCode": "13110",
+      "secondMesh": "533935",
+      "masterId": "REF-GEO-PLATEAU-13110-2025",
+      "member": "udx/dem/533935_dem_6697_op.gml",
+      "sha256": "d138665eb20da31aab2f9e86da6464c5fe01053d9f6d16a2a9a4932e8dcb390b"
+    },
+    {
+      "administrativeAreaCode": "13112",
+      "secondMesh": "533935",
+      "masterId": "REF-GEO-PLATEAU-13112-2025",
+      "member": "udx/dem/533935_dem_6697_50_op.gml",
+      "sha256": "9204b7c2552144d43761f7d7105ef2271f077b8f4d0c5b1b59b1ffd6dda580f5",
+      "note": "F03（大橋—三軒茶屋）。世田谷区は2次メッシュ533935を行で2つに分けて配布しており、7x・8x行は _50_ のfileにある"
+    }
+  ],
+  "terrainSelectionPolicy": "select the DEM feature belonging to its official administrative area; do not infer coverage from the GML envelope alone",
+  "layers": {
+    "bldg": { "use": "modern-world-shape-and-historical-position-control", "defaultLod": 1 },
+    "tran": { "use": "modern-road-control-only-not-1969-track", "defaultLod": 1 },
+    "dem": { "use": "shared-terrain-base", "defaultLod": 1 },
+    "appearance": { "use": "deferred-to-f01b", "runtimeRequired": false }
+  },
+  "administrativeBoundaries": [
+    {
+      "code": "13113",
+      "name": "渋谷区",
+      "masterId": "REF-GEO-PLATEAU-13113-2025",
+      "archiveMember": "13113_shibuya-ku_pref_2025_border.geojson",
+      "sha256": "8fc1d688e9f70c519987d60e6cc5b8170fdab28da5664b3bceed483e24cd5090"
+    },
+    {
+      "code": "13110",
+      "name": "目黒区",
+      "masterId": "REF-GEO-PLATEAU-13110-2025",
+      "archiveMember": "13110_meguro-ku_pref_2025_border.geojson",
+      "sha256": "8d9f24f45c14fc3d1850b1d96bdd9fb7708e41fc9058e99bcec37f9051167fad"
+    },
+    {
+      "code": "13112",
+      "name": "世田谷区",
+      "masterId": "REF-GEO-PLATEAU-13112-FUTURE",
+      "status": "reserved-no-source-selected"
+    }
+  ],
+  "historicalOverlays": [
+    {
+      "id": "REF-RTE-1969-STOPS",
+      "path": "../../reference/annotations/REF-RTE-1969-STOPS.geojson",
+      "role": "1960s-aerial-and-map-calibration-control",
+      "runtimeAdopted": false
+    },
+    {
+      "id": "REF-RTE-TRACK-FORM-ZONES-DRAFT",
+      "path": "../../reference/annotations/REF-RTE-TRACK-FORM-ZONES-DRAFT.geojson",
+      "role": "shared-track-zone-hypothesis",
+      "runtimeAdopted": false
+    }
+  ],
+  "sourceManifest": "../../reference/raw/geospatial/plateau-2025/SOURCES.json",
+  "licenseRecord": "../../reference/licenses/PLATEAU_2025_V5_2026-08-12.md"
+}

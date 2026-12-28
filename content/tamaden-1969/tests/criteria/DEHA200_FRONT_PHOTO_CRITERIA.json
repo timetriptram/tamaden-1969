@@ -1,0 +1,187 @@
+{
+  "id": "DEHA200-FRONT-PHOTO-2026-08-09",
+  "title": "デハ200形 先頭形状・窓・正面表示 写真照合基準",
+  "version": 6,
+  "referencePolicy": {
+    "publishReferencePixels": false,
+    "method": "写真の透視差を考慮した比率帯と形状所見をMaster化し、固定cameraの背景なし検査画像で照合する",
+    "measurementUncertaintyPercent": 3
+  },
+  "sources": [
+    {
+      "id": "REF-DEHA200-FRONT-1969-02-0070",
+      "pixels": [
+        1511,
+        2048
+      ],
+      "role": [
+        "front-window-ratio",
+        "center-pillar",
+        "nose-silhouette"
+      ]
+    },
+    {
+      "id": "REF-DEHA200-OBLIQUE-1969-02-0066",
+      "pixels": [
+        1525,
+        2048
+      ],
+      "role": [
+        "windscreen-rake",
+        "front-v-angle",
+        "quarter-window"
+      ]
+    },
+    {
+      "id": "REF-DEHA204-OBLIQUE-1969-05-0102",
+      "pixels": [
+        1525,
+        2048
+      ],
+      "role": [
+        "quarter-window",
+        "windscreen-rake",
+        "front-side-transition"
+      ]
+    },
+    {
+      "id": "REF-DEHA204-PRESERVED-2009",
+      "pixels": [
+        1560,
+        1170
+      ],
+      "role": [
+        "paint-lobes",
+        "front-window-frame-color",
+        "number",
+        "destination-board",
+        "route-board",
+        "quarter-window"
+      ]
+    },
+    {
+      "id": "REF-DEHA204-ACTIVE-1969-05",
+      "pixels": [
+        816,
+        1228
+      ],
+      "role": [
+        "active-era-front",
+        "paint-lobes",
+        "window-pair-span",
+        "board-placement"
+      ]
+    }
+  ],
+  "numericCriteria": {
+    "frontWindowAspectRatio": {
+      "min": 0.88,
+      "max": 0.96
+    },
+    "frontWindowPairSpanOverBodyWidth": {
+      "min": 0.8,
+      "max": 0.9
+    },
+    "centerPillarWidthOverWindowPairSpan": {
+      "min": 0.05,
+      "max": 0.065
+    },
+    "windscreenRearwardRakeDegrees": {
+      "min": 19.5,
+      "max": 20.5
+    },
+    "frontVHalfAngleDegrees": {
+      "min": 15.5,
+      "max": 16.5
+    },
+    "paintSplitY": {
+      "min": 1.3,
+      "max": 1.32
+    },
+    "creamUpperBoundaryWindowZoneY": {
+      "min": 1.31,
+      "max": 1.34
+    },
+    "creamUpperBoundarySideY": {
+      "min": 1.3,
+      "max": 1.32
+    },
+    "creamLowerBoundaryOuterY": {
+      "min": 0.58,
+      "max": 0.6
+    },
+    "destinationBoardCenterOffsetOverBodyWidth": {
+      "min": 0,
+      "max": 0.08
+    },
+    "connectionBoardWidthOverDestinationBoardWidth": {
+      "min": 0.4,
+      "max": 0.65
+    },
+    "quarterWindowHeight": {
+      "min": 0.87,
+      "max": 0.93
+    },
+    "quarterWindowBottomSpan": {
+      "min": 0.37,
+      "max": 0.43
+    },
+    "creamLobeMeetingHalfWidth": {
+      "min": 0.01,
+      "max": 0.04
+    },
+    "creamLobeMeetingY": {
+      "min": 0.98,
+      "max": 1.04
+    }
+  },
+  "visualCriteria": [
+    "左右の前面窓は外板の開口が面内900×1016 mm（角R 38 mm）、見えるガラスが845×932 mm（角R 24 mm）の角の丸い長方形で、正面投影だけを合わせた台形頂点列ではない。側面20度、平面V半角16度、中央pillarの正面投影を平行にする面内roll（約5.41度）を同一3D姿勢として保持し、左右各面の法線viewで長方形を確認する",
+    "前面窓枠とガラスは外板面より内側にあり、棒状枠の突出、外板との隙間、z-fightingがない",
+    "前面窓枠と中央pillarの外面は車体緑系で、黒い太縁に見えない。暗色のゴム・ガラス端部は実写で確認できる細幅に限定する",
+    "左右のcream lobeは、前面窓幅では窓枠最下点より下にある図面点線と、中央から外側へ丸く下がる下辺で囲む。上辺も図面点線どおり中央側で浅く持ち上がる滑らかな曲線とし、側縁で側面datum 1280 mmへ接線連続する。白い塗膜の窓開口への重なり、車端継ぎ目での段差・途切れがない",
+    "中央green spearは上端が細く、下方へ連続的に広がり、lower greenへ接続する",
+    "先頭外板は窓平面へ補間せず各高さで単一の半楕円となり、側面視の20度直線、R500、R2000、屋根が接線連続する。正面窓上と中央灯下に資料にない窪み、局所凸、余分な変曲、シワ、法線継ぎ目、z-fightingがない",
+    "連接部は車体断面内の灰色蛇腹幌で全周を覆い、実車にない白い横バーが側面・上面へ露出しない",
+    "cab quarter windowは21000 mm全長で校正した車端insetに置き、下辺へ向けて三角形状に絞られ、直後開口との間に余分な腰板や隙間を残さない",
+    "側扉の外周と扉窓は側面図どおり上隅に丸みを持ち、角張った矩形や局所的な折れにならない",
+    "完全上面viewは斜め投影にならず車体長手軸が画面軸に一致し、パンタグラフ下部は碍子上の長手・横ロッドで閉じた台枠を作る",
+    "車番204は緑の台座なしで、正面から向かって右側の外板へ直接掲出される",
+    "主行先表示板は正面図点線に合う中央720×200 mm・中心高さ1180 mmの平面板で、連結2人のり板は向かって右側の340×150 mm平面板として従属配置する。いずれも窓枠へ重ならない",
+    "行先板と連結2人のり板は淡色地・実写相当の文字色と薄い縁を持ち、曲面へ追従変形しない平面を保つ"
+  ],
+  "inspection": {
+    "mode": "vehicle-inspection",
+    "background": "studio-neutral-grid",
+    "renderQuality": "high",
+    "fovDegrees": 39,
+    "cameraCorrectionPerView": false,
+    "orthographicViews": [
+      "front",
+      "rear",
+      "left-side",
+      "right-side",
+      "roof",
+      "left-window-normal",
+      "right-window-normal"
+    ],
+    "perspectiveViews": [
+      "left-15",
+      "left-30",
+      "right-15",
+      "right-30"
+    ],
+    "canonicalViews": [
+      "front",
+      "rear",
+      "left-side",
+      "right-side",
+      "left-15",
+      "left-30",
+      "right-15",
+      "right-30",
+      "roof"
+    ]
+  },
+  "revisionNote": "2026-10-23（作者承認）：frontVHalfAngleDegreesは平面図の窓の線のvector（16.0度）へ、frontWindowAspectRatioは正面図のvector（ガラスの枠の内0.811/0.872、開口0.862/0.951）へ、centerPillarWidthOverWindowPairSpanは正面図とSassy 0070（約0.058）へ改めた。旧範囲（V半角23.5〜25.5度・縦横比0.78〜0.90・柱0.08〜0.10）は24.5度の窓に合わせた値で、図・写真の測定と合わなかった。"
+}

@@ -1,0 +1,457 @@
+{
+  "type": "FeatureCollection",
+  "name": "Tamaden main-line stops on 1969-05-09",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "status": "Draft v0.1",
+    "target_date": "1969-05-09",
+    "route": "Tokyu Tamagawa Line, Shibuya–Futakotamagawaen",
+    "official_route_length_m": 9100,
+    "geodesic_chord_sum_m": 8938,
+    "difference_m": 162,
+    "method": "Published historic-stop seed markers checked against GSI 1961-1969 orthophoto tiles and 1965-1968 topographic-map tiles.",
+    "caution": "Coordinates locate the stop corridor, not yet a surveyed platform centroid. Do not promote to Adopted until operator track/station plans or independently georeferenced large-scale maps are available."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "TMD-1969-01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.70010348808714,
+          35.658750998756396
+        ]
+      },
+      "properties": {
+        "sequence": 1,
+        "stop_id": "TMD-1969-01",
+        "name_ja": "渋谷",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 40,
+        "chord_chainage_m": 0,
+        "normalized_9_1km_chainage_m": 0,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td01.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/01_shibuya_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-02",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.69448866799627,
+          35.6560829979086
+        ]
+      },
+      "properties": {
+        "sequence": 2,
+        "stop_id": "TMD-1969-02",
+        "name_ja": "上通",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 50,
+        "chord_chainage_m": 588,
+        "normalized_9_1km_chainage_m": 598,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td03.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/02_kamidori_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-03",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6853754181236,
+          35.651169632590126
+        ]
+      },
+      "properties": {
+        "sequence": 3,
+        "stop_id": "TMD-1969-03",
+        "name_ja": "大橋",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 30,
+        "chord_chainage_m": 1576,
+        "normalized_9_1km_chainage_m": 1604,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td05.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/03_ohashi_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-04",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.68058397586788,
+          35.649135995026214
+        ]
+      },
+      "properties": {
+        "sequence": 4,
+        "stop_id": "TMD-1969-04",
+        "name_ja": "玉電池尻",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 30,
+        "chord_chainage_m": 2064,
+        "normalized_9_1km_chainage_m": 2102,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td06.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/04_tamaden-ikejiri_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-05",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.67640659201206,
+          35.64674499813693
+        ]
+      },
+      "properties": {
+        "sequence": 5,
+        "stop_id": "TMD-1969-05",
+        "name_ja": "三宿",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 35,
+        "chord_chainage_m": 2526,
+        "normalized_9_1km_chainage_m": 2572,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td07.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/05_mishuku_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-06",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6702064881032,
+          35.643211998756634
+        ]
+      },
+      "properties": {
+        "sequence": 6,
+        "stop_id": "TMD-1969-06",
+        "name_ja": "三軒茶屋",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 30,
+        "chord_chainage_m": 3210,
+        "normalized_9_1km_chainage_m": 3268,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td09.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/06_sangenjaya_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-07",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.66666365502599,
+          35.63894304532969
+        ]
+      },
+      "properties": {
+        "sequence": 7,
+        "stop_id": "TMD-1969-07",
+        "name_ja": "玉電中里",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 35,
+        "chord_chainage_m": 3783,
+        "normalized_9_1km_chainage_m": 3851,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td10.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/07_tamaden-nakazato_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-08",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6632825164218,
+          35.635212996483574
+        ]
+      },
+      "properties": {
+        "sequence": 8,
+        "stop_id": "TMD-1969-08",
+        "name_ja": "上馬",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 35,
+        "chord_chainage_m": 4298,
+        "normalized_9_1km_chainage_m": 4376,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td11.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/08_kamiuma_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-09",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.65893057323484,
+          35.63279599005421
+        ]
+      },
+      "properties": {
+        "sequence": 9,
+        "stop_id": "TMD-1969-09",
+        "name_ja": "真中",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 30,
+        "chord_chainage_m": 4774,
+        "normalized_9_1km_chainage_m": 4861,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td12.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/09_manaka_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-10",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.654230950574,
+          35.630999980108896
+        ]
+      },
+      "properties": {
+        "sequence": 10,
+        "stop_id": "TMD-1969-10",
+        "name_ja": "駒沢",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 30,
+        "chord_chainage_m": 5244,
+        "normalized_9_1km_chainage_m": 5339,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td13.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/10_komazawa_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-11",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.64923255009157,
+          35.631215993362126
+        ]
+      },
+      "properties": {
+        "sequence": 11,
+        "stop_id": "TMD-1969-11",
+        "name_ja": "新町",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 35,
+        "chord_chainage_m": 5696,
+        "normalized_9_1km_chainage_m": 5799,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td14.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/11_shinmachi_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-12",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.6425004109587,
+          35.631499992967385
+        ]
+      },
+      "properties": {
+        "sequence": 12,
+        "stop_id": "TMD-1969-12",
+        "name_ja": "桜新町",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 35,
+        "chord_chainage_m": 6305,
+        "normalized_9_1km_chainage_m": 6420,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td15.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/12_sakurashinmachi_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-13",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.63451648810315,
+          35.62720599875686
+        ]
+      },
+      "properties": {
+        "sequence": 13,
+        "stop_id": "TMD-1969-13",
+        "name_ja": "用賀",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 35,
+        "chord_chainage_m": 7171,
+        "normalized_9_1km_chainage_m": 7301,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td16.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/13_yoga_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-14",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.62976451642172,
+          35.6204389964842
+        ]
+      },
+      "properties": {
+        "sequence": 14,
+        "stop_id": "TMD-1969-14",
+        "name_ja": "玉電瀬田",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 40,
+        "chord_chainage_m": 8037,
+        "normalized_9_1km_chainage_m": 8183,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td17.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/14_tamaden-seta_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "TMD-1969-15",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          139.62689528692383,
+          35.61267999751417
+        ]
+      },
+      "properties": {
+        "sequence": 15,
+        "stop_id": "TMD-1969-15",
+        "name_ja": "二子玉川園",
+        "target_date": "1969-05-09",
+        "operational_on_target_date": true,
+        "calibration_status": "provisional-calibrated",
+        "confidence": "medium",
+        "horizontal_uncertainty_m": 45,
+        "chord_chainage_m": 8938,
+        "normalized_9_1km_chainage_m": 9100,
+        "seed_source": "https://www.train.chokopy.net/stations/stations-abo/td19.html",
+        "seed_source_warning": "Source states that the historical location may be slightly offset.",
+        "aerial_source": "GSI tile ort_old10 (aerial photos 1961-1969), z17",
+        "local_aerial": "../raw/maps/stop-areas/15_futakotamagawaen_gsi-ort-old10-z17.jpg",
+        "validation": "Seed marker visually aligns with the 1960s track/road corridor; exact platform or safety-island centroid remains unresolved.",
+        "master_eligible": false
+      }
+    }
+  ]
+}

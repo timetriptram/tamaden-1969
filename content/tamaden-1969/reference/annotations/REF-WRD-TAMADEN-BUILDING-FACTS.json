@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-WRD-TAMADEN-BUILDING-FACTS",
+  "displayName": "玉電ビル／東急会館（東急百貨店東横店西館）の建築事実",
+  "targetDate": "1969-05-09",
+  "purpose": "key landmarkである玉電ビルのモデリング根拠。2026-08-20にweb調査で確認した事実を、出典つきで固定する。座標ではなく建物の属性（階数・高さ・設計者・年代・構成）を扱う。",
+  "masterEligible": false,
+  "masterEligibleNote": "web二次資料であり、原設計図でも一次資料でもない。座標の正本にはしない（MASTER_SELECTION_DRAFT §2.1）。建物の属性については複数ソースの一致をもって採用する。",
+  "facts": [
+    {
+      "attribute": "originalCompletion",
+      "value": "1938年",
+      "detail": "玉電ビルとしてRC造で竣工。当初計画は地上7階・地下2階だったが、日中戦争による資材不足で地上4階・地下2階に縮小して工事中断。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "tramEntryFloor",
+      "value": "2階",
+      "detail": "1939年6月、玉電渋谷駅が同ビル2階に開業。軌道が建物2階へ入り込み路面電車が停車する構造。作者の指摘とweb複数ソースが一致。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "extension",
+      "value": "1954年11月20日",
+      "detail": "戦後、4階建てのまま残っていた玉電ビルを11階建てへ増築し、東急会館へ改称。東急百貨店東横店西館となる。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "architect",
+      "value": "坂倉準三",
+      "detail": "ル・コルビュジエに師事。1953年10月に増築工事の指揮をとることが決まった。曲面を含むモダニズムの外観はこの出自と整合する。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "storeys",
+      "value": "地上11階・地下2階",
+      "detail": "1954年増築後。作者の指摘と一致。",
+      "confidence": "multiple-sources-agree"
+    },
+    {
+      "attribute": "corniceHeightM",
+      "value": 43,
+      "detail": "軒高43m。当時の建築基準法の高さ制限31mに対し特例許可を得た。当時日本一の高さ。作者の指摘した43mはこの軒高に対応する。",
+      "confidence": "single-source",
+      "confidenceNote": "43mという数値を明示していたのは1ソースのみ。ただし作者の独立した指摘と一致する。"
+    },
+    {
+      "attribute": "clockTowerTopM",
+      "value": 60,
+      "detail": "時計台まで含めると60mに達する。",
+      "confidence": "single-source",
+      "confidenceNote": "1ソースのみ。モデリングでは軒高43mの本体に加え時計台を別要素として扱う。"
+    },
+    {
+      "attribute": "theatre",
+      "value": "9〜11階に東横ホール",
+      "detail": "増築部に渋谷初の大劇場を新設。上層階の用途が劇場であることは立面の窓割りに影響する可能性がある（未確認）。",
+      "confidence": "multiple-sources-agree"
+    }
+  ],
+  "sources": [
+    { "url": "https://news.railway-pressnet.com/archives/78982", "title": "56年前まで東京・渋谷にあった「駅ビル2階に乗り入れる路面電車」広島で復活（鉄道プレスネット）", "used": ["originalCompletion", "tramEntryFloor"] },
+    { "url": "https://www.shibukei.com/column/49/", "title": "渋谷の「骨格」が消える ターミナルデパート「東急東横店」ヒストリー（シブヤ経済新聞）", "used": ["architect", "extension", "storeys", "tramEntryFloor"] },
+    { "url": "https://www.tetsudo.com/report/277/", "title": "廃止される渋谷駅「玉川改札」の由来は、かつて在った路面電車（鉄道コム）", "used": ["tramEntryFloor", "extension"] },
+    { "url": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E6%80%A5%E7%99%BE%E8%B2%A8%E5%BA%97%E6%9D%B1%E6%A8%AA%E5%BA%97", "title": "東急百貨店東横店（Wikipedia）", "used": ["extension", "storeys"] }
+  ],
+  "openQuestions": [
+    "軒高43m・時計台60mを明示する一次資料（竣工図・建築雑誌）が未取得。現状は二次資料1点＋作者の指摘。",
+    "1938年の原4階部分と1954年増築部で立面の意匠が変わるか。写真では未確認。",
+    "時計台の平面位置。footprint上のどこかは未特定。",
+    "2階軌道階の床高。地上階高が43m/11階=3.91mと仮定すれば軌道面は地上+3.91mとなるが、1階が店舗で階高が異なる可能性がある。"
+  ]
+}

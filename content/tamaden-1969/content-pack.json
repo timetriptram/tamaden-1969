@@ -1,0 +1,31 @@
+{
+  "$schema": "../../packages/content-schema/content-pack.schema.json",
+  "schemaVersion": "0.2.0",
+  "id": "tamaden-1969",
+  "version": "0.1.0",
+  "displayName": "玉電1969",
+  "status": "released",
+  "locale": "ja-JP",
+  "representedPeriod": {
+    "from": "1969-01-01",
+    "to": "1969-05-10",
+    "precision": "candidate"
+  },
+  "engineCompatibility": ">=0.1.0 <0.2.0",
+  "runtimeEntry": "runtime/TrainSimulator.tsx",
+  "data": {
+    "vehicles": "data/vehicles/index.json",
+    "routes": "data/routes/index.json",
+    "world": "data/world/index.json",
+    "scenarios": "data/scenarios/index.json",
+    "geospatial": "data/geospatial/index.json"
+  },
+  "governance": {
+    "workMaster": "作業のノート（公開していない）",
+    "workHistory": "docs/history/",
+    "requirements": "docs/README.md",
+    "masterIndex": "docs/reference/MASTER_INDEX.md",
+    "licenses": "reference/licenses/README.md",
+    "tests": "../../tests/content/tamaden-1969/"
+  }
+}

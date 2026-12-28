@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://historical-railway-simulator.local/schema/route-0.1.0.json",
+  "title": "Historical Railway Route",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "displayName", "status", "coordinateMode", "notes", "stops"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "displayName": { "type": "string", "minLength": 1 },
+    "historicalName": { "type": "string" },
+    "modernReferenceName": { "type": "string" },
+    "targetDate": { "type": "string", "format": "date" },
+    "status": { "enum": ["deprecated", "prototype-disputed", "research-candidate", "provisional", "adopted"] },
+    "coordinateMode": { "enum": ["compressed-local", "unresolved", "georeferenced"] },
+    "lengthM": { "type": ["number", "null"], "minimum": 0 },
+    "trackSpacingM": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "sharedTrackStartM": { "type": ["number", "null"], "minimum": 0 },
+    "trainStartOffsetM": { "type": ["number", "null"] },
+    "trafficSide": { "enum": ["left", "right", "unknown"] },
+    "continuesFrom": {
+      "type": "object",
+      "description": "This route is a later section of another route. distanceM values in this document are measured from its own first control point; add continuesFrom.distanceM for the chainage of the composed line.",
+      "additionalProperties": false,
+      "required": ["routeId", "controlPointId", "distanceM"],
+      "properties": {
+        "routeId": { "type": "string" },
+        "controlPointId": { "type": "string" },
+        "distanceM": { "type": "number", "minimum": 0 },
+        "replacesAfterControlPoint": { "type": "boolean" }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceCrs", "runtimeFrame", "interpolation", "controlPoints"],
+      "properties": {
+        "sourceCrs": { "type": "string" },
+        "runtimeFrame": { "type": "string" },
+        "interpolation": { "enum": ["linear", "catmull-rom", "segmented"] },
+        "horizontalSegments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "startControlPointId", "endControlPointId", "interpolation"],
+            "properties": {
+              "id": { "type": "string" },
+              "startControlPointId": { "type": "string" },
+              "endControlPointId": { "type": "string" },
+              "interpolation": { "enum": ["linear", "arc", "cubic-hermite", "catmull-rom"] },
+              "radiusM": { "type": "number", "exclusiveMinimum": 0, "description": "円曲線（arc）の半径。両端の制御点を通り、startTangentDeg から endTangentDeg へ向きが変わる側へ曲がる。" },
+              "startTangentControlPointId": { "type": "string" },
+              "endTangentControlPointId": { "type": "string" },
+              "startTangentDeg": { "type": "number" },
+              "endTangentDeg": { "type": "number" }
+            }
+          }
+        },
+        "controlPoints": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "longitudeDeg", "latitudeDeg", "elevationM", "reconstructionLevel", "horizontalUncertaintyM", "verticalUncertaintyM", "sourceIds"],
+            "properties": {
+              "id": { "type": "string" },
+              "longitudeDeg": { "type": "number" },
+              "latitudeDeg": { "type": "number" },
+              "elevationM": { "type": "number" },
+              "reconstructionLevel": { "enum": ["REC-1", "REC-2", "REC-3"] },
+              "horizontalUncertaintyM": { "type": "number", "minimum": 0 },
+              "verticalUncertaintyM": { "type": "number", "minimum": 0 },
+              "sourceIds": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+            }
+          }
+        },
+        "verticalProfile": {
+          "type": "object",
+          "description": "Dense elevation profile derived from a PLATEAU DEM extraction (see content/tamaden-1969/scripts/integrate-dem-elevation.mjs), superseding elevationM linear interpolation between controlPoints. Runtime interpolates distancesM/elevationsM directly; controlPoints[].elevationM is refreshed to match at each control point's own distanceM but is no longer the interpolation source.",
+          "additionalProperties": false,
+          "required": ["sourceMasterId", "method", "intervalM", "distancesM", "elevationsM"],
+          "properties": {
+            "sourceMasterId": { "type": "string" },
+            "method": { "type": "string" },
+            "extractedAt": { "type": "string", "format": "date-time" },
+            "intervalM": { "type": "number", "exclusiveMinimum": 0 },
+            "baselineSmoothingWindowM": { "type": "number", "minimum": 0 },
+            "maxAbsGradePercent": { "type": "number", "minimum": 0 },
+            "localFixes": {
+              "type": "array",
+              "description": "Spans where the baseline smoothing window alone left an implausible grade (e.g. a real local terrain dip too sharp for any tram to have run through undamped) and extra locally-blended smoothing was applied instead of widening the whole-route window.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["distanceRangeM", "rawMaxAbsGradePercent", "windowM"],
+                "properties": {
+                  "distanceRangeM": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+                  "rawMaxAbsGradePercent": { "type": "number" },
+                  "windowM": { "type": "number", "exclusiveMinimum": 0 }
+                }
+              }
+            },
+            "distancesM": { "type": "array", "items": { "type": "number", "minimum": 0 } },
+            "elevationsM": { "type": "array", "items": { "type": "number" } }
+          }
+        }
+      }
+    },
+    "alignmentSegments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "startM", "endM", "trackForm", "reconstructionLevel", "horizontalUncertaintyM", "verticalUncertaintyM", "cantM", "sourceIds"],
+        "properties": {
+          "id": { "type": "string" },
+          "startM": { "type": "number", "minimum": 0 },
+          "endM": { "type": "number", "minimum": 0 },
+          "trackForm": { "enum": ["exclusive", "shared-street"] },
+          "reconstructionLevel": { "enum": ["REC-1", "REC-2", "REC-3"] },
+          "horizontalUncertaintyM": { "type": "number", "minimum": 0 },
+          "verticalUncertaintyM": { "type": "number", "minimum": 0 },
+          "cantM": { "type": "number" },
+          "sourceIds": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "junctions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "stopId", "connectsToRouteId", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "stopId": { "type": "string" },
+          "connectsToRouteId": { "type": "string" },
+          "status": { "enum": ["candidate", "provisional", "adopted"] }
+        }
+      }
+    },
+    "stops": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "sub", "distanceM", "historicalStatus"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string", "minLength": 1 },
+          "sub": { "type": "string" },
+          "distanceM": { "type": ["number", "null"], "minimum": 0 },
+          "historicalStatus": { "type": "string" },
+          "validFrom": { "type": ["string", "null"], "format": "date" },
+          "validTo": { "type": ["string", "null"], "format": "date" },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "place": {
+            "type": "object",
+            "description": "停留場の場所（緯度経度）。distanceMはこれを線形へ投影した値で、線形を引き直したら場所から出し直す",
+            "additionalProperties": false,
+            "required": ["latitudeDeg", "longitudeDeg", "sourceId"],
+            "properties": {
+              "latitudeDeg": { "type": "number" },
+              "longitudeDeg": { "type": "number" },
+              "sourceId": { "type": "string" },
+              "uncertaintyM": { "type": "number", "minimum": 0 }
+            }
+          },
+          "positionNote": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-RTE-TAMAGAWA-1969-SERVICE-PATTERN",
+  "displayName": "1969年 玉川線 対向列車の運転パターン（運転間隔で流す列車群）",
+  "targetDate": "1969-05-09",
+  "status": "derived-from-timetable-summary",
+  "purpose": "反対線・同じ線を走る列車群が『どの間隔で・どれだけの所要で』走るかを1箇所で宣言する。間隔と所要は時刻表の要約欄から導いた値（`REF-RTE-TAMAGAWA-1969-TIMETABLE` の derived）、加減速・停車時分は宣言値。列車ごとの時刻（運行図表）は無いので作らない。runtimeへ直接書かない。",
+  "frame": "tamaden-local-enu-v1",
+  "pendingMaster": {
+    "id": "REF-RTE-TAMAGAWA-1969-TIMETABLE",
+    "status": "partial-summary-acquired",
+    "note": "2026-10-22に時刻表の要約欄（間隔・所要）を取得し、2026-10-23に service の間隔・所要をそこから導いた値へ置き換えた。運行図表が取れたら、列車ごとの時刻と系統ごとの間隔差を入れる。"
+  },
+  "service": {
+    "id": "oncoming-deha-200",
+    "vehicle": {
+      "value": "デハ200形 連接車1編成",
+      "basis": "assumed",
+      "note": "形式は自列車と同じ。1969年5月にはデハ200形は4編成しか残っておらず、日中の約3割だった（`REF-RTE-TAMAGAWA-1969-TIMETABLE` fleet）。他形式の車体は作らない（2026-10-22 作者指定）。"
+    },
+    "trunkHeadwayS": {
+      "value": 300,
+      "basis": "derived",
+      "sourceId": "REF-RTE-TAMAGAWA-1969-TIMETABLE",
+      "note": "日中、渋谷—三軒茶屋で両方向とも5分おき。二子玉川園系統と下高井戸系統が10分おきに交互（derived.daytimeTrunkHeadwayMin）。"
+    },
+    "shibuyaSangenjayaRunS": {
+      "value": 540,
+      "basis": "derived",
+      "sourceId": "REF-RTE-TAMAGAWA-1969-TIMETABLE",
+      "note": "渋谷—三軒茶屋の所要約9分（derived.shibuyaSangenjayaRunMin、±1.5分）。途中4停留場の停車時分を含む。巡航速度はこれに合うようruntimeが解く。"
+    },
+    "cruiseSpeedKmh": {
+      "derivedFrom": "shibuyaSangenjayaRunS",
+      "basis": "derived",
+      "note": "値は置かない。所要540秒・加減速・停車時分から台形の運転曲線で解く（約28 km/h）。以前の宣言値32 km/hでは所要が約8.2分で、要約欄から導いた値より速かった。"
+    },
+    "accelerationMs2": {
+      "value": 0.85,
+      "basis": "assumed",
+      "note": "起動加速度。デハ200形の性能曲線は未取得。"
+    },
+    "brakingMs2": {
+      "value": 1.05,
+      "basis": "assumed",
+      "note": "常用制動減速度。同上。"
+    },
+    "stopDwellS": {
+      "value": 18,
+      "basis": "assumed",
+      "note": "途中停留場の停車時分。三軒茶屋（通過する停留場）にも同じ値を使う。"
+    },
+    "terminusDwellS": {
+      "value": 95,
+      "basis": "assumed",
+      "note": "渋谷での折返し時分。運転士が反対の運転台へ移る時間を含む。2線で5分おきに回すには、着いてから次の電車が着くまで（運転間隔の2倍）より短い必要がある。"
+    },
+    "systems": {
+      "value": [
+        {
+          "id": "futakotamagawaen",
+          "destination": "二子玉川園"
+        },
+        {
+          "id": "shimotakaido",
+          "destination": "下高井戸"
+        }
+      ],
+      "basis": "secondary",
+      "sourceId": "REF-RTE-TAMAGAWA-1969-TIMETABLE",
+      "note": "交互に走る（systemsAlternate）。行先板・車番はまだ全編成同じ（F05-3bの残件）。"
+    },
+    "offRouteLoopS": {
+      "value": 2250,
+      "basis": "derived",
+      "note": "三軒茶屋から先を往復して戻るまでの時分。二子玉川園系統（28−9分）×2、下高井戸系統（25−9分）×2の平均35分に、先の終端の折返し2.5分を足した。画面外なので見えるのは列車の数（運用数）だけ。運用数は（画面内の所要＋この値）を運転間隔で割って切り上げる。"
+    }
+  },
+  "scenario": {
+    "note": "以下は史料ではなく演出上の選択である。何年の玉川線がこうだったという主張ではない。",
+    "startAtStopId": {
+      "value": "shibuya",
+      "basis": "declared-scenario-choice",
+      "note": "位相の基準。周期の頭で、渋谷で折り返す列車がちょうど三軒茶屋方面へ発車する。"
+    },
+    "startOffsetS": {
+      "value": 150,
+      "basis": "declared-scenario-choice",
+      "note": "t=0における位相（ループの頭＝渋谷発車からの秒）。150秒＝運転間隔の半分：自列車が渋谷の出発線から出るとき、前を行く三軒茶屋方面の電車は2分半前に出ており、次の電車は渋谷に着いて自列車の後ろで折り返す。testで自列車の出発位置と重ならないことを確かめる。"
+    },
+    "entryExit": {
+      "value": "三軒茶屋の先は画面外。列車は線の先端（駒沢方面、SPINE_LENGTH）から入ってきて、そこから出ていく。下高井戸系統も本線側を通る。",
+      "basis": "declared-scenario-choice",
+      "note": "下高井戸系統は実際には三軒茶屋の分岐器（停留場の渋谷側）から世田谷通りの支線へ入った。支線は距離程を持たないので、いまは本線の先で出入りさせる（REF-RTE-SANGENJAYA-JUNCTION-REC3）。"
+    }
+  },
+  "dispatch": {
+    "note": "対向列車と自列車を同じ線路に重ねないための取り扱い。史料の運転取扱いではなく、路面電車の目視・続行運転を最小限の規則に落とした宣言値である。",
+    "unitLengthSourceId": "REF-VEH-MASTER-001",
+    "followingMarginM": {
+      "value": 3,
+      "basis": "declared-scenario-choice",
+      "note": "同じ線路で前後に並ぶとき、編成長（形式図の全長21.0 m）に足す車端間の余裕。"
+    },
+    "releaseDistanceM": {
+      "value": 150,
+      "basis": "declared-scenario-choice",
+      "note": "停車中の対向列車は、自列車がこの距離以内に、同じ線路の後ろから（終端では到着線から）近づいてきたら停車時分を切り上げて発車する。"
+    },
+    "warpLeadShareOfHeadway": {
+      "value": 0.75,
+      "basis": "declared-scenario-choice",
+      "note": "ワープ・転線のあと、自列車を同じ向きの前後の編成のあいだのどこに入れるか。運転間隔のうち、前の編成までに取る割合。0.5（真ん中）では前の編成まで約850 m で、停留場に止まらずに走ると約1分半で追いついた（2026-11-12 作者：前を走る電車に追突する）。後ろの編成は自列車に詰めないよう減速するので（続行運転）、後ろを詰めて前を空ける。"
+    },
+    "departureRule": {
+      "value": "発車は、次の停留場までの区間の同じ線路に、ほかの電車（自列車・対向列車）が居ないときに限る。停留場間を1区間とする閉塞と同じ",
+      "basis": "declared-scenario-choice"
+    },
+    "terminusPlatformRule": {
+      "value": "渋谷に着いたとき、出発線が空いていれば（自列車もほかの電車も居なければ）すぐ出発線へ移り、塞がっていれば到着線に留まって、発車するときに出発線へ移る",
+      "basis": "declared-scenario-choice",
+      "note": "渋谷の2線（REF-RTE-SHIBUYA-TERMINAL-TRACKS）を番線として使う。渡り線上の転線はまだ描かない。"
+    },
+    "offRouteRecovery": {
+      "value": "画面外（三軒茶屋の先）に居るあいだに、所定の位相との遅れ・早着をならす。遅れは画面外の時分の範囲で取り戻し、早着は画面外で待つ",
+      "basis": "declared-scenario-choice",
+      "note": "実物の終端での調整に当たる。画面内で間隔が詰まった（団子になった）列車も、画面外を回るあいだに5分おきへ戻る。"
+    }
+  },
+  "unresolved": [
+    "列車ごとの時刻（運行図表）。いまは全列車が同じ運転曲線を間隔だけずらして走る。",
+    "系統ごとの間隔の差（1967年の二子玉川園系統の減便）。",
+    "行先板・車番。いまは全編成が自列車と同じ（渋谷—二子玉川園、204）。",
+    "朝夕のラッシュ・区間運転・入出庫（大橋車庫）。",
+    "下高井戸系統の支線への分岐。"
+  ]
+}

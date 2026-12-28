@@ -1,0 +1,286 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "uemichi-world-pilot-rec3",
+  "displayName": "上通 1969年world pilot",
+  "targetDate": "1969-05-09",
+  "status": "provisional-rec3",
+  "coordinateFrame": "tamaden-local-enu-v1",
+  "routeId": "tamagawa-shibuya-ohashi-georeferenced",
+  "routeDependency": {
+    "contract": "absolute-placement-v1",
+    "note": "B12 Phase 1（2026-08-18）で、絶対座標であるべき資産（建物・横道・河川・歩道橋・車庫・隣接他路線）をassets[].placement / landmarks[].placement の local-ENU 実座標へ移した。routeの再traceはこれらを動かさないため、route全長との突き合わせによる再較正は不要になった。distanceMのまま残しているのは、線に沿うことが定義である量（zone範囲、歩道・宅地の横offset、専用／併用境界、併用軌道上の道路交通）だけで、これらは再traceに追従するのが正しい挙動である。placement.source が legacy-distanceM-freeze のassetは、旧anchorを現routeで評価して凍結しただけで、航空写真的裏付けはまだない（Phase 2/3でaerial-traceへ置換する）。"
+  },
+  "routeRangeM": {
+    "start": 520.21,
+    "end": 898.39
+  },
+  "reconstruction": {
+    "level": "REC-3",
+    "sourceIds": [
+      "GEO-GSI-ORT-01",
+      "GEO-GSI-ORT-02",
+      "GEO-KTGIS-MAP-01",
+      "REF-RTE-SHIBUYA-OHASHI-REC2"
+    ],
+    "limitations": [
+      "道路・街区占有は航空写真と1965–1968地形図に整合する時代配置で、個別建物の同定ではない。",
+      "沿道建物、看板、道路車両は密度・用途・年代感のpilotであり、全assetを実在個体とは宣言しない。",
+      "道路信号は外観objectのみ。phase、交通制御、鉄道信号、閉塞は実装しない。"
+    ]
+  },
+  "surfaces": {
+    "roadHalfWidthM": 12,
+    "sidewalkOuterOffsetM": 15.5,
+    "parcelOuterOffsetM": 72
+  },
+  "assets": [
+    {
+      "id": "uemichi-cross-street-1",
+      "type": "intersection",
+      "reconstructionLevel": "REC-3",
+      "sourceIds": [
+        "GEO-GSI-ORT-01",
+        "GEO-GSI-ORT-02",
+        "GEO-KTGIS-MAP-01"
+      ],
+      "eraValidFromDate": null,
+      "eraValidToDate": null,
+      "crossStreetWidthM": 7.4,
+      "crossStreetExtentM": 59,
+      "crosswalk": true,
+      "signal": "none",
+      "note": "国道246号併用軌道への横道。信号有無を裏付ける地上写真なし。国道246号本線交差点のみ信号ありと推定する方針（2026-08-14承認）によりnoneとした。distanceMはrouteDependency.recalibrationPending=trueの旧route基準のまま未較正",
+      "placement": {
+        "frame": "tamaden-local-enu-v1",
+        "x": -436.816,
+        "z": 284.202,
+        "headingDeg": 299.335,
+        "geo": {
+          "latitudeDeg": 35.6561828,
+          "longitudeDeg": 139.6952799
+        },
+        "source": "legacy-distanceM-freeze"
+      },
+      "legacyAnchor": {
+        "distanceM": 594.8,
+        "lateralM": 0,
+        "rotationDeg": 0,
+        "frozenAgainstRouteLengthM": 1684.3,
+        "note": "placementへ凍結した旧route相対anchor。監査用に保存する。写真からの再traceが済んだassetからは削除する。"
+      }
+    },
+    {
+      "id": "uemichi-cross-street-2",
+      "type": "intersection",
+      "reconstructionLevel": "REC-3",
+      "sourceIds": [
+        "GEO-GSI-ORT-01",
+        "GEO-GSI-ORT-02",
+        "GEO-KTGIS-MAP-01"
+      ],
+      "eraValidFromDate": null,
+      "eraValidToDate": null,
+      "crossStreetWidthM": 7.4,
+      "crossStreetExtentM": 59,
+      "crosswalk": true,
+      "signal": "none",
+      "note": "国道246号併用軌道への横道。信号有無を裏付ける地上写真なし。2026-12-24 までは、前の実装を踏襲して信号の外観を2本置いていた（根拠なし）。広げた車道の中に立つので外し、写真に写る信号（roadSignals）に替えた。",
+      "placement": {
+        "frame": "tamaden-local-enu-v1",
+        "x": -492.666,
+        "z": 383.583,
+        "headingDeg": 299.335,
+        "geo": {
+          "latitudeDeg": 35.6552863,
+          "longitudeDeg": 139.6946647
+        },
+        "source": "legacy-distanceM-freeze"
+      },
+      "legacyAnchor": {
+        "distanceM": 708.8,
+        "lateralM": 0,
+        "rotationDeg": 0,
+        "frozenAgainstRouteLengthM": 1684.3,
+        "note": "placementへ凍結した旧route相対anchor。監査用に保存する。写真からの再traceが済んだassetからは削除する。"
+      }
+    },
+    {
+      "id": "uemichi-cross-street-3",
+      "type": "intersection",
+      "reconstructionLevel": "REC-3",
+      "sourceIds": [
+        "GEO-GSI-ORT-01",
+        "GEO-GSI-ORT-02",
+        "GEO-KTGIS-MAP-01"
+      ],
+      "eraValidFromDate": null,
+      "eraValidToDate": null,
+      "crossStreetWidthM": 7.4,
+      "crossStreetExtentM": 59,
+      "crosswalk": true,
+      "signal": "none",
+      "note": "国道246号併用軌道への横道。信号有無を裏付ける地上写真なし。国道246号本線交差点のみ信号ありと推定する方針（2026-08-14承認）によりnoneとした。distanceMはrouteDependency.recalibrationPending=trueの旧route基準のまま未較正",
+      "placement": {
+        "frame": "tamaden-local-enu-v1",
+        "x": -565.225,
+        "z": 485.618,
+        "headingDeg": 316.9879,
+        "geo": {
+          "latitudeDeg": 35.6543657,
+          "longitudeDeg": 139.6938649
+        },
+        "source": "legacy-distanceM-freeze"
+      },
+      "legacyAnchor": {
+        "distanceM": 834.8,
+        "lateralM": 0,
+        "rotationDeg": 0,
+        "frozenAgainstRouteLengthM": 1684.3,
+        "note": "placementへ凍結した旧route相対anchor。監査用に保存する。写真からの再traceが済んだassetからは削除する。"
+      }
+    }
+  ],
+  "route246MouthContactLine": {
+    "note": "国道246号の口（南東側に縁石の無い約95 m）の架線。口の車道に柱は無く、線路の南東側に道に沿って1本の線を渡し、軌道を横切るスパン線の端をそこに留める。distanceM は今の線路の距離程、lateralM は軌道の中央から南東が正。runtime/contactLineAnchors.ts が読む。",
+    "carrierWire": {
+      "side": 1,
+      "points": [
+        {
+          "distanceM": 605.5,
+          "certainty": "inferred（柱の位置 ±4 m）",
+          "basis": "渋谷側の角の柱。24〜25頁では、線は611 m のあたりまで支え無しで続く。Sassy 0185 の南東の角に、頭が約6〜8 m の短い黒い柱が写り、向きは南東の縁石の607〜611 m に当たる。誤差のうちで、横断歩道（606〜611 m）の手前に立てた。足元は隠れ、線がこの柱に付くところは写らない。"
+        },
+        {
+          "distanceM": 626.9,
+          "lateralM": 8.3,
+          "certainty": "observed（±1.5 m）",
+          "basis": "スパン線の端を留めた金具。24〜25頁と29頁上に、別々の場所から同じ物が写り、2つの視線が交わる。高さはレール面から5.2〜5.5 m。2026-12-24 に線路を引き直したあと、29頁上だけをカメラから解き直すと、金具は線路の南東 7.6〜8.7 m・距離程 632〜634 m になる。横はこのままで合う。距離程は、24〜25頁も解き直すまで前の値のまま置く。"
+        },
+        {
+          "distanceM": 714.8,
+          "certainty": "inferred（柱の位置 ±5 m）",
+          "basis": "三軒茶屋側の角の柱。Sassy 0195 の角に、足元まで見える背の高い柱が2本並ぶ。線がこの柱に付くところは写らない。"
+        }
+      ],
+      "basis": "『鉄道今昔 よみがえる玉電』24〜25頁（田尻弘行、1969年2月）：線が画面の端から端まで（約611〜641 m）渡り、その下に柱は1本も無い。29頁上（荻原二郎、同）：約629 m のスパン線がこの線の金具で終わり、その先のスパン線も柱に当たらず南東へ延びる。641 m から先は、線の真下が写る写真が無く、まっすぐ延ばした推定。"
+    },
+    "spans": [
+      {
+        "id": "mouth-shibuya-corner",
+        "distanceM": 605.5,
+        "certainty": "inferred（±4 m）",
+        "basis": "上の、渋谷側の角の柱。北西の柱は読めていない（undetermined）。"
+      },
+      {
+        "id": "mouth-slim-pole",
+        "distanceM": 625,
+        "certainty": "北西の柱は observed（±2 m）、架線の柱と見るのは inferred",
+        "basis": "24〜25頁の北西の縁石に立つ、太さ約0.12 m・高さ約7.5〜8 m の細い柱（623〜625 m）。南東の端は、上の626.9 m の金具とほぼ同じ所。"
+      },
+      {
+        "id": "mouth-second-clamp",
+        "distanceM": 640.3,
+        "certainty": "スパン線と南東の金具は observed（637.6 m、±3 m）、北西の柱は undetermined",
+        "basis": "24〜25頁に2つ目の金具、29頁上に約637 m のトロリ線の吊り金具。北西の歩道の636〜638 m までに柱は写らないので、誤差のうちで少し先へ寄せた。"
+      },
+      {
+        "id": "mouth-concrete-pole",
+        "distanceM": 650.9,
+        "certainty": "北西の柱は observed（±4 m）、架線を留めると見るのは inferred",
+        "basis": "29頁上の、変圧器の付いた明るいコンクリートの柱。"
+      },
+      {
+        "id": "mouth-light-pole",
+        "distanceM": 672.9,
+        "certainty": "inferred（±3 m）",
+        "basis": "29頁上と8ミリに写る明るい柱。2つの向きが約667〜671 m・北西の縁石のあたりで交わる。"
+      },
+      {
+        "id": "mouth-sangenjaya-corner",
+        "distanceM": 714.8,
+        "lampSide": 1,
+        "certainty": "南東の柱は observed（±5 m）、北西の柱は undetermined",
+        "basis": "上の、三軒茶屋側の角の柱（Sassy 0195）。2本のうち黒い方から、腕の街灯が出ていると見える。"
+      }
+    ],
+    "spanPitch": "実物のスパン線は7〜10 m おき（29頁上・Sassy 0195）。1本ずつの位置は決まらないので、読めた所のあいだは、曲線の割り付けの決まりで埋め、柱の足が車道に落ちる所は前後へずらす。模型は 7〜26 m おき。"
+  },
+  "roadSignals": [
+    {
+      "id": "route246-mouth-sangenjaya-corner",
+      "distanceM": 700.6,
+      "poleLateralM": 23,
+      "headLateralM": 21.1,
+      "headHeightM": 5.6,
+      "reconstructionLevel": "REC-3",
+      "certainty": "信号があることと、カメラからの向き・縞の背板・横長の灯箱・2本の腕は observed。距離は inferred（±5 m）、柱の位置は inferred（画面の外）。灯の並びと色は写真では読めない（undetermined。日本の横型の決まりのとおりに置いた）。",
+      "basis": "Sassy 0195（1969年5月10日、電車の前から三軒茶屋の方）の左端：黒と白の斜め縞の背板の付いた横長の信号が、画面の外の柱から出た2本の腕に付き、渋谷の方を向く。向きは固く、距離は角の歩道の上に収まる所を採った。背板の幅を約1.5 m とみた大きさとも合う。高さ約5.6 m。"
+    }
+  ],
+  "traffic": {
+    "level": "TRF-0",
+    "dynamic": false,
+    "vehicles": [
+      {
+        "id": "trf0-01",
+        "type": "taxi",
+        "distanceM": 548.21,
+        "laneOffsetM": -8.6
+      },
+      {
+        "id": "trf0-02",
+        "type": "sedan",
+        "distanceM": 586.21,
+        "laneOffsetM": 8.6
+      },
+      {
+        "id": "trf0-03",
+        "type": "small-truck",
+        "distanceM": 632.33,
+        "laneOffsetM": -8.7
+      },
+      {
+        "id": "trf0-04",
+        "type": "bus",
+        "distanceM": 675.3,
+        "laneOffsetM": 8.7
+      },
+      {
+        "id": "trf0-05",
+        "type": "scooter",
+        "distanceM": 750.01,
+        "laneOffsetM": -7.5
+      },
+      {
+        "id": "trf0-06",
+        "type": "taxi",
+        "distanceM": 787.22,
+        "laneOffsetM": 8.6
+      },
+      {
+        "id": "trf0-07",
+        "type": "small-truck",
+        "distanceM": 827.93,
+        "laneOffsetM": -8.7
+      },
+      {
+        "id": "trf0-08",
+        "type": "bus",
+        "distanceM": 874.64,
+        "laneOffsetM": 8.7
+      }
+    ]
+  },
+  "acceptance": {
+    "forbidExposedGreenTerrainWithinRoadsideM": 60,
+    "requiredVehicleTypes": [
+      "sedan",
+      "taxi",
+      "small-truck",
+      "bus",
+      "scooter"
+    ],
+    "staticVehicleCount": 8,
+    "crossStreetCount": 3
+  }
+}

@@ -1,0 +1,588 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "REF-TRF-1969-ROAD-VEHICLE-ARCHETYPES",
+  "displayName": "1969年 玉川通りの車（車種の型）",
+  "status": "review-2-approved",
+  "purpose": "道路の車の外形の正本。写真で数えた車種構成（REF-TRF-1969-ROAD-TRAFFIC-OBSERVATIONS）から、型ごとに代表車種を1つ選び、全長・全幅・全高・軸距はカタログ値、窓や面の折れ目の位置は写真からの見立てで置く。1台ずつの同定ではないので、表示名は『〜級』とし、社名・ロゴ・事業者の塗り分けは作らない。",
+  "units": "m",
+  "axes": "x＝前端から後ろへ、z＝路面から上、y＝車体中心から左右",
+  "sources": [
+    {
+      "id": "SRC-WP-COROLLA-E10",
+      "title": "トヨタ・カローラ（日本語版Wikipedia）初代E1#型の諸元表",
+      "url": "https://ja.wikipedia.org/wiki/トヨタ・カローラ",
+      "accessedOn": "2026-10-23"
+    },
+    {
+      "id": "SRC-WP-CORONA-T40",
+      "title": "トヨタ・コロナ（日本語版Wikipedia）3代目T40/T50型の諸元表",
+      "url": "https://ja.wikipedia.org/wiki/トヨタ・コロナ",
+      "accessedOn": "2026-10-23"
+    },
+    {
+      "id": "SRC-WP-CROWN-S50",
+      "title": "トヨペット・クラウン（日本語版Wikipedia）3代目S50型の諸元表",
+      "url": "https://ja.wikipedia.org/wiki/トヨペット・クラウン",
+      "accessedOn": "2026-10-23"
+    },
+    {
+      "id": "SRC-WP-CEDRIC-130",
+      "title": "日産・セドリック（日本語版Wikipedia）2代目130型の諸元表",
+      "url": "https://ja.wikipedia.org/wiki/日産・セドリック",
+      "accessedOn": "2026-10-23"
+    },
+    {
+      "id": "SRC-WP-SUBARU-360",
+      "title": "スバル・360（日本語版Wikipedia）諸元表",
+      "url": "https://ja.wikipedia.org/wiki/スバル・360",
+      "accessedOn": "2026-10-23"
+    },
+    {
+      "id": "SRC-WP-VW-T2",
+      "title": "Volkswagen Type 2 (T2)（英語版Wikipedia）諸元表",
+      "url": "https://en.wikipedia.org/wiki/Volkswagen_Type_2_(T2)",
+      "accessedOn": "2026-10-23"
+    },
+    {
+      "id": "SRC-WP-ISUZU-BU",
+      "title": "いすゞ・BU（日本語版Wikipedia）初代の軸距",
+      "url": "https://ja.wikipedia.org/wiki/いすゞ・BU",
+      "accessedOn": "2026-10-23"
+    },
+    {
+      "id": "SRC-KOGATA-ENVELOPE",
+      "title": "小型自動車の寸法の上限（全長4.7 m・全幅1.7 m・全高2.0 m）",
+      "note": "道路運送車両法施行規則の小型自動車の区分（1960年代の規格）。2t級キャブオーバーはこの枠いっぱいに作られていた。個別車種の諸元ではない。"
+    },
+    {
+      "id": "SRC-JAFCA-CAR-COLOUR-1960S",
+      "title": "日本流行色協会の自動車色の集計（ベストカーWebの記事による）：白は1965〜66年に約2%、1965年の車体色規制の撤廃後に白・赤が増え、1970〜71年は有彩色が約80%で黄も人気",
+      "url": "https://bestcarweb.jp/news/entame/67731",
+      "accessedOn": "2026-10-28"
+    },
+    {
+      "id": "SRC-TOKYU-BUS-LIVERY",
+      "title": "東急バスの塗色の変遷（ベストカーWeb バスマガジン）：1950〜1969年ごろは銀を主に赤帯、裾を明るい青",
+      "url": "https://bestcarweb.jp/busmagazine/722807?prd=2",
+      "accessedOn": "2026-10-28"
+    },
+    {
+      "id": "SRC-TOEI-BUS-LIVERY",
+      "title": "都営バスの塗色の変遷（都営交通）：1968年からアイボリーに青",
+      "url": "https://www.kotsu.metro.tokyo.jp/project-toei/column/single/170220_085916.html",
+      "accessedOn": "2026-10-28"
+    },
+    {
+      "id": "SRC-TOKYO-4SHA-TAXI",
+      "title": "東京の大手4社タクシーの黄と赤帯（乗りものニュース）：4社の団体は1963年から。塗装の始まりの年は書かれていない",
+      "url": "https://trafficnews.jp/post/91020",
+      "accessedOn": "2026-10-28"
+    }
+  ],
+  "basisLegend": {
+    "catalogue": "諸元表の値",
+    "envelope": "法規の枠からの値",
+    "photo-estimate": "1968–69年の写真からの見立て（比で読む、±10%）",
+    "assumed": "資料が無く宣言した値"
+  },
+  "archetypes": [
+    {
+      "id": "sedan-small",
+      "label": "小型セダン（カローラ・コロナ・ブルーバード級）",
+      "representative": "トヨタ コロナ 3代目 4ドア",
+      "photoEvidence": [
+        "Sassy 0112 右手前（前面）",
+        "Sassy 0113 左手前（後面）",
+        "Sassy 0119 中央（4灯の前面）",
+        "Sassy 0119 左（側面）"
+      ],
+      "share": "car の大半",
+      "kind": "sedan",
+      "dimensions": {
+        "lengthM": 4.11,
+        "widthM": 1.55,
+        "heightM": 1.42,
+        "wheelbaseM": 2.42,
+        "basis": "catalogue",
+        "sourceId": "SRC-WP-CORONA-T40"
+      },
+      "profile": {
+        "frontOverhangM": 0.8,
+        "tyreRadiusM": 0.295,
+        "bumperZ": 0.33,
+        "noseZ": 0.8,
+        "hoodEndX": 1.35,
+        "cowlZ": 0.88,
+        "roofFrontX": 1.86,
+        "roofRearX": 2.93,
+        "deckStartX": 3.45,
+        "deckZ": 0.9,
+        "tailZ": 0.86,
+        "roofWidthRatio": 0.8,
+        "beltZ": 0.88,
+        "basis": "photo-estimate"
+      },
+      "note": "カローラ（全長3.845）とコロナ（4.110）は267 mmの差で、走っている画面では見分けがつかないので1つにまとめた（2026-10-23 作者指示「数を減らす」）。寸法は中ほどのコロナを採る。",
+      "variants": [
+        {
+          "id": "light-van",
+          "label": "ライトバン",
+          "dimensions": {
+            "heightM": 1.45,
+            "basis": "catalogue+assumed",
+            "note": "諸元表はセダンの値。バンの全高はセダンより高いが値が無いので、30 mm上げて宣言した。"
+          },
+          "profile": {
+            "roofRearX": 3.95,
+            "deckStartX": 4.11,
+            "deckZ": 1.3,
+            "tailZ": 0.88,
+            "roofWidthRatio": 0.84
+          },
+          "kind": "wagon",
+          "evidence": "東急フォトミュージアム 品番02088000708 右の白いバン"
+        }
+      ]
+    },
+    {
+      "id": "sedan-mid",
+      "label": "中型セダン（クラウン・セドリック級）",
+      "representative": "トヨペット クラウン 3代目（セドリック130型も同寸）",
+      "photoEvidence": [
+        "Sassy 0113 右（4灯の前面）",
+        "Sassy 0115 右（市松の帯のタクシー）",
+        "東急フォトミュージアム 品番02088000796 右（行灯つき）"
+      ],
+      "share": "car の一部・taxi の大半",
+      "kind": "sedan",
+      "dimensions": {
+        "lengthM": 4.665,
+        "widthM": 1.69,
+        "heightM": 1.445,
+        "wheelbaseM": 2.69,
+        "basis": "catalogue",
+        "sourceId": "SRC-WP-CROWN-S50",
+        "note": "セドリック130型は全長4.680・全幅1.690・全高1.455・軸距2.690（SRC-WP-CEDRIC-130）で、15 mm以内の差。"
+      },
+      "profile": {
+        "frontOverhangM": 0.86,
+        "tyreRadiusM": 0.33,
+        "bumperZ": 0.34,
+        "noseZ": 0.8,
+        "hoodEndX": 1.55,
+        "cowlZ": 0.9,
+        "roofFrontX": 2.06,
+        "roofRearX": 3.28,
+        "deckStartX": 3.86,
+        "deckZ": 0.92,
+        "tailZ": 0.88,
+        "roofWidthRatio": 0.82,
+        "beltZ": 0.9,
+        "basis": "photo-estimate"
+      },
+      "variants": [
+        {
+          "id": "taxi",
+          "label": "タクシー",
+          "roofLamp": {
+            "lengthM": 0.28,
+            "widthM": 0.42,
+            "heightM": 0.16,
+            "centerX": 2.35,
+            "basis": "photo-estimate"
+          },
+          "evidence": "東急フォトミュージアム 品番02088000787・0708、Sassy 0113・0115 の屋根の行灯"
+        }
+      ]
+    },
+    {
+      "id": "kei",
+      "label": "軽乗用（スバル360級）",
+      "representative": "スバル 360",
+      "photoEvidence": [
+        "東急フォトミュージアム 品番02088000787 左手前"
+      ],
+      "share": "kei",
+      "kind": "kei-round",
+      "dimensions": {
+        "lengthM": 2.995,
+        "widthM": 1.295,
+        "heightM": 1.335,
+        "wheelbaseM": 1.8,
+        "basis": "catalogue",
+        "sourceId": "SRC-WP-SUBARU-360"
+      },
+      "profile": {
+        "frontOverhangM": 0.56,
+        "tyreRadiusM": 0.25,
+        "bumperZ": 0.3,
+        "noseZ": 0.6,
+        "hoodEndX": 0.72,
+        "cowlZ": 0.78,
+        "roofFrontX": 1.12,
+        "roofRearX": 1.9,
+        "deckStartX": 2.62,
+        "deckZ": 0.78,
+        "tailZ": 0.5,
+        "roofWidthRatio": 0.78,
+        "beltZ": 0.78,
+        "basis": "photo-estimate"
+      },
+      "note": "2026-10-23に一度外したが、作者指示「スバルは入れて」で戻した。写真では204台中2台（1%）。"
+    },
+    {
+      "id": "truck-small",
+      "label": "小型トラック（2t級キャブオーバー、平ボディ）",
+      "representative": "いすゞ エルフ・トヨタ ダイナ級",
+      "photoEvidence": [
+        "東急フォトミュージアム 品番02088000708 左手前（後ろから、平ボディ）",
+        "東急フォトミュージアム 品番02088000787 中央（側面、ぶれ）"
+      ],
+      "share": "truck の大半",
+      "kind": "cabover-truck",
+      "dimensions": {
+        "lengthM": 4.69,
+        "widthM": 1.69,
+        "heightM": 1.98,
+        "wheelbaseM": 2.46,
+        "basis": "envelope",
+        "sourceId": "SRC-KOGATA-ENVELOPE",
+        "note": "全長・全幅・全高は小型自動車の枠いっぱいから10 mm引いた値。軸距は宣言値（assumed）。"
+      },
+      "profile": {
+        "frontOverhangM": 0.95,
+        "tyreRadiusM": 0.34,
+        "cabLengthM": 1.55,
+        "deckZ": 1.0,
+        "sideBoardM": 0.4,
+        "windowBottomZ": 1.2,
+        "basis": "photo-estimate"
+      }
+    },
+    {
+      "id": "bus-route",
+      "label": "路線バス（箱形・リアエンジン）",
+      "representative": "いすゞ BU級",
+      "photoEvidence": [
+        "Sassy 0112 左",
+        "Sassy 0115 右"
+      ],
+      "share": "bus",
+      "kind": "bus",
+      "dimensions": {
+        "lengthM": 9.5,
+        "widthM": 2.45,
+        "heightM": 2.95,
+        "wheelbaseM": 5.0,
+        "basis": "assumed",
+        "sourceId": "SRC-WP-ISUZU-BU",
+        "note": "軸距5.0 mはBU10の値（catalogue）。全長・全幅・全高は記事に無いので宣言した。"
+      },
+      "profile": {
+        "frontOverhangM": 2.0,
+        "tyreRadiusM": 0.5,
+        "windowBottomZ": 1.65,
+        "windowTopZ": 2.55,
+        "roofRadiusM": 0.45,
+        "basis": "photo-estimate",
+        "note": "2026-10-24 Sassy 0112（後ろ斜め）で、車輪の接地から屋根まで490 pxを全高2.95 mとして測った：客室の窓の下端1.66 m・上端2.59 m、屋根の肩は大きく丸い。0115で前窓が2枚、その上に行先の幕。"
+      }
+    }
+  ],
+  "colourPalette": {
+    "status": "author-approved",
+    "note": "placement.paint に移した（Review 3、2026-10-28）。"
+  },
+  "removed": [
+    {
+      "id": "van-onebox",
+      "reason": "写真でVWタイプ2と分かるのは1台。ライトバンを小型セダンの派生に含め、ワンボックスは外した（2026-10-23）。"
+    },
+    {
+      "id": "sedan-small（カローラ級）",
+      "reason": "コロナ級と1つにまとめた（2026-10-23）。"
+    },
+    {
+      "id": "van-light",
+      "reason": "小型セダンの派生（light-van）にした（2026-10-23）。"
+    },
+    {
+      "id": "truck-medium",
+      "reason": "2026-10-23 作者指示「中型トラックを外して」。トラックは小型（2t級）だけにする。東急フォトミュージアム 品番02088000790の4t級キャブオーバーは、外した型の証拠として残す。",
+      "dimensions": {
+        "lengthM": 7.2,
+        "widthM": 2.2,
+        "heightM": 2.45,
+        "wheelbaseM": 4.0,
+        "basis": "assumed",
+        "note": "東急フォトミュージアム 品番02088000790の前面を、隣の乗用車の全幅を物差しにして見積もった。2026-10-23の初稿ではボンネット型としたが、写真を拡大すると前窓がグリルの真上にあり、キャブオーバーだった。"
+      }
+    }
+  ],
+  "placement": {
+    "note": "道路の車を走らせる（TRF-1、B08）ための値。車線ごとの区間と車の並びは scripts/build-period-traffic.mjs が data/world/period-traffic-1969.json へ出し、位置は runtime/periodTrafficMotion.ts が運転の時計から決める。",
+    "mix": {
+      "value": {
+        "sedan-small": 0.42,
+        "sedan-small/light-van": 0.11,
+        "sedan-mid": 0.17,
+        "sedan-mid/taxi": 0.08,
+        "kei": 0.02,
+        "truck-small": 0.13,
+        "bus-route": 0.07
+      },
+      "basis": "photo-count-derived",
+      "sourceId": "REF-TRF-1969-ROAD-TRAFFIC-OBSERVATIONS",
+      "note": "写真204台の比率：乗用60%・タクシー8%・トラック12%・バン11%・バス7%・軽1%・二輪0.5%。乗用60%を小型42%・中型17%に分けたのは宣言（写真で中型と見分けられたのが乗用の3割弱）。軽は作者指示で型に入れたので2%にし、その分を中型から引いた。中型トラックを外したのでトラックは全部小型、二輪は外した端数をトラックへ足した。"
+    },
+    "densityPerLanePer100m": {
+      "value": 4,
+      "basis": "photo-estimate",
+      "sourceId": "REF-TRF-1969-ROAD-TRAFFIC-OBSERVATIONS",
+      "note": "2026-11-20、1.4・2.5・4を同じ視点（大橋・三宿・三軒茶屋）で並べ、作者が目で4を選んだ。写真の読みは、流れている所が1〜1.5台（0113、大坂、祝日の昼の1枚）、詰まった所が4〜6台（0708 三軒茶屋・0790 大橋）で、どちらも見た目で割った±50%の値。作品の日は平日の金曜なので、祝日の1枚の値には縛らない。4台は頭から頭まで平均25 mで、35 km/hなら約2.6秒おき、28 km/hなら約3.2秒おき。混んでいるが流れる間隔で、止まった列ではない。車線の区間の長さに対する台数。"
+    },
+    "lanes": {
+      "trackZoneHalfWidthM": 3.2,
+      "firstLaneCenterFromTrackZoneM": 2.0,
+      "laneWidthM": 3.2,
+      "kerbClearanceM": 0.5,
+      "offCentreSection": {
+        "fromM": 3211.9,
+        "fullFromM": 3267.9,
+        "lateralM": { "out-0": 13.0, "out-1": 16.7, "in-0": 9.6, "in-1": 6.6 },
+        "basis": "photo",
+        "note": "三軒茶屋の交差点から先。軌道が道路の中央から北西へ約7 m 寄る（tamaden-ohashi-sangenjaya-alignment-proposal の trackShift）。横は軌道の中心から、正が南東。東急フォトミュージアム 品番02088000793 で、島の南東に車線の境の破線（8.1 m）と車道の中央の実線（11.3 m）があり、渋谷ゆきの車がそのあいだの2車線を走る。in の2本は破線の両側（中間が8.1 m）、out-0 は実線の反対側に同じ間（中間が11.3 m）、out-1 は南東の縁石（18.9 m）とのあいだに置いた値（assumed）。fromM〜fullFromM は交差点の中の曲線で、移り方は写真が無い（assumed）。この中では、軌道を渡ることになる渋谷ゆきを走らせない。"
+      },
+      "basis": "assumed",
+      "note": "軌道中心±1.6 mの2線に、外側のレールと車両限界のぶんを足して軌道の帯を半幅3.4 mとした。2026-11-01、軌道中心間隔を2.8 m（±1.4 m）にしたので、同じ足し方（1.8 m）で3.2 mにした。車線は帯の外側から2.0 mに1本目の中心、そこから3.2 mごと。走らせるのは各側 motion.lanesPerSide 本で、一番幅の広い車（バス）の外側が縁石まで kerbClearanceM 以上残る所だけを車線の区間にする。Sassy 0113・0112では大坂・大橋で各側2車線。軌道の上は走らない（2026-10-22 作者指定）。"
+    },
+    "minGapM": {
+      "value": 5,
+      "basis": "assumed",
+      "note": "同じ車線で、前の車の後端と次の車の前端の最小の隙間。同じ車線の車は同じ速さなので、走っても変わらない。"
+    },
+    "seed": 1969,
+    "paint": {
+      "status": "author-approved",
+      "approvedOn": "2026-10-28",
+      "basis": "assumed-from-period-sources",
+      "sourceIds": [
+        "REF-TRF-1969-ROAD-TRAFFIC-OBSERVATIONS",
+        "SRC-JAFCA-CAR-COLOUR-1960S",
+        "SRC-TOKYU-BUS-LIVERY",
+        "SRC-TOEI-BUS-LIVERY",
+        "SRC-TOKYO-4SHA-TAXI"
+      ],
+      "byType": {
+        "sedan-small": "car",
+        "sedan-small/light-van": "car",
+        "sedan-mid": "car",
+        "sedan-mid/taxi": "taxi",
+        "kei": "kei",
+        "truck-small": "truck",
+        "bus-route": "bus"
+      },
+      "liveries": {
+        "car": [
+          {
+            "id": "white",
+            "name": "白",
+            "body": "#e9e8e1",
+            "weight": 20
+          },
+          {
+            "id": "ivory",
+            "name": "アイボリー",
+            "body": "#e0d6b6",
+            "weight": 10
+          },
+          {
+            "id": "pale-blue",
+            "name": "淡い水色",
+            "body": "#a7c1cb",
+            "weight": 14
+          },
+          {
+            "id": "navy",
+            "name": "紺",
+            "body": "#2d3b56",
+            "weight": 8
+          },
+          {
+            "id": "dark-grey",
+            "name": "濃い灰",
+            "body": "#3e4041",
+            "weight": 10
+          },
+          {
+            "id": "silver-grey",
+            "name": "銀灰",
+            "body": "#a4a7a6",
+            "weight": 8
+          },
+          {
+            "id": "vermilion",
+            "name": "朱",
+            "body": "#b4432f",
+            "weight": 8
+          },
+          {
+            "id": "leaf",
+            "name": "若草",
+            "body": "#9db28a",
+            "weight": 8
+          },
+          {
+            "id": "yellow",
+            "name": "黄",
+            "body": "#d7b547",
+            "weight": 6
+          },
+          {
+            "id": "wheat",
+            "name": "小麦",
+            "body": "#a88a62",
+            "weight": 8
+          }
+        ],
+        "kei": [
+          {
+            "id": "ivory",
+            "name": "アイボリー",
+            "body": "#e0d6b6",
+            "weight": 30
+          },
+          {
+            "id": "pale-blue",
+            "name": "淡い水色",
+            "body": "#a7c1cb",
+            "weight": 30
+          },
+          {
+            "id": "red",
+            "name": "赤",
+            "body": "#b63a2c",
+            "weight": 20
+          },
+          {
+            "id": "leaf",
+            "name": "若草",
+            "body": "#9db28a",
+            "weight": 20
+          }
+        ],
+        "truck": [
+          {
+            "id": "pale-blue",
+            "name": "淡い水色",
+            "body": "#9db8c4",
+            "weight": 35
+          },
+          {
+            "id": "grey-green",
+            "name": "灰緑",
+            "body": "#7e9182",
+            "weight": 20
+          },
+          {
+            "id": "cream",
+            "name": "クリーム",
+            "body": "#d8cfae",
+            "weight": 20
+          },
+          {
+            "id": "white",
+            "name": "白",
+            "body": "#e6e5de",
+            "weight": 15
+          },
+          {
+            "id": "navy",
+            "name": "紺",
+            "body": "#34445c",
+            "weight": 10
+          }
+        ],
+        "taxi": [
+          {
+            "id": "A",
+            "name": "黄＋赤帯（東京の大手4社）",
+            "body": "#e3c84a",
+            "bands": [
+              {
+                "fromM": 0.74,
+                "toM": 0.86,
+                "colour": "#b5302a"
+              }
+            ],
+            "weight": 35
+          },
+          {
+            "id": "B",
+            "name": "淡いクリーム＋濃い帯（写真の市松の帯の代わり）",
+            "body": "#ddd3b4",
+            "bands": [
+              {
+                "fromM": 0.73,
+                "toM": 0.86,
+                "colour": "#55524b"
+              }
+            ],
+            "weight": 40
+          },
+          {
+            "id": "C",
+            "name": "単色（各社の色）",
+            "body": "#2f4b6e",
+            "weight": 25
+          }
+        ],
+        "bus": [
+          {
+            "id": "D",
+            "name": "銀＋赤帯＋裾の水色（東急バス、〜1969年ごろ）",
+            "body": "#c3c6c5",
+            "bands": [
+              {
+                "fromM": 0,
+                "toM": 0.62,
+                "colour": "#7fa4c2",
+                "wrapsEnds": true
+              },
+              {
+                "fromM": 1.45,
+                "toM": 1.61,
+                "colour": "#b23a2e",
+                "wrapsEnds": true
+              }
+            ],
+            "weight": 100
+          }
+        ]
+      },
+      "note": "Review 3（2026-10-28 作者承認：タクシーはA・B・Cを混ぜる）。車ごとの塗りは配置の paint（0〜999）を重みの累積で引く。帯の高さは路面からのm（タクシーは帯の線0.90 mのすぐ下、バスは客席の窓の下端1.65 mのすぐ下）。バスの帯と裾は前後の面へ回し（wrapsEnds）、タクシーの帯は側面だけにする。自家用車は有彩色が6〜7割になるよう白を2割に抑えた（1965〜66年の白は約2%、1970〜71年の有彩色は約80%の間）。タクシーの市松の帯は細かすぎて形に出せないので、濃い帯で代える。重みはどれも宣言で、写真の数え上げではない。路線バスは東急に寄せた。この区間を都営がどれだけ走っていたかは確かめていない。"
+    },
+    "motion": {
+      "status": "author-approved",
+      "approvedOn": "2026-10-29",
+      "lanesPerSide": 2,
+      "speedKmh": {
+        "value": [
+          35,
+          28
+        ],
+        "basis": "assumed",
+        "note": "車線ごと（内側＝軌道寄り、外側＝縁石寄り）。資料は無い（交通量調査も速度の記録も取れていない、REF-TRF-1969-ROAD-TRAFFIC-OBSERVATIONS notAcquired）。電車の巡航32 km/hを挟み、内側の車は電車を抜き、外側の車は電車に抜かれる。"
+      },
+      "safetyZone": {
+        "bulgeM": 0.6,
+        "taperM": 12,
+        "bodyClearanceM": 0.3,
+        "basis": "assumed",
+        "note": "安全地帯（REF-RTE-SAFETY-ZONE-1969）の横で両車線を外へ bulgeM 寄せ、島の端から taperM かけて戻す。寄せないとバス（全幅2.45 m）の内側が島の外縁（軌道中心から4.45 m）に0.3 m食い込む。寄せた後のバスと島の隙間は bodyClearanceM 以上（Sassy 0112で車が島のすぐ横を抜ける）。"
+      },
+      "minRunM": 30,
+      "note": "TRF-1（ADR-0002）。車線ごとのベルト：同じ車線の車は同じ速さで進み、車線は変えず、止まらない（信号の現示はADR-0002で対象外、バス停は資料が無い）。位置は運転の時計（模擬時計、時間倍率を掛けた後の秒）の関数なので、一時停止・倍速・ワープでも同じ所に居る。車線が縁石に近すぎて入らない所は区間を切り、車は区間の端で消えて次の区間の始めから出る。線の両端でも同じで、最後の区間の端から最初の区間の始めへ戻る。2026-10-29 作者承認。"
+    }
+  }
+}
