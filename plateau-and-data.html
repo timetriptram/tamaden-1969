@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLATEAU の上に、1969年の渋谷を復元する｜玉電の作成録</title>
+<meta name="description" content="PLATEAU は、日本の街を正しい座標の上に立体で起こした、国土交通省の公開データである。これを物差しにして、空中写真や当時の写真から1969年の街を作った。何をどの資料で決めたかを書く。">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://timetriptram.github.io/tamaden-1969/plateau-and-data.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PLATEAU の上に、1969年の渋谷を復元する｜玉電の作成録">
+<meta property="og:description" content="PLATEAU は、日本の街を正しい座標の上に立体で起こした、国土交通省の公開データである。これを物差しにして、空中写真や当時の写真から1969年の街を作った。何をどの資料で決めたかを書く。">
+<meta property="og:url" content="https://timetriptram.github.io/tamaden-1969/plateau-and-data.html">
+<meta property="og:image" content="https://timetriptram.github.io/tamaden-1969/images/station-oblique-2025.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site"><a href="index.html">TimeTripTram　作成録</a><a class="play" href="https://timetriptram-tamaden.pages.dev">玉電に乗る</a></header>
+<main>
+<article>
+<h1 id="PLATEAU の上に、1969年の渋谷を復元する">PLATEAU の上に、1969年の渋谷を復元する</h1>
+<p>PLATEAU は、日本の街を正しい座標の上に立体で起こした、国土交通省の公開データである。これを物差しにして、空中写真や当時の写真から1969年の街を作った。何をどの資料で決めたかを書く。</p>
+<figure><img src="images/station-oblique-2025.jpg" alt="2025年の渋谷駅を道玄坂の側から見下ろす（建物は PLATEAU）" width="1600" height="900"><figcaption>2025年の渋谷駅を道玄坂の側から見下ろす（建物は PLATEAU）</figcaption></figure>
+<h2 id="PLATEAU は背景ではない">PLATEAU は背景ではない</h2>
+<p>この作品では、PLATEAU を電車の後ろに流れる背景として使っているのではない。地形と座標と建物の形を、1969年と2025年の2つの時代をつなぐ共通の土台にしている。今の街が正しい位置にあるから、失われた街を同じ場所に重ねられる。だから走りながら年代を切り替えても景色がずれない。</p>
+<h2 id="PLATEAU の良い所">PLATEAU の良い所</h2>
+<p>作ってみて良いと分かった所を挙げる。</p>
+<p><strong>座標が正しい。</strong> 緯度・経度・標高が測量の基準に合っている。空中写真や道路の図、ほかの機関のデータを同じ座標に重ねられる。この作品では国土地理院の空中写真、東京都の点群、国道の道路台帳の図を PLATEAU の上に重ねた。物差しが1本あるので、別々に作られた資料どうしを比べられる。</p>
+<p><strong>地形が入っている。</strong> 道玄坂の坂も大橋へ下りる坂も実際の高さで入っている。玉川通りに出てからの線路の坂はこの地形から決めた。渋谷駅を出てすぐの専用軌道の坂は今の地形に残っていないので、当時の写真などから<a href="route-to-sangenjaya.html">別に起こした</a>。電車は把手で入れた力と重力と坂の抵抗で動く。上りは力が要り、下りは放っておくと速くなるのでブレーキを掛ける。地形のとおりに走る電車になった。</p>
+<p><strong>建物が1棟ずつ分かれている。</strong> 建物が一つながりの絵ではなく、1棟ずつの立体として入っている。細かさは LOD（Level of Detail）で段になっていて、LOD1 は高さを持った箱、LOD2 は屋根の形まで作った立体である。LOD2 には実物を撮った高精細テクスチャが付いている所がある。2025年版の渋谷駅のまわりはこの LOD2 のテクスチャで描いている。<a href="through-the-buildings.html">線路の跡に建ったビル</a>を計算で見つけられたのも、1棟ずつ分かれているおかげである。</p>
+<p><strong>全国が同じ形式。</strong> 渋谷区も目黒区も世田谷区も同じ形式（CityGML）である。建物（bldg）、道路（tran）、橋（brid）と、物の種類ごとに分かれている。区をまたいでも同じ道具で読める。ほかの街にも写真の中にしか残っていない路線があるはずだ。そこでも同じやり方が使える。</p>
+<p><strong>使う条件がはっきりしている。</strong> 出典を書けば、加工して作品に入れてよいと決められている。個人が作る物にとって、これはとても大きなことである。</p>
+<h2 id="PLATEAU だけでは足りない所">PLATEAU だけでは足りない所</h2>
+<p>PLATEAU にも入っていない物や区によって違う所がある。</p>
+<ul><li><strong>高架が無い区がある。</strong> 首都高の高架が橋（brid）のデータとして入っているのは渋谷区の側と三軒茶屋の近くだけだった。目黒区には橋のデータがない。どう補ったかは「<a href="under-the-expressway.html">点群から起こす、玉電の頭の上の首都高</a>」に書いた。</li><li><strong>高精細テクスチャのある区間は限られる。</strong> 沿線で LOD2 の高精細テクスチャがあるのは渋谷区の側と三軒茶屋の近くだけである。そのあいだの建物は LOD1 の箱しかない。道路も同じで、細かい路面（tran の LOD3）があるのは渋谷区だけだった。</li><li><strong>値の作られ方を知らないと読み違える。</strong> 渋谷区の側の高架の床は測った路面の高さではなく、いちばん上の高さから2.00 m 下げて作った値だった。</li><li><strong>今の街しか無い。</strong> これは当たり前のことだが、いちばん大事な所である。PLATEAU が教えてくれるのは2025年の街だ。1969年の建物・線路・道は歴史の資料で決めなければならない。</li></ul>
+<h2 id="何を、何で決めるか">何を、何で決めるか</h2>
+<p>1969年の街を作るとき、私がいちばん迷ったのは、どの資料を正本（食い違ったときに従う資料）にするかだった。資料によって得意な事が違うからである。</p>
+<p>たどり着いた決まりは、資料に順位を付けるのではなく、決める事ごとに正本を分けることだった。</p>
+<div class="table"><table><thead><tr><th>決める事</th><th>正本にした資料</th></tr></thead><tbody><tr><td>座標・地形の高さ</td><td>PLATEAU</td></tr><tr><td>今の建物</td><td>PLATEAU（LOD1 と LOD2 の高精細テクスチャ）</td></tr><tr><td>道の位置（道の網）</td><td>OpenStreetMap の道の線</td></tr><tr><td>1969年にその道や建物が在ったか。建物の大きさと並び</td><td>国土地理院の1960年代の空中写真</td></tr><tr><td>渋谷駅のまわりの建物の位置・大きさ・屋根</td><td>1968年にヘリコプターから撮られた映像（ANNnewsCH「東京ヘリ撮50年　玉電が渋谷の路面を駆けたころ」）</td></tr><tr><td>玉電の渋谷駅のホームの奥行きと上屋</td><td>『新玉川線建設史』（東京急行電鉄、1980年）の平面図と断面図</td></tr><tr><td>建物の高さ・正面・窓・色</td><td>地上で撮られた当時の写真（東急フォトミュージアム、Sassy さんの「さっしいのホームページ・ぽこぺん」、『鉄道今昔 よみがえる玉電』など）</td></tr><tr><td>線路の位置（渋谷から大坂の上まで）</td><td>1960年代の空中写真、1968年の空撮、当時の写真と8ミリの映像</td></tr><tr><td>線路の位置（大坂の上から先）</td><td>PLATEAU で測った道路の範囲の中央（推定）。三軒茶屋は1969年の写真で測って寄せた</td></tr><tr><td>線路の坂</td><td>PLATEAU の地形。渋谷の専用軌道は玉電ビルの2階の高さと、当時の写真の勾配標など</td></tr><tr><td>停留場・架線・線路のまわり</td><td>東急フォトミュージアムと Sassy さんの写真、『鉄道今昔 よみがえる玉電』の写真</td></tr><tr><td>電車の寸法</td><td>『工芸ニュース』（1955年9月）の図と、電車とバスの博物館のデハ204</td></tr></tbody></table></div>
+<h2 id="街路は何が正本か">街路は何が正本か</h2>
+<p>道についてもう少し書く。</p>
+<p><strong>位置は今の道の線。</strong> 鉄道と大通りの位置は1969年からほとんど変わっていない。そこで道の位置は OpenStreetMap の今の道の線を正本にした。脇道は1960年代の空中写真に重ねて確かめた。位置の読めた137本のうち、130本が 3 m 以内で合った。渋谷駅の前の道と広場は今と形が違うので、当時の空中写真などから起こしている。昔の空中写真は撮った向きや高さで少しゆがんでいる。そこから読んだ建物の輪郭は今の道の網に合わせて位置を直している。</p>
+<p><strong>在ったかどうかは昔の空中写真。</strong> 今ある道が1969年にも在ったとは限らない。後から通した道、付け替えた道がある。1960年代の空中写真と見比べて、無かった道は外し、消えた道は足した。地下に移った鉄道や後から出来た線路は、この前提から外している。</p>
+<p><strong>幅は今の値をそのまま信じない。</strong> 位置は変わらなくても、幅は変わった所がたくさんある。道玄坂も上通の先も、後から広げられた。今の道の幅を使った所は当時の資料と比べるまで「<a href="same-viewpoint.html">推定</a>」としている。</p>
+<p><strong>道は網としてつながる。</strong> 道は1本ずつ別々に在るのではなく、交差点でつながった網である。隙間や重なり、どこにもつながらない道は作らない。</p>
+<p><strong>線をなぞらない。</strong> 線路も道も設計して造られた物である。直線と円の曲線と、そのあいだをつなぐ曲線の組み合わせで出来ている。資料の線をそのままなぞると、読み取りの誤差まで拾って線が波打つ。そこで資料にこの形を当てはめた。</p>
+<h2 id="今の地図に昔を合わせない">今の地図に昔を合わせない</h2>
+<p>気をつけたのは、今の地図に合わせて昔を動かさないことである。</p>
+<p>渋谷から道玄坂を上った先、上通のさらに先では、1963年ごろの空中写真から引いた線路が、今の広い玉川通りの真ん中から外れていた。位置がずれているように見え、道の真ん中へ引き直す案まで出た。けれども今の地図を理由にしては動かさなかった。道は後から片側へ広げられたと言われていたからだ。</p>
+<p>そのあと、広げた後の1960年代の終わりの写真と空撮を読んで、線路も道と一緒に移っていたと分かった。そこで初めて線路を引き直した。決め手は今の道ではなく、当時の写真に写ったレールである。くわしくは「<a href="route-to-sangenjaya.html">渋谷から三軒茶屋へ</a>」に書いた。</p>
+<p>今の地図に合わせて昔を動かすと、昔の街は今の街の都合のよい写しになってしまう。この作品でいちばん気をつけている所である。</p>
+<p>PLATEAU は物差しである。物差しは測るために使う。測られる物を物差しの目盛りに合わせて曲げてしまっては、測った事にならない。</p>
+<h2 id="参考にしたもの">参考にしたもの</h2>
+<ul><li>3D都市モデル Project PLATEAU（国土交通省、2025年度）：渋谷区・目黒区・世田谷区</li><li>3D都市モデル Project PLATEAU 東京都23区（国土交通省、2020年度）：1969年の玉電ビルの位置と、渋谷駅前の建物の外形</li><li>OpenStreetMap（© OpenStreetMap contributors）</li><li>空中写真（国土地理院、1961〜1969年）</li><li>「区部点群データ」（東京都、2024年度）</li><li>「道路台帳附図」（国土交通省）</li><li>『新玉川線建設史』（東京急行電鉄、1980年）</li><li>「東京ヘリ撮50年　玉電が渋谷の路面を駆けたころ」（ANNnewsCH、2021年公開。1968年の空撮）</li><li>東急フォトミュージアム（東急株式会社）の写真</li><li>「さっしいのホームページ・ぽこぺん」（Sassy）の写真</li><li>井口悦男・三瓶嶺良『鉄道今昔 よみがえる玉電　車両・停留場・街角の記憶』（学研パブリッシング、2011年）</li></ul>
+<p>1969年の街の姿は、東急フォトミュージアム、Sassy さん、『鉄道今昔 よみがえる玉電』の写真に多くを負っている。ほかにも、記事や個人のサイトをたくさん参考にした。作品に使った資料の一覧は<a href="https://github.com/timetriptram/tamaden-1969/blob/main/content/tamaden-1969/docs/sources.md">出典と謝辞</a>にある。</p>
+</article>
+<nav class="near"><a href="route-to-sangenjaya.html"><span>次の章</span>渋谷から三軒茶屋へ：消えた玉電の線路を引き直す</a><a href="under-the-expressway.html"><span>前の章</span>点群から起こす、玉電の頭の上の首都高</a></nav>
+</main>
+<footer class="site">
+<p>TimeTripTram　2025 ⇔ 1969　あの路面電車が、今もこの街を走っていたら</p>
+<p><a href="https://timetriptram-tamaden.pages.dev">遊べるサイト</a>　<a href="https://github.com/timetriptram/tamaden-1969">GitHub</a>　<a href="https://github.com/timetriptram/tamaden-1969/blob/main/content/tamaden-1969/docs/sources.md">出典と謝辞</a>　<a href="https://github.com/timetriptram/tamaden-1969/blob/main/docs/terms-of-use.md">利用の条件</a></p>
+<p>個人の作品です。鉄道会社の公認や監修は受けていません。画は作品のキャプチャと、作者が作った図です。国土交通省 Project PLATEAU の3D都市モデル（2020年度・2025年度）と © OpenStreetMap contributors のデータを加工して作りました。</p>
+</footer>
+</body>
+</html>

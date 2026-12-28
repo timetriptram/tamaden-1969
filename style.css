@@ -1,0 +1,46 @@
+/* 作成録のサイト。色は作品の画面と同じ組（app/globals.css の --ink・--paper・--green）。 */
+:root { color-scheme: light; --ink: #1c2231; --quiet: #5c5f63; --paper: #f8f5ec; --line: #d9d0b8; --green: #2f5a34; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.95 "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic Medium", "Noto Sans JP", sans-serif; overflow-wrap: anywhere; -webkit-text-size-adjust: 100%; }
+a { color: var(--green); text-underline-offset: .2em; }
+a:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+img { display: block; max-width: 100%; height: auto; }
+header.site { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; }
+header.site a { padding: 6px 0; text-decoration: none; }
+header.site .play { padding: 6px 16px; color: #fff; background: var(--green); border-radius: 4px; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 20px 56px; }
+h1 { margin: 0 0 1em; font-size: 30px; line-height: 1.45; text-wrap: balance; }
+h2 { margin: 2.6em 0 .8em; font-size: 22px; line-height: 1.5; }
+h3 { margin: 2em 0 .6em; font-size: 18px; line-height: 1.6; }
+p, ul, ol { margin: 0 0 1.3em; }
+ul, ol { padding-left: 1.4em; }
+li { margin-bottom: .4em; }
+figure { margin: 2em 0; }
+figcaption, .figure-note { margin: .6em 0 0; color: var(--quiet); font-size: 14px; line-height: 1.7; }
+.figure-note { margin: -1.2em 0 2em; }
+code { font-size: .92em; }
+.table { margin: 0 0 1.6em; overflow-x: auto; }
+table { border-collapse: collapse; font-size: 15px; line-height: 1.7; }
+th, td { min-width: 8em; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.lead { margin: 0 0 1.6em; }
+.chapters { padding: 0; list-style: none; }
+.chapters li { margin: 0; border-top: 1px solid var(--line); }
+.chapters a { display: grid; grid-template-columns: 168px 1fr; gap: 18px; align-items: start; padding: 18px 0; color: inherit; text-decoration: none; }
+.chapters img { width: 168px; aspect-ratio: 16 / 9; object-fit: cover; }
+.chapters strong { display: block; font-size: 18px; line-height: 1.55; }
+.chapters a:hover strong { color: var(--green); text-decoration: underline; }
+.chapters small { display: block; margin-top: .4em; color: var(--quiet); font-size: 14px; line-height: 1.7; }
+.near { display: grid; grid-template-columns: 1fr; margin-top: 56px; border-top: 1px solid var(--line); }
+.near a { padding: 16px 0; border-bottom: 1px solid var(--line); font-weight: 600; line-height: 1.6; text-decoration: none; }
+.near span { display: block; color: var(--quiet); font-size: 13px; font-weight: 400; }
+footer.site { max-width: 720px; margin: 0 auto; padding: 0 20px 48px; color: var(--quiet); font-size: 13px; line-height: 1.8; }
+footer.site p { margin: 0 0 .8em; }
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  main { padding-top: 28px; }
+  h1 { font-size: 24px; }
+  h2 { font-size: 20px; }
+  .chapters a { grid-template-columns: 112px 1fr; gap: 14px; }
+  .chapters img { width: 112px; }
+  .chapters strong { font-size: 16px; }
+}
