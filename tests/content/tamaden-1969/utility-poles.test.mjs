@@ -8,17 +8,18 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import * as THREE from "three";
 
-import { CONTACT_LINE_POLE_KERB_SETBACK_M, planContactLineSupports } from "../../../content/tamaden-1969/runtime/contactLine.ts";
+import { CONTACT_LINE_POLE_KERB_SETBACK_M, createContactLine, planContactLineSupports } from "../../../content/tamaden-1969/runtime/contactLine.ts";
+import { replaceReusingInstanced } from "../../../content/tamaden-1969/runtime/instancedReuse.ts";
 import { islandSpanFor } from "../../../content/tamaden-1969/runtime/safetyZoneLayout.ts";
 import { SHARED_TRACK_START, SPINE_LENGTH, STOPS, trackCentreSpacing_m } from "../../../content/tamaden-1969/runtime/tamadenRoute.ts";
 import { loadRuntime } from "./runtimeModule.mjs";
 
 const { kerbOffsetAt, worldPoint } = await loadRuntime("routeFrame.ts");
 const { CONTACT_LINE_ANCHORS, PHOTO_READ_SPANS } = await loadRuntime("contactLineAnchors.ts");
-const { UTILITY_POLE, UTILITY_POLE_CLEAR_SPANS, planStreetLamps, planUtilityPoles, utilityPoleCandidatePoints } = await loadRuntime("utilityLines.ts");
+const { createUtilityLines, UTILITY_POLE, UTILITY_POLE_CLEAR_SPANS, planStreetLamps, planUtilityPoles, utilityPoleCandidatePoints } = await loadRuntime("utilityLines.ts");
 
 // createScene.ts の架線と同じ割り付け（専用軌道の門形と、写真で読んだ柱の対の位置に必ず立つ）。
-const supports = planContactLineSupports({
+const contactLine = {
   pointAt: (distanceM, lateralM) => worldPoint(distanceM, lateralM),
   fromM: 0,
   toM: SPINE_LENGTH,
@@ -26,7 +27,8 @@ const supports = planContactLineSupports({
   poleOffsetAt: (distanceM, side) => kerbOffsetAt(distanceM, side) + CONTACT_LINE_POLE_KERB_SETBACK_M,
   railTopY: 0,
   ...CONTACT_LINE_ANCHORS,
-});
+};
+const supports = planContactLineSupports(contactLine);
 const supportsM = supports.map((support) => support.distanceM);
 const lamps = planStreetLamps();
 const poles = planUtilityPoles(lamps);
@@ -166,5 +168,38 @@ test("電柱と架線の柱は、建物の中に立たない", async () => {
       const p = worldPoint(distanceM, side * ends[side].offsetM);
       assert.equal(inside(p.x, p.z), -1, `架線の柱 ${distanceM.toFixed(1)} m（側 ${side}）が建物の中`);
     }
+  }
+});
+
+// 街路のタイルが入れ替わるたびに、柱を立て直す。新しい InstancedMesh を作ると、描くときにシェーダを1本ずつ組み直して
+// 止まる（instancedReuse.ts）。
+test("街路が入れ替わって柱を立て直しても、電柱・架線の InstancedMesh は同じ物のまま、中身は新しく作ったのと同じ", () => {
+  // 40 m 角の升のうち、縦横とも3つに1つが車道の街路。
+  const blocked = (x, z) => Math.round(x / 40) % 3 === 0 && Math.round(z / 40) % 3 === 0;
+  const materials = { pole: new THREE.Material(), hardware: new THREE.Material(), insulator: new THREE.Material(), wire: new THREE.Material() };
+  const [wire, structure, portal] = [new THREE.Material(), new THREE.Material(), new THREE.Material()];
+  const build = (onRoad) => {
+    const parent = new THREE.Group();
+    createUtilityLines(parent, planUtilityPoles(lamps, onRoad), materials);
+    createContactLine(parent, wire, {
+      ...contactLine, structureMaterial: structure, portalMaterial: portal, contactWireHeightM: 5,
+      supportStyleAt: (distanceM) => (distanceM < 300 ? "portal" : "pole"),
+      poleBlocked: (_, foot) => onRoad?.(foot.x, foot.z) ?? false,
+    });
+    return [...parent.children];
+  };
+  const group = new THREE.Group();
+  replaceReusingInstanced(group, build(), 0, 1.15);
+  const before = [...group.children];
+  const fresh = build(blocked);
+  assert.ok(fresh.some((mesh) => mesh.count !== before.find((other) => other.name === mesh.name)?.count), "柱の数が変わる街路で確かめる");
+  assert.equal(new Set(fresh.map((mesh) => mesh.name)).size, fresh.length, "名前は1つの形に1つ");
+  assert.equal(replaceReusingInstanced(group, build(blocked), 0, 1.15), 0);
+  for (const mesh of fresh) {
+    const kept = group.children.find((other) => other.name === mesh.name);
+    assert.ok(before.includes(kept), `${mesh.name} を作り直した`);
+    assert.equal(kept.count, mesh.count);
+    assert.deepEqual(kept.instanceMatrix.array.slice(0, mesh.count * 16), mesh.instanceMatrix.array);
+    assert.deepEqual(kept.geometry.attributes.position.array, mesh.geometry.attributes.position.array, `${mesh.name} の形が違う`);
   }
 });

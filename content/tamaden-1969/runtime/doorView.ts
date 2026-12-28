@@ -1,20 +1,31 @@
 // 扉を開けているあいだだけ、外から見せる（2026-12-26 作者「運転席からドアを開けると、ドアを開けたところが見えて、
 // 閉じたら元になる方があった方がいい」）。運転席からは自分の車の扉が見えないので、開ける側の斜め上の追尾へ移り、
 // 閉まり切ったら、元の向きとレンズの運転席へ戻す。ボタンもモードも足さない。ほかの視点で開けたときは動かさない。
-import { CAB_VIEWPOINT, type CameraMode } from "./cameraControls.ts";
+import { CAB_VIEWPOINT, DEFAULT_CAMERA_FOCAL_LENGTH_MM, type CameraMode } from "./cameraControls.ts";
 import { doorsClosed, type DoorPhase, type DoorState } from "./doorControl.ts";
 import { smootherstep, wrapAngle } from "./cameraSwing.ts";
 
 /**
  * 扉を見る追尾の構図。yaw は電車のまわりの角度で、正の側が進行方向の左（扉が開くのは左。frameLoop.ts）。
- * 左後ろの低い所から、2両とも・2つの戸口とステップ・安全地帯・進む先が入る所に置く（2026-12-29 作者「ステップが見えないのでもう少し
- * 下に寄れないか」、2案から選んだ）。前は 28° 見下ろしていて、ステップが見えず、停止位置を過ぎて止まると手前の建物の屋根に電車が隠れた。
- * 採らなかった案：扉のそばまで寄せる（戸口とステップは大きいが、両端が切れる）。真横（yaw 1.95）では、隣の車線を通るバスが
- * 扉を隠し、スマホの縦の画面では扉が外へ切れた。前から（yaw 2.48）は、運転席と向きが逆になるので採らない。
+ * 左後ろの低い所に置き、2両とも・2つの戸口・ステップ・安全地帯を入れる（2026-12-29 作者「もうすこしカメラを下げて回り込む、
+ * にりょううつすがうしろから」。隣の車線のバスや車が前を通るのはかまわない、同日「バスは過ぎてく」）。
+ * 横の画面は横まで回り込む（同日「今の横は良い」）。縦の画面は、作者が iPhone で合わせた構図（同日「こんなかんじとかでもよき」。
+ * 画面の数字は上通の停止位置で方位 217.89°・上向き 1.15°・高さ 36.39 m・27 mm）で、後ろ寄りから近く低く見る。
+ * `acrossDeg` は水平に写す角度で、画面の縦横比が違っても2両が切れないよう、レンズをここから決める（縦の画面では約25 mm）。
+ * 採らなかった案：縦も横の画面と同じ位置で、レンズだけ広くする（2両を入れると 8.5 mm になり、電車が小さくてステップが見えない）。
+ * 縦で離れて横まで回る（上通で沿道の家の中へ入る）。扉のそばまで寄せる（両端が切れる）。
  */
-const DOOR_VIEW = { wide: { yaw: 0.7, pitch: -0.05, zoom: 0.95 }, tall: { yaw: 0.65, pitch: -0.07, zoom: 1.5 } } as const;
-/** 2両とも入る所まで引く（2026-12-28 作者「2両全部見えるぐらいの角度で」）。縦の画面では幅が足りないので、そのぶん遠くから見る。札はガイドのあいだ電車の上に来る。 */
-export const doorViewFor = (width: number, height: number) => (width < height ? DOOR_VIEW.tall : DOOR_VIEW.wide);
+const DOOR_VIEW = {
+  wide: { yaw: 0.85, pitch: -0.15, zoom: 0.95, acrossDeg: 71 },
+  tall: { yaw: 0.58, pitch: -0.23, zoom: 1.1, acrossDeg: 25 },
+} as const;
+/** 2両とも入る構図とレンズ（2026-12-28 作者「2両全部見えるぐらいの角度で」）。幅の足りる画面では、追尾のふだんのレンズのまま。 */
+export function doorViewFor(width: number, height: number) {
+  const { acrossDeg, ...view } = width < height ? DOOR_VIEW.tall : DOOR_VIEW.wide;
+  // 焦点距離は高さ 24 mm の画面で数える（cameraControls.ts の cameraFovForFocalLength）ので、半分は 12 mm。
+  const focalLengthMm = 12 * (width / height) / Math.tan(acrossDeg * Math.PI / 360);
+  return { ...view, focalLengthMm: Math.min(DEFAULT_CAMERA_FOCAL_LENGTH_MM.follow, focalLengthMm) };
+}
 
 /**
  * 運転席から外へ回り込む時間と、戻る時間 [s]。ふだんの視点の切り替え（0.45 秒）では、どこを回ったか分からないほど

@@ -157,8 +157,8 @@ const listeners = new Set<(id: ColorLookId) => void>();
 export const currentColorLook = () => current;
 export const currentLook = () => LOOKS[current];
 
+/** 今と同じ色を選んだときも知らせる。ガイドが、押された色として数える（Practice.tsx）。 */
 export function setColorLook(id: ColorLookId) {
-  if (id === current) return;
   current = id;
   listeners.forEach((listener) => listener(id));
 }

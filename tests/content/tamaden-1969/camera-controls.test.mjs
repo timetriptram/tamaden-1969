@@ -144,3 +144,20 @@ test("俯瞰は周回カメラ：距離で寄り引きし、全線が収まる�
   assert.ok(mapSightRadiusM(150) > 9);
   assert.equal(mapSightRadiusM(2000), 30);
 });
+
+test("街を読む範囲は、視点を替えて狭まっても電車が次のタイルへ進むまで狭めず、広がるときはすぐ広げる", async () => {
+  const { heldReach } = await import("../../../content/tamaden-1969/runtime/cameraControls.ts");
+  const [follow, cab] = [23, 0];
+  let held = heldReach(null, 10, follow);
+  assert.equal(held.reachM, follow);
+  // 追尾 → 運転席 → 追尾 と替えても、窓は動かない。
+  held = heldReach(held, 10, cab);
+  assert.equal(held.reachM, follow);
+  held = heldReach(held, 240, cab);
+  assert.equal(held.reachM, follow);
+  held = heldReach(held, 251, cab);
+  assert.equal(held.reachM, cab, "次のタイルへ進んだら、いまの視点の範囲に戻す");
+  assert.equal(heldReach(held, 252, follow).reachM, follow);
+  // 俯瞰で大きく引いた窓は、寄ったら持ち越さない（棟の LOD2 もこの距離で外れる）。
+  assert.equal(heldReach(heldReach(null, 10, 1800), 10, cab).reachM, cab);
+});

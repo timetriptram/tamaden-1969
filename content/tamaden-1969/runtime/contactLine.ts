@@ -490,8 +490,9 @@ export function createContactLine(parent: THREE.Object3D, material: THREE.Materi
     { name: "overhead-wires-instanced", geometry: new THREE.CylinderGeometry(1, 1, 1, 6, 1, true), matrices: wireMatrices },
     { name: "overhead-insulators-instanced", geometry: new THREE.CylinderGeometry(0.045, 0.045, 0.24, 8), matrices: insulatorMatrices, material: layout.structureMaterial },
     { name: "overhead-fittings-instanced", geometry: new THREE.BoxGeometry(1, 1, 1), matrices: fittingMatrices, material: layout.structureMaterial },
-    ...[...portalsBySpan.values()].map((portal, i) => ({
-      name: `overhead-lattice-portals-${i}`,
+    // 名前は横幅で付ける。組み直すとき、同じ名前の物へ中身を写すので（instancedReuse.ts）、形が違えば名前も違う。
+    ...[...portalsBySpan].map(([key, portal]) => ({
+      name: `overhead-lattice-portals-${key}`,
       geometry: createLatticePortalGeometry(portal.left, portal.right, PORTAL_BEAM_UNDERSIDE_M, portal.detail),
       matrices: portal.matrices,
       material: layout.portalMaterial,

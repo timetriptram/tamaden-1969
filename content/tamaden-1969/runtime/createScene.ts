@@ -46,6 +46,7 @@ import { OTHER_TRAIN_RENDER_POOL } from "./trainService.ts";
 import { arraysReadByDrape, drapePaintMesh, drapeStreetRail, FOOTWAY_NAME, ROAD_SURFACE_NAME, RoadSurfaceIndex, type StreetRail } from "./roadPaintDrape.ts";
 import { buildSidewalkGuardrails, guardrailMaterialFor } from "./streetGuardrails.ts";
 import { disposeAfterRender } from "./disposeAfterRender.ts";
+import { replaceReusingInstanced } from "./instancedReuse.ts";
 import { createRevealGate } from "./revealGate.ts";
 import { createEditionChange } from "./editionChange.ts";
 import { createSceneMaterials, PAVING_SUN_TINT } from "./sceneMaterials.ts";
@@ -481,6 +482,8 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
   const utilityLines: EditionLayerContext["utilityLines"] = { group: null, lamps: [], materials: null, lampGroup: null, lampMaterials: null };
   // 架線（overheadLine.ts）。柱が脇道の口の車道に立たないよう、電柱と一緒に組み直す。
   let rebuildContactLine: ((onRoad: (x: number, z: number) => boolean) => void) | null = null;
+  /** 組み直すとき、電柱・街灯・架線の InstancedMesh を使い回す器の余裕。脇道の口にかかる柱の出入りで、数が数%動く。 */
+  const ROADSIDE_GROWTH = 1.15;
   const drapeRoadPaint = () => {
     const meshes = roadPaint.lane ? [roadPaint.lane, ...roadPaint.historical] : roadPaint.historical;
     if (!meshes.length) return;
@@ -536,17 +539,11 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
         const foot = walk.heightAt(x, z);
         return foot === null || foot < road + 0.03;
       };
-      const old = [...utilityLines.group.children] as THREE.InstancedMesh[];
-      old.forEach((mesh) => mesh.removeFromParent());
-      disposeAfterRender(old.map((mesh) => mesh.geometry));
       if (utilityLines.lampGroup && utilityLines.lampMaterials) {
-        const oldLamps = [...utilityLines.lampGroup.children] as THREE.InstancedMesh[];
-        oldLamps.forEach((mesh) => mesh.removeFromParent());
-        disposeAfterRender(oldLamps.map((mesh) => mesh.geometry));
         utilityLines.lamps = planStreetLamps(onRoad);
-        createStreetLights(utilityLines.lampGroup, utilityLines.lamps, ...utilityLines.lampMaterials);
+        replaceReusingInstanced(utilityLines.lampGroup, createStreetLights(new THREE.Group(), utilityLines.lamps, ...utilityLines.lampMaterials), 0, ROADSIDE_GROWTH);
       }
-      createUtilityLines(utilityLines.group, planUtilityPoles(utilityLines.lamps, onRoad), utilityLines.materials);
+      replaceReusingInstanced(utilityLines.group, createUtilityLines(new THREE.Group(), planUtilityPoles(utilityLines.lamps, onRoad), utilityLines.materials), 0, ROADSIDE_GROWTH);
       rebuildContactLine?.(onRoad);
     }
   };
@@ -988,11 +985,16 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
   contactLineGroup.name = "overhead-line";
   worldRoot.add(contactLineGroup);
   const buildContactLine = (layout: Parameters<typeof createContactLine>[2]) => {
-    const old = [...contactLineGroup.children] as THREE.InstancedMesh[];
-    old.forEach((mesh) => mesh.removeFromParent());
-    for (let i = eraGhosts.length - 1; i >= 0; i -= 1) if (old.includes(eraGhosts[i].mesh as THREE.InstancedMesh)) eraGhosts.splice(i, 1);
-    disposeAfterRender(old.map((mesh) => mesh.geometry));
-    const stats = createContactLine(contactLineGroup, wireMat, layout);
+    for (let i = eraGhosts.length - 1; i >= 0; i -= 1) {
+      const { mesh, solid } = eraGhosts[i];
+      if (mesh.parent !== contactLineGroup) continue;
+      // 名残の材質のままだと、同じ物と分からず使い回せない。版に合う材質へは、このあと呼ぶ側が戻す。
+      mesh.material = solid;
+      eraGhosts.splice(i, 1);
+    }
+    const built = new THREE.Group();
+    const stats = createContactLine(built, wireMat, layout);
+    replaceReusingInstanced(contactLineGroup, [...built.children], 0, ROADSIDE_GROWTH);
     contactLineGroup.traverse((object) => {
       if (!(object instanceof THREE.InstancedMesh) || object.userData.partClass !== "overhead-line") return;
       const solid = object.material as THREE.Material;

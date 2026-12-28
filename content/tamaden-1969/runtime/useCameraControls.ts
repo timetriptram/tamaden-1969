@@ -117,8 +117,9 @@ export function useCameraControls(controlsRef: RefObject<RuntimeControls>) {
     if (move === "outside") {
       setDoorReturn({ ...controls.orbit });
       changeCamera("follow");
-      const { yaw, pitch, zoom } = doorViewFor(window.innerWidth, window.innerHeight);
-      Object.assign(controls.orbit, { yaw, pitch });
+      const { zoom, ...orbit } = doorViewFor(window.innerWidth, window.innerHeight);
+      Object.assign(controls.orbit, orbit);
+      setFocalLengthMm(orbit.focalLengthMm);
       controls.followZoom = zoom;
       controls.doorGlide = "outside";
     } else if (move === "back" && controls.doorReturn) {

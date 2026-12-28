@@ -1,6 +1,7 @@
 // 練習（Practice.tsx）の順番と、「できた」の決まり。乗る人が自分で動かした結果だけを見て、手順は決めつけない：
 // 先にほかの事を済ませていたら、その歩は飛ばす。
 import type { CameraMode } from "./cameraControls.ts";
+import { COLOR_LOOK_IDS } from "./colorLook.ts";
 import { GINZA_DEPOT_FROM_M, MARK_CITY_EAST_M, OPEN_SKY_FROM_M, OSAKA_FOOT_M, OSAKA_TOP_M } from "./practiceRoute.ts";
 import { DEDICATED_TRACK_END_M } from "./routeFrame.ts";
 import { DOWN, nextStopFor, stopBefore, terminusStopFor, type RunDirection } from "./runDirection.ts";
@@ -34,8 +35,8 @@ export const isThenStep = (step: PracticeStep | null | undefined) => step === "t
 /** 発車の前に替える年代と、走りながら見比べる年代。どちらも乗る人が押す。どちらの版で始めても同じ（1969年で始めたら、最初の2つの歩は飛ばす）。 */
 export const PRACTICE_YEAR = "1969";
 export const PRACTICE_BACK_YEAR = "2025";
-/** 試してもらう色の数（2026-12-28 作者「三つ以上いれたら」）。 */
-export const PRACTICE_LOOKS = 3;
+/** 試してもらう色の数。5つ全部を押したら進む（2026-12-29 作者「色選択は5つぜんぶおしたらすすむ」。前は3つ）。 */
+export const PRACTICE_LOOKS = COLOR_LOOK_IDS.length;
 
 export interface PracticeNow {
   /** 乗る人が選んだ視点。 */

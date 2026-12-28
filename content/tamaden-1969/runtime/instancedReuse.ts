@@ -1,7 +1,7 @@
 // 組み直しのたびに InstancedMesh を作り直さず、同じ名前の物へ中身を写して使い回す。
 //
 // 1969年の建物は、タイルの窓が動くたびに種類ごとの InstancedMesh（18本前後）を
-// 組み直している。WebGPURenderer は InstancedMesh のプログラムの鍵に object.uuid を
+// 組み直している（電柱・配電線・街灯・架線の13本も同じ。2026-12-28 から使い回す）。WebGPURenderer は InstancedMesh のプログラムの鍵に object.uuid を
 // 含めるので（three/src/renderers/common/RenderObject.js、TODO付き）、新しい物は
 // そのたびにノードを組み直し、タイル境界で約120 ms止まっていた（2026-10-29 計測）。
 // 使い回せば GPU のバッファも作り直さずに済む。
@@ -73,10 +73,11 @@ function copyInto(target: THREE.InstancedMesh, source: THREE.InstancedMesh) {
  * `minCapacity` は器を作るときの最小の棟の数で、1棟に何個も使う部品（屋根の面など）は `userData.partsPerBuilding` を
  * 掛ける。窓に入りうる最大の数を渡せば、走行中に
  * 器が足りなくなって作り直す（そのフレームでノードを組み直して止まる）ことが無い。
+ * `growth` は器の余裕の倍率。全線ぶんをいつも持つ物（電柱・架線）は数がほとんど変わらないので、小さくてよい。
  * 戻り値は、器を作り直した本数（0 ならノードの組み直しは起きない）。
  */
-export function replaceReusingInstanced(group: THREE.Object3D, fresh: readonly THREE.Object3D[], minCapacity = 0): number {
-  const capacityFor = (mesh: THREE.InstancedMesh) => Math.max(Math.ceil(mesh.count * GROWTH), minCapacity * ((mesh.userData.partsPerBuilding as number | undefined) ?? 1));
+export function replaceReusingInstanced(group: THREE.Object3D, fresh: readonly THREE.Object3D[], minCapacity = 0, growth = GROWTH): number {
+  const capacityFor = (mesh: THREE.InstancedMesh) => Math.max(Math.ceil(mesh.count * growth), minCapacity * ((mesh.userData.partsPerBuilding as number | undefined) ?? 1));
   const previous = new Map<string, THREE.InstancedMesh>();
   for (const child of [...group.children]) {
     if (child instanceof THREE.InstancedMesh && child.name && !previous.has(child.name)) previous.set(child.name, child);

@@ -14,7 +14,7 @@ import { HUSH_MS, TOWN_MS, type OpeningPart } from "./guideOpening.ts";
 import { routeNoteAt, type RouteNoteId } from "./practiceRoute.ts";
 import type { RunDirection } from "./runDirection.ts";
 import type { stopOffsetOf } from "./stopArrival.ts";
-import { currentColorLook, onColorLookChange, type ColorLookId } from "./colorLook.ts";
+import { COLOR_LOOK_IDS, LOOKS, onColorLookChange, type ColorLookId } from "./colorLook.ts";
 import { JointBeat } from "./JointBeat.tsx";
 import { DoorStepPicture } from "./DoorStepFigure.tsx";
 import { LookArrows, SwipeArrow, TouchFinger } from "./TouchHint.tsx";
@@ -94,12 +94,12 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
     };
   }, [lookingAt]);
 
-  // 色は、選ぶ歩に来てから替えた分だけを数える。
+  // 色は、選ぶ歩に来てから押した分を数える。来たときの色も、押したら数える。
   const colouring = practice !== null && !practice.praise && PRACTICE_STEPS[practice.index] === "colour";
   const [looks, setLooks] = useState<readonly ColorLookId[]>([]);
   useEffect(() => {
     if (!colouring) return;
-    const off = onColorLookChange(() => setLooks((tried) => (tried.includes(currentColorLook()) ? tried : [...tried, currentColorLook()])));
+    const off = onColorLookChange((id) => setLooks((pressed) => (pressed.includes(id) ? pressed : [...pressed, id])));
     return () => { off(); setLooks([]); };
   }, [colouring]);
   const looksTried = looks.length;
@@ -176,7 +176,7 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
   }, [again, setPractice]);
   const finished = practice !== null && practice.index >= PRACTICE_STEPS.length;
   useEffect(() => { if (finished) onFinish(); }, [finished, onFinish]);
-  return looksTried;
+  return looks;
 }
 
 /** 替わっても、前の物を短くても `NOTE_MIN_MS`（継目の絵は `BEAT_MIN_MS`）は残す。`null`（説明の無い所）へは同じだけ待ち、`active` でなければすぐ消す。 */
@@ -236,7 +236,7 @@ function PraiseBar({ since, ms }: { since: number; ms: number }) {
   return <i data-timed="true" style={{ animationDuration: `${ms}ms`, animationDelay: `${-passedMs}ms` }} />;
 }
 
-export function Practice({ practice, opening, tower, year, waiting, slopePhase, looksTried, powered, doors, stepsUsed, doorOutside, viewMenuOpen, bound, runEnd, returnTo, stopName, stopAwayM, stopOffset, stopPhase, trainCentreM, direction, soundOn, onward, onClose }: {
+export function Practice({ practice, opening, tower, year, waiting, slopePhase, looks, powered, doors, stepsUsed, doorOutside, viewMenuOpen, bound, runEnd, returnTo, stopName, stopAwayM, stopOffset, stopPhase, trainCentreM, direction, soundOn, onward, onClose }: {
   practice: PracticeState;
   /** 渋谷から始めたときの、待つあいだの場面（guideOpening.ts）。 */
   opening: OpeningPart | null;
@@ -249,7 +249,8 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
   /** 大坂を下る速さ。 */
   slopePhase: PracticeSlopePhase;
   /** 選んだ色の数。 */
-  looksTried: number;
+  /** 色を選ぶ歩で、もう押した色。 */
+  looks: readonly ColorLookId[];
   /** マスコンが入っているか。 */
   powered: boolean;
   viewMenuOpen: boolean;
@@ -358,7 +359,7 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
   const viewButton = viewMenuOpen ? tr(`「${viewName}」を押す`, `Choose “${viewName}”`) : tr("視点のボタンを押す", "Press the view button");
   const press1969 = tr(`${PRACTICE_YEAR} を押す`, `Press ${PRACTICE_YEAR}`);
   const pressNow = tr(`${PRACTICE_BACK_YEAR} を押して今と見比べる`, `Press ${PRACTICE_BACK_YEAR} to see it today`);
-  const coloursLeft = PRACTICE_LOOKS - looksTried;
+  const coloursLeft = COLOR_LOOK_IDS.filter((id) => !looks.includes(id));
   // ステップの話は1度だけ（2026-12-29 作者「大橋でのフラップの説明は重複してるから不要」）。上通で扉を開けなかった人には、大橋でする。
   const tellsStep = stepsUsed && !(step === "doorsOhashi" && practice.stepTold);
   const doorSays: Says = {
@@ -442,7 +443,7 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
     colour: {
       ...(year !== PRACTICE_YEAR ? { title: press1969, more: tr("1969年の街の色を選ぶ", "Then pick a colour for 1969") }
         : !viewMenuOpen ? { title: tr("視点のボタンを押す", "Press the view button"), more: tr("発車の前に街の色を替えてみる", "Before we go, change the colour of the city") }
-          : { title: tr(`色を${PRACTICE_LOOKS}つ試す`, `Try ${PRACTICE_LOOKS} colours`), more: tr(`あと${coloursLeft}つ`, `${coloursLeft} to go`) }),
+          : { title: tr(`色は${PRACTICE_LOOKS}つ　全部試す`, `Try all ${PRACTICE_LOOKS} colours`), more: coloursLeft.length === 1 ? tr(`あと1つ　${LOOKS[coloursLeft[0]].label.ja}`, `1 to go: ${LOOKS[coloursLeft[0]].label.en}`) : tr(`あと${coloursLeft.length}つ`, `${coloursLeft.length} to go`) }),
       done: tr("思い出の昭和は何色だろう", "What colour is the Showa you remember?"),
       note: tr("気に入った色のまま進む", "Ride on in the one you like"),
     },

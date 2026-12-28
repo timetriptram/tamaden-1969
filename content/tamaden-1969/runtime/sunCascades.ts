@@ -131,6 +131,12 @@ export class SunCascades extends CSMShadowNode {
     this.cascadeLights().forEach((light, i) => light.shadow.mapSize.set(mapSizes[i], mapSizes[i]));
   }
 
+  /** 電車を中心にした1枚の影に、この球が入るか（俯瞰のほかの視点）。前のコマの太陽の向きで見る。 */
+  covers({ center, radius }: THREE.Sphere): boolean {
+    _centre.copy(center).sub(this.focus).applyMatrix4(_lightOrientationInverse);
+    return Math.max(Math.abs(_centre.x), Math.abs(_centre.y)) <= SINGLE_SHADOW_HALF_M + radius;
+  }
+
   private cascadeLights() {
     return this.lights as unknown as CascadeLight[];
   }

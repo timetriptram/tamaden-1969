@@ -5,9 +5,11 @@ import * as THREE from "three";
 import { CAR_BODY_LENGTH, CAR_CENTER_OFFSET } from "./deha200SideLayout";
 import { frontWindowGlassCorners3D, frontWindowPlaneNormal } from "./deha200Geometry";
 import {
+  CAB_DEFAULT_PITCH,
   CAB_VIEWPOINT,
   CAMERA_FOLLOW_RESPONSE_PER_SECOND,
   CAMERA_MODE_TRANSITION_SECONDS,
+  DEFAULT_CAMERA_FOCAL_LENGTH_MM,
   FOLLOW_MIN_LIFT_M,
   cameraFovForFocalLength,
   cameraSmoothingAlpha,
@@ -75,6 +77,41 @@ export type StillCameraPose = {
  * 中に入り、電車の鼻は右下の把手に重なっていた。
  */
 const CONFINED_FOLLOW = { distanceM: 28, lateralM: -4.5, liftM: 5, aheadM: 2, aimYM: 1 };
+
+const CAB_NEAR_M = 0.075;
+const cabForward = new THREE.Vector3();
+const cabTarget = new THREE.Vector3();
+/**
+ * 運転席の目の位置（`eye`）と見ている点（`look`）。折り返すと運転士は反対のcabへ移る。カメラ位置（CAB_VIEWPOINT、運転士の
+ * 肩越し）は前位車の車端で決めた車両localの点なので、後位車のcabはその鏡像——縦も横も符号が返る
+ * （運転台は進行方向に対して常に同じ側にある）。
+ */
+function cabSight(eye: THREE.Vector3, look: THREE.Vector3, { leadingCar, leadingBodyForward, leadingBodyLateral, cabMirror }: Pick<CameraFrame, "leadingCar" | "leadingBodyForward" | "leadingBodyLateral" | "cabMirror">, yaw: number, pitch: number) {
+  leadingCar.localToWorld(eye.set(CAB_VIEWPOINT.x * cabMirror, CAB_VIEWPOINT.y, CAB_VIEWPOINT.z * cabMirror));
+  cabForward.copy(leadingBodyForward).multiplyScalar(Math.cos(yaw)).addScaledVector(leadingBodyLateral, Math.sin(yaw)).normalize();
+  look.copy(eye).addScaledVector(cabForward, 36);
+  look.y += Math.tan(pitch) * 30;
+}
+
+/**
+ * いまの視点（`shown`）から運転席へ移ると描くカメラを据える。`cab` は運転席、`leaving` は移り始め——レンズは押したコマで
+ * 運転席の広角に替わり、いまの所から動き出す（下の update）。`shown` は動かさない（cabWarm.ts）。
+ */
+export function placeCabCameras(cab: THREE.PerspectiveCamera, leaving: THREE.PerspectiveCamera, shown: THREE.PerspectiveCamera, frame: Parameters<typeof cabSight>[2]) {
+  leaving.position.copy(shown.position);
+  leaving.quaternion.copy(shown.quaternion);
+  cabSight(cab.position, cabTarget, frame, 0, CAB_DEFAULT_PITCH);
+  cab.lookAt(cabTarget);
+  for (const target of [cab, leaving]) {
+    target.fov = cameraFovForFocalLength(DEFAULT_CAMERA_FOCAL_LENGTH_MM.cab);
+    target.near = CAB_NEAR_M;
+    target.far = shown.far;
+    target.aspect = shown.aspect;
+    target.coordinateSystem = shown.coordinateSystem;
+    target.updateProjectionMatrix();
+    target.updateMatrixWorld();
+  }
+}
 
 export function createCameraRig({ canvas, camera, orthographicCamera, renderPass, gtaoPass, train, frontCar, rearCar, controls, terrainHeightAt, onPassengerSeated, onPassengerSeatNearby, onSightShot }: {
   canvas: HTMLCanvasElement;
@@ -190,16 +227,10 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
       }
     }
     if (mode === "cab") {
-      // 折り返すと運転士は反対のcabへ移る。カメラ位置（CAB_VIEWPOINT、運転士の
-      // 肩越し）は前位車の車端で決めた車両localの点なので、後位車のcabはその鏡像
-      // ——縦も横も符号が返る（運転台は進行方向に対して常に同じ側にある）。
-      leadingCar.localToWorld(desired.set(CAB_VIEWPOINT.x * cabMirror, CAB_VIEWPOINT.y, CAB_VIEWPOINT.z * cabMirror));
-      viewForward.copy(leadingBodyForward).multiplyScalar(Math.cos(orbit.yaw)).addScaledVector(leadingBodyLateral, Math.sin(orbit.yaw)).normalize();
-      lookTarget.copy(desired).add(viewForward.multiplyScalar(36));
+      cabSight(desired, lookTarget, { leadingCar, leadingBodyForward, leadingBodyLateral, cabMirror }, orbit.yaw, orbit.pitch);
       lookTarget.addScaledVector(leadingBodyLateral, bodySway * 0.18);
-      lookTarget.y += Math.tan(orbit.pitch) * 30;
       camera.fov = cameraFovForFocalLength(orbit.focalLengthMm);
-      camera.near = 0.075;
+      camera.near = CAB_NEAR_M;
     } else if (mode === "passenger") {
       // 客席（passengerView.ts）。歩くのは列車localの床の上で、目は乗っている
       // 車体（前半は前位車、後半は後位車）のlocalからworldへ出す。運転席と同じく

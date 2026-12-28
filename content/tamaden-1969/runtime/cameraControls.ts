@@ -221,6 +221,22 @@ export const MAP_FOG_OFF_DISTANCE_M = 250;
  */
 export const MAP_LOD2_MAX_REACH_M = 1600;
 
+/** タイル1枚の長さ。街の層の索引はどれも 250 m（tileLengthM）。 */
+const TILE_LENGTH_M = 250;
+export interface HeldReach { tile: number; reachM: number }
+/**
+ * 街を読む範囲。視点を替えて狭まっても、電車が次のタイルへ進むまでは狭めない（2026-12-28）。
+ *
+ * 追尾は 23 m 後ろから見るので、窓が運転席より前後に1枚ずつ広い。前は替えるたびに窓が動き、街路と、それに付く
+ * 電柱・街灯・架線を全部組み直して、CPU を3倍遅くした計測で行きも帰りも約0.6秒止まっていた。次のタイルへ進めば
+ * どのみち組み直すので、そこで狭める。俯瞰で1枚より大きく引いた分は持ち越さない。
+ */
+export function heldReach(held: HeldReach | null, distanceM: number, reachM: number): HeldReach {
+  const tile = Math.floor(distanceM / TILE_LENGTH_M);
+  const keeps = held !== null && held.tile === tile && held.reachM > reachM && held.reachM <= TILE_LENGTH_M;
+  return keeps ? held : { tile, reachM };
+}
+
 /**
  * 描くカメラの far。俯瞰・レビューで引ける上限（3,800 m）より外に置く。渋谷—三軒茶屋の
  * 全線を見たときに奥の端が切れないこと。

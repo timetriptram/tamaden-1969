@@ -16,7 +16,7 @@ import {
   TRAIN_TRACK_OFFSET,
   gradeFor,
 } from "./tamadenRoute";
-import { MAP_LOD2_MAX_REACH_M, mapSightRadiusM, worldFogOff } from "./cameraControls";
+import { heldReach, MAP_LOD2_MAX_REACH_M, mapSightRadiusM, worldFogOff, type HeldReach } from "./cameraControls";
 import { appendFrameDuration, summarizeFrameDurations, type DebugMetricsSample } from "./debugMetrics";
 import {
   STUDIO_BACKGROUND_COLOR,
@@ -30,6 +30,7 @@ import { endStartupPrefetch } from "./startupPrefetch.ts";
 import { STARTUP_FINISH_LIMIT_MS, advanceStartupFinish, canDismissLoading, startupLoadProgress, townArriving, townWithin, type LoadingStore, type StartupFinishStage } from "./loadingProgress.ts";
 import { townRebuilding } from "./slicedJob.ts";
 import { drawEverything, warmsOffscreen } from "./startupWarm.ts";
+import { createCabWarm } from "./cabWarm.ts";
 import { focalLengthForFov, viewpointFromCamera, type Viewpoint, type ViewpointEdition } from "./viewpoint.ts";
 import { MAX_FRAME_REAL_S, SIM_STEP_S, createSimulationStepper } from "./simulationStep.ts";
 import { MAX_FRAMES_PER_S_BY_KIND, deviceKindStore } from "./deviceBudget.ts";
@@ -58,7 +59,7 @@ import { routeReferenceFor } from "./worldPlacement";
 import { placementRouteRef, intersectionsIn, orientLocalZ } from "./routeFrame";
 import { periodTrafficPoseAt } from "./periodTrafficLayer";
 import { CAB_SIGHTLINE_NOT_MEASURED, createCabSightlineAudit, createCabViewGlass } from "./cabView.ts";
-import { createCameraRig } from "./cameraRig.ts";
+import { createCameraRig, placeCabCameras } from "./cameraRig.ts";
 import { filmLookOnPicture, settleFilmLook, type FilmLook } from "./filmLook.ts";
 import { FILM, FILM_START, filmEnds, filmFirstFrames, filmFrameAt, filmMayPrepare, filmOtherFrame, filmPrepareWait, filmStills, filmWarmFrames, stepFilm, type FilmBeatId, type FilmClock, type FilmFrame } from "./openingFilm.ts";
 import { createFilmBuilding } from "./filmBuilding.ts";
@@ -309,6 +310,7 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     return null;
   };
   let lastTileBucket = "";
+  let tileReach: HeldReach | null = null;
   let debugWarmupUntil = previousFrame + 2000;
   let observedDebugFrameReset = controls.debugFrameReset;
   let frameDurationsMs: number[] = [];
@@ -350,6 +352,9 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
 
   // 端末の種類（読み込みの画面で選ぶ、deviceBudget.ts）は、描き始めるここで固める。
   const deviceKind = deviceKindStore.lock();
+  const cabWarm = createCabWarm();
+  const cabCamera = new THREE.PerspectiveCamera();
+  const leavingCamera = new THREE.PerspectiveCamera();
   const resize = () => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -609,7 +614,8 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
             ? routeReferenceFor(camera.position.x + fixedAhead.x * 60, camera.position.z + fixedAhead.z * 60).distanceM
             : routeDistance;
       // 追尾で引いたときも、見ている範囲ぶんタイルの窓を広げる。
-      const reachM = mode === "map" ? mapOrbit.distanceM : followReachM;
+      tileReach = heldReach(tileReach, focusDistanceM, mode === "map" ? mapOrbit.distanceM : followReachM);
+      const { reachM } = tileReach;
       const bucket = `${Math.floor(focusDistanceM / 125)}|${Math.ceil(reachM / 250)}|${reachM > MAP_LOD2_MAX_REACH_M}`;
       if (bucket !== lastTileBucket) {
         lastTileBucket = bucket;
@@ -717,6 +723,13 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     const restoreCulling = warming && warmsOffscreen(deviceKindStore.get().kind) ? drawEverything(scene) : null;
     // 初めて見る所では、街はタイルが届いて組み上がるまでに少し掛かる。余韻はそれを待ってから動く。
     composer.sweepWaiting = revealPending > 0 || townRebuilding() || townArriving();
+    // 追尾で街が落ち着いているあいだに、運転席から見える物を少しずつ描いておく（cabWarm.ts）。霧を切ると
+    // シェーダの鍵が変わるので、大きく引いているあいだは進めない。
+    let restoreCab: (() => void) | null = null;
+    if (mode === "follow" && !inspecting && !film && startupStage === "done" && scene.fog && !composer.sweepWaiting && !composer.sweeping()) {
+      placeCabCameras(cabCamera, leavingCamera, camera, { leadingCar, leadingBodyForward, leadingBodyLateral, cabMirror });
+      restoreCab = cabWarm.next(scene, camera, [cabCamera, leavingCamera], (sphere) => sunCascades.covers(sphere), frameNow, lastRenderMs);
+    }
     let drawn = false;
     try {
       composer.render();
@@ -732,6 +745,7 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
       }
     }
     restoreCulling?.();
+    restoreCab?.();
     if (loadingOpen && drawn) firstLeft?.shift();
     if (heldForFinish && drawn) {
       if (stillsLeft.length) { heldPicture.addStill(); stillsLeft.shift(); }

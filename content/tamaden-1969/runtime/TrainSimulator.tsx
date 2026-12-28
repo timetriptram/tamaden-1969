@@ -354,7 +354,7 @@ export default function TrainSimulator() {
   });
   const opening = useOpening(openingNow);
   const missedTown = usePracticeView(controlsRef, opening, followPreset === "rear", swingFollow);
-  const looksTried = usePractice(practice, setPractice, { cameraMode: chosenMode, year: scenarioProfile(scenarioId).representedYearLabel, power: powerNotch, brake: brakeCommand, emergency: snapshot.emergency, speedKmh: snapshot.speed, doors: snapshot.doors, doorsOperable: snapshot.doorsOperable, worldReady: worldLifecycle === "ready", trainCentreM: practiceAtM, direction: snapshot.direction, ...practiceStops }, openingNow === "after" && !missedTown, finishPractice);
+  const practiceLooks = usePractice(practice, setPractice, { cameraMode: chosenMode, year: scenarioProfile(scenarioId).representedYearLabel, power: powerNotch, brake: brakeCommand, emergency: snapshot.emergency, speedKmh: snapshot.speed, doors: snapshot.doors, doorsOperable: snapshot.doorsOperable, worldReady: worldLifecycle === "ready", trainCentreM: practiceAtM, direction: snapshot.direction, ...practiceStops }, openingNow === "after" && !missedTown, finishPractice);
   const practiceStep = practiceStepOf(practice);
   const practiceStop = practiceStopPhase({ power: powerNotch, brake: brakeCommand, speedKmh: snapshot.speed, ...practiceStops });
   const practiceWaiting = practiceStep !== null && !practiceStepReady(practiceStep, practiceAtM, snapshot.direction);
@@ -919,7 +919,7 @@ export default function TrainSimulator() {
             year={activeScenario.representedYearLabel}
             waiting={practiceWaiting}
             slopePhase={slopePhase}
-            looksTried={looksTried}
+            looks={practiceLooks}
             powered={powerNotch > 0}
             doors={snapshot.doors}
             stepsUsed={stepsUsedAt(trainCentreM)}

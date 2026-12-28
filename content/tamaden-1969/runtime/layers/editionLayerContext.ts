@@ -41,7 +41,7 @@ export interface EditionHandle {
   attach: (generation: number, object: THREE.Object3D) => boolean;
   /** 走行位置を見る層はこれで登録する。 */
   followAlong: (generation: number, update: (along_m: number) => void) => void;
-  /** いまの視点で先読みする距離。俯瞰で引いたときに広がり、運転席・追尾では0。 */
+  /** 先読みする距離。追尾の後ろへの距離と、俯瞰で引いた距離で広がる（cameraControls.ts の `heldReach`）。 */
   reach_m: () => number;
   /** タイルの窓（前後に何枚）。タイル1枚＋見ている範囲ぶん。 */
   tileWindow: (tileLength_m: number) => number;

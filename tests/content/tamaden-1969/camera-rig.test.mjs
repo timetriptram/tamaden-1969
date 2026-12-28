@@ -4,21 +4,25 @@ import test from "node:test";
 import * as THREE from "three";
 
 import {
+  CAB_DEFAULT_PITCH,
   CAB_VIEWPOINT,
   CAMERA_FAR_M,
   CAMERA_MODE_TRANSITION_SECONDS,
+  DEFAULT_CAMERA_FOCAL_LENGTH_MM,
   MAP_ORBIT_LIMITS,
   REVIEW_HEIGHT_LIMITS,
   clampReviewHeight,
   worldFogOff,
 } from "../../../content/tamaden-1969/runtime/cameraControls.ts";
 import { DOOR_GLIDE_S, doorViewFor } from "../../../content/tamaden-1969/runtime/doorView.ts";
+import { VEHICLE_LENGTH } from "../../../content/tamaden-1969/runtime/deha200SideLayout.ts";
 import { ROUTE_LENGTH, routeZ } from "../../../content/tamaden-1969/runtime/tamadenRoute.ts";
 import { installFakeDom } from "./fakeDom.mjs";
 import { loadRuntime } from "./runtimeModule.mjs";
 
 const { createCanvas } = installFakeDom();
-const { createCameraRig } = await loadRuntime("cameraRig.ts");
+const { bodyPlanHalfWidthAtStation } = await loadRuntime("deha200Geometry.ts");
+const { createCameraRig, placeCabCameras } = await loadRuntime("cameraRig.ts");
 const { INSPECTION_VIEWS, createRuntimeControls } = await loadRuntime("runtimeControls.ts");
 
 function setupRig(initialMode) {
@@ -166,7 +170,7 @@ test("扉を見せる回り込みは、画角も飛ばさずに決めた時間�
   const cabFov = camera.fov;
   controls.cameraMode = "follow";
   const view = doorViewFor(390, 844);
-  controls.orbit = { yaw: view.yaw, pitch: view.pitch, focalLengthMm: 27 };
+  controls.orbit = { yaw: view.yaw, pitch: view.pitch, focalLengthMm: view.focalLengthMm };
   controls.followZoom = view.zoom;
   controls.doorGlide = "outside";
   let previous = camera.position.clone();
@@ -183,11 +187,30 @@ test("扉を見せる回り込みは、画角も飛ばさずに決めた時間�
     fov = camera.fov;
   }
   assert.equal(frameAt(0, { confinedWeight }).poseErrorM, 0);
-  // 道のりは約46 m と54 m。どちらも、いちばん速い所で1秒に道のりの約2/3。
-  assert.ok(fastest < (confinedWeight ? 36 : 31), `いちばん速い所で ${fastest.toFixed(1)} m/s`);
+  // 道のりは約38 m と43 m。どちらも、いちばん速い所で1秒に道のりの約2/3。
+  assert.ok(fastest < (confinedWeight ? 29 : 26), `いちばん速い所で ${fastest.toFixed(1)} m/s`);
   controls.cameraMode = "cab";
   for (elapsed = 0; elapsed < CAMERA_MODE_TRANSITION_SECONDS + 0.05; elapsed += 1 / 60) frameAt(0, { confinedWeight });
   assert.equal(frameAt(0, { confinedWeight }).poseErrorM, 0);
+  }
+});
+
+test("扉を見る構図では、縦の画面でも横の画面でも、2両とも端まで入る", () => {
+  for (const [width, height] of [[360, 800], [390, 844], [430, 932], [820, 1180], [844, 390], [1024, 768], [1280, 800], [1920, 1080]]) {
+    const { camera, controls, frameAt } = setupRig("follow");
+    const { zoom, ...orbit } = doorViewFor(width, height);
+    controls.orbit = orbit;
+    controls.followZoom = zoom;
+    frameAt(0);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld(true);
+    // 車体の外周を、端の丸みごと、窓の下の高さでたどる。
+    for (let station = 0; station <= 3; station += 0.1) for (const end of [-1, 1]) for (const side of [-1, 1]) {
+      const [x, z] = [side * bodyPlanHalfWidthAtStation(station), end * (VEHICLE_LENGTH / 2 - station)];
+      const seen = new THREE.Vector3(x, 1.5, z).project(camera);
+      assert.ok(Math.abs(seen.x) < 1 && Math.abs(seen.y) < 1 && seen.z < 1, `${width}x${height}：車体の外周 (${x.toFixed(2)}, ${z.toFixed(2)}) が ${seen.x.toFixed(2)}, ${seen.y.toFixed(2)}`);
+    }
   }
 });
 
@@ -224,4 +247,30 @@ test("屋根の点検は電車の真上27 mから見下ろし、画面の上を�
   assert.ok(camera.position.distanceTo(above) < 1e-9, "屋根の点検が電車の真上に無い");
   const expectedUp = new THREE.Vector3(-1, 0, 0).applyQuaternion(train.quaternion);
   assert.ok(camera.up.distanceTo(expectedUp) < 1e-9, "画面の上が車両の向きから決まっていない");
+});
+
+test("先に描いておくのに使う運転席のカメラは、運転席に移ったときに描くカメラと同じ所・同じ画角", () => {
+  for (const cabMirror of [1, -1]) {
+    const { camera, controls, frontCar, rearCar, train, frameAt } = setupRig("follow");
+    frameAt(0, { heading: 0.4, cabMirror });
+    const cab = new THREE.PerspectiveCamera();
+    const leaving = new THREE.PerspectiveCamera();
+    const shownAt = camera.position.clone();
+    placeCabCameras(cab, leaving, camera, {
+      leadingCar: cabMirror > 0 ? frontCar : rearCar, cabMirror,
+      leadingBodyForward: new THREE.Vector3(0, 0, -1).applyQuaternion(train.quaternion),
+      leadingBodyLateral: new THREE.Vector3(1, 0, 0).applyQuaternion(train.quaternion),
+    });
+    assert.deepEqual(camera.position.toArray(), shownAt.toArray(), "描いているカメラは動かさない");
+    controls.cameraMode = "cab";
+    controls.orbit = { yaw: 0, pitch: CAB_DEFAULT_PITCH, focalLengthMm: DEFAULT_CAMERA_FOCAL_LENGTH_MM.cab };
+    // 押したコマは、いまの所から運転席のレンズで描く。
+    frameAt(0, { heading: 0.4, cabMirror, realDeltaSeconds: 0 });
+    assert.ok(leaving.position.distanceTo(camera.position) < 1e-6 && leaving.fov === camera.fov);
+    frameAt(0, { heading: 0.4, cabMirror, realDeltaSeconds: CAMERA_MODE_TRANSITION_SECONDS });
+    frameAt(0, { heading: 0.4, cabMirror });
+    assert.ok(cab.position.distanceTo(camera.position) < 1e-6);
+    assert.ok(cab.quaternion.angleTo(camera.quaternion) < 1e-6);
+    assert.equal(cab.fov, camera.fov);
+  }
 });
