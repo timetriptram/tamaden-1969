@@ -9,15 +9,16 @@ import { SHARED_TRACK_START, STOPS, TRAIN_START_OFFSET } from "../../../content/
 import { createTractionState } from "../../../content/tamaden-1969/runtime/tractionModel.ts";
 import { loadRuntime } from "./runtimeModule.mjs";
 
-const { PRACTICE_BRAKE_CUE_M, PRACTICE_LOOKS, PRACTICE_NEAR_M, PRACTICE_STEPS, nextPracticeStep, practiceLapse, practiceLeavingStop, practiceOnward, practiceStepDone, practiceStepLate, practiceStepReady, practiceSlopePhase, practiceStepBarred, practiceStopDistances, practiceStopFor, practiceStopOffset, practiceStopPhase } = await loadRuntime("practiceSteps.ts");
-const { beatAim, depotAim, openingPart } = await loadRuntime("practiceView.ts");
-const { OPENING } = await loadRuntime("guideOpening.ts");
+const { PRACTICE_BRAKE_CUE_M, PRACTICE_LOOKS, PRACTICE_NEAR_M, PRACTICE_STEPS, firstPracticeStep, nextPracticeStep, practiceLapse, practiceLeavingStop, practiceOnward, practiceStepAgain, practiceStepDone, practiceStepLate, practiceStepReady, practiceSlopePhase, practiceStepBarred, practiceStopDistances, practiceStopFor, practiceStopOffset, practiceStopPhase } = await loadRuntime("practiceSteps.ts");
+const { beatAim, openingPart } = await loadRuntime("practiceView.ts");
+const { OPENING, TOWN_MS } = await loadRuntime("guideOpening.ts");
+const { createGuidePictures } = await loadRuntime("guidePictures.ts");
 const { STOP_WINDOW_M } = await loadRuntime("doorControl.ts");
 const { MAP_FOG_OFF_DISTANCE_M } = await loadRuntime("cameraControls.ts");
-const { MARK_CITY_EAST_M, MARK_CITY_WEST_M, OHASHI_DEPOT_FROM_M, OHASHI_DEPOT_TO_M, OSAKA_TOP_M, routeNoteAt } = await loadRuntime("practiceRoute.ts");
+const { GINZA_DEPOT_FROM_M, MARK_CITY_EAST_M, MARK_CITY_WEST_M, OPEN_SKY_FROM_M, OSAKA_FOOT_M, OSAKA_TOP_M, routeNoteAt } = await loadRuntime("practiceRoute.ts");
 const { DEDICATED_TRACK_END_M, worldPoint } = await loadRuntime("routeFrame.ts");
 
-const still = { cameraMode: "cab", year: "2025", power: 0, brake: 0, emergency: false, speedKmh: 0, looked: false, doors: "closed", doorsOperable: true, doorsShown: false, paused: false, looksTried: 0, worldReady: true, trainCentreM: 500, direction: 1, aheadM: 0, pastM: 0 };
+const still = { cameraMode: "cab", year: "2025", power: 0, brake: 0, emergency: false, speedKmh: 0, looked: false, doors: "closed", doorsOperable: true, doorsShown: false, looksTried: 0, worldReady: true, trainCentreM: 500, direction: 1, aheadM: 0, pastM: 0 };
 
 const newSim = () => ({
   speed: 0, distance: 0, running: true, emergency: false, timeScale: 1, direction: 1, reverser: 1,
@@ -46,18 +47,28 @@ test("渋谷で1段でも力行すれば数秒で「進んだ」になり、弱�
 });
 
 test("動かしていないあいだは、どの歩も済まない。惰行で止まっただけでは「止まった」にしない", () => {
-  // 2025年を見る歩は1969年へ替えたあと、外から見る歩は運転席から、再開は一時停止のあとにだけ回ってくる。
-  const from = { year: { year: "2025" }, resume: { paused: true }, outside: { cameraMode: "cab" }, depotThen: { year: "2025" } };
+  // 1969年へ替える歩は、2025年にいるときにだけ回ってくる。
+  const from = { year: { year: "2025" }, trackThen: { year: "2025" }, skyThen: { year: "2025" }, backThen: { year: "2025" } };
   for (const step of PRACTICE_STEPS) assert.equal(practiceStepDone(step, { ...still, year: "1969", cameraMode: "follow", ...from[step] }), false, step);
 });
 
-test("扉の歩は、開けてから閉まり切ると済み、扉を扱えない所では飛ばす", () => {
+test("上通では扉を開けたら色を選び、閉まり切ったら済む。扉を扱えない所では、色だけを選ぶ", () => {
   const stopped = { ...still, year: "1969", trainCentreM: stopCentreFor(STOPS[1], 1) };
-  for (const doors of ["opening", "open", "closing"]) assert.equal(practiceStepDone("doors", { ...stopped, doors, doorsShown: true }), false, doors);
-  assert.ok(practiceStepDone("doors", { ...stopped, doorsShown: true }));
+  for (const step of ["shut", "doorsOhashi"]) {
+    for (const doors of ["opening", "open", "closing"]) assert.equal(practiceStepDone(step, { ...stopped, doors, doorsShown: true }), false, `${step} ${doors}`);
+    assert.ok(practiceStepDone(step, { ...stopped, doorsShown: true }), step);
+  }
+  assert.equal(practiceStepDone("doors", { ...stopped, doors: "opening", doorsShown: true }), false);
+  const colour = PRACTICE_STEPS.indexOf("colour");
+  const open = { ...stopped, doors: "open", doorsShown: true };
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(PRACTICE_STEPS.indexOf("doors"), open)], "colour");
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(colour, { ...open, looksTried: PRACTICE_LOOKS })], "shut");
+  // 色を選ぶ前に扉を閉めた人には、もう閉めるように言わない。
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(colour, { ...stopped, doorsShown: true, looksTried: PRACTICE_LOOKS })], "leave");
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(colour, { ...stopped, doorsOperable: false, looksTried: PRACTICE_LOOKS })], "leave");
   const from = PRACTICE_STEPS.indexOf("doors");
   assert.equal(PRACTICE_STEPS[nextPracticeStep(from, stopped)], "doors");
-  assert.equal(PRACTICE_STEPS[nextPracticeStep(from, { ...stopped, doorsOperable: false })], "leave");
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(from, { ...stopped, doorsOperable: false })], "colour");
 });
 
 test("年代は、街の入れ替えが済んでから「替わった」になる", () => {
@@ -70,15 +81,16 @@ test("先に済ませた歩は飛ばし、全部済んでいれば終わる", ()
   // 外から見たまま走り出した人には、運転席へ移るように言う。もう運転席にいる人には言わない。
   assert.equal(PRACTICE_STEPS[nextPracticeStep(0, { ...running, cameraMode: "follow" })], "cab");
   assert.equal(PRACTICE_STEPS[nextPracticeStep(0, running)], "look");
-  assert.equal(PRACTICE_STEPS[nextPracticeStep(0, { ...running, looked: true })], "stop");
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(0, { ...running, looked: true, trainCentreM: 100 })], "trackNow");
   const stopped = { ...running, power: 0, speedKmh: 0, brake: 1, looked: true };
   const last = PRACTICE_STEPS.indexOf("stop");
   // 停まったら扉。開け閉めまで済んでいれば、発車。
   assert.equal(PRACTICE_STEPS[nextPracticeStep(last, stopped)], "doors");
   Object.assign(stopped, { doorsShown: true });
-  assert.equal(PRACTICE_STEPS[nextPracticeStep(last, stopped)], "leave");
-  // 色まで選び終えていれば、残りは無い。
-  assert.equal(nextPracticeStep(PRACTICE_STEPS.indexOf("colour"), { ...stopped, looksTried: PRACTICE_LOOKS }), PRACTICE_STEPS.length);
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(last, stopped)], "colour");
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(last, { ...stopped, looksTried: PRACTICE_LOOKS })], "leave");
+  // 色を選ばずに走り出した人は、発車まで済んでいる。
+  assert.equal(PRACTICE_STEPS[nextPracticeStep(PRACTICE_STEPS.indexOf("colour"), { ...stopped, brake: 0, power: 2, speedKmh: 10 })], "skyNow");
 });
 
 const stopNow = (sim, power, brake) => ({ ...still, power, brake, speedKmh: sim.speed, ...practiceStopDistances(sim.distance + TRAIN_START_OFFSET, 1) });
@@ -108,44 +120,84 @@ test("札のとおりに掛ければ、どの段・どの強さでも次の停�
   assert.ok(past.filter((m) => m <= STOP_WINDOW_M).length >= past.length * 0.9, past.map(Math.round).join(" "));
 });
 
-test("車庫の前で再開した人も、坂を下った速さのまま大橋で止まれる", () => {
+test("坂を下り切った速さのまま、大橋で止まれる", () => {
   const leaving = STOPS[1];
-  for (const fromM of [OHASHI_DEPOT_FROM_M, OHASHI_DEPOT_TO_M]) for (const speed of [30, 40, 45]) for (const brake of [0.5, 1]) {
+  for (const fromM of [OSAKA_FOOT_M]) for (const speed of [30, 40, 45]) for (const brake of [0.5, 1]) {
     const m = obey({ sim: { ...newSim(), distance: fromM - TRAIN_START_OFFSET, speed }, leaving, notch: 0, brake, lateS: 2 });
     assert.ok(m !== null && Math.abs(m) <= STOP_WINDOW_M, `${fromM} m・${speed} km/h・${brake}：${m} m`);
   }
 });
 
-test("大坂は、何もしなければ速すぎると言い、軽いブレーキ1段でちょうどよい速さのまま車庫の前へ着く", () => {
+test("大坂は、何もしなければ速すぎると言い、軽いブレーキ1段でちょうどよい速さのまま坂の下へ着く", () => {
   const down = (brakeCommand) => {
     const sim = { ...newSim(), distance: OSAKA_TOP_M - TRAIN_START_OFFSET, speed: 45 };
     const traction = createTractionState();
     const stepper = createSimulationStepper();
-    while (sim.distance + TRAIN_START_OFFSET < OHASHI_DEPOT_FROM_M) stepper.step(sim, traction, { notch: 0, brakeCommand });
+    while (sim.distance + TRAIN_START_OFFSET < OSAKA_FOOT_M) stepper.step(sim, traction, { notch: 0, brakeCommand });
     return practiceSlopePhase(sim.speed);
   };
   assert.equal(down(0), "fast");
   assert.equal(down(0.25), "ok");
 });
 
-test("車庫の歩は、止めているあいだだけ。通り過ぎた人・再開した人・ほかの向きの人には飛ばす", () => {
-  const here = { ...still, year: "1969", trainCentreM: OHASHI_DEPOT_FROM_M + 20, speedKmh: 40 };
-  const next = (from, now) => PRACTICE_STEPS[nextPracticeStep(PRACTICE_STEPS.indexOf(from), now)];
-  assert.equal(next("slope", here), "pause");
-  assert.equal(next("pause", { ...here, paused: true }), "outside");
-  // もう「追尾」にいる人にも、車庫の見える所まで引く歩を出す。
-  assert.equal(next("pause", { ...here, paused: true, cameraMode: "follow" }), "outside");
-  assert.equal(next("depotNow", { ...here, paused: true, cameraMode: "follow" }), "depotNow");
-  assert.equal(next("depotNow", { ...here, paused: true, cameraMode: "follow", year: "2025" }), "depotThen");
-  assert.equal(next("depotThen", { ...here, paused: true, cameraMode: "follow" }), "inside");
-  for (const step of ["outside", "depotNow", "depotThen", "inside", "resume"]) assert.equal(next(step, here), "stopOhashi", step);
-  assert.equal(next("pause", { ...here, trainCentreM: OHASHI_DEPOT_TO_M + 1 }), "stopOhashi");
-  // 上通を通り過ぎた人にも、坂と車庫は見せる。
-  assert.equal(next("stop", { ...here, trainCentreM: stopCentreFor(STOPS[1], 1) + PRACTICE_NEAR_M + 1, doorsOperable: false }), "slope");
-  // 大橋から先や、渋谷ゆきで始めた人は、発車したら色を選ぶ。
-  for (const now of [{ trainCentreM: 2100 }, { trainCentreM: 1000, direction: -1 }]) assert.equal(next("leave", { ...here, doorsOperable: false, ...now }), "colour");
+const next = (from, now) => PRACTICE_STEPS[nextPracticeStep(PRACTICE_STEPS.indexOf(from), now)];
+test("走りながらの見比べは、2025年を見て1969年へ戻すと済み、その場所を過ぎた人・ほかの向きの人には飛ばす", () => {
+  const track = { ...still, year: "1969", speedKmh: 25, trainCentreM: 90, doorsOperable: false };
+  const sky = { ...track, trainCentreM: OPEN_SKY_FROM_M + 5 };
+  for (const [now, then, after, here] of [["trackNow", "trackThen", "stop", track], ["skyNow", "skyThen", "slope", sky]]) {
+    assert.equal(next(now, here), now);
+    // 街の入れ替えが済むまでは、替わったと言わない。
+    assert.equal(next(now, { ...here, year: "2025", worldReady: false }), now);
+    assert.equal(next(now, { ...here, year: "2025" }), then);
+    assert.equal(next(then, here), after);
+  }
+  assert.equal(next("trackNow", { ...track, trainCentreM: GINZA_DEPOT_FROM_M + 1 }), "stop");
+  assert.equal(next("skyNow", { ...sky, trainCentreM: OSAKA_TOP_M + 1 }), "slope");
+  // 上通を通り過ぎた人にも、空の見比べと坂は出す。
+  assert.equal(next("stop", { ...sky, trainCentreM: stopCentreFor(STOPS[1], 1) + PRACTICE_NEAR_M + 1 }), "skyNow");
+  assert.equal(next("slope", { ...sky, trainCentreM: OSAKA_FOOT_M + 1 }), "stopOhashi");
+  // 2025年のまま通り過ぎた人には、もう居ない場所の話をせず、次に停まってから戻してもらう。
+  assert.equal(next("trackThen", { ...track, year: "2025", trainCentreM: DEDICATED_TRACK_END_M + 1 }), "stop");
+  assert.equal(next("skyThen", { ...sky, year: "2025", trainCentreM: OSAKA_TOP_M + 1 }), "slope");
+  const ohashi = { ...sky, speedKmh: 0, brake: 1, trainCentreM: stopCentreFor(STOPS[2], 1) };
+  assert.equal(next("backThen", { ...ohashi, year: "2025" }), "backThen");
+  assert.equal(next("backThen", ohashi), "leaveOhashi");
+  // 渋谷ゆきの人には、下り線の景色の歩を出さない。
+  for (const step of ["trackNow", "trackThen", "skyNow", "skyThen", "slope", "stopOhashi"]) assert.ok(practiceStepBarred(step, { ...sky, direction: -1 }), step);
   // 区間の端に着いた人には、発車と言わない。
-  assert.ok(practiceStepBarred("leave", { ...here, trainCentreM: stopCentreFor(STOPS.at(-1), 1) }));
+  assert.ok(practiceStepBarred("leaveOhashi", { ...sky, trainCentreM: stopCentreFor(STOPS.at(-1), 1) }));
+});
+
+test("停まる歩を済ませたあとで停留場の手前へ戻ったら、止まる所からやり直す", () => {
+  const at = (index, pastM) => ({ trainCentreM: stopCentreFor(STOPS[index], 1) + pastM, direction: 1 });
+  for (const step of ["doors", "colour", "shut", "leave", "skyNow", "slope"]) assert.equal(practiceStepAgain(step, at(1, -60)), "stop", step);
+  for (const step of ["doorsOhashi", "backThen", "leaveOhashi"]) assert.equal(practiceStepAgain(step, at(2, -60)), "stopOhashi", step);
+  // 停まってよい範囲にいる人・まだ停まる歩の人・渋谷ゆきの人は、そのまま。
+  for (const step of ["doors", "colour", "leave"]) assert.equal(practiceStepAgain(step, at(1, -STOP_WINDOW_M)), null, step);
+  assert.equal(practiceStepAgain("stop", at(1, -60)), null);
+  assert.equal(practiceStepAgain("stopOhashi", at(2, -60)), null);
+  assert.equal(practiceStepAgain("colour", { ...at(1, -60), direction: -1 }), null);
+});
+
+test("見回すところから始めるのは、2025年の渋谷のホームで電車を外から見ている人だけ", () => {
+  const here = { year: "2025", cameraMode: "follow", speedKmh: 0, trainCentreM: TRAIN_START_OFFSET, direction: 1 };
+  assert.equal(firstPracticeStep(here), "turn");
+  assert.equal(firstPracticeStep({ ...here, year: "1969" }), "cab");
+  for (const change of [{ cameraMode: "cab" }, { speedKmh: 20 }, { trainCentreM: 700 }, { direction: -1 }]) assert.equal(firstPracticeStep({ ...here, ...change }), "year", JSON.stringify(change));
+});
+
+test("札の絵は、取れなければ取り直し、取れたら1度だけ知らせる", async () => {
+  let tries = 0;
+  const waits = [];
+  const pictures = createGuidePictures(async (url) => { tries += 1; if (tries < 3) throw new Error("offline"); return `held:${url}`; }, async (ms) => { waits.push(ms); });
+  const held = new Promise((resolve) => { pictures.subscribe(resolve); });
+  assert.equal(pictures.get("tramSide"), null);
+  pictures.prepare(["tramSide"]);
+  pictures.prepare(["tramSide"]);
+  await held;
+  assert.equal(tries, 3);
+  assert.ok(waits[1] > waits[0], "間を延ばして取り直す");
+  assert.match(pictures.get("tramSide"), /^held:/);
 });
 
 test("行き過ぎて5秒戻した人には、ブレーキを掛けて走っているあいだ、発車と言わない", () => {
@@ -156,7 +208,7 @@ test("行き過ぎて5秒戻した人には、ブレーキを掛けて走って�
 
 test("ブレーキの合図が出てから止まるまで、強く掛けても合図の札は引っ込まない", () => {
   for (const speed of [35, 40, 45]) for (const brake of [0.5, 0.75, 1]) for (const lateS of [1, 2]) {
-    const sim = { ...newSim(), distance: OHASHI_DEPOT_FROM_M - TRAIN_START_OFFSET, speed };
+    const sim = { ...newSim(), distance: OSAKA_FOOT_M - TRAIN_START_OFFSET, speed };
     const traction = createTractionState();
     const stepper = createSimulationStepper();
     let since = null;
@@ -168,15 +220,6 @@ test("ブレーキの合図が出てから止まるまで、強く掛けても�
       stepper.step(sim, traction, { notch: 0, brakeCommand: braking });
     }
     assert.notEqual(since, null);
-  }
-});
-
-test("車庫を見る構図は、どこで止めても電車から見て車庫の反対の側に回る", () => {
-  for (const m of [OHASHI_DEPOT_FROM_M, OHASHI_DEPOT_TO_M]) for (const height of [390, 844]) {
-    const { yaw, zoom } = depotAim(m, height);
-    // yaw 0 が真後ろ、負が進行方向の右。
-    assert.ok(yaw < -0.3 && yaw > -Math.PI / 2, `${yaw}`);
-    assert.ok(23 * zoom < MAP_FOG_OFF_DISTANCE_M);
   }
 });
 
@@ -200,7 +243,7 @@ test("見回すのはホームの上屋を抜けてから言い、触らない�
   for (const step of ["cab", "go", "stop"]) assert.equal(practiceStepReady(step, 0, 1), true, step);
   assert.equal(practiceStepReady("slope", OSAKA_TOP_M - 1, 1), false);
   assert.equal(practiceStepReady("slope", OSAKA_TOP_M, 1), true);
-  // 上通から始めて見回さない人にも、坂の速さと車庫を言う。
+  // 上通から始めて見回さない人にも、坂の速さを言う。
   assert.equal(practiceStepLate("look", { aheadM: 590, trainCentreM: OSAKA_TOP_M - 1, direction: 1 }), false);
   assert.equal(practiceStepLate("look", { aheadM: 590, trainCentreM: OSAKA_TOP_M, direction: 1 }), true);
   const at = (trainCentreM) => ({ trainCentreM, direction: 1, ...practiceStopDistances(trainCentreM, 1) });
@@ -208,7 +251,7 @@ test("見回すのはホームの上屋を抜けてから言い、触らない�
   assert.deepEqual(["look", "cab", "stop"].map((step) => practiceStepLate(step, at(cueM + 1))), [true, true, false]);
   assert.deepEqual(["look", "cab", "stop"].map((step) => practiceStepLate(step, at(cueM - 1))), [false, false, false]);
   // 何もしない人にも路線の話を出す。上通から先で始めた練習では、停留場が近づくまで待つ。
-  assert.deepEqual([150, 210, 800].map((m) => practiceStepLate("look", at(m))), [false, true, false]);
+  assert.deepEqual([60, 130, 800].map((m) => practiceStepLate("look", at(m))), [false, true, false]);
   // 何もなぞらず、視点も替えず、1969年へも替えずに走り続けた人。
   const ride = (from, step) => {
     const seen = [];
@@ -222,7 +265,9 @@ test("見回すのはホームの上屋を抜けてから言い、触らない�
     }
     return seen;
   };
-  assert.deepEqual(ride(60, "look"), [["stop", 200]]);
+  // 見回さない人にも、見比べる所を残す。
+  assert.ok(ride(60, "look")[0][1] < GINZA_DEPOT_FROM_M - 50);
+  assert.equal(ride(60, "look")[0][0], "trackNow");
   assert.equal(ride(60, "year").at(-1)[0], "stop");
   // 停留場のすぐ手前で始めた練習では、まだ何もしていないうちに飛ばさない。
   assert.deepEqual(ride(cueM + 30, "look"), []);
@@ -231,17 +276,16 @@ test("見回すのはホームの上屋を抜けてから言い、触らない�
 test("待つあいだにカメラを回すのは渋谷で止まっているあいだだけで、霧も読む範囲も変えず、同じ向きに回り続ける", () => {
   const waiting = { step: "year", praise: false, again: false, following: true, standing: true, trainCentreM: TRAIN_START_OFFSET, direction: 1 };
   assert.equal(openingPart(waiting), "before");
+  assert.equal(openingPart({ ...waiting, step: "turn" }), "before");
   assert.equal(openingPart({ ...waiting, praise: true }), "after");
   assert.equal(openingPart({ ...waiting, again: true }), "again");
   assert.equal(openingPart({ ...waiting, step: "cab" }), "ready");
   for (const change of [{ step: "cab", praise: true }, { step: "go" }, { step: "look" }, { step: null }, { following: false }, { standing: false }, { trainCentreM: 700 }, { direction: -1 }]) assert.equal(openingPart({ ...waiting, ...change }), null);
-  const aims = [...OPENING.before, ...OPENING.after].flatMap((beat) => beat.aim ?? []);
+  const aims = [...OPENING.before, ...OPENING.after, ...OPENING.ready].flatMap((beat) => beat.aim ?? []);
   for (const [i, aim] of aims.entries()) {
     assert.ok(23 * aim.zoom < MAP_FOG_OFF_DISTANCE_M);
-    assert.ok(aim.yaw < (aims[i - 1]?.yaw ?? 0), "引き返さない");
+    assert.ok(aim.yaw <= (aims[i - 1]?.yaw ?? 0), "引き返さない");
   }
-  // 札が替わっても、回る先は同じ。
-  assert.deepEqual(OPENING.ready.at(-1).aim, OPENING.after.at(-1).aim);
 });
 
 test("どの場面も、最後は乗る人が触るまで待つ。押した直後はカメラを止める", () => {
@@ -250,6 +294,8 @@ test("どの場面も、最後は乗る人が触るまで待つ。押した直�
   }
   assert.equal(OPENING.after[0].id, "hush");
   assert.equal(OPENING.after[0].aim, undefined);
+  // 引いて玉電ビルの正面に着いてから、次の札へ替わる。
+  assert.ok(TOWN_MS / 1000 >= OPENING.after[0].s + OPENING.after.find((beat) => beat.id === "tower").aim.seconds - 1);
 });
 
 test("着いた向きが畳まれても、同じ側へ回り続け、押し直した人を1周させない", () => {
@@ -258,6 +304,8 @@ test("着いた向きが畳まれても、同じ側へ回り続け、押し直�
   const folded = Math.atan2(Math.sin(town.aim.yaw), Math.cos(town.aim.yaw));
   assert.equal(beatAim(town, OPENING.before[0].aim.yaw).yaw, town.aim.yaw);
   assert.ok(Math.abs(beatAim(town, folded).yaw - folded) < 1e-9);
+  // 何周なぞった人でも、引くあいだに半周より多くは回さない。
+  for (let yaw = -20; yaw <= 20; yaw += 0.7) assert.ok(Math.abs(beatAim(town, yaw).yaw - yaw) <= Math.max(Math.PI, 0.5 - town.aim.yaw) + 1e-9, `${yaw}`);
   const turned = beatAim(drift, folded).yaw - folded;
   assert.ok(Math.abs(turned - (drift.aim.yaw - town.aim.yaw)) < 1e-9, `${turned}`);
   assert.equal(beatAim(OPENING.after[0], 0), null);
@@ -309,22 +357,24 @@ test("扉の開く範囲から外れて止まったら、どちらへ何 m 外�
   }
 });
 
-test("路線の説明は、渋谷から大坂の上までだけで、年代ごとに出す", () => {
+test("路線の説明は、渋谷から空の見比べまでだけで、年代ごとに出す", () => {
   for (const edition of ["1969", "2025"]) {
     assert.equal(routeNoteAt(DEDICATED_TRACK_END_M, 1, edition), edition === "1969" ? "cobbles" : null);
     // 上通に停まっていた人が発車したら、石畳の話をくり返さず、すぐに次の話へ移る。
     assert.equal(routeNoteAt(stopCentreFor(STOPS[1], 1) - 1, 1, edition), null);
     assert.equal(routeNoteAt(stopCentreFor(STOPS[1], 1), 1, edition), "route246");
     assert.equal(routeNoteAt(MARK_CITY_WEST_M, 1, edition), edition === "2025" ? "toStreetModern" : "toStreet");
-    assert.equal(routeNoteAt(OSAKA_TOP_M - 1, 1, edition), edition === "1969" ? "openSky" : "underExpressway");
-    assert.equal(routeNoteAt(OSAKA_TOP_M, 1, edition), null);
-    for (let m = 0; m < 1100; m += 10) assert.equal(routeNoteAt(m, -1, edition), null);
+    assert.equal(routeNoteAt(OPEN_SKY_FROM_M, 1, edition), null);
+    for (let m = 0; m < 1100; m += 10) assert.equal(routeNoteAt(m, -1, edition, true), null);
   }
-  assert.equal(routeNoteAt(160, 1, "1969"), "jointBeat");
-  assert.equal(routeNoteAt(250, 1, "1969"), "ginzaDepot");
-  // 札は4.5秒残るので、銀座線の電車が見えなくなる手前で出すのをやめる。
-  assert.equal(routeNoteAt(280, 1, "1969"), null);
-  assert.equal(routeNoteAt(250, 1, "2025"), null);
+  // 継目の音は、まだ見せていない人にだけ。車庫が見えているあいだは、車庫を先に言う。
+  assert.equal(routeNoteAt(160, 1, "1969", true), "jointBeat");
+  assert.equal(routeNoteAt(160, 1, "1969", false), null);
+  assert.equal(routeNoteAt(250, 1, "1969", true), "ginzaDepot");
+  assert.equal(routeNoteAt(300, 1, "1969", true), "jointBeat");
+  // 車庫が見え始めてから上通の手前まで、停まる停留場の話を間に挟まない。
+  for (let m = GINZA_DEPOT_FROM_M; m < DEDICATED_TRACK_END_M; m += 5) assert.ok(["ginzaDepot", "toStreet"].includes(routeNoteAt(m, 1, "1969")), `${m} m`);
+  assert.equal(routeNoteAt(250, 1, "2025", true), null);
 });
 
 test("渋谷マークシティの範囲は、配る2025年の建物の輪郭が線路に掛かる範囲", async () => {

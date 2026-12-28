@@ -44,7 +44,7 @@ export function StartGuide({ store, onPractice, onRide }: { store: LoadingStore;
     <div className="start-guide">
       <section className="start-card start-choice" role="dialog" aria-labelledby="start-choice-title">
         <h2 id="start-choice-title">{tr("かつての玉電に乗る", "Ride the old Tamaden")}</h2>
-        <p>{tr("1969年の路線と街を資料から復元", "The 1969 line and city, rebuilt")}<br />{tr("今の街ともボタンひとつで見比べられる", "Swap eras with one button")}</p>
+        <p>{tr("1969年の路線と街を資料から復元", "The 1969 line and city, rebuilt")}<br />{tr("2025年の街にも玉電が復活", "The line runs in 2025 too")}<br />{tr("走りながら見比べられる", "Compare the two as you ride")}</p>
         <div>
           <button type="button" className="primary" onClick={onPractice}>{tr("ガイド付き", "With a guide")}<small>{tr("大橋まで約5分", "About 5 minutes")}</small></button>
           <button type="button" onClick={onRide}>{tr("ガイドなし", "On your own")}<small>{tr("あとからガイドも選べる", "Guide in the menu")}</small></button>

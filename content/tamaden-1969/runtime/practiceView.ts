@@ -5,22 +5,24 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { wrapAngle } from "./cameraSwing.ts";
 import type { Beat, FollowAim, OpeningPart } from "./guideOpening.ts";
-import { MARK_CITY_EAST_M, OHASHI_DEPOT_YARD } from "./practiceRoute.ts";
+import { MARK_CITY_EAST_M } from "./practiceRoute.ts";
 import { DOWN } from "./runDirection.ts";
 import type { RuntimeControls } from "./runtimeControls.ts";
 
-/** 出だしを見せるのは、渋谷のホームで止まって、電車を後ろから追う視点にいるときだけ。1969 を押す前と後で分かれる。 */
+/** 出だしを見せるのは、渋谷のホームで止まって、電車を後ろから追う視点にいるときだけ。1969 を押す前（見回す歩と押す歩）と後で分かれる。 */
 export function openingPart(now: { step: string | null; praise: boolean; again: boolean; following: boolean; standing: boolean; trainCentreM: number; direction: number }): OpeningPart | null {
-  const waiting = (now.step === "year" || (now.step === "cab" && !now.praise)) && now.following && now.standing && now.direction === DOWN && now.trainCentreM < MARK_CITY_EAST_M;
+  const waiting = (now.step === "turn" || now.step === "year" || (now.step === "cab" && !now.praise)) && now.following && now.standing && now.direction === DOWN && now.trainCentreM < MARK_CITY_EAST_M;
   return !waiting ? null : now.step === "cab" ? "ready" : now.praise ? "after" : now.again ? "again" : "before";
 }
 
+/** これより正の側か、1周の向こう（−π より負の側）を向いている人は、近い側から回す [rad]。自分で見回した人（2026-12-28 から、押す前に見回してもらう）を、大きく逆へ振り回さない。なぞった向きは畳まれずにたまる（pointerInput.ts）。 */
+const NEAR_SIDE_YAW = 0.5;
 /**
- * 場面の構図へ、今の向きから回る先。着いた向きは ±π に畳まれる（cameraRig.ts）ので、街まで回った人（正の側にいる）は、近い側から回して
+ * 場面の構図へ、今の向きから回る先。着いた向きは ±π に畳まれる（cameraRig.ts）ので、街まで回った人（正の側にいる）も、近い側から回して
  * 1周させない。
  */
 export const beatAim = ({ aim }: Pick<Beat, "aim">, yaw: number): FollowAim | null =>
-  !aim ? null : { yaw: yaw > Math.PI / 2 ? yaw + wrapAngle(aim.yaw - yaw) : aim.yaw, pitch: aim.pitch, zoom: aim.zoom };
+  !aim ? null : { yaw: yaw > NEAR_SIDE_YAW || yaw < -Math.PI ? yaw + wrapAngle(aim.yaw - yaw) : aim.yaw, pitch: aim.pitch, zoom: aim.zoom };
 
 /** 乗る人がなぞって、回り込みを手に取ったか。 */
 const taken = ({ followSwing, followZoom, orbit }: RuntimeControls, aim: FollowAim) =>
@@ -36,7 +38,7 @@ export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: B
   useEffect(() => {
     const controls = controlsRef.current;
     const last = aimed.current;
-    if (beat?.id === "town") setMissed(last === null || taken(controls, last));
+    if (beat?.id === "tower" || beat?.id === "town") setMissed(last === null || taken(controls, last));
     if (!beat) {
       // 札を離れたら、ガイドが回していた分だけを止める。
       if (last && controls.followSwing?.to === last) controls.followSwing = null;
@@ -45,8 +47,8 @@ export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: B
     }
     // 乗る人が選んだ向きへ回っている途中には、割り込まない。
     if (!last && controls.followSwing) return;
-    // 札を待たずに押した人でも、街が替わる所ではカメラを止める。止めた構図から、次の場面へ回る。
-    if (beat.id === "hush" && controls.followSwing) {
+    // 街が替わる所では、カメラを止める。押す前に見回した人も、その構図から次の場面へ回る（見回してもらったのはガイドなので、手に取ったとは見ない）。
+    if (beat.id === "hush") {
       controls.followSwing = null;
       aimed.current = { yaw: controls.orbit.yaw, pitch: controls.orbit.pitch, zoom: controls.followZoom };
       return;
@@ -74,27 +76,5 @@ export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: B
     }, ARRIVE_CHECK_MS);
     return () => window.clearInterval(timer);
   }, [beat, rear, controlsRef, swingFollow]);
-  return missed && beat?.id === "town";
-}
-
-/** これより背の低い画面（横向きのスマホ）では、奥の車庫が上のボタンに隠れるので、もっと上から遠く見る [px]。 */
-const SHORT_SCREEN_PX = 501;
-/** 車庫の正面からさらに回る角度 [rad]。正面からだと、沿道の家が線路の扇を隠す。 */
-const PAST_YARD_YAW = 0.35;
-/**
- * 大橋の車庫を外から見る構図。電車をはさんで車庫の反対の側へ回り、見下ろす。同じ構図のまま2025年へ替えると、車庫の所に大橋ジャンクションの
- * 輪が見える（2026-12-28 に2025年と1969年で撮り比べた。車庫の側からは、手前の輪の壁と家並みに隠れる。運転席からは、左を向いても窓枠と
- * 沿道の家に隠れる）。止まった所で車庫の向きが違うので、向きはそこから決める。
- */
-export const depotAim = (trainCentreM: number, screenHeightPx: number): FollowAim => ({
-  yaw: -Math.atan2(OHASHI_DEPOT_YARD.leftM, OHASHI_DEPOT_YARD.routeM - trainCentreM) - PAST_YARD_YAW,
-  ...(screenHeightPx < SHORT_SCREEN_PX ? { pitch: 0.5, zoom: 8 } : { pitch: 0.3, zoom: 6 }),
-});
-const DEPOT_SWING_S = 3;
-
-/** 乗る人が追尾を選んだら、そこから車庫の見える所まで1度だけ引く。そのあとは、年代を替えても動かさない（同じ構図で見比べる）。 */
-export function useDepotView(showing: boolean, trainCentreM: number, swingFollow: (aim: FollowAim, seconds: number) => void) {
-  const at = useRef(trainCentreM);
-  useEffect(() => { at.current = trainCentreM; });
-  useEffect(() => { if (showing) swingFollow(depotAim(at.current, window.innerHeight), DEPOT_SWING_S); }, [showing, swingFollow]);
+  return missed && (beat?.id === "tower" || beat?.id === "town");
 }

@@ -8,39 +8,40 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 import { useTr } from "./locale.ts";
-import type { DoorPhase } from "./doorControl.ts";
-import { PRACTICE_BACK_YEAR, PRACTICE_BRAKE_CUE_M, PRACTICE_CHAPTERS, PRACTICE_LOOKS, PRACTICE_NEAR_M, PRACTICE_STEPS, PRACTICE_YEAR, isDoorStep, isLeaveStep, isStopStep, nextPracticeStep, practiceLapse, practiceLeavingStop, practiceStepBarred, practiceStepDone, practiceStepLate, practiceStopDistances, type PracticeNow, type PracticeSlopePhase, type PracticeStep, type PracticeStopPhase } from "./practiceSteps.ts";
+import { stepsUsedAt, type DoorPhase } from "./doorControl.ts";
+import { PRACTICE_BACK_YEAR, PRACTICE_BRAKE_CUE_M, PRACTICE_CHAPTERS, PRACTICE_LOOKS, PRACTICE_NEAR_M, PRACTICE_STEPS, PRACTICE_YEAR, isDoorStep, isLeaveStep, isNowStep, isStopStep, isThenStep, nextPracticeStep, practiceLapse, practiceLeavingStop, practiceStepAgain, practiceStepBarred, practiceStepDone, practiceStepLate, practiceStopDistances, type PracticeNow, type PracticeSlopePhase, type PracticeStep, type PracticeStopPhase } from "./practiceSteps.ts";
 import { HUSH_MS, TOWN_MS, type OpeningPart } from "./guideOpening.ts";
-import type { RouteNoteId } from "./practiceRoute.ts";
+import { routeNoteAt, type RouteNoteId } from "./practiceRoute.ts";
+import type { RunDirection } from "./runDirection.ts";
 import type { stopOffsetOf } from "./stopArrival.ts";
 import { currentColorLook, onColorLookChange, type ColorLookId } from "./colorLook.ts";
 import { JointBeat } from "./JointBeat.tsx";
 import { DoorStepPicture } from "./DoorStepFigure.tsx";
-import { SwipeArrow, TouchFinger } from "./TouchHint.tsx";
-import { CAMERA_MODE_SHORT, RIDER_VIEWS, type RiderView } from "./viewNames.ts";
+import { LookArrows, SwipeArrow, TouchFinger } from "./TouchHint.tsx";
+import { CAMERA_MODE_SHORT, RIDER_VIEWS } from "./viewNames.ts";
 
-export interface PracticeState { /** 始めた所の停留場（practiceLeavingStop）。 */ leaving: ReturnType<typeof practiceLeavingStop>; /** 始めた所から、止まる停留場まで [m]。 */ fromM: number; index: number; /** できた事を言っているあいだ。 */ praise: boolean; /** 言い始めた時刻（performance.now）。 */ praisedAt?: number; /** 1969年を見せている途中で2025年へ戻した。もう一度押すのを待つ。 */ again?: boolean; /** 止まる歩に来てから、扉を開けた。 */ doorsShown?: boolean }
-/** できた事を言う長さ [ms]。停車・扉・見回しは添えた一言も、年代のときは街の一言も読めるように長くする。 */
+export interface PracticeState { /** 始めた所の停留場（practiceLeavingStop）。 */ leaving: ReturnType<typeof practiceLeavingStop>; /** 始めた所から、止まる停留場まで [m]。 */ fromM: number; index: number; /** できた事を言っているあいだ。 */ praise: boolean; /** 言い始めた時刻（performance.now）。 */ praisedAt?: number; /** 1969年を見せている途中で2025年へ戻した。もう一度押すのを待つ。 */ again?: boolean; /** 止まる歩に来てから、扉を開けた。 */ doorsShown?: boolean; /** ステップの話を、もうした。 */ stepTold?: boolean }
+/** できた事を言う長さ [ms]。添えた一言も読めるように、字の多い所は長くする。 */
 const PRAISE_MS = 1500;
 const PRAISE_NOTE_MS = 2500;
 /** 発車したら、行き先を言って一息おく。次の停留場やブレーキの話は、すぐには出さない（2026-12-28 作者「すぐに大橋だと急なので渋谷駅を発車とかいれて」）。 */
 const PRAISE_DEPART_MS = 4000;
-const PRAISE_YEAR_MS = HUSH_MS + 2600;
-/** 車庫と、同じ所の2025年は、引いた画を見る時間も要る。 */
-const PRAISE_DEPOT_MS = 5000;
-const PRAISE_COLOUR_MS = 5000;
-const isYearStep = (step: PracticeStep | null | undefined) => step === "year" || step === "depotNow" || step === "depotThen";
-/** 何も言わずに次へ進む歩：坂を下り切ったあとと、再開したあと。すぐ次の操作がある。 */
-const isSilentStep = (step: PracticeStep | null) => step === "slope" || step === "resume";
+const PRAISE_YEAR_MS = HUSH_MS + 2000;
+/** 走りながら見る2025年。押し戻して大坂の上（専用軌道では銀座線の車庫）に間に合う長さ。早く戻した人は、そこで次へ進む。 */
+const PRAISE_COMPARE_MS = 3500;
+/** 何も言わずに次へ進む歩：見回した・1969年へ戻した・扉が開いた・坂を下り切ったあと。すぐ次の操作か景色がある。 */
+const isSilentStep = (step: PracticeStep | null) => step === "turn" || step === "look" || step === "doors" || step === "slope" || isThenStep(step);
 const praiseMsOf = (step: PracticeStep | null | undefined, town: boolean) => town ? TOWN_MS
   : step === "go" || isLeaveStep(step) ? PRAISE_DEPART_MS
-    : step === "outside" || step === "depotNow" ? PRAISE_DEPOT_MS : step === "colour" ? PRAISE_COLOUR_MS
-      : isYearStep(step) ? PRAISE_YEAR_MS : isStopStep(step) || isDoorStep(step) || step === "look" ? PRAISE_NOTE_MS : PRAISE_MS;
+    : isNowStep(step) || step === "colour" ? PRAISE_COMPARE_MS
+      : step === "year" ? PRAISE_YEAR_MS : step === "cab" || isStopStep(step) ? PRAISE_NOTE_MS : PRAISE_MS;
 /** 路線の説明を1つ出しておく短くても長さ [ms]。読んでいる途中で次へ替えない。 */
 const NOTE_MIN_MS = 4500;
 /** 継目の絵は、ひと回り（globals.css の --beat-s、5秒）見せる。 */
 const BEAT_MIN_MS = 5200;
-/** なぞったと数える長さ [px]。触っただけの揺れと分ける。 */
+/** 停まる停留場を「もうすぐ」と言う近さ [m]。次の札はブレーキの合図。それより遠くでは「次は」と言う。大坂を下り切った所（OSAKA_FOOT_M）から大橋までが入る。 */
+const SOON_M = 220;
+/** なぞった・指を開いたと数える長さ [px]。触っただけの揺れと分ける。 */
 const LOOK_PX = 50;
 /** 指す部品の位置を測り直す間隔 [ms]。一覧の開け閉めや年代の切り替えで動く。 */
 const TRACK_MS = 200;
@@ -55,31 +56,43 @@ const leftStop = ({ trainCentreM, direction }: PracticeNow) => {
 
 /** 今の操作を見て、練習を先へ進める。`town` は、替わった1969年の街を引いて見せているあいだ。`onFinish` は最後まで来たとき。 */
 export function usePractice(practice: PracticeState | null, setPractice: Dispatch<SetStateAction<PracticeState | null>>, now: Omit<PracticeNow, "looked" | "doorsShown" | "looksTried">, town: boolean, onFinish: () => void): number {
-  // 見回す歩に来てからなぞった分だけを数える。
-  const looking = practice !== null && PRACTICE_STEPS[practice.index] === "look";
+  // 見回す歩に来てから、なぞった分と寄り引きした分だけを数える。
+  const lookingAt = practice && !practice.praise && ["turn", "look"].includes(PRACTICE_STEPS[practice.index]) ? practice.index : null;
   const [looked, setLooked] = useState(false);
   useEffect(() => {
-    if (!looking) return;
-    let from: { id: number; x: number; y: number } | null = null;
+    if (lookingAt === null) return;
+    const onCanvas = (event: Event) => event.target instanceof Element && event.target.closest(".three-canvas") !== null;
+    const touches = new Map<number, { from: { x: number; y: number }; at: { x: number; y: number } }>();
+    const spread = (of: "from" | "at") => { const [a, b] = [...touches.values()]; return Math.hypot(a[of].x - b[of].x, a[of].y - b[of].y); };
     const down = (event: PointerEvent) => {
-      if (event.target instanceof Element && event.target.closest(".three-canvas")) from = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (!onCanvas(event)) return;
+      const at = { x: event.clientX, y: event.clientY };
+      touches.set(event.pointerId, { from: at, at });
+      // 2本目が触れた所から、指の間の開きを測る。
+      for (const touch of touches.values()) touch.from = touch.at;
     };
     const move = (event: PointerEvent) => {
-      if (from?.id === event.pointerId && Math.hypot(event.clientX - from.x, event.clientY - from.y) >= LOOK_PX) setLooked(true);
+      const touch = touches.get(event.pointerId);
+      if (!touch) return;
+      touch.at = { x: event.clientX, y: event.clientY };
+      if (Math.hypot(touch.at.x - touch.from.x, touch.at.y - touch.from.y) >= LOOK_PX || (touches.size === 2 && Math.abs(spread("at") - spread("from")) >= LOOK_PX)) setLooked(true);
     };
-    const up = (event: PointerEvent) => { if (from?.id === event.pointerId) from = null; };
+    const up = (event: PointerEvent) => { touches.delete(event.pointerId); };
+    const wheel = (event: WheelEvent) => { if (onCanvas(event)) setLooked(true); };
     window.addEventListener("pointerdown", down, true);
     window.addEventListener("pointermove", move, true);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
+    window.addEventListener("wheel", wheel, { capture: true, passive: true });
     return () => {
       window.removeEventListener("pointerdown", down, true);
       window.removeEventListener("pointermove", move, true);
       window.removeEventListener("pointerup", up, true);
       window.removeEventListener("pointercancel", up, true);
+      window.removeEventListener("wheel", wheel, true);
       setLooked(false);
     };
-  }, [looking]);
+  }, [lookingAt]);
 
   // 色は、選ぶ歩に来てから替えた分だけを数える。
   const colouring = practice !== null && !practice.praise && PRACTICE_STEPS[practice.index] === "colour";
@@ -95,10 +108,11 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
   const doorsShown = practice?.doorsShown ?? false;
   const stopping = PRACTICE_STEPS[practice?.index ?? 0];
   const opened = practice !== null && (isStopStep(stopping) || isDoorStep(stopping)) && now.doors !== "closed";
-  useEffect(() => { if (opened) setPractice((current) => current && { ...current, doorsShown: true }); }, [opened, setPractice]);
-
   const latest = useRef<PracticeNow>({ ...now, looked, doorsShown, looksTried });
   useEffect(() => { latest.current = { ...now, looked, doorsShown, looksTried }; });
+  useEffect(() => {
+    if (opened) setPractice((current) => current && { ...current, doorsShown: true, stepTold: current.stepTold || (PRACTICE_STEPS[current.index] === "doors" && stepsUsedAt(latest.current.trainCentreM)) });
+  }, [opened, setPractice]);
   const step = practiceStepOf(practice);
   // 「済んだ」と「もうできない」が同じときに起きても（坂を下り切ったとき）、1つしか進めない。
   const at = practice?.index ?? -1;
@@ -122,9 +136,18 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
   const praise = practice?.praise ?? false;
   const praisedStep = practice && PRACTICE_STEPS[practice.index];
   const praiseMs = praiseMsOf(praisedStep, town);
+  // 色を選び終えたあとも替えているあいだは、最後に触ってから数え直す。見比べている途中で一覧が閉じないように。
+  const recolouring = praise && praisedStep === "colour";
+  useEffect(() => {
+    if (!recolouring) return;
+    return onColorLookChange(() => setPractice((current) => (current?.praise ? { ...current, praisedAt: performance.now() } : current)));
+  }, [recolouring, setPractice]);
   // 1969年の街を見せている途中で2025年へ戻したら、1969 を押す所からやり直す。戻さないと、2025年の街を「1969年の渋谷」と呼び続ける。
   const undone = praise && praisedStep === "year" && now.year !== PRACTICE_YEAR;
   useEffect(() => { if (undone) setPractice((current) => current && { ...current, praise: false, again: true }); }, [undone, setPractice]);
+  // 走りながら見る2025年は、言い終わる前に1969年へ戻したら、すぐ次へ進む。
+  const backAlready = praise && isNowStep(praisedStep) && now.year === PRACTICE_YEAR;
+  useEffect(() => { if (backAlready) goOn(at); }, [backAlready, at, goOn]);
   // 言い始めてからの長さで数える。途中で視点を替えて長さが変わっても、数え直さない。
   const praisedAt = practice?.praisedAt ?? 0;
   useEffect(() => {
@@ -146,6 +169,11 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
   }, [step, far, late, at, goOn]);
   const barred = step !== null && practiceStepBarred(step, now);
   useEffect(() => { if (barred) goOn(at); }, [barred, at, goOn]);
+  // 停留場の手前へ戻った人は、止まる歩からやり直す。
+  const again = step !== null ? practiceStepAgain(step, now) : null;
+  useEffect(() => {
+    if (again) setPractice((current) => current && { ...current, ...leftStop(latest.current), index: PRACTICE_STEPS.indexOf(again) });
+  }, [again, setPractice]);
   const finished = practice !== null && practice.index >= PRACTICE_STEPS.length;
   useEffect(() => { if (finished) onFinish(); }, [finished, onFinish]);
   return looksTried;
@@ -184,7 +212,7 @@ function TapHint({ target }: { target: string }) {
   if (!box || !shell) return null;
   // 右上のボタンは運転画面（.sim-stage）の外にあって上に重なるので、輪と指はその外側に描く。
   return createPortal(
-    <div className="tap-hint" style={box} aria-hidden="true">
+    <div className="tap-hint" style={box} data-names={target === ".color-look-switch"} aria-hidden="true">
       <svg viewBox="-40 -34 100 126"><g className="tap-hint-move"><TouchFinger /></g></svg>
     </div>,
     shell,
@@ -208,7 +236,7 @@ function PraiseBar({ since, ms }: { since: number; ms: number }) {
   return <i data-timed="true" style={{ animationDuration: `${ms}ms`, animationDelay: `${-passedMs}ms` }} />;
 }
 
-export function Practice({ practice, opening, tower, year, waiting, slopePhase, depotAwayM, looksTried, powered, doors, stepsUsed, doorOutside, viewMenuOpen, bound, runEnd, returnTo, stopName, stopAwayM, stopOffset, stopPhase, routeNote, onward, onClose }: {
+export function Practice({ practice, opening, tower, year, waiting, slopePhase, looksTried, powered, doors, stepsUsed, doorOutside, viewMenuOpen, bound, runEnd, returnTo, stopName, stopAwayM, stopOffset, stopPhase, trainCentreM, direction, soundOn, onward, onClose }: {
   practice: PracticeState;
   /** 渋谷から始めたときの、待つあいだの場面（guideOpening.ts）。 */
   opening: OpeningPart | null;
@@ -220,8 +248,6 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
   waiting: boolean;
   /** 大坂を下る速さ。 */
   slopePhase: PracticeSlopePhase;
-  /** 大橋の車庫の前まで [m]。 */
-  depotAwayM: number;
   /** 選んだ色の数。 */
   looksTried: number;
   /** マスコンが入っているか。 */
@@ -244,8 +270,11 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
   stopOffset: ReturnType<typeof stopOffsetOf> | null;
   /** 止まる歩の中の段。待っているあいだは、止まってしまったか（short）だけを見る。 */
   stopPhase: PracticeStopPhase;
-  /** 今の所の、路線の説明。 */
-  routeNote: RouteNoteId | null;
+  /** 車体の中心の距離程と、走る向き。路線の説明を選ぶ。 */
+  trainCentreM: number;
+  direction: RunDirection;
+  /** 音が切なら、音の話はしない。 */
+  soundOn: boolean;
   /** 練習のあとに走る先。区間の端に着いていれば null。 */
   onward: { name: string; toEndM: number } | null;
   onClose: () => void;
@@ -254,10 +283,14 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
   const { index, praise, praisedAt = 0, fromM, leaving } = practice;
   const step = PRACTICE_STEPS[index] as PracticeStep | undefined;
   // 名前は、一覧の絵の下と同じ物。
-  const view: RiderView = step === "outside" ? "follow" : "cab";
-  const viewName = tr(CAMERA_MODE_SHORT.ja[view], CAMERA_MODE_SHORT.en[view]);
+  const viewName = tr(CAMERA_MODE_SHORT.ja.cab, CAMERA_MODE_SHORT.en.cab);
 
+  // 継目の音の絵は1度だけ。見せ損ねた人には、車庫を過ぎてから出す（routeNoteAt）。出したら、次の話が来るまで替えない。
+  const [beat, setBeat] = useState<"due" | "on" | "heard">("due");
+  const routeNote = routeNoteAt(trainCentreM, direction, year, soundOn && beat !== "heard");
   const note = useHeldNote(routeNote, !praise && (waiting ? stopPhase !== "short" : isStopStep(step) && stopPhase === "ride"));
+  if (beat === "due" && note === "jointBeat") setBeat("on");
+  if (beat === "on" && note !== "jointBeat") setBeat("heard");
 
   // 終わりの札は、どこかに触るかキーを押すと消える。触った所はそのまま効く。
   useEffect(() => {
@@ -284,30 +317,25 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
   const offMark = stopOffset ? (stopOffset.side === "short"
     ? tr(`停止位置 ${stopOffset.metres}m 手前`, `${stopOffset.metres}m short of the mark`)
     : tr(`停止位置 ${stopOffset.metres}m 過ぎ`, `${stopOffset.metres}m past the mark`)) : undefined;
-  const hushed = useHush(praise && isYearStep(step), praisedAt, HUSH_MS);
-  // 押して札が消えていくあいだも、中身は替えない。
-  const platform = opening === "before" || (opening === "after" && hushed);
+  const hushed = useHush(praise && step === "year", praisedAt, HUSH_MS);
   const showsTower = tower && praise && !hushed;
   const routeSays: Record<RouteNoteId, { title: string; more?: string }> = {
-    platform: { title: tr("玉電ビルのホームを出る", "Out of the Tamaden Building"), more: tr("ビルの2階からそのまま坂の上へ", "From its second floor straight up the hill") },
-    route246: { title: tr("国道246号を進む", "Along Route 246"), more: tr("車と並んで走るのが路面電車", "A streetcar shares the road") },
-    openSky: { title: tr("頭の上は空だけ", "Nothing overhead but sky"), more: tr("今はここを首都高がおおう", "Today the expressway covers it") },
-    underExpressway: { title: tr("頭の上は首都高3号線", "Under the Shuto Expressway"), more: tr("1969年には空が開けていた", "In 1969 this was open sky") },
-    offStreetTrack: { title: tr("専用軌道で道玄坂上へ", "Up the tram’s own track"), more: tr("車の来ない電車だけの道", "No cars here, only trams") },
+    platform: { title: tr("玉電ビルのホームを出る", "Out of the Tamaden Building"), more: tr("ビルの2階から専用軌道で道玄坂上へ", "From its second floor, up its own track to Dogenzaka-ue") },
+    route246: { title: tr("国道246号（玉川通り）を進む", "Along Route 246, Tamagawa-dori"), more: tr("車と並んで走るのが路面電車", "A streetcar shares the road") },
     jointBeat: { title: tr("タタン・タン・タタン", "Ta-tan, tan, ta-tan"), more: tr("5本の車軸がレールの継目を順に踏む音", "Five axles crossing a rail joint, one by one") },
-    cobbles: { title: tr("石畳はここにだけ残った", "The last of the stone paving"), more: tr("五輪の前に広げた国道246号では石畳が消えた", "It went from Route 246, widened for the 1964 Olympics") },
-    ginzaDepot: { title: tr("左手に銀座線が見える", "The Ginza Line, on your left") },
-    // 道玄坂上は戦前に廃止された停留場の名でもあるので、「まもなく道玄坂上」とは言わない（停まるように聞こえる）。
-    toStreet: { title: tr("まもなく道の上へ", "Onto the street ahead"), more: tr("専用軌道は道玄坂上まで", "The tram’s own track ends at Dogenzaka-ue") },
-    toStreetModern: { title: tr("まもなく道の上へ", "Onto the street ahead"), more: tr("玉電の専用軌道は道玄坂上までだった", "The tram’s own track ended at Dogenzaka-ue") },
+    cobbles: { title: tr("併用軌道の石畳", "Stone paving on the street track"), more: tr("道を広げなかったここにだけ残った", "It survived only here, where the road was never widened") },
+    ginzaDepot: { title: tr("左手は当時の銀座線の車庫", "On your left, the Ginza Line depot of the day") },
+    // 停留場としての道玄坂上は戦前に廃止されたので、停まるように聞こえないよう「へ」で言う。
+    toStreet: { title: tr("まもなく道玄坂上へ", "Dogenzaka-ue ahead"), more: tr("ここから道路を車と走る", "From here we share the road with cars") },
+    toStreetModern: { title: tr("まもなく道玄坂上へ", "Dogenzaka-ue ahead"), more: tr("玉電はここから道路を車と走った", "From here the tram shared the road with cars") },
   };
   const keys = (touch: string, mouse: string) => <><span className="for-touch">{touch}</span><span className="for-mouse">{mouse}</span></>;
   type Says = { title: React.ReactNode; more?: React.ReactNode; done: React.ReactNode; note?: React.ReactNode };
   // 何も頼まずに走っているあいだと、停留場の手前で止まってしまったとき。
   const riding: Says = note ? { ...routeSays[note], done: stopped } : {
-    title: tr(`次は ${stop}`, `Next stop ${stop}`),
-    // 発車してすぐには、ブレーキの話をしない。
-    more: waiting ? undefined : tr("近づくとブレーキの合図が出る", "You’ll be told when to brake"),
+    // まだ先の歩を待って走っているあいだは、ブレーキの話をしない。2つめの停留場では、もうくり返さない。
+    title: waiting || stopAwayM > SOON_M ? tr(`次は ${stop}`, `Next stop ${stop}`) : tr(`もうすぐ ${stop}`, `${stop} is coming up`),
+    more: waiting || step !== "stop" ? undefined : tr("近づくとブレーキの合図が出る", "You’ll be told when to brake"),
     done: stopped,
   };
   // 札が何で次へ進むかを、いつも札のいちばん下の同じ所で言う：操作すると進む・待てば進む・押すと閉じる（2026-12-28 作者「タップで閉じるのか
@@ -329,11 +357,14 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
   const departed = !leaving ? tr("発車", "Under way") : leaving.id === "shibuya" ? tr("渋谷駅を発車", "Leaving Shibuya") : tr(`${leaving.name}を発車`, `Leaving ${leaving.name}`);
   const viewButton = viewMenuOpen ? tr(`「${viewName}」を押す`, `Choose “${viewName}”`) : tr("視点のボタンを押す", "Press the view button");
   const press1969 = tr(`${PRACTICE_YEAR} を押す`, `Press ${PRACTICE_YEAR}`);
+  const pressNow = tr(`${PRACTICE_BACK_YEAR} を押して今と見比べる`, `Press ${PRACTICE_BACK_YEAR} to see it today`);
   const coloursLeft = PRACTICE_LOOKS - looksTried;
+  // ステップの話は1度だけ（2026-12-29 作者「大橋でのフラップの説明は重複してるから不要」）。上通で扉を開けなかった人には、大橋でする。
+  const tellsStep = stepsUsed && !(step === "doorsOhashi" && practice.stepTold);
   const doorSays: Says = {
     // 説明は「乗り方」の扉の所と同じ。戸閉め連動は doorControl.ts。
     ...(doors === "closed" ? { title: tr("扉を開ける", "Open the doors"), more: keys(tr("左下の扉のボタンを押す", "Door button at the lower left"), tr("左下の扉のボタンを押す。O キーも同じ", "Door button at the lower left, or the O key")) }
-      : doors === "opening" ? { title: tr("扉が開く", "Doors opening"), more: stepsUsed ? tr("裾の板が倒れてステップになる", "A panel in the skirt folds down into a step") : undefined }
+      : doors === "opening" ? { title: stepsUsed ? tr("安全地帯で扉が開く", "Doors open onto the island") : tr("扉が開く", "Doors opening"), more: tellsStep ? tr("デハ\u2060200形は扉に合わせてステップも出る", "On the Deha 200, a step folds out with them") : undefined }
         : doors === "open" ? { title: tr("扉を閉める", "Close the doors"), more: doorOutside ? tr("同じボタンで閉めて運転席へ戻る", "Same button, then back to the cab") : tr("同じボタンで閉まる", "Same button again") }
           : { title: tr("扉が閉まる", "Doors closing"), more: tr("閉まり切るまで発車できない", "The tram can’t start until they shut") }),
     done: tr("扉 よし", "Doors closed"),
@@ -343,15 +374,11 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
     more: <><span className="practice-how">{powered
       ? tr("回すほど強く効く。▼ は先にマスコンが戻る", "Further is stronger. ▼ eases the throttle off first")
       : keys(tr("回すほど強く効く。▼ も同じ", "Further is stronger. ▼ works too"), tr("回すほど強く効く。▼ や ↓ キーも同じ", "Further is stronger. ▼ or the ↓ key works too"))}
-      <br /></span>{tr("残りは左の目盛りに", "Distance to go: left scale")}</>,
+      <br /></span>{tr("距離は左の目盛りに", "Distance to go: left scale")}</>,
     done: stopped,
     note: offMark,
   };
   const leaveSays: Says = { ...depart, done: departed, note: tr(`次は ${stop}`, `Next stop ${stop}`) };
-  const junction = {
-    done: tr("大橋ジャンクション", "Ohashi Junction"),
-    note: tr("車庫のあった所に首都高の大きな輪が建つ", "A great loop of expressway where the depot stood"),
-  };
   const says: Record<PracticeStep, Says> = {
     go: {
       title: tr("マスコンを回して出発進行", "Turn the throttle to depart"),
@@ -359,25 +386,38 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
       done: departed,
       note: tr(`${bound}ゆき`, `For ${bound}`),
     },
+    turn: {
+      title: keys(tr("画面をなぞって渋谷を見回す", "Swipe to look around Shibuya"), tr("画面をドラッグして渋谷を見回す", "Drag to look around Shibuya")),
+      more: tr("ここに玉電のホームがあった", "The tram platform was here"),
+      done: null,
+    },
     look: {
       title: keys(tr("画面をなぞって見回す", "Swipe to look around"), tr("画面をドラッグして見回す", "Drag to look around")),
       more: keys(tr("2本の指で寄ったり引いたり", "Two fingers to zoom"), tr("ホイールで寄ったり引いたり", "Wheel to zoom")),
-      done: tr("眺め よし", "Clear view"),
-      note: keys(tr("なぞり返すと正面に戻る", "Swipe back to face forward"), tr("逆へドラッグすると正面に戻る", "Drag back to face forward")),
+      done: null,
     },
     cab: {
       title: viewButton,
       more: tr("デハ\u2060200形の運転席へ移る", "Move into the cab of the Deha 200"),
-      done: tr("運転席 よし", "In the driver’s seat"),
+      done: tr("運転席で準備よし", "Ready in the cab"),
+      note: tr("左にマスコン 右にブレーキ", "Throttle on the left, brake on the right"),
     },
     year: {
       title: press1969,
-      more: platform ? tr("ここに玉電のホームがあった", "The tram platform was here") : tr("同じ場所のまま56年さかのぼる", "Same spot, 56 years back"),
+      more: tr("同じ場所のまま56年さかのぼる", "Same spot, 56 years back"),
       done: tr(`${PRACTICE_YEAR}年の街`, `This is ${PRACTICE_YEAR}`),
       note: tr("玉電が走った最後の年", "The tram’s last year"),
     },
+    trackNow: {
+      title: tr("当時の玉電の専用軌道", "The Tamaden’s own track"),
+      more: <>{tr("のちにバス専用道路 今は渋谷マークシティ", "Later a bus-only road, now Shibuya Mark City")}<br />{pressNow}</>,
+      done: tr(`${PRACTICE_BACK_YEAR}年の同じ場所`, `The same spot in ${PRACTICE_BACK_YEAR}`),
+      note: tr("渋谷マークシティの中を抜けていく", "Passing right through Shibuya Mark City"),
+    },
+    trackThen: { title: press1969, more: tr("専用軌道へ戻る", "Back to the tram’s own track"), done: null },
     stop: stopSays,
     doors: doorSays,
+    shut: doorSays,
     leave: leaveSays,
     slope: {
       title: tr("大坂を下る", "Down Osaka hill"),
@@ -386,41 +426,22 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
           : tr("この速さのまま坂の下へ", "Hold this speed to the bottom"),
       done: null,
     },
-    pause: {
-      title: tr("一時停止を押す", "Press pause"),
-      more: year === PRACTICE_YEAR ? tr("左手に玉電の大橋車庫がある", "The Ohashi tram depot is on the left") : tr("左手に玉電の大橋車庫があった", "The Ohashi tram depot stood on the left"),
-      done: tr("一時停止", "Paused"),
+    skyNow: {
+      title: tr("当時の空は広かった", "The sky was wide open then"),
+      more: pressNow,
+      done: tr(`${PRACTICE_BACK_YEAR}年の同じ場所`, `The same spot in ${PRACTICE_BACK_YEAR}`),
+      note: tr("1971年にできた首都高が空をおおう", "The expressway of 1971 covers the sky"),
     },
-    // 2025年のまま来た人には、先に今の姿を言う（depotNow は済んでいるので出ない）。
-    outside: year === PRACTICE_YEAR ? {
-      title: viewButton,
-      more: tr("外から車庫を見る", "See the depot from outside"),
-      done: tr("玉電の大橋車庫", "The Ohashi tram depot"),
-      note: tr("道から分かれた線路が庫へ入っていく", "Tracks leave the street and fan out to the sheds"),
-    } : { title: viewButton, more: tr("外から車庫のあった所を見る", "See where the depot stood"), ...junction },
-    depotNow: {
-      title: tr(`${PRACTICE_BACK_YEAR} を押す`, `Press ${PRACTICE_BACK_YEAR}`),
-      more: tr("車庫のあった所は今どうなった", "What stands there today?"),
-      ...junction,
-    },
-    depotThen: {
-      title: press1969,
-      more: tr("玉電の車庫を見る", "See the tram depot"),
-      done: tr(`${PRACTICE_YEAR}年の街`, `This is ${PRACTICE_YEAR}`),
-    },
-    inside: {
-      title: viewButton,
-      more: tr("運転席へ戻る", "Back to the cab"),
-      done: tr("運転席 よし", "In the driver’s seat"),
-    },
-    resume: { title: tr("再開を押す", "Press play"), more: tr(`次は ${stop}`, `Next stop ${stop}`), done: null },
+    skyThen: { title: press1969, more: tr("空の広い街へ戻る", "Back under the open sky"), done: null },
+    // 2025年のまま坂へ入った人にだけ、止まってから言う。
+    backThen: { title: press1969, more: tr("発車の前に1969年の街へ戻る", "Back to 1969 before we go"), done: null },
     stopOhashi: stopSays,
     doorsOhashi: doorSays,
     leaveOhashi: leaveSays,
-    // 色は1969年の街で選んでもらう。車庫で2025年のまま再開した人には、先に戻してもらう。
+    // 色は1969年の街で選んでもらう。2025年のまま停まった人には、先に戻してもらう。
     colour: {
       ...(year !== PRACTICE_YEAR ? { title: press1969, more: tr("1969年の街の色を選ぶ", "Then pick a colour for 1969") }
-        : !viewMenuOpen ? { title: tr("視点のボタンを押す", "Press the view button"), more: tr("街の色を替えてみる", "Change the colour of the city") }
+        : !viewMenuOpen ? { title: tr("視点のボタンを押す", "Press the view button"), more: tr("発車の前に街の色を替えてみる", "Before we go, change the colour of the city") }
           : { title: tr(`色を${PRACTICE_LOOKS}つ試す`, `Try ${PRACTICE_LOOKS} colours`), more: tr(`あと${coloursLeft}つ`, `${coloursLeft} to go`) }),
       done: tr("思い出の昭和は何色だろう", "What colour is the Showa you remember?"),
       note: tr("気に入った色のまま進む", "Ride on in the one you like"),
@@ -430,23 +451,20 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
   // 間を置いているあいだは、まだ「できた」と言わない。
   const praised = praise && !hushed;
   const target = praise || waiting ? null
-    : step === "cab" || step === "outside" || step === "inside" ? (viewMenuOpen ? `.view-menu-tiles button:nth-child(${RIDER_VIEWS.indexOf(view) + 1})` : ".view-button")
-      : isYearStep(step) || (step === "colour" && year !== PRACTICE_YEAR) ? ".era-switch button[aria-pressed=\"false\"]:not(.sight-aid-button)"
+    : step === "cab" ? (viewMenuOpen ? `.view-menu-tiles button:nth-child(${RIDER_VIEWS.indexOf("cab") + 1})` : ".view-button")
+      : step === "year" || isNowStep(step) || isThenStep(step) || (step === "colour" && year !== PRACTICE_YEAR) ? ".era-switch button[aria-pressed=\"false\"]:not(.sight-aid-button)"
         : step === "colour" ? (viewMenuOpen ? ".color-look-switch" : ".view-button")
-          : step === "pause" || step === "resume" ? ".pause-button"
-            : isDoorStep(step) ? (doors === "closed" || doors === "open" ? ".door-control button" : null)
-              : step ? null : ".menu-button";
+          : isDoorStep(step) ? (doors === "closed" || doors === "open" ? ".door-control button" : null)
+            : step ? null : ".menu-button";
   const chapter = PRACTICE_CHAPTERS.findIndex((steps) => step !== undefined && (steps as readonly PracticeStep[]).includes(step));
   const chapters = PRACTICE_CHAPTERS.length;
   const chapterDone = praise && step !== undefined && PRACTICE_CHAPTERS[chapter].at(-1) === step;
   const onSlope = step === "slope" && slopePhase === "ok" && !waiting;
-  // 車庫を外から見ているあいだは、車庫に重ならない所へ札をよける。
-  const depot = (step === "outside" && praise) || step === "depotNow" || step === "depotThen";
   return (
-    <div className="start-guide practice" data-menu-open={viewMenuOpen} data-braking={isStopStep(step) && stopPhase === "brake"} data-doors={isDoorStep(step)} data-depot={depot} data-hushed={hushed}>
+    <div className="start-guide practice" data-menu-open={viewMenuOpen} data-braking={isStopStep(step) && stopPhase === "brake"} data-doors={isDoorStep(step)} data-hushed={hushed}>
       {target && <TapHint key={target} target={target} />}
       <div className="start-card practice-card">
-        {step === "look" && !praise && !waiting && <SwipeArrow />}
+        {!praise && !waiting && (step === "turn" ? <SwipeArrow /> : step === "look" && <LookArrows />)}
         <div className="practice-head">
           {/* 停留場を線でつないだ形は、「乗り方」と同じ。 */}
           <ol className="practice-line" aria-label={tr(`ガイド ${step ? chapter + 1 : chapters} / ${chapters}`, `Guide ${step ? chapter + 1 : chapters} of ${chapters}`)}>
@@ -462,11 +480,11 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
               {onward && <small>{tr(`運転できるのは${runEnd}まで あと${(onward.toEndM / 1000).toFixed(1)}km`, `You can drive on to ${runEnd}, ${(onward.toEndM / 1000).toFixed(1)} km`)}</small>}
               <small className="practice-menu-note">{tr("ガイドはここまで 乗り方と出典は右上のメニューに", "End of the guide. Help and sources: top-right menu")}</small>
               <small className="for-mouse">{tr("キーの一覧は ? キーで", "Press ? for the key list")}</small></>
-            : showsTower ? <><b>{tr("玉電ビル", "The Tamaden Building")}</b><small>{tr("2階が玉電のホーム 3階が銀座線", "Tamaden on 2F, Ginza Line on 3F")}<br />{tr("1969年の名は東急会館 中は東急百貨店東横店", "Tokyu Kaikan by 1969, with a Tokyu store")}</small></>
+            : showsTower ? <><b>{tr("当時の東急会館 旧玉電ビル", "Tokyu Kaikan, once the Tamaden Building")}</b><small>{tr("2階に玉電が乗り入れていた", "The trams came in on its second floor")}</small></>
             : praised ? <><b className="practice-done">✓ {(asks as Says).done}</b>{(asks as Says).note && <small>{(asks as Says).note}</small>}</>
               : <><b>{asks.title}</b>{asks.more && <small>{asks.more}</small>}</>}
         </p>
-                {isDoorStep(step) && !praise && stepsUsed && <div className="practice-step"><DoorStepPicture /></div>}
+        {isDoorStep(step) && !praise && tellsStep && <div className="practice-step"><DoorStepPicture /></div>}
         {asks === riding && note === "jointBeat" && !praise && <JointBeat />}
         {praised
           ? <p className="practice-cue" data-kind="wait"><PraiseBar key={praisedAt} since={praisedAt} ms={praiseMsOf(step, opening === "after")} /><span>{tr("自動で次へ進む", "Continues by itself")}</span></p>
@@ -474,7 +492,7 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
               // 見回す所までは近いので、残りは言わない。
               ? <span>{tr("このまま走る", "Just ride along")}</span>
               : <><i style={{ transform: `scaleX(${rideShare.toFixed(3)})` }} /><span>{tr(`このまま走る ${stop}まで あと${awayM}m`, `Just ride: ${awayM} m to ${stop}`)}</span></>}</p>
-            : onSlope ? <p className="practice-cue" data-kind="wait"><span>{tr(`このまま下る 車庫まで あと${Math.round(depotAwayM / 10) * 10}m`, `Just ride: ${Math.round(depotAwayM / 10) * 10} m to the depot`)}</span></p>
+            : onSlope ? <p className="practice-cue" data-kind="wait"><span>{tr(`このまま下る ${stop}まで あと${awayM}m`, `Just ride: ${awayM} m to ${stop}`)}</span></p>
             : isDoorStep(step) && (doors === "opening" || doors === "closing") ? <p className="practice-cue" data-kind="wait"><span>{tr("動き終わるまで待つ", "Wait until they stop moving")}</span></p>
               : <p className="practice-cue"><svg viewBox="-32 -27 86 120" aria-hidden="true"><TouchFinger /></svg><span>{step ? tr("この操作をすると次へ進む", "Do this to continue") : tr("どこかを押すと閉じる", "Press anywhere to close")}</span></p>}
       </div>

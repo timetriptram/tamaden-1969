@@ -68,10 +68,10 @@ import { StartGuide } from "./StartGuide.tsx";
 import { chosenCameraMode } from "./doorView.ts";
 import { stepsUsedAt } from "./doorControl.ts";
 import { Practice, practiceStepOf, usePractice, type PracticeState } from "./Practice.tsx";
-import { OHASHI_DEPOT_FROM_M, routeNoteAt, type RouteNoteId } from "./practiceRoute.ts";
-import { PRACTICE_STEPS, PRACTICE_YEAR, isLeaveStep, isStopStep, practiceLeavingStop, practiceOnward, practiceSlopePhase, practiceStepReady, practiceStopDistances, practiceStopFor, practiceStopOffset, practiceStopPhase } from "./practiceSteps.ts";
-import { openingPart, useDepotView, usePracticeView } from "./practiceView.ts";
+import { PRACTICE_STEPS, firstPracticeStep, isLeaveStep, isStopStep, practiceLeavingStop, practiceOnward, practiceSlopePhase, practiceStepReady, practiceStopDistances, practiceStopFor, practiceStopOffset, practiceStopPhase } from "./practiceSteps.ts";
+import { openingPart, usePracticeView } from "./practiceView.ts";
 import { useOpening } from "./guideOpening.ts";
+import { prepareGuidePictures } from "./guidePictures.ts";
 import { SpeedTip, useSpeedTip } from "./SpeedTip.tsx";
 import { useViewTips, ViewTips } from "./ViewTips.tsx";
 import { CAMERA_MODE_ICONS, CAMERA_MODE_LABELS, CAMERA_MODE_SHORT, RIDER_VIEWS } from "./viewNames.ts";
@@ -205,15 +205,18 @@ export default function TrainSimulator() {
   const startPractice = () => {
     // 車体の点検と街の点検では、把手が画面に無い。電車を追う視点に戻してから始める。
     if (inspectionMode) toggleInspectionMode();
-    // もう1969年にいるなら、1969年へ替える歩は出さない。
-    const first = scenarioProfile(scenarioId).representedYearLabel === PRACTICE_YEAR ? 1 : 0;
     if (chosenMode === "review") changeCamera("follow");
     setShowGuide(false);
     setShowHowTo(false);
-    const { distance, direction } = controlsRef.current.sim;
+    prepareGuidePictures();
+    const { distance, direction, speed } = controlsRef.current.sim;
     const centreM = Math.min(ROUTE_LENGTH, distance + TRAIN_START_OFFSET);
     const leaving = practiceLeavingStop(centreM, direction);
-    setPractice({ leaving, fromM: practiceStopDistances(centreM, direction, leaving).aheadM, index: first, praise: false });
+    const first = firstPracticeStep({
+      year: scenarioProfile(scenarioId).representedYearLabel, cameraMode: chosenMode === "review" ? "follow" : chosenMode,
+      speedKmh: speed, trainCentreM: centreM, direction,
+    });
+    setPractice({ leaving, fromM: practiceStopDistances(centreM, direction, leaving).aheadM, index: PRACTICE_STEPS.indexOf(first), praise: false });
   };
   const viewTips = useViewTips(chosenMode, practised && practice === null);
   const fullscreen = useFullscreen();
@@ -351,7 +354,7 @@ export default function TrainSimulator() {
   });
   const opening = useOpening(openingNow);
   const missedTown = usePracticeView(controlsRef, opening, followPreset === "rear", swingFollow);
-  const looksTried = usePractice(practice, setPractice, { paused, cameraMode: chosenMode, year: scenarioProfile(scenarioId).representedYearLabel, power: powerNotch, brake: brakeCommand, emergency: snapshot.emergency, speedKmh: snapshot.speed, doors: snapshot.doors, doorsOperable: snapshot.doorsOperable, worldReady: worldLifecycle === "ready", trainCentreM: practiceAtM, direction: snapshot.direction, ...practiceStops }, openingNow === "after" && !missedTown, finishPractice);
+  const looksTried = usePractice(practice, setPractice, { cameraMode: chosenMode, year: scenarioProfile(scenarioId).representedYearLabel, power: powerNotch, brake: brakeCommand, emergency: snapshot.emergency, speedKmh: snapshot.speed, doors: snapshot.doors, doorsOperable: snapshot.doorsOperable, worldReady: worldLifecycle === "ready", trainCentreM: practiceAtM, direction: snapshot.direction, ...practiceStops }, openingNow === "after" && !missedTown, finishPractice);
   const practiceStep = practiceStepOf(practice);
   const practiceStop = practiceStopPhase({ power: powerNotch, brake: brakeCommand, speedKmh: snapshot.speed, ...practiceStops });
   const practiceWaiting = practiceStep !== null && !practiceStepReady(practiceStep, practiceAtM, snapshot.direction);
@@ -362,7 +365,13 @@ export default function TrainSimulator() {
   const practiceLever = practiceStep === "go" || isLeaveStep(practiceStep) || practiceStalled ? "go"
     : onSlope ? (slopePhase === "fast" ? "stop" : null)
       : !isStopStep(practiceStep) || practiceStop === "ride" ? null : practiceStop === "short" ? "go" : "stop";
-  useDepotView(practice !== null && PRACTICE_STEPS[practice.index] === "outside" && practice.praise && chosenMode === "follow", practiceAtM, swingFollow);
+  // 色を選んだ一覧は、扉を閉める所で閉じる。開けたまま発車しても閉じる（画面を触らずキーで運転する人には、前が隠れたままになる）。
+  const menuOver = practiceStep === "shut" || practice?.praise === true && (PRACTICE_STEPS[practice.index] === "go" || isLeaveStep(PRACTICE_STEPS[practice.index]));
+  const [wasOver, setWasOver] = useState(false);
+  if (wasOver !== menuOver) {
+    setWasOver(menuOver);
+    if (menuOver) setViewMenuOpen(false);
+  }
   // 大坂で速さの目安を聞いた人には、ガイドのあとにもう1度は言わない（SpeedTip.tsx）。
   const [slopeTaught, setSlopeTaught] = useState(false);
   if (onSlope && !slopeTaught) setSlopeTaught(true);
@@ -906,11 +915,10 @@ export default function TrainSimulator() {
           <Practice
             practice={practice}
             opening={openingNow}
-            tower={opening?.id === "town" && !missedTown}
+            tower={(opening?.id === "tower" || opening?.id === "town") && !missedTown}
             year={activeScenario.representedYearLabel}
             waiting={practiceWaiting}
             slopePhase={slopePhase}
-            depotAwayM={Math.max(0, OHASHI_DEPOT_FROM_M - trainCentreM)}
             looksTried={looksTried}
             powered={powerNotch > 0}
             doors={snapshot.doors}
@@ -924,7 +932,9 @@ export default function TrainSimulator() {
             stopAwayM={practiceStops.aheadM}
             stopOffset={practiceStopOffset(trainCentreM, snapshot.direction, practiceLeaving)}
             stopPhase={practiceWaiting ? (practiceStalled ? "short" : "ride") : practiceStop}
-            routeNote={audibleNote(routeNoteAt(trainCentreM, snapshot.direction, activeScenario.representedYearLabel), soundOn)}
+            trainCentreM={trainCentreM}
+            direction={snapshot.direction}
+            soundOn={soundOn}
             onward={onward && { name: onward.stop.name, toEndM: onward.toEndM }}
             onClose={closeAllGuides}
           />
@@ -1465,9 +1475,6 @@ function LoadingScreen({ store, failed, stopped }: {
     </div>
   );
 }
-
-/** 音が切なら、音の話はしない。 */
-const audibleNote = (note: RouteNoteId | null, soundOn: boolean) => (note === "jointBeat" && !soundOn ? "offStreetTrack" : note);
 
 /** 読み込みの画面の字。操作の説明は置かず、開いた直後の案内（StartGuide.tsx）に任せる（2026-12-25 作者）。 */
 const LOADING_TEXT = {

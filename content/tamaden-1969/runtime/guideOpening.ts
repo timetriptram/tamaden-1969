@@ -1,17 +1,19 @@
 // ガイドを渋谷から始めたときの、待つあいだのカメラ（2026-12-28 作者「画面に動きが少ない」「基本アクションにすると進む」）。
-// 札は「1969 を押す」と「視点のボタンを押す」の2枚だけで、乗る人が触ればすぐ次へ進む。カメラはその後ろで、線で残るホームへ寄る →
-// 押して1969年へ替わる → 大きく引いて玉電ビルの正面へ回る → 運転席を選ぶまで回り続ける（2026-12-27 作者「引きのシーンは前の版の
+// 札は「画面をなぞって渋谷を見回す」「1969 を押す」「視点のボタンを押す」の3枚で、乗る人が触ればすぐ次へ進む。カメラは、少し引いて
+// 乗る人に渡す → 押して1969年へ替わる → 大きく引いて玉電ビルの正面へ回る → 運転席を選ぶまで回り続ける（2026-12-27 作者「引きのシーンは前の版の
 // カメラワークのままで良い、復活させて」）。押した直後だけは、カメラも札も止める。線で描いていたホームが、同じ構図のまま本物に替わる所を
 // 見せるため。前は同じ動きに街の説明を5枚重ね、運転席に座るまで30秒ほど待たせていた。
 import { useEffect, useState } from "react";
 
 /** 追尾のカメラの構図。 */
 export interface FollowAim { yaw: number; pitch: number; zoom: number }
-export type OpeningBeat = "press" | "drift" | "hush" | "pull" | "town";
+export type OpeningBeat = "press" | "drift" | "hush" | "pull" | "tower" | "town";
 /** 1969 を押す前（before、見ている途中で2025年へ戻した人は again）・押したあと（after）・運転席を選ぶのを待つあいだ（ready）。 */
 export type OpeningPart = "before" | "again" | "after" | "ready";
 export interface Beat { id: OpeningBeat; /** 次の場面までの長さ [s]。null は、乗る人が触るまで。 */ s: number | null; /** この場面でカメラが向かう構図。無ければ、前の動きを続ける。 */ aim?: FollowAim & { seconds: number } }
 
+/** 1969年へ替わったら、押す前にどちらを向いていても、玉電ビルの正面まで引く。動いているあいだに、街の札からビルの札へ替わる。 */
+const PULL = { yaw: -3.3, pitch: 0.2, zoom: 10, seconds: 4 };
 /** 引いたあとも、止めずにゆっくり回り続ける（2026-12-28 作者「画面に動きが少ない」）。 */
 const TOWN_DRIFT = { yaw: -3.65, pitch: 0.2, zoom: 9.2, seconds: 26 };
 /**
@@ -20,23 +22,26 @@ const TOWN_DRIFT = { yaw: -3.65, pitch: 0.2, zoom: 9.2, seconds: 26 };
  * 前をふさぎ、寄った1969年では銀座線が電車を隠す。どの場面も同じ向きに回る（2026-12-27 作者「今回のカメラの動きも中々良い」）。
  */
 export const OPENING: Readonly<Record<OpeningPart, readonly Beat[]>> = {
+  // 少し引いた所で乗る人に渡す（2026-12-28 作者「すこし引いて回させてから ボタンを押させたい」）。なぞったら、その向きのまま動かさない。
   before: [
-    { id: "press", s: 4.5, aim: { yaw: -0.8, pitch: 0.25, zoom: 2.3, seconds: 4.5 } },
-    { id: "drift", s: null, aim: { yaw: -1.5, pitch: 0.25, zoom: 3, seconds: 20 } },
+    { id: "press", s: 3.5, aim: { yaw: -0.8, pitch: 0.25, zoom: 2.8, seconds: 3.5 } },
+    { id: "drift", s: null, aim: { yaw: -1.5, pitch: 0.25, zoom: 3.4, seconds: 20 } },
   ],
   again: [{ id: "press", s: null }],
   after: [
     { id: "hush", s: 1.2 },
-    { id: "pull", s: 4, aim: { yaw: -3.3, pitch: 0.2, zoom: 10, seconds: 4 } },
-    { id: "town", s: null, aim: TOWN_DRIFT },
+    { id: "pull", s: 2, aim: PULL },
+    { id: "tower", s: null, aim: PULL },
   ],
   ready: [{ id: "town", s: null, aim: TOWN_DRIFT }],
 };
+/** 玉電ビルの札を出しておく長さ [s]。街の札（引く場面の長さ）と同じ（2026-12-28 作者「2秒」）。 */
+const TOWER_S = 2;
 /**
  * 1969年へ替わった街を見せる長さ [ms]。引いた画で玉電ビルが見えたら、そのビルの話をして次へ進む（2026-12-28 作者「時代を切り替えて1969に
  * いくと玉電ビルが見えて次に進む」「玉電ビルの説明は引きの時に出して」）。待たずに運転席を選んだ人は、そこで次へ進む。
  */
-export const TOWN_MS = (OPENING.after[0].s! + OPENING.after[1].s! + 4.5) * 1000;
+export const TOWN_MS = (OPENING.after[0].s! + OPENING.after[1].s! + TOWER_S) * 1000;
 /** 年代が替わった直後の、何も言わない間 [ms]。替わった街を先に見せる（2026-12-27 作者「ある程度待ってから出す」）。 */
 export const HUSH_MS = (OPENING.after[0].s ?? 0) * 1000;
 

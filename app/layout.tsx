@@ -6,9 +6,8 @@ const SITE_URL = process.env.SITE_URL ?? "https://timetriptram-tamaden.pages.dev
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  // 静的に書き出した版は、告知するまで検索に載せない（URL を渡した相手だけが開く段）。
-  // 告知するときに、この行を消す。
-  ...(process.env.STATIC_EXPORT === "1" ? { robots: { index: false, follow: false } } : {}),
+  // 来た所の目印（?from=x）が付いた URL も、検索では1つの頁にまとめる。
+  alternates: { canonical: "/" },
   title: "2025 ⇔ 1969　あの路面電車が、今もこの街を走っていたら｜TimeTripTram",
   description:
     "あの路面電車が、今もこの街を走っていたら。PLATEAUの渋谷を、1969年に消えた玉電で走り、ボタンひとつで1969年の街へ。渋谷—三軒茶屋。個人の作品で、東急グループとは関係ありません。",

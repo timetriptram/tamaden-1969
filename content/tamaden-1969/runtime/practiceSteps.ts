@@ -1,7 +1,7 @@
 // 練習（Practice.tsx）の順番と、「できた」の決まり。乗る人が自分で動かした結果だけを見て、手順は決めつけない：
 // 先にほかの事を済ませていたら、その歩は飛ばす。
 import type { CameraMode } from "./cameraControls.ts";
-import { GINZA_DEPOT_FROM_M, OHASHI_DEPOT_FROM_M, OHASHI_DEPOT_TO_M, OSAKA_TOP_M } from "./practiceRoute.ts";
+import { GINZA_DEPOT_FROM_M, MARK_CITY_EAST_M, OPEN_SKY_FROM_M, OSAKA_FOOT_M, OSAKA_TOP_M } from "./practiceRoute.ts";
 import { DEDICATED_TRACK_END_M } from "./routeFrame.ts";
 import { DOWN, nextStopFor, stopBefore, terminusStopFor, type RunDirection } from "./runDirection.ts";
 import { STOP_WINDOW_M, type DoorPhase } from "./doorControl.ts";
@@ -10,24 +10,28 @@ import { stopOffsetOf } from "./stopArrival.ts";
 import { STOPS } from "./tamadenRoute.ts";
 
 /**
- * 渋谷から大橋まで（2026-12-28 作者「デモはここを越えて大橋までやってもいい」）。1969年へ → 運転席へ → 発車 → 見回す → 上通に停車 → 扉 →
- * 発車 → 大坂を下る → 大橋の車庫で一時停止し、外から2025年と見比べる → 大橋に停車 → 扉 → 発車 → 色を選ぶ。どの歩も、乗る人が1つ触ると
- * 次へ進む（同日作者「基本アクションにすると進む」）。視点も乗る人がボタンで替え、ガイドは替えない（同日作者「勝手に操作しないで」）。
- * 読むだけの札は無く、路線の話は停留場へ走るあいだに出す（practiceRoute.ts）。扉は閉める所までで1つの歩（開いたままでは発車できない）。
- * 2025年と見比べるのは車庫で1度だけ。前は上通の停車のあとに2025年へ戻して終わっていた。ほかの所から始めた人には、そこに無い歩を飛ばす
- * （practiceStepBarred）。
+ * 渋谷から大橋まで（2026-12-28 作者「デモはここを越えて大橋までやってもいい」）。見回す → 1969年へ → 運転席へ → 発車 → 見回す・寄る →
+ * 専用軌道で2025年と見比べる → 上通に停車 → 扉を開ける → 色を選ぶ → 扉を閉める → 発車 → 空の下で2025年と見比べる → 大坂を下る → 大橋に停車 → 扉 → 発車。
+ * どの歩も、乗る人が1つ触ると次へ進む（同日作者「基本アクションにすると進む」）。視点も年代も乗る人がボタンで替え、ガイドは替えない
+ * （同日作者「勝手に操作しないで」）。読むだけの札は無く、路線の話は停留場へ走るあいだに出す（practiceRoute.ts）。見比べるのは
+ * 走りながら2度、色は最初の停留場で選ぶ（同日作者「面白い機能は先に見せる」）。扉を開けているあいだは外から見ているので、そこで選ぶと
+ * デハ200と街の両方の色が替わるのが見える（2026-12-29 作者）。大橋の扉は、閉める所までで1つの歩（開いたままでは発車できない）。前は
+ * 大橋の車庫で一時停止して外から見比べ、色は最後に選んでいた。ほかの所から始めた人には、そこに無い歩を飛ばす（practiceStepBarred）。
  */
 export const PRACTICE_CHAPTERS = [
-  ["year"], ["cab"], ["go", "look"], ["stop", "doors"], ["leave", "slope"],
-  ["pause", "outside", "depotNow", "depotThen", "inside", "resume"], ["stopOhashi", "doorsOhashi"], ["leaveOhashi", "colour"],
+  ["turn", "year"], ["cab"], ["go", "look"], ["trackNow", "trackThen"], ["stop", "doors", "colour", "shut"], ["leave", "skyNow", "skyThen", "slope"],
+  ["stopOhashi", "doorsOhashi", "backThen", "leaveOhashi"],
 ] as const;
 export const PRACTICE_STEPS = PRACTICE_CHAPTERS.flat();
 export type PracticeStep = (typeof PRACTICE_STEPS)[number];
 /** 停車・扉・発車は2度ずつある。中身は同じ物。 */
 export const isStopStep = (step: PracticeStep | null | undefined) => step === "stop" || step === "stopOhashi";
-export const isDoorStep = (step: PracticeStep | null | undefined) => step === "doors" || step === "doorsOhashi";
+export const isDoorStep = (step: PracticeStep | null | undefined) => step === "doors" || step === "shut" || step === "doorsOhashi";
 export const isLeaveStep = (step: PracticeStep | null | undefined) => step === "leave" || step === "leaveOhashi";
-/** 発車の前に替える年代と、車庫の前で見比べる年代。どちらも乗る人が押す。どちらの版で始めても同じ（1969年で始めたら、最初の歩は飛ばす）。 */
+/** 走りながら2025年を見て、1969年へ戻る歩。 */
+export const isNowStep = (step: PracticeStep | null | undefined) => step === "trackNow" || step === "skyNow";
+export const isThenStep = (step: PracticeStep | null | undefined) => step === "trackThen" || step === "skyThen" || step === "backThen";
+/** 発車の前に替える年代と、走りながら見比べる年代。どちらも乗る人が押す。どちらの版で始めても同じ（1969年で始めたら、最初の2つの歩は飛ばす）。 */
 export const PRACTICE_YEAR = "1969";
 export const PRACTICE_BACK_YEAR = "2025";
 /** 試してもらう色の数（2026-12-28 作者「三つ以上いれたら」）。 */
@@ -42,15 +46,13 @@ export interface PracticeNow {
   brake: number;
   emergency: boolean;
   speedKmh: number;
-  /** 練習を始めてから、画面をなぞったか。 */
+  /** 見回す歩に来てから、画面をなぞったか、寄り引きしたか。 */
   looked: boolean;
   doors: DoorPhase;
   /** 扉を扱えるか（停留場の扉の開く範囲で止まっている）。 */
   doorsOperable: boolean;
   /** 止まる歩に来てから、扉を開けたか。 */
   doorsShown: boolean;
-  /** 人が一時停止しているか。 */
-  paused: boolean;
   /** 色を選ぶ歩に来てから、選んだ色の数。同じ色は数えない。 */
   looksTried: number;
   /** 街の入れ替えが済んでいるか。 */
@@ -160,18 +162,20 @@ export const practiceSlopePhase = (speedKmh: number): PracticeSlopePhase =>
 
 /** 渋谷のホームの上屋が終わる所 [m]（shibuya-terminal-rec2.json の canopyToRouteM）。 */
 const SHIBUYA_CANOPY_END_M = 54;
-/** その歩を言い始める所 [m]。見回すのは渋谷のホームの上屋を抜けてから、坂の速さは大坂の上から。ほかの所から始めた練習では待たない。 */
-export const PRACTICE_FROM_M: Partial<Record<PracticeStep, number>> = { look: SHIBUYA_CANOPY_END_M, slope: OSAKA_TOP_M };
+/** その歩を言い始める所 [m]。見回すのは渋谷のホームの上屋を抜けてから、見比べるのは今のマークシティに入ってからと上通の先から、坂の速さは大坂の上から。ほかの所から始めた練習では待たない。 */
+export const PRACTICE_FROM_M: Partial<Record<PracticeStep, number>> = { look: SHIBUYA_CANOPY_END_M, trackNow: MARK_CITY_EAST_M, skyNow: OPEN_SKY_FROM_M, skyThen: OPEN_SKY_FROM_M, slope: OSAKA_TOP_M };
+/** 何もなぞらない人に、見比べる歩を先に言う所 [m]。上屋を抜けてから、時速30 km でおよそ8秒。 */
+const LOOK_UNTIL_M = 125;
 export const practiceStepReady = (step: PracticeStep, trainCentreM: number, direction: RunDirection) =>
   direction !== DOWN || trainCentreM >= (PRACTICE_FROM_M[step] ?? 0);
 
 /**
  * 済まないまま、言う所を通り過ぎたか。次の停留場のブレーキの合図まで来たら、止まる歩の前の物は飛ばす。渋谷を出た所の「見回す」は、
- * 銀座線の車庫が見えたら飛ばす（何もしない人にも、路線の話を出す）。その先で始めた人には、大坂の上で飛ばす（坂の速さと車庫を先に言う）。
+ * マークシティの中ほどで飛ばす（見比べる所を残す）。その先で始めた人には、大坂の上で飛ばす（坂の速さを先に言う）。
  */
 export const practiceStepLate = (step: PracticeStep, now: Pick<PracticeNow, "aheadM" | "trainCentreM" | "direction">) =>
   (PRACTICE_STEPS.indexOf(step) < PRACTICE_STEPS.indexOf("stop") && now.aheadM <= PRACTICE_BRAKE_CUE_M)
-  || (step === "look" && now.direction === DOWN && (now.trainCentreM >= OSAKA_TOP_M || (now.trainCentreM >= GINZA_DEPOT_FROM_M && now.trainCentreM < DEDICATED_TRACK_END_M)));
+  || (step === "look" && now.direction === DOWN && (now.trainCentreM >= OSAKA_TOP_M || (now.trainCentreM >= LOOK_UNTIL_M && now.trainCentreM < DEDICATED_TRACK_END_M)));
 
 /**
  * 今の歩を飛ばすか。停まる位置のそばで始めた練習では、いちど合図の外へ出る（`beenFar`）まで飛ばさない。
@@ -187,48 +191,64 @@ export function practiceStepDone(step: PracticeStep, now: PracticeNow): boolean 
     case "go": return Math.abs(now.speedKmh) >= PRACTICE_GO_KMH;
     // 行き過ぎて5秒戻した人は、ブレーキを掛けたまま走っている所へ戻る。発車とは言わない。
     case "leave": case "leaveOhashi": return Math.abs(now.speedKmh) >= PRACTICE_GO_KMH && now.brake === 0;
-    case "look": return now.looked;
-    case "cab": case "inside": return now.cameraMode === "cab";
-    case "outside": return now.cameraMode === "follow";
-    case "year": case "depotThen": return now.year === PRACTICE_YEAR && now.worldReady;
-    case "depotNow": return now.year === PRACTICE_BACK_YEAR && now.worldReady;
-    case "doors": case "doorsOhashi": return now.doorsShown && now.doors === "closed";
+    case "turn": case "look": return now.looked;
+    case "cab": return now.cameraMode === "cab";
+    case "year": case "trackThen": case "skyThen": case "backThen": return now.year === PRACTICE_YEAR && now.worldReady;
+    case "trackNow": case "skyNow": return now.year === PRACTICE_BACK_YEAR && now.worldReady;
+    case "doors": return now.doorsShown && now.doors !== "opening";
+    case "shut": case "doorsOhashi": return now.doorsShown && now.doors === "closed";
     case "stop": case "stopOhashi": return Math.abs(now.speedKmh) < STOPPED_KMH && (now.brake > 0 || now.emergency) && now.pastM >= -STOP_WINDOW_M && now.pastM <= PRACTICE_NEAR_M;
     // 坂を下り切るまでが1つの歩。
-    case "slope": return now.direction === DOWN && now.trainCentreM >= OHASHI_DEPOT_FROM_M;
-    case "pause": return now.paused;
-    case "resume": return !now.paused;
+    case "slope": return now.direction === DOWN && now.trainCentreM >= OSAKA_FOOT_M;
     case "colour": return now.looksTried >= PRACTICE_LOOKS;
   }
 }
 
 /**
- * 今いる所ではできない歩か。扉の開く範囲から外れて止まったとき・開けずに走り出したときの扉、通り過ぎた（か、向きが違って通らない）坂と車庫と
- * 大橋、再開したあとの車庫の見比べ、運転区間の端での発車。
+ * 今いる所ではできない歩か。渋谷のホームで電車を外から見ているとき以外の「見回す」・扉の開く範囲から外れて止まったとき・開けずに走り出した
+ * ときの扉、走り出したあとの色、通り過ぎた（か、向きが違って通らない）見比べる所と坂と大橋、運転区間の端での発車。
  */
-export function practiceStepBarred(step: PracticeStep, now: Pick<PracticeNow, "doorsOperable" | "paused" | "trainCentreM" | "direction">): boolean {
+export function practiceStepBarred(step: PracticeStep, now: Pick<PracticeNow, "doorsOperable" | "year" | "cameraMode" | "speedKmh" | "trainCentreM" | "direction">): boolean {
   const beyond = (m: number) => now.direction !== DOWN || now.trainCentreM > m;
   switch (step) {
-    // 上通を通り過ぎた人と、その先で始めた人は、大橋で止まる。坂と車庫は飛ばさない。
-    case "stop": return now.direction === DOWN && beyond(stopCentreFor(UEMICHI, DOWN) + PRACTICE_NEAR_M) && !beyond(OHASHI_DEPOT_FROM_M);
-    case "doors": case "doorsOhashi": return !now.doorsOperable;
+    case "turn": return now.year === PRACTICE_YEAR || now.cameraMode !== "follow" || Math.abs(now.speedKmh) >= PRACTICE_GO_KMH || beyond(MARK_CITY_EAST_M);
+    // 銀座線の車庫が見えたら、その話をする。
+    case "trackNow": return beyond(GINZA_DEPOT_FROM_M);
+    // 道路へ出たら、もう「専用軌道へ戻る」と言わない。戻していない人には、上通で色の前に言う。
+    case "trackThen": return beyond(DEDICATED_TRACK_END_M);
+    // 上通を通り過ぎた人と、その先で始めた人は、大橋で止まる。坂は飛ばさない。
+    case "stop": return now.direction === DOWN && beyond(stopCentreFor(UEMICHI, DOWN) + PRACTICE_NEAR_M) && !beyond(OSAKA_FOOT_M);
+    case "doors": case "shut": case "doorsOhashi": return !now.doorsOperable;
+    // 色は、止まっているあいだに選ぶ。走り出したら、先の話をする。
+    case "colour": case "backThen": return Math.abs(now.speedKmh) >= PRACTICE_GO_KMH;
     case "leave": case "leaveOhashi": return (stopCentreFor(terminusStopFor(now.direction), now.direction) - now.trainCentreM) * now.direction <= PRACTICE_NEAR_M;
-    case "slope": return beyond(OHASHI_DEPOT_FROM_M);
-    case "pause": return !now.paused && beyond(OHASHI_DEPOT_TO_M);
-    case "outside": case "depotNow": case "depotThen": case "inside": return !now.paused;
+    case "skyNow": case "skyThen": return beyond(OSAKA_TOP_M);
+    case "slope": return beyond(OSAKA_FOOT_M);
     case "stopOhashi": return beyond(stopCentreFor(OHASHI, DOWN) + PRACTICE_NEAR_M);
     default: return false;
   }
 }
 const [UEMICHI, OHASHI] = ["uemichi", "ohashi"].map((id) => STOPS.find((stop) => stop.id === id)!);
 
-/**
- * `from` から後ろで、まだできていない最初の歩。残っていなければ `PRACTICE_STEPS.length`。車庫を外から見る歩は、もう「追尾」にいる人にも出す
- * （そこで車庫の見える所まで引く。飛ばすと、車庫の写らない画で「車庫のあった所は今どうなった」と聞いてしまう）。
- */
+/** `from` から後ろで、まだできていない最初の歩。残っていなければ `PRACTICE_STEPS.length`。 */
 export function nextPracticeStep(from: number, now: PracticeNow): number {
   let index = from;
-  while (index < PRACTICE_STEPS.length
-    && ((PRACTICE_STEPS[index] !== "outside" && practiceStepDone(PRACTICE_STEPS[index], now)) || practiceStepBarred(PRACTICE_STEPS[index], now))) index += 1;
+  while (index < PRACTICE_STEPS.length && (practiceStepDone(PRACTICE_STEPS[index], now) || practiceStepBarred(PRACTICE_STEPS[index], now))) index += 1;
   return index;
 }
+/**
+ * 停まる歩を済ませたあとで、その停留場の手前へ戻った人に、やり直してもらう歩（行き過ぎて5秒戻した・渋谷で折り返した）。戻していなければ null。
+ * 戻さないと、先の歩を待つ札のまま、ブレーキの合図も扉も出ずに停留場を通り過ぎる。
+ */
+export function practiceStepAgain(step: PracticeStep, now: Pick<PracticeNow, "trainCentreM" | "direction">): PracticeStep | null {
+  if (now.direction !== DOWN) return null;
+  const at = PRACTICE_STEPS.indexOf(step);
+  return ([["stop", UEMICHI], ["stopOhashi", OHASHI]] as const).find(([stop, place]) =>
+    at > PRACTICE_STEPS.indexOf(stop) && now.trainCentreM < stopCentreFor(place, DOWN) - STOP_WINDOW_M - AGAIN_SLACK_M)?.[0] ?? null;
+}
+/** 扉の開く範囲のちょうど端に止まった人を、やり直しと見ない分 [m]。 */
+const AGAIN_SLACK_M = 5;
+
+/** 始める歩。もう1969年にいるなら、1969年へ替える歩は出さない。 */
+export const firstPracticeStep = (now: Omit<Parameters<typeof practiceStepBarred>[1], "doorsOperable">): PracticeStep =>
+  now.year === PRACTICE_YEAR ? "cab" : practiceStepBarred("turn", { ...now, doorsOperable: false }) ? "year" : "turn";

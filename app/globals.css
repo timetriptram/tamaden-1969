@@ -45,13 +45,14 @@ button { color: inherit; }
 .film-caption { position: fixed; z-index: 45; inset: 0; padding: 0; border: 0; color: #f8f3e6; background: linear-gradient(to top, rgba(12,20,30,.62), rgba(12,20,30,0) 38%); font: inherit; text-align: center; pointer-events: none; }
 .film-words { position: absolute; left: 20px; right: 20px; bottom: calc(max(16svh, 98px) + env(safe-area-inset-bottom)); display: grid; gap: 6px; animation: film-words .9s ease-out both; }
 .film-words b { font-size: clamp(20px, 5.4vw, 38px); font-weight: 700; letter-spacing: .04em; line-height: 1.4; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
-.film-words small { font-size: clamp(13px, 3.4vw, 19px); font-weight: 600; line-height: 1.5; }
-/* 読み込みの帯の続き。済んだら、同じ大きさのまま「とばす」のボタンになる。 */
-.film-skip { --film-skip-h: 50px; padding: 0; border: 0; font-family: inherit; pointer-events: auto; cursor: pointer; position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); width: min(320px, calc(100% - 40px)); height: var(--film-skip-h); display: grid; place-items: center; overflow: hidden; transform: translateX(-50%); color: #1c2231; background: #e0a458; border-radius: 8px; font-size: 18px; font-weight: 700; transition: background .5s ease, color .5s ease; }
-.film-skip[data-loading="true"] { color: #f8f3e6; background: rgba(28,34,49,.78); }
+.film-words small { font-size: clamp(13px, 3.4vw, 19px); font-weight: 600; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+/* 続けて読む2行は、同じ大きさにそろえる（2026-12-28 作者「二行を同じ大きさで」）。 */
+.film-words b[data-pair="true"] { font-size: clamp(15px, 4.45vw, 34px); }
+/* 読み込みの帯の続き。触ると画を飛ばせる。済んだら帯ごと消える。 */
+.film-skip { --film-skip-h: 50px; padding: 0; border: 0; font-family: inherit; pointer-events: auto; cursor: pointer; position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); width: min(320px, calc(100% - 40px)); height: var(--film-skip-h); display: grid; place-items: center; overflow: hidden; transform: translateX(-50%); color: #f8f3e6; background: rgba(28,34,49,.78); border-radius: 8px; font-size: 18px; font-weight: 700; }
 .film-skip > span:last-child { position: relative; font-variant-numeric: tabular-nums; }
 .film-skip b { display: inline-block; min-width: 3.1em; text-align: right; }
-@media (max-height: 500px) { .film-skip { --film-skip-h: 42px; bottom: 12px; font-size: 16px; } .film-words { bottom: 66px; } .film-words b { font-size: 22px; } .film-words small { font-size: 13px; } }
+@media (max-height: 500px) { .film-skip { --film-skip-h: 42px; bottom: 12px; font-size: 16px; } .film-words { bottom: 66px; } .film-words b,.film-words b[data-pair="true"] { font-size: 22px; } .film-words small { font-size: 13px; } }
 @keyframes film-words { from { opacity: 0; transform: translateY(8px); } }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 39%, transparent 44%, rgba(10,18,16,.32) 118%); z-index: 1; }
 .grain { position: absolute; inset: 0; opacity: .06; pointer-events: none; z-index: 2; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E"); mix-blend-mode: soft-light; }
@@ -386,7 +387,8 @@ button { color: inherit; }
   .start-choice small { margin-top: 1px; }
   /* 停止目標の計器と、指す先の扉のボタンの右へよける。 */
   .practice[data-doors="true"] .practice-card,.sim-stage:has(.stop-gauge) .practice .practice-card { left: 98px; }
-  /* 視点の一覧が開いたら、計器に重ねても一覧の左へ収める（札が指す「運転席」の升を隠さない）。 */
+  /* 視点の一覧が開いたら、一覧の左へ収める（札が指す「運転席」の升を隠さない）。計器と着いた知らせは、止まって色を選ぶあいだは要らないので消し、字を重ねない。 */
+  .sim-stage:has(.practice[data-menu-open="true"]:not([data-braking="true"])) :is(.stop-gauge,.stop-notice) { visibility: hidden; }
   .sim-stage .practice[data-menu-open="true"] .practice-card { left: 14px; }
   /* 止まるときは、札が言う左の目盛り（停止目標の計器）を隠さないよう、右のブレーキの上へ移す。 */
   .sim-stage .practice[data-braking="true"] .practice-card { left: auto; right: 14px; top: 121px; padding-bottom: 6px; }
@@ -394,13 +396,7 @@ button { color: inherit; }
   .practice-card .practice-cue { margin-top: 5px; }
   /* 一覧の左に収める。「とばす」は一覧の升と近すぎて押し間違えるので、開いているあいだは出さない。 */
   .practice[data-menu-open="true"] .practice-card { width: min(266px, calc(50vw - 161px)); }
-  /* 大橋の車庫を外から見るあいだは、左の計器と拡大の棒も、まん中の車庫も隠さないよう、右へ移す。 */
-  .sim-stage .practice[data-depot="true"] .practice-card { left: auto; right: 14px; top: 121px; width: 266px; }
 }
-/* 大橋の車庫を外から見るあいだは、札を電車の下、停止目標の計器の右へよける。 */
-@media (orientation: portrait), (min-height: 501px) { .practice[data-depot="true"] .practice-card { top: calc(50% - 16px); } }
-@media (orientation: portrait) and (max-width: 500px) { .practice[data-depot="true"] .practice-card { left: 98px; width: calc(100% - 112px); transform: none; } .practice[data-depot="true"] .practice-line { gap: 7px; } }
-@media (orientation: portrait) and (max-width: 359px) { .practice[data-depot="true"] .practice-head { gap: 6px; } .practice[data-depot="true"] .practice-line { gap: 1px; } }
 .practice-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
 .practice-line { position: relative; display: flex; gap: 13px; margin: 0; padding: 0; list-style: none; }
 .practice-line::before { content: ""; position: absolute; left: 6px; right: 6px; top: 5px; height: 3px; background: #8b8574; }
@@ -460,12 +456,25 @@ button { color: inherit; }
 @keyframes joint-beat-5 { 0% { opacity: .22; } 78% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .joint-beat-track img { animation: none; transform: translateX(23.7%); } .joint-beat-dots i { animation: none; } }
 .practice-card .swipe-arrow { position: absolute; left: 50%; top: calc(100% + 16px); transform: translateX(-50%); }
+/* 指で触る端末では、なぞる絵と2本指の絵を、ひと回りずつ交互に出す。 */
+.look-arrow { --look-turn-s: 6.4s; display: contents; }
+@media (pointer: coarse) {
+  .look-arrow-swipe .swipe-arrow { animation: look-turn var(--look-turn-s) linear infinite; }
+  .look-arrow-pinch .swipe-arrow { opacity: 0; animation: look-turn var(--look-turn-s) linear calc(var(--look-turn-s) / 2) infinite; }
+}
+@keyframes look-turn { 0%,46% { opacity: 1; } 50%,96% { opacity: 0; } 100% { opacity: 1; } }
+.pinch-hint-left { animation: pinch-hint-left 3.2s ease-in-out infinite; }
+.pinch-hint-right { animation: pinch-hint-right 3.2s ease-in-out infinite; }
+@keyframes pinch-hint-left { 0%,100% { transform: translateX(-26px); } 50% { transform: translateX(-84px); } }
+@keyframes pinch-hint-right { 0%,100% { transform: translateX(26px); } 50% { transform: translateX(84px); } }
 /* 横向きのスマホでは、絵まで入れると行き先と把手に重なるので、字だけにする。 */
 @media (max-height: 500px) and (orientation: landscape) { .joint-beat { display: none; } }
 @media (max-height: 500px) and (orientation: landscape) { .practice-card .swipe-arrow { left: calc(100% + 142px); top: 58px; } }
 @media (pointer: coarse) { .practice-card p > small.for-mouse { display: none; } }
 /* 押す部品を指す輪と指。 */
 .tap-hint { position: fixed; z-index: 40; pointer-events: none; box-sizing: border-box; border: 3px solid #ffd45e; border-radius: 9px; box-shadow: 0 0 0 4px rgba(255,212,94,.35); }
+/* 色の札は、下の名前まで囲む。 */
+.tap-hint[data-names="true"] { box-sizing: content-box; margin: -6px 0 0 -7px; padding: 3px 4px 6px; }
 /* 指先は部品の右下の角。真ん中に置くと、部品の字と絵が隠れる。 */
 .tap-hint svg { position: absolute; left: 88%; top: 88%; width: 48px; height: auto; margin: -16px 0 0 -19px; overflow: visible; }
 .tap-hint-move { animation: tap-hint 1.6s ease-in-out infinite; }
@@ -504,7 +513,7 @@ button { color: inherit; }
   0%,22% { transform: rotate(calc(var(--ghost-from) * -1)); }
   72%,100% { transform: rotate(calc(var(--ghost-to) * -1)); }
 }
-@media (prefers-reduced-motion: reduce) { .lever-guide-ghost { display: none; } .swipe-hint-move,.tap-hint-move { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lever-guide-ghost { display: none; } .swipe-hint-move,.tap-hint-move,.pinch-hint-left,.pinch-hint-right { animation: none; } .pinch-hint-left { transform: translateX(-60px); } .pinch-hint-right { transform: translateX(60px); } }
 /* 画面をなぞる図と札（TouchHint.tsx の SwipeHint）。案内では、電車の顔と上下の札をよけた空の所に置く。 */
 .swipe-hint { display: grid; justify-items: center; gap: 6px; width: max-content; }
 .swipe-arrow { display: block; width: 130px; height: auto; overflow: visible; }

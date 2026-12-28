@@ -11,11 +11,11 @@ const PC = 1440 / 900;
 const PHONE = 402 / 874;
 const at = (id) => FILM.findIndex((beat) => beat.id === id);
 
-test("引いた街から7秒半までに電車の線画に着き、用意が済むまでは電車の場面で待つ", () => {
+test("札を読める長さを保ったまま、引いた街から10秒までに電車の線画に着き、用意が済むまでは電車の場面で待つ", () => {
   let clock = FILM_START;
   let s = 0;
   for (; FILM[clock.index].id !== "tram"; s += 1 / 60) clock = stepFilm(clock, 1 / 60, false);
-  assert.ok(s < 7.5, `${s.toFixed(1)} 秒`);
+  assert.ok(s < 10, `${s.toFixed(1)} 秒`);
   for (let i = 0; i < 60 * 40; i += 1) clock = stepFilm(clock, 1 / 60, false);
   assert.equal(FILM[clock.index].id, "tram");
   assert.equal(FILM[stepFilm(clock, 1 / 60, true).index].id, "home");

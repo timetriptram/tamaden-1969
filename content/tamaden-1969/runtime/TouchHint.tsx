@@ -26,6 +26,22 @@ export function SwipeArrow() {
   );
 }
 
+/** なぞる絵と、2本の指を開いたり閉じたりする絵を、交互に出す（2026-12-28 作者「ここにピンチも図示して」）。寄り引きがホイールの端末では、なぞる絵だけ。 */
+export function LookArrows() {
+  return (
+    <>
+      <span className="look-arrow look-arrow-swipe"><SwipeArrow /></span>
+      <span className="look-arrow look-arrow-pinch for-touch">
+        <svg className="swipe-arrow" viewBox="-130 -34 260 126" aria-hidden="true">
+          <path className="swipe-hint-arrow" d="M-122 0 L-92 -24 V-9 H-26 V9 H-92 V24 Z M122 0 L92 -24 V-9 H26 V9 H92 V24 Z" />
+          <g className="pinch-hint-left"><g transform="scale(-1 1)"><TouchFinger /></g></g>
+          <g className="pinch-hint-right"><TouchFinger /></g>
+        </svg>
+      </span>
+    </>
+  );
+}
+
 /** 画面をなぞると見回せる。 */
 export function SwipeHint({ detail }: {
   /** 2行目。省くと寄り引き。 */
