@@ -46,7 +46,7 @@ This table is a summary. A few files have other terms: the images of the destina
 - [Principles](content/tamaden-1969/docs/principles.md): what matters in this work, and how decisions are made
 - [Charters and standards](content/tamaden-1969/docs/heritage-charters-and-standards.md): how the work compares with the [London Charter](https://londoncharter.org/), [Japanese standards for reconstruction](https://www.bunka.go.jp/seisaku/bunkazai/92199502.html) and the [Riga Charter](https://fedecrail.org/about-fedecrail/the-riga-charter/) for heritage railways
 - [Sources and thanks](content/tamaden-1969/docs/sources.md): the data used and the sources read for sizes and shapes, with links to their owners
-- [Making-of notes](content/tamaden-1969/notes/README.md): fourteen chapters on how the city, the tram and its sound were made
+- [Making-of notes](https://timetriptram.github.io/tamaden-1969/): fourteen chapters on how the city, the tram and its sound were made
 
 If this page and the Japanese one differ, the Japanese one is correct.
 

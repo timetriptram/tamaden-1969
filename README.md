@@ -24,7 +24,7 @@
 - [時代考証](content/tamaden-1969/docs/principles.md#時代考証)：1969年の姿をどう裏付けるか。確かさを観測・推定・仮定・未詳の4語で書き分ける（基本方針の中の節）
 - [憲章・基準との対応](content/tamaden-1969/docs/heritage-charters-and-standards.md)：[ロンドン憲章](https://londoncharter.org/)、[文化庁の復元の基準](https://www.bunka.go.jp/seisaku/bunkazai/92199502.html)、保存鉄道の[リガ憲章](https://fedecrail.org/about-fedecrail/the-riga-charter/)と、この作品のやり方を項ごとに照らした表
 - [出典と謝辞](content/tamaden-1969/docs/sources.md)：使ったデータと、寸法や形を判読した資料。持ち主へのリンク付き
-- [作成録](content/tamaden-1969/notes/README.md)：どう作ったかの記録。はじめに・街・電車・遊ぶの14章
+- [作成録](https://timetriptram.github.io/tamaden-1969/)：どう作ったかの記録。はじめに・街・電車・遊ぶの14章
 
 ## 現在の状態
 
