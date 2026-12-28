@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { createSettTexture, createSleeperTexture, detailNoise, seededRandom } from "./proceduralTextures";
 import { addMesh } from "./sceneShared";
-import { BASE_ROUTE_LENGTH, SHARED_TRACK_START, SPINE_LENGTH, STOPS, trackCentreSpacing_m } from "./tamadenRoute";
+import { BASE_ROUTE_LENGTH, SHARED_TRACK_START, SPINE_LENGTH, STOPS, trackCentreSpacing_m, trackStations } from "./tamadenRoute";
 import { CENTRE_LINE_WIDTH_M, crosswalkSpan, LANE_LINE_WIDTH_M, TRACK_BED_EDGE_LINE_WIDTH_M, TRACK_BED_HALF_WIDTH_M, centreLineSpans, laneLineDashes, laneLineLateralAt, trackBedEdgeLineLateralAt, trackBedEdgeLineSpans } from "./roadMarkings1969.ts";
 import { receiveShadowOnly } from "./shadowReceiverOnly.ts";
 import { ROAD_PAINT_LIFT_M } from "./roadPaintDrape.ts";
@@ -19,9 +19,9 @@ import {
   embeddedTrackGeometries,
   flatBottomRailParts,
   FLAT_BOTTOM_RAIL_HEIGHT_M,
+  framesAtStations,
   RAIL_HALF_GAUGE_M,
   RAIL_TOP_Y,
-  routeFrames,
   SLEEPER_LENGTH_M,
   SLEEPER_WIDTH_M,
   GROOVE_COLOR,
@@ -29,7 +29,7 @@ import {
 import { STATION_TRACK_FLOOR_DROP_M, createRailFasteningMaterial, railFasteningDistances, railFasteningGeometry } from "./directFixationTrack.ts";
 import { RAIL_TREAD_MATERIAL } from "./linesideFittings";
 import { PRIVATE_TRACK_BRIDGE, SIGNAL_CABIN_EAST_END_M } from "./sites/shibuya1969";
-import { DEDICATED_TRACK_END_M, createRouteCurve, createRouteRibbonGeometry, kerbGeometry, orientLocalZ, worldPoint } from "./routeFrame";
+import { DEDICATED_TRACK_END_M, createRouteCurve, createRouteRibbonGeometry, kerbGeometry, orientLocalZ, trackPoint, worldPoint } from "./routeFrame";
 import { DEPOT_CUTTING_WEST, depotLipScale, stopPavingAtCuttingWest } from "./depotCutting.ts";
 import type { EditionLayerContext } from "./layers/editionLayerContext";
 
@@ -413,7 +413,7 @@ export function buildRouteBed(bed: RouteBedContext) {
   // 踏面と横で材質を分けるので、2つの geometry にまとめる。
   const dedicatedRailParts = [-trackCentreSpacing_m / 2, trackCentreSpacing_m / 2].flatMap((trackOffset) =>
     [-RAIL_HALF_GAUGE_M, RAIL_HALF_GAUGE_M].map((railOffset) =>
-      flatBottomRailParts(routeFrames(worldPoint, 0, EMBEDDED_FROM_M, 1, trackOffset + railOffset, RAIL_TOP_Y))));
+      flatBottomRailParts(framesAtStations(trackPoint, trackStations(0, EMBEDDED_FROM_M, 1), trackOffset + railOffset, RAIL_TOP_Y))));
   const dedicatedRails = mergeGeometries(dedicatedRailParts.map((part) => part.side));
   const dedicatedTreads = mergeGeometries(dedicatedRailParts.map((part) => part.tread));
   if (dedicatedRails) addMesh(worldRoot, dedicatedRails, railMat, [0, 0, 0], [0, 0, 0], "dedicated-track-rails");
@@ -424,7 +424,7 @@ export function buildRouteBed(bed: RouteBedContext) {
   // に沿って補修の跡のような少し違う色の帯がある（旧実装の補修帯と同じ読み）。
   {
     const embedded = embeddedTrackGeometries(
-      routeFrames(worldPoint, EMBEDDED_FROM_M, SPINE_LENGTH, 2, 0, RAIL_TOP_Y),
+      framesAtStations(trackPoint, trackStations(EMBEDDED_FROM_M, SPINE_LENGTH, 2), 0, RAIL_TOP_Y),
       [-trackCentreSpacing_m / 2, trackCentreSpacing_m / 2],
       { pavingHalfWidthM: trackCentreSpacing_m / 2 + RAIL_HALF_GAUGE_M + EMBEDDED_PAVING.marginM, skirtM: EMBEDDED_PAVING.skirtM, skirtDropM: EMBEDDED_PAVING.skirtDropM },
     );
@@ -450,7 +450,7 @@ export function buildRouteBed(bed: RouteBedContext) {
         polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1,
       }), { ...groundDetail, albedoStrength: 0.45 });
       const settGeometry = embeddedSettGeometry(
-        routeFrames(worldPoint, EMBEDDED_FROM_M, settsToM, 1, 0, RAIL_TOP_Y),
+        framesAtStations(trackPoint, trackStations(EMBEDDED_FROM_M, settsToM, 1), 0, RAIL_TOP_Y),
         [-trackCentreSpacing_m / 2, trackCentreSpacing_m / 2],
         trackCentreSpacing_m / 2 + RAIL_HALF_GAUGE_M + EMBEDDED_PAVING.marginM,
       );

@@ -9,6 +9,7 @@ import {
   elevationFor,
   routeX,
   routeZ,
+  trackAlignmentAt,
   ROUTE_LENGTH,
 } from "./tamadenRoute";
 import { kerbOnSide } from "./axisKerbs.ts";
@@ -33,6 +34,13 @@ export function worldPointInto(target: THREE.Vector3, distance: number, lateral 
   target.x += (tangentZ / length) * lateral;
   target.z -= (tangentX / length) * lateral;
   return target;
+}
+
+/** 線路の上の点。worldPoint と同じ座標の約束で、折れ線でなく円曲線そのものに乗る（trackAlignmentAt）。 */
+export function trackPoint(distance: number, lateral = 0) {
+  const clamped = Math.max(0, Math.min(SPINE_LENGTH, distance));
+  const { x, z, headingRad } = trackAlignmentAt(clamped);
+  return new THREE.Vector3(x + Math.sin(headingRad) * lateral, elevationFor(clamped), z - Math.cos(headingRad) * lateral);
 }
 
 // ---- absolute placement helpers --------------------------------------
@@ -83,12 +91,12 @@ export function intersectionsIn(
 // legitimately straddle that datum. Extend only the vehicle's kinematic rail
 // by the terminal tangent so no bogie samples collapse onto a clamped endpoint.
 export function vehicleTrackPoint(distance: number, lateral = TRAIN_TRACK_OFFSET) {
-  if (distance >= 0 && distance <= SPINE_LENGTH) return worldPoint(distance, lateral);
+  if (distance >= 0 && distance <= SPINE_LENGTH) return trackPoint(distance, lateral);
   const atStart = distance < 0;
   const edgeDistance = atStart ? 0 : SPINE_LENGTH;
   const insideDistance = atStart ? 4 : SPINE_LENGTH - 4;
-  const edge = worldPoint(edgeDistance, lateral);
-  const inside = worldPoint(insideDistance, lateral);
+  const edge = trackPoint(edgeDistance, lateral);
+  const inside = trackPoint(insideDistance, lateral);
   const derivative = atStart
     ? inside.sub(edge).multiplyScalar(1 / 4)
     : edge.clone().sub(inside).multiplyScalar(1 / 4);

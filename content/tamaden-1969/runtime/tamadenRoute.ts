@@ -76,6 +76,36 @@ const cubicHermite = (
     + (t3 - t2) * endTangent;
 };
 
+interface Arc { x0: number; z0: number; radiusM: number; side: 1 | -1; startHeading: number; sweep: number }
+
+/**
+ * 円曲線：両端の点を通る半径 radiusM の円。side は、右へ曲がるとき 1。接線の向きは弦に対して対称で、
+ * data の startTangentDeg・endTangentDeg とは制御点の座標の丸め（1e-7°、約1 cm）の分しか違わない
+ * （tests の route-geometry で確かめる）。
+ */
+function arcBetween(p1: { x: number; z: number }, p2: { x: number; z: number }, alignment: HorizontalAlignmentSegment): Arc {
+  const chordLength = Math.hypot(p2.x - p1.x, p2.z - p1.z);
+  const radiusM = alignment.radiusM;
+  if (radiusM === undefined || alignment.startTangentDeg === undefined || alignment.endTangentDeg === undefined
+    || !(radiusM > chordLength / 2)) {
+    throw new Error(`arc ${alignment.id}: radiusM（弦の半分より大きい）と両端の向きが要る`);
+  }
+  const turnDeg = ((alignment.endTangentDeg - alignment.startTangentDeg + 540) % 360) - 180;
+  const side = turnDeg >= 0 ? 1 : -1;
+  const halfSweep = Math.asin(chordLength / (2 * radiusM));
+  return { x0: p1.x, z0: p1.z, radiusM, side, startHeading: Math.atan2(p2.z - p1.z, p2.x - p1.x) - side * halfSweep, sweep: 2 * halfSweep };
+}
+
+/** 円の上を等しい間隔で進んだ、割合 t（0〜1）の点と向き。 */
+function pointOnArc(arc: Arc, t: number) {
+  const headingRad = arc.startHeading + arc.side * arc.sweep * t;
+  return {
+    x: arc.x0 + arc.side * arc.radiusM * (Math.sin(headingRad) - Math.sin(arc.startHeading)),
+    z: arc.z0 - arc.side * arc.radiusM * (Math.cos(headingRad) - Math.cos(arc.startHeading)),
+    headingRad,
+  };
+}
+
 type RawSample = { x: number; y: number; z: number; controlIndex: number; segmentT: number };
 
 // One route document's horizontal alignment, sampled 32 times per control
@@ -117,22 +147,7 @@ function sampleDocumentAlignment(document: {
         x = p1.x + (p2.x - p1.x) * t;
         z = p1.z + (p2.z - p1.z) * t;
       } else if (alignment?.interpolation === "arc") {
-        // 円曲線：両端の点を通る半径 radiusM の円の上を、等しい間隔で進む。接線の向きは弦に対して
-        // 対称で、data の startTangentDeg・endTangentDeg とは制御点の座標の丸め（1e-7°、約1 cm）の
-        // 分しか違わない（tests の route-geometry で確かめる）。
-        const chordLength = Math.hypot(p2.x - p1.x, p2.z - p1.z);
-        const radiusM = alignment.radiusM;
-        if (radiusM === undefined || alignment.startTangentDeg === undefined || alignment.endTangentDeg === undefined
-          || !(radiusM > chordLength / 2)) {
-          throw new Error(`arc ${alignment.id}: radiusM（弦の半分より大きい）と両端の向きが要る`);
-        }
-        const turnDeg = ((alignment.endTangentDeg - alignment.startTangentDeg + 540) % 360) - 180;
-        const side = turnDeg >= 0 ? 1 : -1;
-        const halfSweep = Math.asin(chordLength / (2 * radiusM));
-        const startHeading = Math.atan2(p2.z - p1.z, p2.x - p1.x) - side * halfSweep;
-        const heading = startHeading + side * 2 * halfSweep * t;
-        x = p1.x + side * radiusM * (Math.sin(heading) - Math.sin(startHeading));
-        z = p1.z - side * radiusM * (Math.cos(heading) - Math.cos(startHeading));
+        ({ x, z } = pointOnArc(arcBetween(p1, p2, alignment), t));
       } else if (alignment?.interpolation === "cubic-hermite") {
         const chordLength = Math.hypot(p2.x - p1.x, p2.z - p1.z);
         let startTangentX: number;
@@ -371,24 +386,83 @@ export const routeZ = (distanceM: number) => componentAt(sampleZ, distanceM);
 export const elevationFor = (distanceM: number) => componentAt(sampleY, distanceM);
 
 /**
- * 円曲線の範囲（距離程、m）と曲がり（1/m）。正は、距離程の増える向きに見て右へ曲がる。
- * 平面の線形は直線と円曲線だけなので、ここに無い所は直線。
+ * 平面の線形の、制御点から制御点までの区間（距離程の順）。直線か円曲線だけ。
+ * `curvature`（1/m）は、距離程の増える向きに見て右へ曲がるとき正。
  */
-const routeArcs = [TAMAGAWA_GEOREFERENCED_ROUTE, extensionDocument].flatMap((document) =>
-  (document.geometry.horizontalSegments as readonly HorizontalAlignmentSegment[]).flatMap((segment) => {
-    if (segment.interpolation !== "arc") return [];
-    const turnDeg = ((segment.endTangentDeg! - segment.startTangentDeg! + 540) % 360) - 180;
-    return [{
+const alignmentPieces = (() => {
+  const segments = [TAMAGAWA_GEOREFERENCED_ROUTE, extensionDocument].flatMap((document) =>
+    document.geometry.horizontalSegments as readonly HorizontalAlignmentSegment[]);
+  const controls = new Map(rawSamples.flatMap((sample) => (sample.segmentT === 0 ? [[sample.controlPointId, sample] as const] : [])));
+  return segments.map((segment) => {
+    const from = controls.get(segment.startControlPointId)!;
+    const to = controls.get(segment.endControlPointId)!;
+    if (segment.interpolation !== "arc" && segment.interpolation !== "linear") {
+      throw new Error(`${segment.id}: 線路の線形は直線と円曲線だけ`);
+    }
+    const arc = segment.interpolation === "arc" ? arcBetween(from, to, segment) : null;
+    return {
       startM: routeControlPointDistancesM[segment.startControlPointId],
       endM: routeControlPointDistancesM[segment.endControlPointId],
-      curvature: Math.sign(turnDeg) / segment.radiusM!,
-    }];
-  }));
+      from, to, arc,
+      headingRad: Math.atan2(to.z - from.z, to.x - from.x),
+      curvature: arc ? arc.side / arc.radiusM : 0,
+    };
+  });
+})();
+
+const pieceAt = (distanceM: number) => {
+  let low = 0;
+  let high = alignmentPieces.length - 1;
+  while (low < high) {
+    const middle = (low + high + 1) >> 1;
+    if (alignmentPieces[middle].startM <= distanceM) low = middle;
+    else high = middle - 1;
+  }
+  return alignmentPieces[low];
+};
+
+/**
+ * 線路（複線の中心）の、その距離程の点と向き（x 軸から z 軸の向きへ、rad）。円曲線は円の式から直接求める。
+ *
+ * `routeX`・`routeZ` は、2 m おきの点を直線で結んだ折れ線を読む。円の内側へ最大 6 mm しか入らず、
+ * 沿道の物を置くには足りるが、その上を走ると、向きの変わる速さが 2 m ごとに変わり、運転席から
+ * 線路が震えて見えた（道玄坂の出口、2026-12-29）。電車とレールは、こちらに乗せる。
+ */
+export function trackAlignmentAt(distanceM: number): { x: number; z: number; headingRad: number } {
+  const clamped = Math.max(0, Math.min(rawLengthM, distanceM));
+  const piece = pieceAt(clamped);
+  const t = (clamped - piece.startM) / (piece.endM - piece.startM);
+  if (piece.arc) return pointOnArc(piece.arc, t);
+  return {
+    x: piece.from.x + (piece.to.x - piece.from.x) * t,
+    z: piece.from.z + (piece.to.z - piece.from.z) * t,
+    headingRad: piece.headingRad,
+  };
+}
+
+/** レールを直線の短い辺で描くとき、辺の真ん中が円から離れてよい量（m）。 */
+export const TRACK_CHORD_TOLERANCE_M = 0.00025;
+
+/**
+ * 線路に沿って押し出す断面の距離程。直線では `maxStepM` おき、円曲線では、辺が円から
+ * `TRACK_CHORD_TOLERANCE_M` より離れない間隔まで詰める。曲線の始まりと終わりには必ず置く。
+ */
+export function trackStations(fromM: number, toM: number, maxStepM: number): number[] {
+  const stations = [fromM];
+  for (const { startM, endM, curvature } of alignmentPieces) {
+    const from = Math.max(fromM, startM);
+    const to = Math.min(toM, endM);
+    if (to - from < 1e-6) continue;
+    const stepM = curvature === 0 ? maxStepM : Math.min(maxStepM, Math.sqrt((8 * TRACK_CHORD_TOLERANCE_M) / Math.abs(curvature)));
+    const count = Math.max(1, Math.ceil((to - from) / stepM - 1e-9));
+    for (let i = 1; i <= count; i += 1) stations.push(from + ((to - from) * i) / count);
+  }
+  return stations;
+}
 
 /** その距離程の線路（複線の中心）の曲がり（1/m）。直線は 0。 */
 export function routeCurvatureAt(distanceM: number) {
-  for (const arc of routeArcs) if (distanceM >= arc.startM && distanceM < arc.endM) return arc.curvature;
-  return 0;
+  return distanceM < 0 || distanceM >= rawLengthM ? 0 : pieceAt(distanceM).curvature;
 }
 
 export function gradeFor(distanceM: number) {

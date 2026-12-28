@@ -155,8 +155,17 @@ export function routeFrames(
   yOffset = 0,
 ): SweepFrame[] {
   const count = Math.max(1, Math.ceil((toM - fromM) / stepM));
-  return Array.from({ length: count + 1 }, (_, i) => {
-    const distanceM = fromM + ((toM - fromM) * i) / count;
+  return framesAtStations(pointAt, Array.from({ length: count + 1 }, (_, i) => fromM + ((toM - fromM) * i) / count), lateralM, yOffset);
+}
+
+/** routeFrames と同じ断面を、与えた距離程に作る（線路は `trackStations` で曲線だけ細かくする）。 */
+export function framesAtStations(
+  pointAt: (distanceM: number, lateralM: number) => THREE.Vector3,
+  stationsM: readonly number[],
+  lateralM = 0,
+  yOffset = 0,
+): SweepFrame[] {
+  return stationsM.map((distanceM) => {
     const origin = pointAt(distanceM, lateralM);
     const lateral = pointAt(distanceM, lateralM + 1).sub(origin);
     lateral.y = 0;
