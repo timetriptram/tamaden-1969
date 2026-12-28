@@ -183,8 +183,8 @@ test("扉を見せる回り込みは、画角も飛ばさずに決めた時間�
     fov = camera.fov;
   }
   assert.equal(frameAt(0, { confinedWeight }).poseErrorM, 0);
-  // 道のりは約59 m と76 m。どちらも、いちばん速い所で1秒に道のりの約2/3。
-  assert.ok(fastest < (confinedWeight ? 52 : 40), `いちばん速い所で ${fastest.toFixed(1)} m/s`);
+  // 道のりは約46 m と54 m。どちらも、いちばん速い所で1秒に道のりの約2/3。
+  assert.ok(fastest < (confinedWeight ? 36 : 31), `いちばん速い所で ${fastest.toFixed(1)} m/s`);
   controls.cameraMode = "cab";
   for (elapsed = 0; elapsed < CAMERA_MODE_TRANSITION_SECONDS + 0.05; elapsed += 1 / 60) frameAt(0, { confinedWeight });
   assert.equal(frameAt(0, { confinedWeight }).poseErrorM, 0);

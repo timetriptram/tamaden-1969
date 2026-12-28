@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
-import { SLEEPER_LENGTH_M, SLEEPER_WIDTH_M } from "./trackGeometry.ts";
+import { STATION_TRACK_FLOOR_DROP_M, createRailFasteningMaterial, railFasteningDistances, railFasteningGeometry } from "./directFixationTrack.ts";
+import { receiveShadowOnly } from "./shadowReceiverOnly.ts";
+import { RAIL_HALF_GAUGE_M } from "./trackGeometry.ts";
 
 /**
  * 玉電渋谷駅のホームまわり（2026-10-28）。
@@ -15,7 +17,7 @@ import { SLEEPER_LENGTH_M, SLEEPER_WIDTH_M } from "./trackGeometry.ts";
  *   違う。北は柱1列の上で谷になる V 字の屋根（蝶形）を Y 字の弧の方杖で受け、
  *   南は2本1組の柱に線路側が高い片流れ。北のホームの背は建物の際が広告板の
  *   壁、その先は木の柵で、その下に小屋や物干しが見える（高架）。
- *   線路のあいだは平らな床に枕木とタイプレートが並び、砕石は見えない。
+ *   線路は平らな床にじかに留めてあり、砕石も枕木も見えない（directFixationTrack.ts）。
  * - Sassy 0102（1969-05）：建物の中のホームの車止め側に「入口」の札。
  * - 鐵道趣味（2020）：建物の中の柱の列のあいだに線路、柱の1〜2 m脇にホーム。
  *   柱は装飾の無い角柱。
@@ -115,7 +117,7 @@ export function createTerminalFittings(parent: THREE.Object3D, layout: TerminalF
   const half = layout.hallHalfWidthM;
 
   const railTop = layout.railTopM;
-  const sleeperTop = railTop - 0.1222;
+  const trackFloor = railTop - STATION_TRACK_FLOOR_DROP_M;
 
   // ---- 建物の中の柱：装飾の無い角柱。鐵道趣味（2020）「柱の列のあいだに線路、
   // 柱の1〜2 m脇にホーム」。列の位置と間隔は、『新玉川線建設史』（東京急行電鉄、1980年）
@@ -136,31 +138,25 @@ export function createTerminalFittings(parent: THREE.Object3D, layout: TerminalF
     add(parts, plaster, "tamaden-terminal-building-columns");
   }
 
-  // ---- 駅の中の軌道：砕石は見えず、平らな床に枕木の上面とタイプレートが
-  // 並ぶ（Sassy 0043・0044・0050、建物の外のホームのあいだも同じ）。床の上面は
-  // 枕木の上面のわずか下。専用軌道の砕石（route 0から）の上にかぶせる。
-  // 以前は建物の中だけ砕石色の箱で、枕木の上面がレール面より上に出ていた。
+  // ---- 駅の中の軌道：砕石も枕木も無く、平らな床にレールをじかに留める
+  // （根拠は directFixationTrack.ts。建物の外のホームのあいだも同じ）。
   {
     const bed = new THREE.MeshStandardMaterial({ color: 0x67655f, roughness: 0.97 });
-    const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x45413b, roughness: 0.97 });
-    const plateMat = new THREE.MeshStandardMaterial({ color: 0x2f2e2c, roughness: 0.7, metalness: 0.4 });
     // 建物の中（route 0まで）。route 0から先は専用軌道の側が同じ床を敷く
     // （線形が上り始めるので、ホールの水平な座標では床が砕石に沈む）。
     const fromM = layout.bufferStopM - 1;
     const toM = 0;
     const y = layout.heightAt;
     const inner = Math.min(...layout.platforms.map((p) => Math.abs(p.centerLateralM) - p.widthM / 2));
-    add([box(inner * 2, 0.4, Math.abs(z(toM) - z(fromM)), 0, sleeperTop - 0.003 - 0.2, (z(fromM) + z(toM)) / 2)], bed, "tamaden-terminal-track-floor");
-    const sleepers: THREE.BufferGeometry[] = [];
-    const plates: THREE.BufferGeometry[] = [];
-    for (let m = layout.bufferStopM + 0.4; m < toM; m += 0.6) {
+    add([box(inner * 2, 0.4, Math.abs(z(toM) - z(fromM)), 0, trackFloor - 0.2, (z(fromM) + z(toM)) / 2)], bed, "tamaden-terminal-track-floor");
+    const fastenings: THREE.BufferGeometry[] = [];
+    for (const m of railFasteningDistances(layout.bufferStopM, layout.bufferStopM, toM)) {
       for (const track of layout.trackOffsetsM) {
-        sleepers.push(box(SLEEPER_LENGTH_M, 0.03, SLEEPER_WIDTH_M, track, sleeperTop - 0.015 + 0.004, z(m)));
-        for (const rail of [-0.686, 0.686]) plates.push(box(0.3, 0.016, 0.17, track + rail, sleeperTop + 0.008, z(m)));
+        for (const rail of [-RAIL_HALF_GAUGE_M, RAIL_HALF_GAUGE_M]) fastenings.push(railFasteningGeometry().translate(track + rail, railTop, z(m)));
       }
     }
-    add(sleepers, sleeperMat, "tamaden-terminal-sleepers");
-    add(plates, plateMat, "tamaden-terminal-tie-plates");
+    const fasteningMesh = add(fastenings, createRailFasteningMaterial(), "tamaden-terminal-rail-fastenings");
+    if (fasteningMesh) receiveShadowOnly(fasteningMesh);
 
     // ホームの西端で両線をまたぐ板の渡り（Sassy 0043・0044の手前）。レールの
     // フランジ溝をあけて、板の上面はレール面とそろえる。
@@ -182,7 +178,7 @@ export function createTerminalFittings(parent: THREE.Object3D, layout: TerminalF
       for (const m of [-14, -7, 0, 7]) {
         const along = m + k * 2.5;
         posts.push(box(0.05, 0.55, 0.05, track + 0.25, y(along) + railTop - 0.1 + 0.275, z(along)));
-        posts.push(box(0.4, 0.06, 0.25, track + 0.25, y(along) + sleeperTop + 0.03, z(along)));
+        posts.push(box(0.4, 0.06, 0.25, track + 0.25, y(along) + trackFloor + 0.03, z(along)));
         boards.push(box(0.32, 0.42, 0.03, track + 0.25, y(along) + railTop + 0.62, z(along)));
       }
     }

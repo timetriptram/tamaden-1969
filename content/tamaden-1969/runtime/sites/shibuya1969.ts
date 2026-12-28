@@ -8,6 +8,7 @@ import { addMesh } from "../sceneShared";
 import { trackCentreSpacing_m, elevationFor } from "../tamadenRoute";
 import { SHIBUYA_TERMINAL } from "../terminalDatum";
 import shibuyaTerminalTracks from "../../reference/annotations/REF-RTE-SHIBUYA-TERMINAL-TRACKS.json" with { type: "json" };
+import { STATION_TRACK_FLOOR_DROP_M } from "../directFixationTrack.ts";
 import { createTerminalFittings } from "../shibuyaTerminalFittings.ts";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FLAT_BOTTOM_RAIL_HEIGHT_M, RAIL_HALF_GAUGE_M, RAIL_TOP_Y } from "../trackGeometry.ts";
@@ -213,13 +214,13 @@ export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Mat
   );
 
   // 2階の床（podium）は、ホームのあいだの線路の帯だけ、車止めから西で上面を道床の床
-  // （routeBed.ts の station-track-floor、レール面の 0.125 m 下）の 1 cm 下まで下げる。
-  // 一枚の塊のままだと上面がレール面の 0.025 m 下に来て、枕木と床を覆っていた
+  // （routeBed.ts の station-track-floor、directFixationTrack.ts）の 1 cm 下まで下げる。
+  // 一枚の塊のままだと上面がレール面の 0.025 m 下に来て、線路の床を覆っていた
   // （2026-12-01、真上からの光線で route 0〜20 m の4本のレールで測った）。ホールの床板は
   // 前に道床の下へ下げてあったが、この塊が同じ所をふさいでいた。帯の外（ホームの下と
   // その外）と、車止めから東のコンコースは、今までどおり 2階の床の高さ。
   const trackStripHalfM = Math.min(...SHIBUYA_TERMINAL.platforms.map((p) => Math.abs(p.centerLateralM) - p.widthM / 2));
-  const trackStripDropM = 0.11;
+  const trackStripDropM = STATION_TRACK_FLOOR_DROP_M + 0.01 - 0.025;
   const bufferStop = terminalPoint(SHIBUYA_TERMINAL.terminalEnvelope.bufferStopRouteDistanceM);
   const bufferStopPoint = toShapePoint(toLocal(bufferStop.x, bufferStop.z));
   const podiumPieces = (): Array<{ piece: THREE.Vector2[]; drop: number }> => {
@@ -451,8 +452,8 @@ export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Mat
     const slabShape = new THREE.Shape([...hallLeft, ...hallRightReversed]);
     const slab = new THREE.ExtrudeGeometry(slabShape, { depth: 0.45, bevelEnabled: false });
     slab.rotateX(-Math.PI / 2);
-    // 床の上面は道床の下（Sassy 0043・0044：ホームのあいだは砕石と枕木）。以前は
-    // レール面の高さで、枕木と道床を覆っていた。
+    // 床の上面は道床の下（ホームのあいだの線路の床は station-track-floor）。以前は
+    // レール面の高さで、線路の床を覆っていた。
     slab.translate(0, floorH - 0.8, 0);
     addMesh(group, slab, concrete, [0, 0, 0], [0, 0, 0], "tamaden-building-hall-floor");
   }

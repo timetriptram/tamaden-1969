@@ -7,10 +7,12 @@ import { smootherstep, wrapAngle } from "./cameraSwing.ts";
 
 /**
  * 扉を見る追尾の構図。yaw は電車のまわりの角度で、正の側が進行方向の左（扉が開くのは左。frameLoop.ts）。
- * 左後ろの斜め上から、2つの戸口・安全地帯・進む先が入る所に置く。真横（yaw 1.95）では、隣の車線を通るバスが
+ * 左後ろの低い所から、2両とも・2つの戸口とステップ・安全地帯・進む先が入る所に置く（2026-12-29 作者「ステップが見えないのでもう少し
+ * 下に寄れないか」、2案から選んだ）。前は 28° 見下ろしていて、ステップが見えず、停止位置を過ぎて止まると手前の建物の屋根に電車が隠れた。
+ * 採らなかった案：扉のそばまで寄せる（戸口とステップは大きいが、両端が切れる）。真横（yaw 1.95）では、隣の車線を通るバスが
  * 扉を隠し、スマホの縦の画面では扉が外へ切れた。前から（yaw 2.48）は、運転席と向きが逆になるので採らない。
  */
-const DOOR_VIEW = { wide: { yaw: 0.92, pitch: 0.15, zoom: 1.1 }, tall: { yaw: 0.9, pitch: 0.2, zoom: 2.6 } } as const;
+const DOOR_VIEW = { wide: { yaw: 0.7, pitch: -0.05, zoom: 0.95 }, tall: { yaw: 0.65, pitch: -0.07, zoom: 1.5 } } as const;
 /** 2両とも入る所まで引く（2026-12-28 作者「2両全部見えるぐらいの角度で」）。縦の画面では幅が足りないので、そのぶん遠くから見る。札はガイドのあいだ電車の上に来る。 */
 export const doorViewFor = (width: number, height: number) => (width < height ? DOOR_VIEW.tall : DOOR_VIEW.wide);
 

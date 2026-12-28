@@ -26,7 +26,8 @@ import {
   SLEEPER_WIDTH_M,
   GROOVE_COLOR,
 } from "./trackGeometry.ts";
-import { RAIL_TREAD_MATERIAL, platformCanopyEndM } from "./linesideFittings";
+import { STATION_TRACK_FLOOR_DROP_M, createRailFasteningMaterial, railFasteningDistances, railFasteningGeometry } from "./directFixationTrack.ts";
+import { RAIL_TREAD_MATERIAL } from "./linesideFittings";
 import { PRIVATE_TRACK_BRIDGE, SIGNAL_CABIN_EAST_END_M } from "./sites/shibuya1969";
 import { DEDICATED_TRACK_END_M, createRouteCurve, createRouteRibbonGeometry, kerbGeometry, orientLocalZ, worldPoint } from "./routeFrame";
 import { DEPOT_CUTTING_WEST, depotLipScale, stopPavingAtCuttingWest } from "./depotCutting.ts";
@@ -215,17 +216,16 @@ export function buildRouteBed(bed: RouteBedContext) {
   const SLEEPER_HEIGHT_M = 0.145;
   const sleeperTopY = RAIL_TOP_Y - FLAT_BOTTOM_RAIL_HEIGHT_M;
   // 道床は門形の柱の外まで（Sassy 0046：砕石が柱の根元を越えて構造物の際まで広がる）。
-  // 駅のホームのあいだ（ホームの西端まで）は砕石が見えず、平らな床に枕木が並ぶ
-  // （Sassy 0043・0044・0050）。床の上面は枕木の上面のわずか下。
+  // 駅のホームのあいだは砕石も枕木も見えず、平らな床にレールをじかに留める
+  // （Sassy 0043・0044・0050 と建設史の断面図。directFixationTrack.ts）。
   // 2026-10-29、平らな床は信号所の東の端まで延ばした。Sassy 0050（route 約78 mから東）と
   // 0049（信号所の脇から西）では、ホームの西の端の先の渡り線のあたりも、平らな床にレールが
   // タイプレートで留められている。砕石の上の軌道は信号所から西（Sassy 0047）。
-  const platformEndFloorM = Math.max(...SHIBUYA_TERMINAL.platforms.map(platformCanopyEndM)) + 1.5;
   const stationTrackFloorToM = SIGNAL_CABIN_EAST_END_M;
   const stationFloorMat = new THREE.MeshStandardMaterial({ color: 0x67655f, roughness: 0.97 });
   // 床の幅はホームの線路側の縁まで（2026-11-01、軌道中心間隔を2.8 mにしてホームが内へ寄ったので、±3.05 mの直書きをやめた）。
   const platformInnerEdgeM = Math.min(...SHIBUYA_TERMINAL.platforms.map((p) => Math.abs(p.centerLateralM) - p.widthM / 2));
-  const stationFloor = addMesh(worldRoot, createRouteRibbonGeometry(-platformInnerEdgeM, platformInnerEdgeM, sleeperTopY - 0.003, 30, 0, stationTrackFloorToM), stationFloorMat, [0, 0, 0], [0, 0, 0], "station-track-floor");
+  const stationFloor = addMesh(worldRoot, createRouteRibbonGeometry(-platformInnerEdgeM, platformInnerEdgeM, RAIL_TOP_Y - STATION_TRACK_FLOOR_DROP_M, 30, 0, stationTrackFloorToM), stationFloorMat, [0, 0, 0], [0, 0, 0], "station-track-floor");
   stationFloor.castShadow = false;
   // 道床の面は枕木の上面より約4 cm下（Sassy 0047：枕木が石のあいだに浮き出て見える）。幅は門形の柱の外まで（Sassy 0046）。
   // 石の色・大きさ・まだらは createBallastBedGeometry と createBallastTexture。
@@ -317,7 +317,8 @@ export function buildRouteBed(bed: RouteBedContext) {
   // 2026-12-23：色の掛け目をわずかに青い灰にした（0xc2bdb6 → 0xb6b8ba）。砂利（ballastMat）と同じ理由：
   // 太陽の光が暖かく、無彩色でも画面では茶に寄る。二子玉川のカラー写真で、枕木の赤/青は砂利の1.06倍。
   const sleeperMat = new THREE.MeshStandardMaterial({ color: 0xb6b8ba, map: sleeperTexture.map, normalMap: sleeperTexture.normalMap, roughness: 0.95 });
-  const sleeperFrom = 2;
+  // 平らな床の区間には枕木を出さない（directFixationTrack.ts）。並びの位置は前のまま（2 m から0.6 m おき）。
+  const sleeperFrom = 2 + Math.ceil((stationTrackFloorToM - 2) / SLEEPER_PITCH_M) * SLEEPER_PITCH_M;
   const sleeperTo = EMBEDDED_FROM_M;
   const sleeperCount = Math.max(0, Math.floor((sleeperTo - sleeperFrom) / SLEEPER_PITCH_M));
   const sleeperMesh = new THREE.InstancedMesh(
@@ -328,8 +329,7 @@ export function buildRouteBed(bed: RouteBedContext) {
   sleeperMesh.name = "dedicated-track-sleepers";
   sleeperMesh.castShadow = false;
   sleeperMesh.receiveShadow = true;
-  // タイプレート（レールと枕木のあいだの鉄の板、Sassy 0047の手前）。駅の中は
-  // shibuyaTerminalFittings.ts が置くので、その先から。
+  // タイプレート（レールと枕木のあいだの鉄の板、Sassy 0047の手前）。
   const tiePlateMesh = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.3, 0.016, 0.17),
     new THREE.MeshStandardMaterial({ color: 0x3f3b37, roughness: 0.8, metalness: 0.3 }),
@@ -370,7 +370,6 @@ export function buildRouteBed(bed: RouteBedContext) {
         sleeperTint.setRGB(tone * (fresh ? 0.82 : 1), tone * (fresh ? 0.74 : 1), tone * (fresh ? 0.66 : 1));
         sleeperMesh.setColorAt(instance, sleeperTint);
         instance += 1;
-        if (distance < platformEndFloorM) continue;
         scale.set(1, 1, 1);
         for (const rail of [-RAIL_HALF_GAUGE_M, RAIL_HALF_GAUGE_M]) {
           const p = worldPoint(distance + along, trackOffset + rail);
@@ -388,6 +387,27 @@ export function buildRouteBed(bed: RouteBedContext) {
   }
   worldRoot.add(sleeperMesh);
   worldRoot.add(tiePlateMesh);
+
+  // 駅の平らな床の留め具。玉電ビルの中（route 0 まで）は shibuyaTerminalFittings.ts が同じ並びで置く。
+  {
+    const distances = railFasteningDistances(SHIBUYA_TERMINAL.terminalEnvelope.bufferStopRouteDistanceM, 0, stationTrackFloorToM);
+    const rails = [-trackCentreSpacing_m / 2, trackCentreSpacing_m / 2].flatMap((track) => [track - RAIL_HALF_GAUGE_M, track + RAIL_HALF_GAUGE_M]);
+    const fastenings = new THREE.InstancedMesh(railFasteningGeometry(), createRailFasteningMaterial(), distances.length * rails.length);
+    fastenings.name = "dedicated-track-rail-fastenings";
+    receiveShadowOnly(fastenings);
+    const carrier = new THREE.Object3D();
+    distances.forEach((distance, i) => {
+      orientLocalZ(carrier, worldPoint(distance + 0.5).sub(worldPoint(distance)));
+      rails.forEach((lateral, k) => {
+        carrier.position.copy(worldPoint(distance, lateral));
+        carrier.position.y += RAIL_TOP_Y;
+        carrier.updateMatrix();
+        fastenings.setMatrixAt(i * rails.length + k, carrier.matrix);
+      });
+    });
+    fastenings.instanceMatrix.needsUpdate = true;
+    worldRoot.add(fastenings);
+  }
 
   // 専用軌道の平底レール（4本を1つの geometry に）。
   // 踏面と横で材質を分けるので、2つの geometry にまとめる。

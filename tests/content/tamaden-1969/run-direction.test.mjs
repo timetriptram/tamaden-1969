@@ -45,7 +45,9 @@ test("左側通行なので走る軌道は向きで入れ替わり、間隔は�
 installFakeDom();
 const { buildRouteBed } = await loadRuntime("routeBed.ts");
 const { DEDICATED_TRACK_END_M, worldPoint } = await loadRuntime("routeFrame.ts");
-const { RAIL_HALF_GAUGE_M } = await loadRuntime("trackGeometry.ts");
+const { FLAT_BOTTOM_RAIL_HEIGHT_M, RAIL_HALF_GAUGE_M } = await loadRuntime("trackGeometry.ts");
+const { RAIL_FASTENING_PITCH_M, STATION_TRACK_FLOOR_DROP_M, railFasteningDistances } = await loadRuntime("directFixationTrack.ts");
+const { SIGNAL_CABIN_EAST_END_M } = await loadRuntime("sites/shibuya1969.ts");
 const { routeReferenceFor } = await loadRuntime("worldPlacement.ts");
 
 /** 恒久の路盤（routeBed.ts）を、材質だけ置いて組む。 */
@@ -122,6 +124,43 @@ test("複線が全区間に敷かれ、どちらの向きにも自分の線路�
   assert.equal(tracks.size, 2);
   // 架線を2線ぶん張ることは、createScene.ts の createContactLine の呼び出しにあり、node では組めない。
   // 架線そのものの2線の張り方は overhead-and-track が見る。
+});
+
+test("渋谷の駅の平らな床では、枕木を出さず、4本のレールを床にじかに留める", async () => {
+  const worldRoot = await buildBed();
+  const placed = (name) => {
+    const mesh = worldRoot.getObjectByName(name);
+    assert.ok(mesh instanceof THREE.InstancedMesh, `${name} が無い`);
+    const matrix = new THREE.Matrix4();
+    return Array.from({ length: mesh.count }, (_, index) => {
+      mesh.getMatrixAt(index, matrix);
+      const at = new THREE.Vector3().setFromMatrixPosition(matrix);
+      return { ...routeReferenceFor(at.x, at.z), y: at.y };
+    });
+  };
+  // 枕木は砂利の区間だけ（建設史の断面図では、駅の橋はレールごとの台だけで、砂利も横に渡した枕木も無い）。
+  const sleepers = placed("dedicated-track-sleepers");
+  assert.ok(Math.min(...sleepers.map((s) => s.distanceM)) > SIGNAL_CABIN_EAST_END_M - 0.1, "平らな床の上に枕木がある");
+
+  // 留め具は、床の区間の4本のレールに切れ目なく並ぶ。前は約2〜55 m が抜けていた。
+  const fastenings = placed("dedicated-track-rail-fastenings");
+  for (const track of [-1, 1]) for (const rail of [-1, 1]) {
+    const lateral = track * trackCentreSpacing_m / 2 + rail * RAIL_HALF_GAUGE_M;
+    const along = fastenings.filter((f) => Math.abs(f.lateralM - lateral) < 0.05).map((f) => f.distanceM).sort((a, b) => a - b);
+    assert.ok(along[0] < RAIL_FASTENING_PITCH_M + 0.05 && along.at(-1) > SIGNAL_CABIN_EAST_END_M - RAIL_FASTENING_PITCH_M - 0.05, `横 ${lateral.toFixed(2)} m の留め具が床の端まで続かない`);
+    for (let i = 1; i < along.length; i += 1) assert.ok(along[i] - along[i - 1] < RAIL_FASTENING_PITCH_M + 0.05, `横 ${lateral.toFixed(2)} m、${along[i].toFixed(1)} m の手前で留め具が抜けている`);
+  }
+
+  // 鉄板の下の面が床に載り、レールの底は床から浮く。
+  const geometry = worldRoot.getObjectByName("dedicated-track-rail-fastenings").geometry;
+  geometry.computeBoundingBox();
+  assert.ok(Math.abs(geometry.boundingBox.min.y + STATION_TRACK_FLOOR_DROP_M) < 1e-6);
+  assert.ok(geometry.boundingBox.max.y < 0, "留め具がレール面より上に出る");
+  assert.ok(STATION_TRACK_FLOOR_DROP_M > FLAT_BOTTOM_RAIL_HEIGHT_M);
+  // 玉電ビルの中と外で別に置いても、並びが続く。
+  const inside = railFasteningDistances(-3.5, -3.5, 0);
+  const outside = railFasteningDistances(-3.5, 0, 10);
+  assert.ok(Math.abs(outside[0] - inside.at(-1) - RAIL_FASTENING_PITCH_M) < 1e-6);
 });
 
 test("次停留場は進行方向で選ばれ、手前8mは通過済みとみなす", () => {
