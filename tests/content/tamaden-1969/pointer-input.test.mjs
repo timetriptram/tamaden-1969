@@ -235,3 +235,21 @@ test("2本指を開いたまま画が終わっても、乗る人の視点は跳�
   send("pointermove", { pointerId: 2, clientX: 1100, clientY: 300 });
   assert.equal(controls.followZoom, 1);
 });
+
+test("ガイドが構図を見せに行く途中は、なぞってもつまんでもホイールでも動かず、着いたら同じ指で続きから回せる", () => {
+  const { controls, send } = setup("follow");
+  const at = { yaw: controls.orbit.yaw, pitch: controls.orbit.pitch, zoom: controls.followZoom };
+  controls.followSwing = { from: at, to: { ...at, yaw: 1 }, seconds: 5, elapsedS: 0, wrote: at, held: true };
+  const now = () => ({ yaw: controls.orbit.yaw, pitch: controls.orbit.pitch, zoom: controls.followZoom });
+  send("wheel", { deltaY: 100 });
+  send("pointerdown", { isPrimary: true, clientX: 400, clientY: 300 });
+  send("pointermove", { clientX: 500, clientY: 320 });
+  send("pointerdown", { pointerId: 2, clientX: 600, clientY: 300 });
+  send("pointermove", { pointerId: 2, clientX: 800, clientY: 300 });
+  assert.deepEqual(now(), at);
+  send("pointerup", { pointerId: 2 });
+  controls.followSwing = null;
+  send("pointermove", { clientX: 510, clientY: 320 });
+  // 着くまでに動かした分は、まとめて効かない。
+  assert.ok(Math.abs(Math.abs(controls.orbit.yaw - at.yaw) - 10 * 0.006) < 1e-9);
+});

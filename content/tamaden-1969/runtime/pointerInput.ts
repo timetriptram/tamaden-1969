@@ -95,6 +95,9 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
     controls.filmLook.touching = pointers.size > 0;
   };
 
+  /** ガイドが構図を見せに行く途中（followSwing.held）。指の位置だけを覚え、着いたらそこから回せる。 */
+  const held = () => !controls.film && controls.cameraMode === "follow" && controls.followSwing?.held === true;
+
   const startPinch = () => {
     pinchOnFilm = controls.film !== null;
     pinchStartDistance = pointerDistance();
@@ -138,6 +141,7 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
       else if (pinchStartDistance > 0) zoomFilmLook(controls.filmLook, pinchStartFilmZoom * (pointerDistance() / pinchStartDistance));
       return;
     }
+    if (held()) return;
     if (pointers.size >= 2 && controls.cameraMode === "map") {
       // 俯瞰の2本指：開閉で寄り引き、平行移動でパン。
       controls.mapOrbit.distanceM = mapDistanceFromPinch(pinchStartMapDistanceM, pinchStartDistance, pointerDistance());
@@ -257,6 +261,7 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
       canvas.dataset.mapDistanceM = controls.mapOrbit.distanceM.toFixed(0);
       return;
     }
+    if (held()) return;
     if (controls.cameraMode === "follow") {
       // 追尾も距離で引く（2026-10-16）。レンズで引いても遠くは見えない。
       controls.followZoom = followZoomFromWheel(controls.followZoom, event.deltaY);
@@ -299,7 +304,9 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
     if (controls.film) { zoomFilmLook(controls.filmLook, gestureStart.filmZoom * scale); return; }
     const mode = controls.cameraMode;
     if (mode === "map") controls.mapOrbit.distanceM = mapDistanceFromPinch(gestureStart.mapDistanceM, 1, scale);
-    else if (mode === "follow") controls.followZoom = followZoomFromPinch(controls.followZoom, gestureStart.scale, scale);
+    else if (mode === "follow") {
+      if (!held()) controls.followZoom = followZoomFromPinch(controls.followZoom, gestureStart.scale, scale);
+    }
     else if (mode === "sights") controls.sightsNudge.zoom = clampSightNudgeZoom(gestureStart.sightsZoom / scale);
     else if (mode !== "review") applyCameraFocalLength(cameraFocalLengthFromPinch(mode, gestureStart.focalLengthMm, 1, scale));
     gestureStart.scale = scale;

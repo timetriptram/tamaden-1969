@@ -463,14 +463,15 @@ button { color: inherit; }
 @media (prefers-reduced-motion: reduce) { .joint-beat-track img { animation: none; transform: translateX(23.7%); } .joint-beat-dots i { animation: none; } }
 .practice-card .swipe-arrow { position: absolute; left: 50%; top: calc(100% + 16px); transform: translateX(-50%); }
 /* 指で触る端末では、なぞる絵と2本指の絵を、ひと回りずつ交互に出す。 */
-.look-arrow { --look-turn-s: 6.4s; display: contents; }
+.look-arrow { --look-turn-s: 5s; display: contents; }
+.look-arrow .swipe-hint-move { animation-duration: calc(var(--look-turn-s) / 2); }
 @media (pointer: coarse) {
   .look-arrow-swipe .swipe-arrow { animation: look-turn var(--look-turn-s) linear infinite; }
   .look-arrow-pinch .swipe-arrow { opacity: 0; animation: look-turn var(--look-turn-s) linear calc(var(--look-turn-s) / 2) infinite; }
 }
 @keyframes look-turn { 0%,46% { opacity: 1; } 50%,96% { opacity: 0; } 100% { opacity: 1; } }
-.pinch-hint-left { animation: pinch-hint-left 3.2s ease-in-out infinite; }
-.pinch-hint-right { animation: pinch-hint-right 3.2s ease-in-out infinite; }
+.pinch-hint-left { animation: pinch-hint-left calc(var(--look-turn-s) / 2) ease-in-out infinite; }
+.pinch-hint-right { animation: pinch-hint-right calc(var(--look-turn-s) / 2) ease-in-out infinite; }
 @keyframes pinch-hint-left { 0%,100% { transform: translateX(-26px); } 50% { transform: translateX(-84px); } }
 @keyframes pinch-hint-right { 0%,100% { transform: translateX(26px); } 50% { transform: translateX(84px); } }
 /* 横向きのスマホでは、絵まで入れると行き先と把手に重なるので、字だけにする。 */
@@ -938,44 +939,53 @@ button { color: inherit; }
 .loading-card { margin-bottom: auto; }
 .loading-house { margin-right: .45em; font-weight: 800; }
 .loading-years { white-space: nowrap; }
-.loading-title { margin: 0 0 2px; font-size: 31px; font-weight: 700; letter-spacing: .02em; line-height: 1.25; white-space: nowrap; }
+.loading-title { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: .02em; line-height: 1.25; white-space: nowrap; }
 .loading-title b { font-weight: 800; }
 .loading-title i { font-style: normal; font-weight: 400; margin: 0 .22em; }
 .loading-title em { font-style: normal; color: #e0a458; }
-.loading-tagline { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; line-height: 1.4; white-space: nowrap; }
-.loading-sub { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: .04em; line-height: 1.5; }
+/* いちばん大きい字は、題の一文（2026-12-31 作者）。英語は題を出さないので、副題をここに出す。 */
+.loading-tagline { margin: 0; font-size: 40px; font-weight: 800; letter-spacing: 0; line-height: 1.25; white-space: nowrap; }
+.loading-screen:lang(en) .loading-tagline { font-size: 36px; }
+.loading-sub { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: .04em; line-height: 1.5; }
 .loading-sub span { margin-right: .3em; }
-.loading-source { margin: 4px 0 0; font-size: 11.5px; color: rgba(243,238,228,.7); }
-.loading-source a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .loading-label { margin: 0 0 7px; font-size: 13px; font-weight: 700; color: #f3eee4; }
 /* どんな体験かの説明と、誰の物か。折り返しは画面の幅に任せる（2026-12-27 作者）。行の長さをそろえる text-wrap: pretty は、
    iPhone の Safari では段落全体に効き、右に2〜4字の空きを残して言葉の途中で折れる。 */
-.loading-pitch p { margin: 0; font-size: 14px; line-height: 1.65; color: #e6e0d4; }
-/* 日本語は段落の頭を1字あける（2026-12-28 作者）。字の大きさと間は、スマホの縦で4行に収まるだけ詰める。 */
-.loading-pitch:lang(ja) p { text-indent: 1em; letter-spacing: -.02em; }
-.loading-notes { margin: 0; padding: 0 0 0 1em; list-style: disc; display: grid; gap: 2px; font-size: 12px; line-height: 1.45; letter-spacing: -.01em; color: #e6e0d4; }
+.loading-pitch p { margin: 0; font-size: 16px; line-height: 1.6; color: #e6e0d4; }
+/* 誰の物か。説明のすぐ下に、日本語は1行で出す（2026-12-31 作者）。 */
+.loading-pitch .loading-own { margin-top: 6px; font-weight: 700; color: #f3eee4; }
+.loading-thanks { margin: -4px 0 0; font-size: 13px; line-height: 1.5; color: #e6e0d4; }
+/* いちばん下の1行：左に断り・資料・礼の頁へのリンク、右に言葉を替える口。押せる高さは 32。 */
+.loading-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 0; font-size: 13px; }
+.loading-foot a { padding: 7px 0; color: #f3eee4; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.loading-foot a span { margin-left: .15em; }
+.loading-foot .locale-choice { flex: none; margin-right: -8px; }
 /* 2. 縦長と細い窓。字まで1画面に収め、残りの高さを絵にする（svh は、iPhone の上下の帯が出ているときの高さ）。 */
 @media (max-width: 760px), (max-aspect-ratio: 6/5) and (max-width: 1100px) {
-  .loading-screen { --kv: clamp(172px, calc(100svh - 463px), 56svh); overflow: hidden auto; }
+  .loading-screen { --kv: clamp(200px, calc(100svh - 340px), 72svh); overflow: hidden auto; }
   .loading-scroll { position: relative; inset: auto; align-items: center; padding-top: 0; overflow: visible; }
   .loading-kv, .loading-shade { inset: 0 0 auto; }
-  .loading-kv { height: var(--kv); object-position: 85% 100%; }
+  .loading-kv { height: var(--kv); object-position: 80% 100%; }
   .loading-cab { left: 0; width: 100%; object-position: 30% 100%; }
-  .loading-shade { height: calc(var(--kv) + 1px); background: linear-gradient(180deg, rgba(28,34,49,0) 72%, #1c2231 100%), linear-gradient(165deg, rgba(28,34,49,.82) 0%, rgba(28,34,49,.5) 24%, rgba(28,34,49,0) 46%); }
+  .loading-shade { height: calc(var(--kv) + 1px); background: linear-gradient(180deg, rgba(28,34,49,0) 78%, #1c2231 100%), linear-gradient(180deg, rgba(28,34,49,.8) 0, rgba(28,34,49,.6) 136px, rgba(28,34,49,0) 208px); }
   .loading-head, .loading-card { width: min(620px, 100%); }
   .loading-head { height: calc(var(--kv) - 16px); margin-top: 0; align-content: start; padding-top: max(28px, env(safe-area-inset-top)); gap: 8px; }
 }
-@media (max-width: 380px) { .loading-screen { --kv: clamp(132px, calc(100svh - 477px), 56svh); } }
 @media (max-width: 760px) {
-  .loading-screen { --pad: 20px; }
-  .loading-screen:lang(en) { --kv: clamp(116px, calc(100svh - 526px), 56svh); }
+  .loading-screen { --pad: 20px; --kv: clamp(200px, calc(100svh - 298px), 72svh); }
+  .loading-screen:lang(en) { --kv: clamp(200px, calc(100svh - 342px), 72svh); }
   .loading-scroll { gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-  .loading-head { padding-top: max(12px, env(safe-area-inset-top)); gap: 1px; }
+  .loading-head { padding-top: max(16px, env(safe-area-inset-top)); gap: 3px; }
   .loading-card { gap: 10px; }
-  .loading-pitch p { font-size: min(13px, 3.33vw); }
-  .loading-title { font-size: min(16px, 4.2vw); }
+  .loading-pitch p { font-size: min(14.5px, 3.75vw); }
+  .loading-pitch:lang(ja) .loading-own { font-size: min(13.5px, 3.35vw); white-space: nowrap; letter-spacing: -.01em; }
+  .loading-title { font-size: min(17px, 4.5vw); }
   .loading-title i { margin: 0 .12em; }
-  .loading-tagline, .loading-sub { font-size: 11px; }
+  .loading-tagline { font-size: min(7.2vw, 34px); }
+  .loading-screen:lang(en) .loading-tagline { font-size: min(7.6vw, 34px); }
+  .loading-sub { font-size: 13px; }
+  .loading-thanks { font-size: min(12px, 3.1vw); }
+  .loading-foot { font-size: min(12px, 3.1vw); font-feature-settings: "palt"; }
 }
 /* 3. 横向きのスマホ。左の絵と題は動かず、右の字だけが送れる。 */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -987,11 +997,14 @@ button { color: inherit; }
   .loading-shade { background: linear-gradient(180deg, rgba(28,34,49,.88) 0%, rgba(28,34,49,.6) 30%, rgba(28,34,49,0) 52%), linear-gradient(90deg, rgba(28,34,49,0) 44%, #1c2231 52%); }
   .loading-head, .loading-card { width: 100%; margin: 0; }
   .loading-head { position: sticky; top: 0; height: auto; padding-top: 0; gap: 6px; }
-  .loading-card { gap: 5px; }
-  .loading-pitch p { font-size: 13px; line-height: 1.38; }
-  .loading-notes { font-size: 11.5px; line-height: 1.32; gap: 1px; }
-  .loading-title { font-size: min(22px, 2.6vw); }
-  .loading-tagline, .loading-sub { font-size: 13px; }
+  .loading-card { gap: 9px; margin: auto 0; }
+  .loading-pitch p { font-size: 14px; line-height: 1.55; }
+  .loading-pitch:lang(ja) .loading-own { font-size: min(13.5px, 1.6vw); }
+  .loading-title { font-size: min(17px, 2.2vw); }
+  .loading-tagline, .loading-screen:lang(en) .loading-tagline { font-size: min(28px, 3.4vw); }
+  .loading-sub { font-size: 13px; }
+  .loading-thanks { font-size: min(12px, 1.5vw); }
+  .loading-foot { font-size: min(12px, 1.45vw); font-feature-settings: "palt"; }
 }
 .loading-now { margin: 0; font-weight: 700; color: #e0a458; }
 .loading-failed p { margin: 0; font-size: 13.5px; line-height: 1.7; }
@@ -1008,11 +1021,6 @@ button { color: inherit; }
 @keyframes loading-first { from { transform: scaleX(0); } }
 .loading-shimmer { position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, rgba(255,250,236,0), rgba(255,250,236,.22), rgba(255,250,236,0)); transform: translateX(-100%); animation: loading-shimmer 1.6s ease-in-out infinite; will-change: transform; }
 @keyframes loading-shimmer { to { transform: translateX(260%); } }
-/* 英語は字が長いので、副題を1段小さくする。 */
-.loading-screen:lang(en) .loading-sub { font-size: 18px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
-@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
-  .loading-screen:lang(en) .loading-sub { font-size: 13px; letter-spacing: 0; }
-}
 /* 始めの約2秒は、絵を画面いっぱいにして題だけを大きく見せ、そのあと詳しい字を順に出す（2026-12-30 作者）。
    詳しい字は始めから自分の場所にあり、浮かび上がるだけなので、段は上下しない。opacity と transform だけを動かし、
    組み立てでメインスレッドが塞がっても止めない。 */
@@ -1020,18 +1028,18 @@ button { color: inherit; }
 .loading-intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 88% 100%; transform-origin: 70% 80%; animation: loading-drift 6s linear both; }
 .loading-intro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,34,49,.88), rgba(28,34,49,.55) 36%, rgba(28,34,49,0) 60%, rgba(28,34,49,.6)); }
 .loading-intro-title, .loading-intro .loading-bar { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); }
-.loading-intro-title { --years: min(8.4vw, 120px, 20svh); top: max(11svh, env(safe-area-inset-top)); font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.loading-intro-title { --headline: min(5.6vw, 80px, 12svh); top: max(11svh, env(safe-area-inset-top)); font-weight: 800; line-height: 1.25; white-space: nowrap; }
 .loading-intro-title p { margin: 0; animation: loading-rise .6s both; }
-.loading-intro-house { font-size: calc(var(--years) * .36); }
-.loading-intro-title .loading-intro-years { font-size: var(--years); animation-delay: .15s; }
-.loading-intro-years i { margin: 0 .15em; font-size: .6em; font-style: normal; font-weight: 400; vertical-align: .1em; }
-.loading-intro-years em { font-style: normal; color: #e0a458; }
-.loading-intro-title .loading-intro-tagline { margin-top: .5em; font-size: calc(var(--years) * .32); font-weight: 700; animation-delay: .6s; }
+.loading-intro-house { font-size: calc(var(--headline) * .56); }
+.loading-intro-house span { margin-left: .4em; }
+.loading-intro-house i { margin: 0 .12em; font-size: .8em; font-style: normal; font-weight: 400; }
+.loading-intro-house em { font-style: normal; color: #e0a458; }
+.loading-intro-title .loading-intro-tagline { margin-top: .15em; font-size: var(--headline); animation-delay: .3s; }
 .loading-intro .loading-bar { bottom: max(5svh, env(safe-area-inset-bottom)); }
-@media (max-width: 760px), (max-aspect-ratio: 6/5) and (max-width: 1100px) { .loading-intro-title { --years: min(12.6vw, 104px, 20svh); } }
+@media (max-width: 760px), (max-aspect-ratio: 6/5) and (max-width: 1100px) { .loading-intro-title { --headline: min(7.4vw, 64px, 12svh); } }
 .loading-head { animation: loading-appear .7s 2.2s ease-out both; }
 .loading-card > * { animation: loading-rise .6s 2.5s ease-out both; }
-.loading-card > :last-child { animation-delay: 3.4s; }
+.loading-card > :nth-last-child(-n+2) { animation-delay: 3.4s; }
 @keyframes loading-intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes loading-drift { to { transform: scale(1.12); } }
 @keyframes loading-appear { from { opacity: 0; } }
@@ -1044,19 +1052,16 @@ button { color: inherit; }
 /* クリームの地では、選んでいない側の字が薄くなりすぎる。 */
 .sources-modal .locale-choice button:not([aria-pressed="true"]) { opacity: .7; }
 .locale-choice button.active { opacity: 1; font-weight: 700; }
-/* 読み込みの画面の見出しの右に置く、枠なしの小さな字。押せる高さは 32 のまま。 */
-.loading-about-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.loading-about-head .loading-label { margin-bottom: 0; }
-.loading-about-head { margin: -4px 0 -4px; }
-.loading-about-head .locale-choice { margin-right: -8px; }
+/* 読み込みの画面の下端に置く、枠なしの小さな字。押せる高さは 32 のまま。 */
 .locale-choice.quiet { margin: 0; gap: 0; align-items: center; }
 .locale-choice.quiet button { min-height: 32px; padding: 0 8px; font-size: 12.5px; border: 0; }
 .locale-choice.quiet button + button { background: linear-gradient(rgba(243,238,228,.35), rgba(243,238,228,.35)) left center / 1px 13px no-repeat; }
-/* 動作環境は、見出しを増やさず「動きと画質」の右に1文で置く（2026-12-30 作者）。狭い画面では「スマホ・PC」を「機種」に替え、約物を詰めて（palt）1行に収める。 */
-.loading-row-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
-.loading-needs-narrow { display: none; }
-.loading-row-head p { margin: 0; font-feature-settings: "palt"; font-size: clamp(10.5px, 2.8vw, 11.5px); line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; color: rgba(243,238,228,.8); }
-@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) { .loading-needs-wide { display: none; } .loading-needs-narrow { display: inline; } }
+/* 動作環境は、見出しを増やさず「動きと画質」の右に1行で置く（2026-12-30 作者）。約物を詰めて（palt）収める。
+   メモリの条件はスマホの物なので、広い画面では出さない（2026-12-31 作者）。 */
+.loading-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0 8px; }
+.loading-needs { display: none; margin: 0; font-feature-settings: "palt"; font-size: min(13px, 3.05vw); line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; color: #f3eee4; }
+@media (max-width: 760px) { .loading-needs { display: block; } }
+@media (max-height: 500px) and (orientation: landscape) { .loading-needs { display: block; font-size: min(13px, 1.45vw); } }
 /* 軽さと画質のボタン（スマホは3つ、大きい画面は4つ）。どの幅でも横1列で、幅はそろえる（2026-12-28 作者）。すぐ上の進み具合の帯と見分けがつくよう、棒の形にしない（2026-12-25 作者）。 */
 .device-kind-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
 /* server が描く最初の HTML には4つある。スマホで、プログラムが届いたときに1つ消えて幅が変わらないよう、始めから隠す。
@@ -1074,9 +1079,6 @@ button { color: inherit; }
 /* 描き始めると替えられない。選んだ物は読めるまま、ほかを沈める。 */
 .device-kind-choice button:disabled { cursor: default; opacity: .38; }
 .device-kind-choice button.active:disabled { opacity: .75; }
-@media (max-height: 500px) and (orientation: landscape) {
-  .loading-screen:lang(en) .loading-sub { font-size: 13px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .loading-shimmer { animation: none; opacity: 0; }
   .loading-intro { display: none; }

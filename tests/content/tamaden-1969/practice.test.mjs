@@ -11,7 +11,7 @@ import { loadRuntime } from "./runtimeModule.mjs";
 
 const { PRACTICE_BRAKE_CUE_M, PRACTICE_LOOKS, PRACTICE_NEAR_M, PRACTICE_STEPS, firstPracticeStep, nextPracticeStep, practiceLapse, practiceLeavingStop, practiceOnward, practiceStepAgain, practiceStepDone, practiceStepLate, practiceStepReady, practiceSlopePhase, practiceStepBarred, practiceStopDistances, practiceStopFor, practiceStopOffset, practiceStopPhase } = await loadRuntime("practiceSteps.ts");
 const { beatAim, openingPart } = await loadRuntime("practiceView.ts");
-const { NOW_MS, OPENING, TOWN_MS } = await loadRuntime("guideOpening.ts");
+const { LOOK_OVER_MS, LOOK_WAIT_MS, NOW_MS, OPENING, TOWN_MS, lookOver } = await loadRuntime("guideOpening.ts");
 const { createGuidePictures } = await loadRuntime("guidePictures.ts");
 const { STOP_WINDOW_M } = await loadRuntime("doorControl.ts");
 const { MAP_FOG_OFF_DISTANCE_M } = await loadRuntime("cameraControls.ts");
@@ -301,6 +301,17 @@ test("どの場面も、最後は乗る人が触るまで待つ。押した直�
   assert.ok(Math.abs(OPENING.after[1].aim.yaw - OPENING.now[0].aim.yaw) < 0.2);
   // 玉電ビルの話を読める長さを取ってから、次の札へ替わる。
   assert.ok(TOWN_MS / 1000 >= OPENING.after[0].s + OPENING.after.find((beat) => beat.id === "tower").aim.seconds - 1);
+});
+
+test("渋谷を見回す歩は、操作して指を離すか、時間が来れば進み、なぞっている途中では替わらない", () => {
+  const now = { looked: true, touching: false, waitedMs: 1000, idleMs: LOOK_OVER_MS };
+  assert.equal(lookOver(now), true);
+  assert.equal(lookOver({ ...now, looked: false }), false);
+  assert.equal(lookOver({ ...now, touching: true }), false);
+  assert.equal(lookOver({ ...now, looked: false, waitedMs: LOOK_WAIT_MS, idleMs: Infinity }), true);
+  // 離した知らせが来ない端末でも、時間が来れば進む。
+  assert.equal(lookOver({ ...now, touching: true, waitedMs: LOOK_WAIT_MS }), true);
+  assert.equal(lookOver({ ...now, touching: true, waitedMs: LOOK_WAIT_MS * 3, idleMs: 0 }), false);
 });
 
 test("着いた向きが畳まれても、同じ側へ回り続け、押し直した人を1周させない", () => {

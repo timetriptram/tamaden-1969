@@ -27,8 +27,8 @@ const WORDS: Partial<Record<FilmBeatId, { ja: Words; en: Words }>> = {
     en: { lead: "The Tamaden’s Shibuya station", notes: ["Trams came in on the second floor", "until May 10, 1969"] },
   },
   tram: {
-    ja: { lead: "玉電で親しまれたデハ\u2060200形", notes: ["1955年に航空機の技術を取り入れて誕生", "今は1編成が博物館で大切に保存されている"] },
-    en: { lead: "The Deha 200, a Tamaden favourite", notes: ["Built in 1955 with techniques from aircraft", "One is kept with care in a museum today"] },
+    ja: { lead: "玉電で親しまれたデハ\u2060200形", notes: ["1955年に航空機の技術を取り入れて誕生", "今は204号が博物館で大切に保存されている"] },
+    en: { lead: "The Deha 200, a Tamaden favourite", notes: ["Built in 1955 with techniques from aircraft", "No. 204 is kept with care in a museum"] },
   },
 };
 

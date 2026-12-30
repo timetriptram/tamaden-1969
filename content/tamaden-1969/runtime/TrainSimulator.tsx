@@ -34,7 +34,7 @@ import {
   type LoadingStore,
 } from "./loadingProgress.ts";
 import { createLoadingClock, createWaitingClock, readLastLoad_s, remainingLabel, saveLastLoad_s, type LoadingClock } from "./loadingTime.ts";
-import { ABOUT_WORK, CONTACT_FORM_URL, DISCUSSIONS_URL, HOUSE_NAME, SOURCE_REPOSITORY, SOURCE_REPOSITORY_URL } from "./aboutWork.ts";
+import { ABOUT_WORK, ABOUT_WORK_URL, CONTACT_FORM_URL, DISCUSSIONS_URL, HOUSE_NAME, SOURCE_REPOSITORY, SOURCE_REPOSITORY_URL } from "./aboutWork.ts";
 import { PUBLIC_BUILD, WORK_VERSION } from "./workVersion.ts";
 import { HowToRide } from "./HowToRide.tsx";
 import { LOCALES, localeStore, useLocale, useTr, type Locale } from "./locale.ts";
@@ -357,9 +357,9 @@ export default function TrainSimulator() {
     trainCentreM: practiceAtM, direction: snapshot.direction,
   });
   const opening = useOpening(openingNow);
-  const missedTown = usePracticeView(controlsRef, opening, followPreset === "rear", swingFollow);
+  const { missed: missedTown, arriving } = usePracticeView(controlsRef, opening, followPreset === "rear", swingFollow);
   // ホームへ降りて歩いているあいだは、まだ運転席に着いていない（guideWalk.ts）。
-  const practiceLooks = usePractice(practice, setPractice, { cameraMode: walking ? "follow" : chosenMode, year: scenarioProfile(scenarioId).representedYearLabel, power: powerNotch, brake: brakeCommand, emergency: snapshot.emergency, speedKmh: snapshot.speed, doors: snapshot.doors, doorsOperable: snapshot.doorsOperable, worldReady: worldLifecycle === "ready", trainCentreM: practiceAtM, direction: snapshot.direction, ...practiceStops }, openingNow === "after" && !missedTown, finishPractice);
+  const { looks: practiceLooks, lookSince } = usePractice(practice, setPractice, { cameraMode: walking ? "follow" : chosenMode, year: scenarioProfile(scenarioId).representedYearLabel, power: powerNotch, brake: brakeCommand, emergency: snapshot.emergency, speedKmh: snapshot.speed, doors: snapshot.doors, doorsOperable: snapshot.doorsOperable, worldReady: worldLifecycle === "ready", trainCentreM: practiceAtM, direction: snapshot.direction, ...practiceStops }, openingNow === "after" && !missedTown, arriving, finishPractice);
   const practiceStep = practiceStepOf(practice);
   /** 視点のボタンとキーから、その視点へ移る。ガイドで初めて運転席へ行くときだけ、渋谷のホームへ降りて、歩いて乗る（guideWalk.ts）。 */
   const goToView = (mode: CameraMode) => {
@@ -933,6 +933,8 @@ export default function TrainSimulator() {
         {practice && !walking && !menuOpen && !toolPanelOpen && !keyListOpen && (
           <Practice
             practice={practice}
+            arriving={arriving}
+            lookSince={lookSince}
             opening={openingNow}
             tower={(opening?.id === "tower" || opening?.id === "town") && !missedTown}
             year={activeScenario.representedYearLabel}
@@ -1450,6 +1452,10 @@ function LoadingScreen({ store, failed, stopped }: {
     cabRef.current?.decode().then(() => { if (live) setCabReady(true); }, () => { /* 届かなければ、始めの絵のまま */ });
     return () => { live = false; };
   }, []);
+  // いちばん大きい字（2026-12-31 作者）。日本語は題、英語は副題を、読点の後ろで2行に分ける。
+  const headline = about.tagline ?? about.subtitle;
+  const headlineCut = headline.search(/[、,]/) + 1;
+  const headlineLines = <>{headline.slice(0, headlineCut)}<br />{headline.slice(headlineCut).trim()}</>;
   const cabShown = cabReady && fraction >= CAB_PICTURE_FROM;
   // 始めの大きな題（2026-12-30 作者）。約2秒で CSS が自分で消すので、プログラムが届く前でも進む。触るか鍵盤で移ると、すぐ詳しい字へ。
   const [introSkipped, setIntroSkipped] = useState(false);
@@ -1465,38 +1471,35 @@ function LoadingScreen({ store, failed, stopped }: {
               置いていた。サイト名（渋谷玉電タイムトリップ）を頭に置く案は、催しの名前に聞こえて東急や区の物に
               見えやすく、「玉電」を題の看板に使うことにもなるので採らなかった。 */}
           <p className="loading-title"><span className="loading-house">{HOUSE_NAME}</span><span className="loading-years"><b>2025</b><i>⇔</i><b><em>1969</em></b></span></p>
-          {about.tagline && <p className="loading-tagline">{about.tagline}</p>}
-          <p className="loading-sub">{about.tagline && <span aria-hidden="true">─</span>}{about.subtitle}</p>
+          <p className="loading-tagline">{headlineLines}</p>
+          {about.tagline && <p className="loading-sub"><span aria-hidden="true">─</span>{about.subtitle}</p>}
         </div>
         <div className="loading-card">
           {stopped ? <div className="loading-failed" role="alert"><p className="loading-now">{text.stopped}</p>{text.stoppedHints.map((hint) => <p key={hint}>{hint}</p>)}{deviceKindStore.get().kind !== DEVICE_KIND_STEPS[0] && <p>{text.stoppedLighter}</p>}<button type="button" className="loading-again" onClick={stopped}>{text.again}</button></div>
           : failed ? <div className="loading-failed" role="alert"><p className="loading-now">{text.failed}</p>{text.failedHints.map((hint) => <p key={hint}>{hint}</p>)}</div> : null}
           <div className="loading-pitch">
             <p>{about.story}</p>
+            <p className="loading-own">{about.independent}</p>
           </div>
           <div>
-            <div className="loading-row-head"><h2 className="loading-label">{text.quality}</h2><p>{text.needs[0]}<span className="loading-needs-wide">{text.needs[1]}</span><span className="loading-needs-narrow">{text.needs[2]}</span>{text.needs[3]}</p></div>
+            <div className="loading-row-head"><h2 className="loading-label">{text.quality}</h2><p className="loading-needs"><b>{text.needs[0]}</b>{text.needs[1]}</p></div>
             <DeviceKindChoice label={text.quality} kinds={text.deviceKinds} />
           </div>
           {/* 進み具合は1本の帯に重ね、動きと画質のすぐ下に置く（2026-12-27 作者「読み込み中とかこっちの技術上なんだけど、
               玉電とは何かの方が時間とってもいい」）。 */}
           {!stopped && !failed && <div className="loading-bar" role="progressbar" aria-label={text.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-valuetext={loadingLabel(state, segments, locale)}>{progressLine}</div>}
-          <div>
-            {/* 見出しの右に、言葉を替える口を小さく置く（2026-12-23 作者）。自動の判定が外れた人が、読めない断り書きの
-                すぐ横で替えられるように。働きは「出典と謝辞」の窓のボタンと同じ。 */}
-            <div className="loading-about-head"><h2 className="loading-label">{text.aboutHeading}</h2><LocaleChoice quiet /></div>
-            <ul className="loading-notes">{[about.independent, ...about.lines, about.realCar, about.thanks].map((line) => <li key={line}>{line}</li>)}</ul>
-            <p className="loading-source"><a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer">GitHub {SOURCE_REPOSITORY}</a></p>
-          </div>
+          {/* 詳しい断りと資料は GitHub に任せ、同じ文は走り始めたあとの「出典と謝辞」の窓でも読める（2026-12-31 作者）。
+              右は言葉を替える口（2026-12-23 作者）。自動の判定が外れた人のため。働きは窓のボタンと同じ。 */}
+          <div className="loading-foot"><a href={ABOUT_WORK_URL[locale]} target="_blank" rel="noreferrer">{text.aboutLink}<span aria-hidden="true">↗</span></a><LocaleChoice quiet /></div>
+          <p className="loading-thanks">{about.thanks}</p>
         </div>
       </div>
       {/* 読み上げには、下にある詳しい画面の同じ題と帯だけを渡す。 */}
       <div className="loading-intro" aria-hidden="true" onClick={() => setIntroSkipped(true)}>
         <img src={dataUrl("/tamaden-1969/loading/kv.jpg")} alt="" />
         <div className="loading-intro-title">
-          <p className="loading-intro-house">{HOUSE_NAME}</p>
-          <p className="loading-intro-years">2025<i>⇔</i><em>1969</em></p>
-          <p className="loading-intro-tagline">{about.tagline ?? about.subtitle}</p>
+          <p className="loading-intro-house">{HOUSE_NAME}<span>2025<i>⇔</i><em>1969</em></span></p>
+          <p className="loading-intro-tagline">{headlineLines}</p>
         </div>
         <div className="loading-bar">{progressLine}</div>
       </div>
@@ -1511,18 +1514,18 @@ const LOADING_TEXT = {
     stopped: "3D の表示が止まりました", stoppedHints: ["端末が 3D の描画を続けられなくなりました。ほかのアプリやタブを閉じると止まりにくくなることがあります。"],
     stoppedLighter: "次の画面の「動きと画質」で1つ左のボタンを選ぶと、軽くなります。", again: "続きから乗る",
     now: "読み込み中", progress: "起動の進み具合",
-    quality: "動きと画質", needs: ["動作環境：2022年以降の", "スマホ・PC", "機種", "（iOS 26・Android 12〜）"],
-    deviceKinds: { light: ["多くのスマホ", "軽さ優先"], phone: ["ハイエンドスマホ", "標準"], tablet: ["タブレット・PC", "高画質"], pc: ["高性能PC", "最高画質"] },
-    aboutHeading: "この作品について",
+    quality: "動きと画質", needs: ["動作環境：メモリ8GB以上", "（iOS 26・Android 12〜）"],
+    deviceKinds: { light: ["スマホ", "軽さ優先"], phone: ["ハイエンドスマホ", "標準"], tablet: ["タブレット・PC", "高画質"], pc: ["高性能PC", "最高画質"] },
+    aboutLink: "この作品について・資料と権利（GitHub）",
   },
   en: {
     failed: "Could not start", failedHints: ["Check your connection and reload the page.", "If it still fails, this device or browser may not support 3D graphics (WebGPU or WebGL2). Please try a recent Safari, Chrome or Edge."],
     stopped: "The 3D view has stopped", stoppedHints: ["Your device could not keep drawing in 3D. Closing other apps and tabs may help."],
     stoppedLighter: "On the next screen, choose the Graphics button one step to the left for a lighter picture.", again: "Continue the ride",
     now: "Loading", progress: "Loading progress",
-    quality: "Graphics", needs: ["Requires 2022+ devices", "", "", " (iOS 26, Android 12+)"],
-    deviceKinds: { light: ["Most phones", "Light"], phone: ["Fast phones", "Standard"], tablet: ["Tablets, PCs", "High"], pc: ["Fast PCs", "Best"] },
-    aboutHeading: "About",
+    quality: "Graphics", needs: ["Needs 8 GB+ memory", " (iOS 26, Android 12+)"],
+    deviceKinds: { light: ["Phones", "Light"], phone: ["Fast phones", "Standard"], tablet: ["Tablets, PCs", "High"], pc: ["Fast PCs", "Best"] },
+    aboutLink: "About, sources & rights (GitHub)",
   },
 } as const satisfies Record<Locale, unknown>;
 
@@ -1531,7 +1534,7 @@ const SOURCES_TEXT = {
   en: { about: "About", language: "Language", maker: "Made by ", version: "This version: " },
 } as const satisfies Record<Locale, unknown>;
 
-/** 「出典と謝辞」の窓の頭の「この作品について」。読み込みの画面と同じ文に、作者への連絡先と、制作者の屋号とソースの置き場と、いま見ている版を足す。 */
+/** 「出典と謝辞」の窓の頭の「この作品について」。作者への連絡先と、制作者の屋号とソースの置き場と、いま見ている版を足す。 */
 function AboutWorkSection() {
   const locale = useLocale();
   return (

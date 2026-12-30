@@ -62,6 +62,7 @@ import { placementRouteRef, intersectionsIn, orientLocalZ } from "./routeFrame";
 import { periodTrafficPoseAt } from "./periodTrafficLayer";
 import { CAB_SIGHTLINE_NOT_MEASURED, createCabSightlineAudit, createCabViewGlass } from "./cabView.ts";
 import { createCameraRig, placeCabCameras } from "./cameraRig.ts";
+import { walkBlocked } from "./guideWalk.ts";
 import { filmLookOnPicture, settleFilmLook, type FilmLook } from "./filmLook.ts";
 import { FILM, FILM_START, filmEnds, filmFirstFrames, filmFrameAt, filmMayPrepare, filmPrepareWait, filmStills, filmWarmFrames, stepFilm, type FilmBeatId, type FilmClock, type FilmFrame } from "./openingFilm.ts";
 import { createFilmBuilding } from "./filmBuilding.ts";
@@ -534,6 +535,8 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
       .filter((otherTrain) => otherTrain.visible)
       .sort((a, b) => Math.abs(a.distanceM - routeDistance) - Math.abs(b.distanceM - routeDistance))
       .slice(0, otherTrainUnits.length);
+    // 隣の線がふさがっていたら、歩くムービーを出さず、ふだんの切り替えで運転席へ移る。
+    if (controls.walk?.dives === null && walkBlocked(shownOtherTrains, routeDistance, trainLateral)) controls.walk = null;
     otherTrainUnits.forEach((unit, index) => {
       const otherTrain = shownOtherTrains[index];
       unit.root.visible = Boolean(otherTrain);

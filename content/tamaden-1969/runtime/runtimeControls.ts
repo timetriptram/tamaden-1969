@@ -49,6 +49,8 @@ export type RuntimeControls = {
     elapsedS: number;
     /** 最後に回り込みが書いた yaw・俯仰・寄り引き。違っていれば乗る人が触った。 */
     wrote: { yaw: number; pitch: number; zoom: number };
+    /** 着くまで、見回し・寄り引きを受け付けない（ガイドが見せる構図まで。practiceView.ts）。 */
+    held?: boolean;
   } | null;
   /** 次の視点の切り替えを、扉を見せる物にする（doorView.ts）。null ならふだんの切り替え。 */
   doorGlide: DoorGlide | null;

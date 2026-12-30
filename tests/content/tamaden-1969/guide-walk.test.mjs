@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as THREE from "three";
-import { WALK_OPEN_S, WALK_S, WALK_SHUT_S, guideWalkPath, stepWalk, walkClockFrom, walkCurtain, walkDivesFrom } from "../../../content/tamaden-1969/runtime/guideWalk.ts";
+import { WALK_OPEN_S, WALK_S, WALK_SHUT_S, guideWalkPath, stepWalk, walkBlocked, walkClockFrom, walkCurtain, walkDivesFrom } from "../../../content/tamaden-1969/runtime/guideWalk.ts";
+import { trainLateralFor } from "../../../content/tamaden-1969/runtime/runDirection.ts";
+import { createSimulationStepper } from "../../../content/tamaden-1969/runtime/simulationStep.ts";
 import { createDoorState, stepDoors } from "../../../content/tamaden-1969/runtime/doorControl.ts";
 import { CAB_DEFAULT_PITCH, CAB_VIEWPOINT, DEFAULT_CAMERA_FOCAL_LENGTH_MM } from "../../../content/tamaden-1969/runtime/cameraControls.ts";
 import { createEditionLayerContext, servePublicFiles, settle } from "./editionLayerHarness.mjs";
 import { SHIBUYA_TERMINAL } from "../../../content/tamaden-1969/runtime/terminalDatum.ts";
+import { createTractionState } from "../../../content/tamaden-1969/runtime/tractionModel.ts";
 import { TRAIN_START_OFFSET, TRAIN_TRACK_OFFSET } from "../../../content/tamaden-1969/runtime/tamadenRoute.ts";
 import { installFakeDom } from "./fakeDom.mjs";
 import { loadRuntime } from "./runtimeModule.mjs";
@@ -97,8 +100,55 @@ test("改札口まで減速しながら降り、右回りに1度だけ、なだ�
     const sharpest = Math.max(...turns.slice(1).map((turn, i) => Math.abs(turn - turns[i]) * 60));
     assert.ok(Math.min(...turns) > -90 && Math.max(...turns) < 90 && sharpest < 200, `向きの変わり方が ${sharpest.toFixed(0)}°/s²`);
     // 戸口に入るころには、人の歩く速さ。
-    assert.ok(Math.max(...speeds.slice(at(14))) < 1.6);
+    assert.ok(Math.max(...speeds.slice(at(WALK_OPEN_S + 4))) < 1.6);
   }
+});
+
+test("駅へ近づいてから戸口に着くまで、縦の画面でも電車の頭が画から外れない", () => {
+  // 前と後ろの頭の、目の高さあたり。車体の端は、中心から 10.56 m。
+  const heads = [10.56, -10.56];
+  const portrait = 390 / 750;
+  for (const path of PATHS) {
+    for (const t of FRAMES.filter((at) => at > 3 && at < WALK_OPEN_S + 3)) {
+      const { eye, yaw, pitch, focalLengthMm } = path(t);
+      const half = 12 / focalLengthMm;
+      const seen = heads.some((ahead) => {
+        const [dx, dy, dz] = [ahead - eye[0], -eye[1], 1.8 - eye[2]];
+        const level = dx * Math.cos(yaw) + dy * Math.sin(yaw);
+        const depth = level * Math.cos(pitch) + dz * Math.sin(pitch);
+        const side = dy * Math.cos(yaw) - dx * Math.sin(yaw);
+        const rise = dz * Math.cos(pitch) - level * Math.sin(pitch);
+        return depth > 0 && Math.abs(side) < half * portrait * depth && Math.abs(rise) < half * depth;
+      });
+      assert.ok(seen, `${t.toFixed(2)} 秒`);
+    }
+  }
+});
+
+test("行き先を上りにして戻し、隣の線に電車が停まったときは、歩くムービーを出さない", () => {
+  const sim = {
+    speed: 0, distance: 0, running: true, emergency: false, timeScale: 1, direction: 1, reverser: 1,
+    reversedAtM: null, elapsedS: 0, waitingForDepartureTrack: false, collidedAtS: null, doors: createDoorState(),
+  };
+  const stepper = createSimulationStepper();
+  const blocked = () => walkBlocked(stepper.peekOtherTrains(sim).filter((other) => other.visible), sim.distance + TRAIN_START_OFFSET, trainLateralFor(sim.direction));
+  const traction = createTractionState();
+  const step = () => stepper.advanceFrame(sim, traction, { notch: 0, brakeCommand: 0 }, 1 / 60);
+  step();
+  assert.equal(blocked(), false, "起動してすぐ");
+  for (const direction of [-1, 1]) {
+    Object.assign(sim, { direction, running: false });
+    step();
+  }
+  assert.equal(blocked(), true, "上りにして戻したあと");
+  // 道が屋根より低い所のどこにも、居てよい隣の電車はかからない。
+  const [centreM, own, next] = [TRAIN_START_OFFSET, trainLateralFor(1), trainLateralFor(-1)];
+  for (const { eye: [ahead, left, up] } of FRAMES.map(guideWalkAt)) {
+    if (up > 4.9 || left > -0.5) continue;
+    for (const end of [-10.56, 10.56]) assert.ok(walkBlocked([{ distanceM: centreM + ahead + end, lateralM: next }], centreM, own), `前 ${ahead.toFixed(1)} m`);
+  }
+  assert.equal(walkBlocked([{ distanceM: centreM + 20, lateralM: own }], centreM, own), false);
+  assert.equal(walkBlocked([{ distanceM: centreM + 120, lateralM: next }], centreM, own), false);
 });
 
 test("終わりは運転席の視点そのもの", () => {

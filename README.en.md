@@ -16,7 +16,7 @@ TimeTripTram is the name the author gives to these tram works. This one is calle
 
 **Ride it in your browser:** <https://timetriptram-tamaden.pages.dev>
 
-There is nothing to install. It runs on computers, tablets and phones. The screen is in English unless your device is set to Japanese, and you can change the language in the ☰ menu.
+There is nothing to install. It runs on computers, tablets and phones. Phones need at least 8 GB of memory and iOS 26 or Android 12 or later. The screen is in English unless your device is set to Japanese, and you can change the language in the ☰ menu.
 
 ## An independent work
 

@@ -34,10 +34,17 @@ const taken = ({ followSwing, followZoom, orbit }: RuntimeControls, aim: FollowA
 /** 前の場面の回り込みが着いたかを見る間隔 [ms]。 */
 const ARRIVE_CHECK_MS = 100;
 
-/** 場面の構図へ回す。乗る人が手に取っていて、引いた画にならなかったら真を返す。 */
-export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: Beat | null, rear: boolean, swingFollow: (aim: FollowAim, seconds: number) => void) {
+/** 場面の構図へ回す。`missed` は、乗る人が手に取っていて、引いた画にならなかった。`arriving` は、触っても止まらない動きの途中。 */
+export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: Beat | null, rear: boolean, swingFollow: (aim: FollowAim, seconds: number, held?: boolean) => void) {
   const aimed = useRef<FollowAim | null>(null);
   const [missed, setMissed] = useState(false);
+  const [arriving, setArriving] = useState(false);
+  useEffect(() => {
+    if (!arriving) return;
+    // 着いたかは、場面の時間でなくカメラで見る。重い端末では遅れる。
+    const timer = window.setInterval(() => { if (!controlsRef.current.followSwing?.held) setArriving(false); }, ARRIVE_CHECK_MS);
+    return () => window.clearInterval(timer);
+  }, [arriving, controlsRef]);
   useEffect(() => {
     const controls = controlsRef.current;
     const last = aimed.current;
@@ -69,10 +76,12 @@ export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: B
       const to = beatAim(beat, controls.orbit.yaw) ?? aim;
       aimed.current = to;
       // 前から見る向きへ替えた人は、その回り込み（changeFollowPreset）に任せる。後ろへ戻すと、ボタンの言う向きと逆になる。
-      if (controls.cameraMode === "follow" && rear) swingFollow(to, seconds);
+      if (controls.cameraMode !== "follow" || !rear) return;
+      swingFollow(to, seconds, beat.held);
+      if (beat.held) setArriving(true);
     };
     // 重い端末では、回り込みが場面の時間より遅れる。引き終わらないうちに、ゆっくり回る場面へ替えない。
-    if ((beat.id !== "town" && beat.id !== "wait") || !last || !controls.followSwing) { go(); return; }
+    if ((beat.id !== "town" && beat.id !== "wait" && beat.id !== "drift") || !last || !controls.followSwing) { go(); return; }
     const timer = window.setInterval(() => {
       if (controls.followSwing) return;
       window.clearInterval(timer);
@@ -80,5 +89,5 @@ export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: B
     }, ARRIVE_CHECK_MS);
     return () => window.clearInterval(timer);
   }, [beat, rear, controlsRef, swingFollow]);
-  return missed && (beat?.id === "tower" || beat?.id === "town");
+  return { missed: missed && (beat?.id === "tower" || beat?.id === "town"), arriving };
 }

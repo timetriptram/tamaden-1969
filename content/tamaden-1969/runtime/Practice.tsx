@@ -10,14 +10,14 @@ import { createPortal } from "react-dom";
 import { useTr } from "./locale.ts";
 import { stepsUsedAt, type DoorPhase } from "./doorControl.ts";
 import { PRACTICE_BACK_YEAR, PRACTICE_BRAKE_CUE_M, PRACTICE_CHAPTERS, PRACTICE_LOOKS, PRACTICE_NEAR_M, PRACTICE_STEPS, PRACTICE_YEAR, isDoorStep, isLeaveStep, isNowStep, isStopStep, isThenStep, nextPracticeStep, practiceLapse, practiceLeavingStop, practiceStepAgain, practiceStepBarred, practiceStepDone, practiceStepLate, practiceStopDistances, type PracticeNow, type PracticeSlopePhase, type PracticeStep, type PracticeStopPhase } from "./practiceSteps.ts";
-import { HUSH_MS, NOW_MS, TOWN_MS, type OpeningPart } from "./guideOpening.ts";
+import { HUSH_MS, LOOK_WAIT_MS, NOW_MS, TOWN_MS, lookOver, type OpeningPart } from "./guideOpening.ts";
 import { routeNoteAt, type RouteNoteId } from "./practiceRoute.ts";
 import type { RunDirection } from "./runDirection.ts";
 import type { stopOffsetOf } from "./stopArrival.ts";
 import { COLOR_LOOK_IDS, LOOKS, onColorLookChange, type ColorLookId } from "./colorLook.ts";
 import { JointBeat } from "./JointBeat.tsx";
 import { DoorStepPicture } from "./DoorStepFigure.tsx";
-import { LookArrows, SwipeArrow, TouchFinger } from "./TouchHint.tsx";
+import { LookArrows, TouchFinger } from "./TouchHint.tsx";
 import { CAMERA_MODE_SHORT, RIDER_VIEWS } from "./viewNames.ts";
 
 export interface PracticeState { /** 始めた所の停留場（practiceLeavingStop）。 */ leaving: ReturnType<typeof practiceLeavingStop>; /** 始めた所から、止まる停留場まで [m]。 */ fromM: number; index: number; /** できた事を言っているあいだ。 */ praise: boolean; /** 言い始めた時刻（performance.now）。 */ praisedAt?: number; /** 1969年を見せている途中で2025年へ戻した。もう一度押すのを待つ。 */ again?: boolean; /** 止まる歩に来てから、扉を開けた。 */ doorsShown?: boolean; /** ステップの話を、もうした。 */ stepTold?: boolean }
@@ -43,8 +43,8 @@ const BEAT_MIN_MS = 5200;
 const SOON_M = 220;
 /** なぞった・指を開いたと数える長さ [px]。触っただけの揺れと分ける。 */
 const LOOK_PX = 50;
-/** 渋谷を見回し終えたとみる、指を離してからの長さ [ms]。このあとカメラが玉電ビルの正面へ回るので、なぞっている途中では替えない。 */
-const LOOK_OVER_MS = 700;
+/** 見回し終えたかを見る間隔 [ms]。 */
+const LOOK_CHECK_MS = 100;
 /** 指す部品の位置を測り直す間隔 [ms]。一覧の開け閉めや年代の切り替えで動く。 */
 const TRACK_MS = 200;
 
@@ -56,55 +56,65 @@ const leftStop = ({ trainCentreM, direction }: PracticeNow) => {
   return { leaving, fromM: practiceStopDistances(trainCentreM, direction, leaving).aheadM, doorsShown: false };
 };
 
-/** 今の操作を見て、練習を先へ進める。`town` は、替わった1969年の街を引いて見せているあいだ。`onFinish` は最後まで来たとき。 */
-export function usePractice(practice: PracticeState | null, setPractice: Dispatch<SetStateAction<PracticeState | null>>, now: Omit<PracticeNow, "looked" | "doorsShown" | "looksTried">, town: boolean, onFinish: () => void): number {
+/** 今の操作を見て、練習を先へ進める。`town` は、替わった1969年の街を引いて見せているあいだ。`arriving` は、カメラが見せる構図へ着く前で、まだ見回せないあいだ。`onFinish` は最後まで来たとき。 */
+export function usePractice(practice: PracticeState | null, setPractice: Dispatch<SetStateAction<PracticeState | null>>, now: Omit<PracticeNow, "looked" | "doorsShown" | "looksTried">, town: boolean, arriving: boolean, onFinish: () => void): { looks: readonly ColorLookId[]; /** 渋谷を見回せるようになった時刻。 */ lookSince: number } {
   // 見回す歩に来てから、なぞった分と寄り引きした分だけを数える。
-  const lookingAt = practice && !practice.praise && ["turn", "look"].includes(PRACTICE_STEPS[practice.index]) ? practice.index : null;
+  const lookingAt = practice && !practice.praise && ["turn", "look"].includes(PRACTICE_STEPS[practice.index]) && !(arriving && PRACTICE_STEPS[practice.index] === "turn") ? practice.index : null;
   const [looked, setLooked] = useState(false);
+  const [lookSince, setLookSince] = useState(0);
   useEffect(() => {
     if (lookingAt === null) return;
     const settles = PRACTICE_STEPS[lookingAt] === "turn";
     let moved = false;
-    let timer = 0;
+    const since = performance.now();
+    let lastAt = -Infinity;
+    if (settles) setLookSince(since);
     const look = () => {
       moved = true;
       if (!settles) setLooked(true);
     };
-    const rest = () => {
-      window.clearTimeout(timer);
-      if (settles && moved && touches.size === 0) timer = window.setTimeout(() => setLooked(true), LOOK_OVER_MS);
-    };
+    const timer = settles ? window.setInterval(() => {
+      const at = performance.now();
+      if (lookOver({ looked: moved, touching: touches.size > 0, waitedMs: at - since, idleMs: at - lastAt })) setLooked(true);
+    }, LOOK_CHECK_MS) : 0;
     const onCanvas = (event: Event) => event.target instanceof Element && event.target.closest(".three-canvas") !== null;
     const touches = new Map<number, { from: { x: number; y: number }; at: { x: number; y: number } }>();
     const spread = (of: "from" | "at") => { const [a, b] = [...touches.values()]; return Math.hypot(a[of].x - b[of].x, a[of].y - b[of].y); };
     const down = (event: PointerEvent) => {
       if (!onCanvas(event)) return;
-      window.clearTimeout(timer);
+      lastAt = performance.now();
+      // 最初の1本が触れたなら、ほかの指は画面に無い。離した知らせの来なかった物なので捨てる（pointerInput.ts と同じ）。
+      if (event.pointerType === "touch" && event.isPrimary) touches.clear();
       const at = { x: event.clientX, y: event.clientY };
       touches.set(event.pointerId, { from: at, at });
       // 2本目が触れた所から、指の間の開きを測る。
       for (const touch of touches.values()) touch.from = touch.at;
     };
     const move = (event: PointerEvent) => {
+      // カメラが着く前から触れていた指も、着いた所から数える。
+      if (!touches.has(event.pointerId) && event.buttons !== 0) down(event);
       const touch = touches.get(event.pointerId);
       if (!touch) return;
+      lastAt = performance.now();
       touch.at = { x: event.clientX, y: event.clientY };
       if (Math.hypot(touch.at.x - touch.from.x, touch.at.y - touch.from.y) >= LOOK_PX || (touches.size === 2 && Math.abs(spread("at") - spread("from")) >= LOOK_PX)) look();
     };
-    const up = (event: PointerEvent) => { if (touches.delete(event.pointerId)) rest(); };
-    const wheel = (event: WheelEvent) => { if (onCanvas(event)) { look(); rest(); } };
+    const up = (event: PointerEvent) => { if (touches.delete(event.pointerId)) lastAt = performance.now(); };
+    const wheel = (event: WheelEvent) => { if (onCanvas(event)) { lastAt = performance.now(); look(); } };
     window.addEventListener("pointerdown", down, true);
     window.addEventListener("pointermove", move, true);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
+    window.addEventListener("lostpointercapture", up, true);
     window.addEventListener("wheel", wheel, { capture: true, passive: true });
     return () => {
       window.removeEventListener("pointerdown", down, true);
       window.removeEventListener("pointermove", move, true);
       window.removeEventListener("pointerup", up, true);
       window.removeEventListener("pointercancel", up, true);
+      window.removeEventListener("lostpointercapture", up, true);
       window.removeEventListener("wheel", wheel, true);
-      window.clearTimeout(timer);
+      window.clearInterval(timer);
       setLooked(false);
     };
   }, [lookingAt]);
@@ -194,7 +204,7 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
   }, [again, setPractice]);
   const finished = practice !== null && practice.index >= PRACTICE_STEPS.length;
   useEffect(() => { if (finished) onFinish(); }, [finished, onFinish]);
-  return looks;
+  return { looks, lookSince };
 }
 
 /** 替わっても、前の物を短くても `NOTE_MIN_MS`（継目の絵は `BEAT_MIN_MS`）は残す。`null`（説明の無い所）へは同じだけ待ち、`active` でなければすぐ消す。 */
@@ -254,8 +264,12 @@ function PraiseBar({ since, ms }: { since: number; ms: number }) {
   return <i data-timed="true" style={{ animationDuration: `${ms}ms`, animationDelay: `${-passedMs}ms` }} />;
 }
 
-export function Practice({ practice, opening, tower, year, waiting, slopePhase, looks, powered, doors, stepsUsed, doorOutside, viewMenuOpen, bound, runEnd, returnTo, stopName, stopAwayM, stopOffset, stopPhase, trainCentreM, direction, soundOn, onward, onClose }: {
+export function Practice({ practice, arriving, lookSince, opening, tower, year, waiting, slopePhase, looks, powered, doors, stepsUsed, doorOutside, viewMenuOpen, bound, runEnd, returnTo, stopName, stopAwayM, stopOffset, stopPhase, trainCentreM, direction, soundOn, onward, onClose }: {
   practice: PracticeState;
+  /** カメラが見せる構図へ着く前か。 */
+  arriving: boolean;
+  /** 渋谷を見回せるようになった時刻。 */
+  lookSince: number;
   /** 渋谷から始めたときの、待つあいだの場面（guideOpening.ts）。 */
   opening: OpeningPart | null;
   /** カメラが引いて、玉電ビルが見えている所。 */
@@ -405,9 +419,12 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
       done: departed,
       note: tr(`${bound}ゆき`, `For ${bound}`),
     },
+    // 引いているあいだは話だけ。操作は、着いてから頼む。
     turn: {
-      title: keys(tr("画面をなぞって渋谷を見回す", "Swipe to look around Shibuya"), tr("画面をドラッグして渋谷を見回す", "Drag to look around Shibuya")),
-      more: tr("ここに玉電のホームがあった", "The tram platform was here"),
+      ...(arriving ? { title: tr("ここに玉電のホームがあった", "The tram platform was here") } : {
+        title: keys(tr("画面をなぞって渋谷を見回す", "Swipe to look around Shibuya"), tr("画面をドラッグして渋谷を見回す", "Drag to look around Shibuya")),
+        more: keys(tr("2本の指で寄ったり引いたり", "Two fingers to zoom"), tr("ホイールで寄ったり引いたり", "Wheel to zoom")),
+      }),
       done: tr(`${PRACTICE_BACK_YEAR}年の渋谷`, `Shibuya in ${PRACTICE_BACK_YEAR}`),
       note: tr("線で描いたのが かつての玉電ビル", "Drawn in lines: the old Tamaden Building"),
     },
@@ -484,7 +501,7 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
     <div className="start-guide practice" data-menu-open={viewMenuOpen} data-braking={isStopStep(step) && stopPhase === "brake"} data-doors={isDoorStep(step)} data-hushed={hushed}>
       {target && <TapHint key={target} target={target} />}
       <div className="start-card practice-card">
-        {!praise && !waiting && (step === "turn" ? <SwipeArrow /> : step === "look" && <LookArrows />)}
+        {!praise && !waiting && ((step === "turn" && !arriving) || step === "look") && <LookArrows />}
         <div className="practice-head">
           {/* 停留場を線でつないだ形は、「乗り方」と同じ。 */}
           <ol className="practice-line" aria-label={tr(`ガイド ${step ? chapter + 1 : chapters} / ${chapters}`, `Guide ${step ? chapter + 1 : chapters} of ${chapters}`)}>
@@ -492,7 +509,7 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
           </ol>
           {step && <button type="button" className="practice-skip" aria-label={tr("ガイドをやめる", "End the guide")} onClick={onClose}>{tr("やめる", "End")}</button>}
         </div>
-        <p role="status" key={showsTower ? "tower" : praised ? "praise" : asks === riding ? note ?? "ride" : step ?? "end"}>
+        <p role="status" key={showsTower ? "tower" : praised ? "praise" : asks === riding ? note ?? "ride" : step === "turn" && arriving ? "arriving" : step ?? "end"}>
           {!asks
             ? <><b>{onward
               ? tr(`次は ${onward.name}`, `Next stop ${onward.name}`)
@@ -508,6 +525,9 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
         {asks === riding && note === "jointBeat" && !praise && <JointBeat />}
         {praised
           ? <p className="practice-cue" data-kind="wait"><PraiseBar key={praisedAt} since={praisedAt} ms={praiseMsOf(step, opening === "after")} /><span>{tr("自動で次へ進む", "Continues by itself")}</span></p>
+          : step === "turn" ? (arriving
+            ? <p className="practice-cue" data-kind="wait"><span>{tr("動き終わるまで待つ", "Wait until the view settles")}</span></p>
+            : <p className="practice-cue" data-kind="wait"><PraiseBar key={lookSince} since={lookSince} ms={LOOK_WAIT_MS} /><span>{tr("操作しても 待っても 次へ進む", "Continues when you do this, or by itself")}</span></p>)
           : asks === riding ? <p className="practice-cue" data-kind="wait">{waiting
               // 見回す所までは近いので、残りは言わない。
               ? <span>{tr("このまま走る", "Just ride along")}</span>

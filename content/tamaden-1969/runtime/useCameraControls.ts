@@ -135,11 +135,11 @@ export function useCameraControls(controlsRef: RefObject<RuntimeControls>) {
       setDoorReturn(null);
     }
   }, [changeCamera, controlsRef, setDoorReturn]);
-  /** 追尾のカメラを、その構図へゆっくり回り込ませる（cameraRig.ts が動かす）。なぞると、そこで止まる。 */
-  const swingFollow = useCallback((to: { yaw: number; pitch: number; zoom: number }, seconds: number) => {
+  /** 追尾のカメラを、その構図へゆっくり回り込ませる（cameraRig.ts が動かす）。なぞると、そこで止まる。`held` なら、着くまで触っても止まらない。 */
+  const swingFollow = useCallback((to: { yaw: number; pitch: number; zoom: number }, seconds: number, held = false) => {
     const controls = controlsRef.current;
     const from = { yaw: controls.orbit.yaw, pitch: controls.orbit.pitch, zoom: controls.followZoom };
-    controls.followSwing = { from, to, seconds, elapsedS: 0, wrote: { ...from } };
+    controls.followSwing = { from, to, seconds, elapsedS: 0, wrote: { ...from }, held };
   }, [controlsRef]);
   /** 追尾の向きを替える。見回した分は捨て、その向きの既定へ回り込んで据え直す。レンズはそのまま。 */
   const changeFollowPreset = useCallback((preset: FollowPreset) => {
