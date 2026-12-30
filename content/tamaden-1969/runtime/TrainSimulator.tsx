@@ -1456,7 +1456,7 @@ function LoadingScreen({ store, failed, stopped }: {
             <p>{about.story}</p>
           </div>
           <div>
-            <h2 className="loading-label">{text.quality}</h2>
+            <div className="loading-row-head"><h2 className="loading-label">{text.quality}</h2><p>{text.needs[0]}<span className="loading-needs-wide">{text.needs[1]}</span><span className="loading-needs-narrow">{text.needs[2]}</span>{text.needs[3]}</p></div>
             <DeviceKindChoice label={text.quality} kinds={text.deviceKinds} />
           </div>
           {/* 進み具合は1本の帯に重ね、動きと画質のすぐ下に置く（2026-12-27 作者「読み込み中とかこっちの技術上なんだけど、
@@ -1492,8 +1492,8 @@ const LOADING_TEXT = {
     stopped: "3D の表示が止まりました", stoppedHints: ["端末が 3D の描画を続けられなくなりました。ほかのアプリやタブを閉じると止まりにくくなることがあります。"],
     stoppedLighter: "次の画面の「動きと画質」で1つ左のボタンを選ぶと、軽くなります。", again: "続きから乗る",
     now: "読み込み中", progress: "起動の進み具合",
-    quality: "動きと画質",
-    deviceKinds: { light: ["軽さ優先", "どの端末でも"], phone: ["標準", "高性能スマホ"], tablet: ["高画質", "iPad・PC"], pc: ["最高画質", "高性能PC"] },
+    quality: "動きと画質", needs: ["動作環境：2022年以降の", "スマホ・PC", "機種", "（iOS 26・Android 12〜）"],
+    deviceKinds: { light: ["多くのスマホ", "軽さ優先"], phone: ["ハイエンドスマホ", "標準"], tablet: ["タブレット・PC", "高画質"], pc: ["高性能PC", "最高画質"] },
     aboutHeading: "この作品について",
   },
   en: {
@@ -1501,8 +1501,8 @@ const LOADING_TEXT = {
     stopped: "The 3D view has stopped", stoppedHints: ["Your device could not keep drawing in 3D. Closing other apps and tabs may help."],
     stoppedLighter: "On the next screen, choose the Graphics button one step to the left for a lighter picture.", again: "Continue the ride",
     now: "Loading", progress: "Loading progress",
-    quality: "Graphics",
-    deviceKinds: { light: ["Light", "Any device"], phone: ["Standard", "Fast phones"], tablet: ["High", "iPad, PCs"], pc: ["Best", "Fast PCs"] },
+    quality: "Graphics", needs: ["Requires 2022+ devices", "", "", " (iOS 26, Android 12+)"],
+    deviceKinds: { light: ["Most phones", "Light"], phone: ["Fast phones", "Standard"], tablet: ["Tablets, PCs", "High"], pc: ["Fast PCs", "Best"] },
     aboutHeading: "About",
   },
 } as const satisfies Record<Locale, unknown>;
@@ -1548,15 +1548,17 @@ function LocaleChoice({ quiet = false }: { quiet?: boolean }) {
 }
 
 /**
- * 軽さと画質のボタン（deviceBudget.ts の段）。スマホは3つ、大きい画面は4つ。左から軽い順。言葉は「粗い・細かい」でなく、何を優先するかで書き、
- * 下に小さく、向いている端末を添える（2026-12-25 作者）。「軽さ優先」は「どの端末でも」とし、重いタブレットや PC の人も
- * 選べる段に見せる。古い・新しいでは分けない（2026-12-28 作者）。
+ * 軽さと画質のボタン（deviceBudget.ts の段）。スマホは3つ、大きい画面は4つ。左から軽い順。初めて開いた人が自分の端末の
+ * 名前だけで決められるよう、大きな字は端末、下の小さな字は画質（2026-12-30 作者）。古い・新しいでは分けない（2026-12-28 作者）。
  * 描き始める時（描画ループが動き出す時）に選ばれている物で決まり、そのあとは替えられない。
  */
 function DeviceKindChoice({ label, kinds }: { label: string; kinds: Readonly<Record<DeviceKind, readonly [string, string]>> }) {
-  const { kind, locked, steps } = useSyncExternalStore(deviceKindStore.subscribe, deviceKindStore.get, () => SERVER_DEVICE_KIND_STATE);
+  const state = useSyncExternalStore(deviceKindStore.subscribe, deviceKindStore.get, () => SERVER_DEVICE_KIND_STATE);
+  const { kind, locked, steps } = state;
+  // server は端末の大きさを知らないので「タブレット・PC」を選んで描く。スマホでは、届くまで CSS が左を選んだ見た目にする。
+  const fromServer = state === SERVER_DEVICE_KIND_STATE;
   return (
-    <div className="device-kind-choice" role="group" aria-label={label}>
+    <div className="device-kind-choice" role="group" aria-label={label} data-from-server={fromServer}>
       {steps.map((value) => (
         <button key={value} type="button" className={kind === value ? "active" : ""} aria-pressed={kind === value} disabled={locked} onClick={() => deviceKindStore.choose(value)}>{kinds[value][0]}<small>{kinds[value][1]}</small></button>
       ))}
