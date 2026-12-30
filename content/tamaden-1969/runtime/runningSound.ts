@@ -22,6 +22,10 @@
 //  - 出だしの雑音。発車から数秒は、雑音でなく上がる線が先に聞こえる。
 //  - 高い純音のきしみ。停車間際の制輪子の音は、摩擦の帯域ノイズとして出す。
 import { gearMeshHz, motorRps } from "./tractionModel.ts";
+import { TS302_WHEELBASE } from "./deha200Running.ts";
+import { END_BOGIE_CENTER_STATION } from "./deha200Geometry.ts";
+import { BOGIE_CENTER_OFFSET } from "./deha200SideLayout.ts";
+import { axleRouteDistances } from "./railJoints.ts";
 import vehicle from "../reference/annotations/REF-VEH-DEHA200-PERFORMANCE.json" with { type: "json" };
 
 const [PINION_TEETH, IDLER_TEETH, GEAR_TEETH] = vehicle.traction.gearTeeth.value;
@@ -32,6 +36,16 @@ const AIR_FILL_GAIN = 0.035;
 const AIR_RELEASE_GAIN = 0.018;
 /** 電機子の溝数（assumed。根拠は REF-VEH-DEHA200-PERFORMANCE の sound.armatureSlots）。 */
 const ARMATURE_SLOTS = vehicle.sound.armatureSlots.value;
+
+/** 転がる音の表を、そのままの速さで読む走行速度（km/h）。 */
+const RAIL_REFERENCE_KMH = 40;
+const ROLLING = vehicle.sound.rolling;
+/**
+ * 運転台のある端から見た5軸の遠さ（m）。前の軸から順。レールの凹凸は、この間隔だけ
+ * 遅れて次の軸に踏まれる。遠い軸ほど小さく聞こえる（継目の音と同じ減り方）。
+ */
+export const AXLE_FROM_CAB_M = axleRouteDistances(BOGIE_CENTER_OFFSET, 0, -BOGIE_CENTER_OFFSET, TS302_WHEELBASE)
+  .map((routeM) => BOGIE_CENTER_OFFSET + END_BOGIE_CENTER_STATION - routeM);
 
 export interface RunningSoundInput {
   speedKmh: number;
@@ -65,6 +79,8 @@ export interface RunningSoundMix {
   gearGain: number;
   loadHz: number;
   loadGain: number;
+  /** レールの凹凸の表を読む速さ（40 km/h で 1）。 */
+  railRate: number;
   rollingHz: number;
   rollingGain: number;
   suspensionHz: number;
@@ -89,8 +105,8 @@ export function runningSoundMix(input: RunningSoundInput): RunningSoundMix {
   const load = Math.min(1.2, Math.max(0, input.motorLoadN) / 20000);
   const speedRatio = Math.min(1, v / 40);
   const turning = Math.min(1, v / 6);
-  // 雑音は速度と一緒に増える。止まっているときは無い。
-  const rolling = Math.pow(speedRatio, 0.8);
+  // 転がる音は、速さと一緒に増える。止まっているときは無い。
+  const rolling = Math.pow(speedRatio, ROLLING.gainSpeedExponent.value);
   const rps = motorRps(v);
   return {
     gearHz: Math.max(30, gearMeshHz(v)),
@@ -108,6 +124,7 @@ export function runningSoundMix(input: RunningSoundInput): RunningSoundMix {
     loadHz: 70 + rps * 2.4,
     loadGain: turning * load * 0.05,
     // 転動音は低い（ゴー）。中心を上げすぎると高速で「シャー」が勝つ。
+    railRate: Math.max(0.01, v / RAIL_REFERENCE_KMH),
     rollingHz: 190 + v * 2,
     rollingGain: rolling * 0.16,
     suspensionHz: 120 + v * 1.7,
@@ -137,6 +154,8 @@ export interface RunningSound {
   gearFilter: BiquadFilterNode;
   gearFilter2: BiquadFilterNode;
   gearGain: GainNode;
+  /** レールの凹凸の表を読む5軸。どれも同じ速さで読む。 */
+  axles: AudioBufferSourceNode[];
   loadFilter: BiquadFilterNode;
   loadGain: GainNode;
   rollingFilter: BiquadFilterNode;
@@ -169,6 +188,25 @@ export function createRunningSound(context: Ctx, destination: AudioNode, seed = 
     previous = previous * 0.82 + (random() * 2 - 1) * 0.18;
     brown[i] = previous;
   }
+  // レールの凹凸。時間でなく、長さに沿った表。40 km/h のとき、そのまま読むと下の brown と同じ
+  // 音色になる（これより細かい凹凸は、車輪とレールの触れる面の長さ、約 1 cm でならされる）。
+  // その上に、短い角（溶接の段・傷・砂）を不ぞろいの間隔で置く。遅いと1つずつ「ゴロ」と聞こえ、
+  // 速いとつながる。間隔をそろえると、規則正しい強弱のうねりになるので、そろえない。
+  const railBuffer = context.createBuffer(1, length, context.sampleRate);
+  const rail = railBuffer.getChannelData(0);
+  const samplesPerM = context.sampleRate / (RAIL_REFERENCE_KMH / 3.6);
+  for (let i = 0; i < length; i += 1) rail[i] = brown[(i + (length >> 1)) % length];
+  const bumpLength = Math.max(2, Math.round(ROLLING.bumpLength_m.value * samplesPerM));
+  for (let at = 0; ;) {
+    at += Math.round(-Math.log(1 - random()) * ROLLING.bumpSpacing_m.value * samplesPerM);
+    if (at + bumpLength >= length) break;
+    const size = ROLLING.bumpSize.value * (0.4 + 1.2 * random());
+    for (let i = 0; i < bumpLength; i += 1) rail[at + i] += size * Math.sin((2 * Math.PI * i) / bumpLength);
+  }
+  // 角を足した分だけ全体を下げ、40 km/h での大きさを brown とそろえる。
+  const power = (data: Float32Array) => data.reduce((sum, value) => sum + value * value, 0);
+  const evenOut = Math.sqrt(power(brown) / power(rail));
+  for (let i = 0; i < length; i += 1) rail[i] *= evenOut;
   const loop = (buffer: AudioBuffer, offsetS = 0) => {
     const source = context.createBufferSource();
     source.buffer = buffer;
@@ -301,6 +339,20 @@ export function createRunningSound(context: Ctx, destination: AudioNode, seed = 
   const slotTone = risingTone(slotWave, slotGrain, 7.1);
 
   const load = band(brownSource, "bandpass", 110, 1.6);
+  // 5軸が、同じレールの凹凸を、軸の間隔だけ遅れて踏む。同じ角を5回踏むので、継目と同じ拍がつく。
+  // 同じ速さで読み続けるので、間隔は崩れない。
+  const railBus = context.createGain();
+  const nearness = AXLE_FROM_CAB_M.map((fromCabM) => 1 / (1 + Math.max(0, fromCabM) / 16));
+  railBus.gain.value = 1 / Math.hypot(...nearness);
+  const railLengthS = length / context.sampleRate;
+  const axles = AXLE_FROM_CAB_M.map((fromCabM, axle) => {
+    const source = loop(railBuffer, railLengthS - 0.01 - (fromCabM * samplesPerM) / context.sampleRate);
+    source.playbackRate.value = 0.01;
+    const near = context.createGain();
+    near.gain.value = nearness[axle];
+    source.connect(near).connect(railBus);
+    return source;
+  });
   // 転動音。強さは一定でなく、不規則に揺れる。
   const rollingSway = unevenGain(wander(0.05, 0.35, 12), 0, 0.5);
   const rollingDull = context.createBiquadFilter();
@@ -314,13 +366,13 @@ export function createRunningSound(context: Ctx, destination: AudioNode, seed = 
   rollingBody.Q.value = 0.8;
   rollingBody.gain.value = 3;
   rollingDull.connect(rollingBody).connect(rollingSway).connect(master);
-  const rolling = band(brownSource, "bandpass", 360, 0.55, rollingDull);
+  const rolling = band(railBus, "bandpass", 360, 0.55, rollingDull);
   // 1 kHz のまわりの薄い層。これが無いと、こもって聞こえ、主役の線だけが浮く。
   const rollingAirLevel = context.createGain();
   rollingAirLevel.gain.value = 0.075;
   rollingAirLevel.connect(master);
   const rollingAir = band(whiteSource, "bandpass", 1250, 0.5, rollingAirLevel);
-  const suspension = band(brownSource, "lowpass", 86, 0.72);
+  const suspension = band(railBus, "lowpass", 86, 0.72);
   // 制輪子の摩擦：中域の広い帯域（シャー）。高い純音にはしない。
   const friction = band(whiteSource, "bandpass", 1400, 0.9);
 
@@ -353,7 +405,7 @@ export function createRunningSound(context: Ctx, destination: AudioNode, seed = 
     context, master, noiseBuffer: whiteBuffer,
     meshTone, meshToneGain, motorShaft, idlerShaft, wheelShaft,
     slotTone, slotGain, slotGrainFilter,
-    gearFilter, gearFilter2, gearGain,
+    gearFilter, gearFilter2, gearGain, axles,
     loadFilter: load.filter, loadGain: load.gain,
     rollingFilter: rolling.filter, rollingGain: rolling.gain, rollingAirGain: rollingAir.gain,
     suspensionFilter: suspension.filter, suspensionGain: suspension.gain,
@@ -379,6 +431,7 @@ export function applyRunningSound(sound: RunningSound, mix: RunningSoundMix, at:
   set(sound.gearGain.gain, mix.gearGain, 0.12);
   set(sound.loadFilter.frequency, mix.loadHz, 0.1);
   set(sound.loadGain.gain, mix.loadGain, 0.06);
+  sound.axles.forEach((axle) => set(axle.playbackRate, mix.railRate, 0.04));
   set(sound.rollingFilter.frequency, mix.rollingHz, 0.1);
   set(sound.rollingGain.gain, mix.rollingGain, 0.12);
   set(sound.rollingAirGain.gain, mix.rollingGain, 0.12);

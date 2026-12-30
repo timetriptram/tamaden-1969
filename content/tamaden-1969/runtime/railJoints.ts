@@ -80,13 +80,3 @@ export function railJointGain(speedKmh: number, distanceFromCabM: number) {
   const bySpeed = Math.min(1.1, 0.12 + 0.88 * speedKmh / 40);
   return bySpeed / (1 + Math.max(0, distanceFromCabM) / 16);
 }
-
-/**
- * 継目から距離 m の点での上下の衝撃（0〜1）。車体の跳ねは先頭の車軸が越えた
- * 継目に合わせる（音と画面の拍をそろえる）。
- */
-export function railJointKick(routeM: number, pitchM = RAIL_JOINT_PITCH_M) {
-  const fraction = ((routeM % pitchM) + pitchM) % pitchM / pitchM;
-  const edge = Math.min(fraction, 1 - fraction);
-  return Math.exp(-edge * edge * 950);
-}

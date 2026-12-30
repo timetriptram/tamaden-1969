@@ -32,18 +32,19 @@ import { townRebuilding } from "./slicedJob.ts";
 import { drawEverything, warmsOffscreen } from "./startupWarm.ts";
 import { createCabWarm } from "./cabWarm.ts";
 import { focalLengthForFov, viewpointFromCamera, type Viewpoint, type ViewpointEdition } from "./viewpoint.ts";
+import { prepareTrackIrregularity } from "./trackIrregularity.ts";
 import { MAX_FRAME_REAL_S, SIM_STEP_S, createSimulationStepper } from "./simulationStep.ts";
 import { MAX_FRAMES_PER_S_BY_KIND, deviceKindStore } from "./deviceBudget.ts";
 import { createFrameCap } from "./frameCap.ts";
 import { applyRunningSound, runningSoundMix } from "./runningSound.ts";
 import { axleRouteDistances, railJointGain, railJointHits } from "./railJoints.ts";
-import { bodyRollRad, cabJointKick, huntingPhases, supportLifts } from "./rideMotion.ts";
+import { bodyRollRad, huntingPhases } from "./rideMotion.ts";
 
 /** 端台車の蛇行動で車体が左右へ振れる大きさ（m）。前から置いてある値（根拠は無い）。 */
 const BODY_SWAY_END_BOGIE_M = 0.018;
 import { TRAIN_SERVICE_SOURCE_ID } from "./trainService.ts";
 import periodTraffic from "../data/world/period-traffic-1969.json" with { type: "json" };
-import { travelSign, type ReverserPosition } from "./reverser.ts";
+import { type ReverserPosition } from "./reverser.ts";
 import { departingFrom, terminusStopFor, trainLateralFor, type RunDirection } from "./runDirection.ts";
 import { poseCabControls, poseCabGauges, type Deha200Interior } from "./deha200Interior.ts";
 import { collectDoorLeaves, collectDoorSteps, poseDoorLeaves, poseDoorSteps } from "./deha200Door.ts";
@@ -72,7 +73,9 @@ import { createRewindHistory } from "./rewindHistory.ts";
 import { createRenderFailureWatch } from "./renderFailure.ts";
 import {
   playCamStep,
+  playGearTakeUp,
   playLineBreaker,
+  playPivotKnock,
   playRailJoint,
 } from "./audioRig.ts";
 
@@ -194,6 +197,8 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   });
 
   const playerUnit = articulatedUnitFrom(train);
+  // 線路の凹凸の表は、走り出してからつかえないように、読み込みの幕の下で作っておく。
+  prepareTrackIrregularity();
   // 自列車の戸板（停留場でボタンで開け閉めする）。対向列車は自列車の clone で、束ねてあるので動かさない。
   const playerDoorLeaves = collectDoorLeaves(train);
   const playerDoorSteps = collectDoorSteps(train);
@@ -261,6 +266,8 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   let otherQuietFrames = 0;
   let otherStartedAt = 0;
   // 開いた直後の画。流すときは、2025年の街が描けた所で幕を開け、残りの用意は止まった画のあいだに進める。
+  /** 歯車に電動機の力が掛かっているか（すき間が詰まる当たりを1回だけ鳴らす）。 */
+  let gearLoaded = false;
   let film: FilmClock | null = playFilm ? FILM_START : null;
   let filmSkipped = false;
   let tramAppears = false;
@@ -314,7 +321,6 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   let debugWarmupUntil = previousFrame + 2000;
   let observedDebugFrameReset = controls.debugFrameReset;
   let frameDurationsMs: number[] = [];
-  let ridePhase = 0;
   // 前のframeの5軸の距離程（継目の拍。railJoints.ts）。
   let previousAxleRoutes: number[] = [];
   // 運転の固定step。対向列車の運転整理もこの中にあり、リセットで
@@ -402,7 +408,7 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     // 「何step回すか」しか変えない。描画は直前の2 stepの間を補間した位置を使う。
     // 動画の撮影の記録と流し直し（filmTape.ts）。流し直しの間は、運転を記録どおりに進める。
     const replaying = filmTape.replaying;
-    filmTape.beforeAdvance(frameNow, realDeltaSeconds, controls, simulationStepper, ridePhase);
+    filmTape.beforeAdvance(frameNow, realDeltaSeconds, controls, simulationStepper);
     const simulated = replaying
       ? filmTape.advanceReplay(frameNow, controls, simulationStepper)
       : simulationStepper.advanceFrame(sim, controls.traction, {
@@ -427,17 +433,15 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     }
     const traction = controls.traction;
     const simView = simulated.view;
-    ridePhase = replaying
-      ? filmTape.replayRidePhase()
-      : ridePhase + Math.min(realDeltaSeconds, MAX_FRAME_REAL_S) * sim.timeScale * (1.25 + sim.speed * 0.24);
 
     const rig = controls.audioRig;
     if (rig) {
       const now = rig.context.currentTime;
+      const motorLoadN = traction.tractionN + traction.electricBrakeN;
       // 連続音。音程は速度だけで決まり（抵抗制御）、負荷は量に効く。
       applyRunningSound(rig.sound, runningSoundMix({
         speedKmh: sim.speed,
-        motorLoadN: traction.tractionN + traction.electricBrakeN,
+        motorLoadN,
         bcKpa: traction.bcKpa,
         bcFillKpaS: traction.bcFillKpaS,
         bcReleaseKpaS: traction.bcReleaseKpaS,
@@ -453,6 +457,8 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
         if (events.camAdvance > last.camAdvance) playCamStep(rig);
       }
       rig.lastEvents = { ...events };
+      if (motorLoadN > 0 && !gearLoaded) playGearTakeUp(rig);
+      gearLoaded = motorLoadN > 0;
     }
 
     // 据え付けは補間した距離程で行う（stepは0.02 sごとなので、そのままでは
@@ -462,14 +468,13 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     // 車体の一部が反対の線路に残ることはない。
     const trainLateral = trainLateralFor(sim.direction);
     // 揺れ（rideMotion.ts）。左右の揺れは蛇行動の波長で、距離程で進める。車体の傾きは、
-    // その揺れを入力にした定常の答えに、曲線の遠心力の傾き（運転の step で積み上げた物、
-    // bodyRollSpring.ts）を足す。左右の揺れの大きさは前から置いてある値のまま。
+    // その揺れを入力にした定常の答えに、曲線の遠心力の傾き（bodyRollSpring.ts）と、線路の凹凸の
+    // 傾き（sprungBody.ts）を足す。後の2つは運転の step で積み上げた物。
     const motionRatio = Math.min(1, sim.speed / 32);
     const hunting = huntingPhases(routeDistance + sim.direction * BOGIE_CENTER_OFFSET, routeDistance);
-    const bodyRoll = bodyRollRad(sim.speed / 3.6, hunting.endBogie, BODY_SWAY_END_BOGIE_M * motionRatio) + simView.curveRollRad;
-    // 継目の上下と、加速・減速の前後の傾き。軸の距離程は、据える前なので弦の長さで近似する。
-    const rideAxles = axleRouteDistances(routeDistance + BOGIE_CENTER_OFFSET, routeDistance, routeDistance - BOGIE_CENTER_OFFSET, TS302_WHEELBASE);
-    const bodyRide = { rollRad: bodyRoll, ...supportLifts(rideAxles, travelSign(sim), sim.speed / 3.6, traction.accelerationMs2 * travelSign(sim)) };
+    const bodyRoll = bodyRollRad(sim.speed / 3.6, hunting.endBogie, BODY_SWAY_END_BOGIE_M * motionRatio) + simView.curveRollRad + simView.body.rollRad;
+    // 線路の凹凸と加速・減速で、ばねの上の車体が上下・前後・左右に揺れる分（sprungBody.ts）。運転の step で積み上げてある。
+    const bodyRide = { ...simView.body, rollRad: bodyRoll };
     const playerPose = poseArticulatedUnit(playerUnit, routeDistance, trainLateral, bodyRide);
     const frontBogieDistance = playerPose.frontBogieDistanceM;
     const rearBogieDistance = playerPose.rearBogieDistanceM;
@@ -484,6 +489,11 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
         if (gain > 0) playRailJoint(rig, gain, hit.fraction * frameS, hit);
       });
     }
+    // 心皿まわりのすき間が詰まった当たり。1 frame に何度か起きるので、起きた順に遅らせて鳴らす。
+    if (rig) simView.knocks.forEach(({ joint, speedMs, atS }) => {
+      const pivotRouteM = [frontBogieDistance, routeDistance, rearBogieDistance][joint];
+      playPivotKnock(rig, speedMs, Math.abs(pivotRouteM - cabRouteM), atS / Math.max(1, sim.timeScale));
+    });
     previousAxleRoutes = axleRoutes;
     const p = playerPose.center;
     const frontBodyForward = playerPose.frontBodyForward;
@@ -496,10 +506,6 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     routeForward.copy(playerPose.routeForward);
     forward.copy(routeForward).multiplyScalar(sim.direction);
     lateralVector.set(forward.z, 0, -forward.x).normalize();
-    // 継目の突き上げは5軸それぞれから（rideMotion.ts）。
-    const jointKick = sim.speed > 3 ? cabJointKick(axleRoutes, sim.direction) * motionRatio : 0;
-    const bodySway = (Math.sin(hunting.endBogie) * BODY_SWAY_END_BOGIE_M + Math.sin(hunting.centreAxle) * 0.007) * motionRatio;
-    const bodyHeave = (Math.sin(ridePhase * 5.7) * 0.008 + jointKick * 0.026) * motionRatio;
     rollUnitWheels(playerUnit, simView.distanceM);
     // 開くのは進行方向の左（安全地帯は上下線の外側に1本ずつ）。車体 local の前は距離程の増える向きで −z、
     // その左は −x なので、左の側は −direction。
@@ -672,10 +678,10 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     const { poseErrorM: cameraPoseErrorM, lookTarget: resolvedLookTarget } = cameraRig.update({
       mode, inspecting, realDeltaSeconds, center: p, forward, lateralVector, routeDistance, cabMirror,
       leadingCar, leadingBodyForward, leadingBodyLateral, frontCarWorldQuaternion: playerPose.frontCarWorldQuaternion,
-      bodySway, bodyHeave, confinedWeight,
+      confinedWeight,
     });
     if (replaying && !inspecting) filmTape.placeReplayCamera(camera, p, routeForward);
-    filmTape.afterCamera(camera, p, routeForward, controls, ridePhase);
+    filmTape.afterCamera(camera, p, routeForward, controls);
     // 影は俯瞰だけ段に分ける。ほかの視点は電車を中心にした1枚（sunCascades.ts）。
     sunCascades.cascaded = mode === "map";
     sunCascades.focus.copy(p);
@@ -819,11 +825,9 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
         destinationStop: terminusStopFor(sim.direction).name,
         leftHandTrackOffsetM: TRAIN_TRACK_OFFSET,
         runningTrackLateralM: trainLateralFor(sim.direction),
-        bodySwayM: Number(bodySway.toFixed(4)),
         bodyRollDeg: Number(((bodyRoll * 180) / Math.PI).toFixed(3)),
         curveRollDeg: Number(((simView.curveRollRad * 180) / Math.PI).toFixed(3)),
         bodyLiftMm: [bodyRide.frontLiftM, bodyRide.centreLiftM, bodyRide.rearLiftM].map((lift) => Number((lift * 1000).toFixed(2))),
-        bodyHeaveM: Number(bodyHeave.toFixed(4)),
         viewYaw: Number(orbit.yaw.toFixed(3)),
         viewPitch: Number(orbit.pitch.toFixed(3)),
         focalLengthMm: Number(orbit.focalLengthMm.toFixed(1)),

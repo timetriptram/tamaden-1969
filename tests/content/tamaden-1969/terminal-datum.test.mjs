@@ -58,12 +58,14 @@ test("玉電ビルREC-2 datumはplatform・開口・不確実度・sourceを保�
   assert.ok(SHIBUYA_TERMINAL.reconstruction.sourceIds.includes("REF-RTE-SHIBUYA-PHOTO-1969"));
 });
 
-test("玉電ビルの上の段（奥の棟・塔屋・時計）は、下の段の上に載り、高さの順が 軒 < 奥の棟 < 塔屋 < 時計 になる", async () => {
+test("玉電ビルの軒より上の棟は互いに食い込まず、時計はホールの棟、看板の箱は南の板の棟の上に載る", async () => {
   const terminal = JSON.parse(await readFile(new URL("data/world/shibuya-terminal-rec2.json", contentDirectory), "utf8"));
   const building = terminal.assets.find((asset) => asset.id === "shibuya-tamaden-building");
   const { rearUpperBlock: rear } = building;
-  const { crownBlock: crown, clock } = rear;
-  assert.ok(building.heightM < rear.topM && rear.topM < crown.topM && crown.topM < clock.topM);
+  const { blocks, clock, signBox } = rear;
+  const block = (id) => blocks.find((b) => b.id === id);
+  const hall = block("hall");
+  assert.ok(blocks.every((b) => b.topM > building.heightM) && hall.topM < clock.topM);
   // 資料の『時計台まで60 m』（REF-WRD-TAMADEN-BUILDING-FACTS）。
   assert.ok(Math.abs(clock.topM - 60) <= 2);
   // 点が多角形の中（境界を含む、許容 0.3 m）か。
@@ -80,8 +82,11 @@ test("玉電ビルの上の段（奥の棟・塔屋・時計）は、下の段�
       return Math.hypot(x - (p[0] + (q[0] - p[0]) * t), z - (p[1] + (q[1] - p[1]) * t)) <= 0.3;
     });
   };
-  for (const corner of crown.outline) assert.ok(inside(corner, rear.outline), `塔屋の角 ${corner} が奥の棟の外`);
-  assert.ok(inside(clock.at, crown.outline), "時計が塔屋の上に無い");
+  const middle = ({ outline }) => [0, 1].map((k) => outline.reduce((sum, p) => sum + p[k], 0) / outline.length);
+  for (const a of blocks) for (const b of blocks) if (a !== b) assert.ok(!inside(middle(a), b.outline), `${a.id} が ${b.id} に食い込む`);
+  assert.ok(inside(clock.at, hall.outline), "時計がホールの棟の上に無い");
+  assert.ok(inside(signBox.at, block("south-slab-east").outline), "看板の箱が南の板の棟の上に無い");
+  assert.equal(signBox.baseM, block("south-slab-east").topM);
 });
 
 test("玉電ビルに付く物は、ビルの壁に付いている：上の段は軒の外形の中、西の面とコンコースの端は軌道と外形の交わり、銀座線の口は壁の上、南の翼は重ならずに沿う", async () => {
@@ -98,7 +103,7 @@ test("玉電ビルに付く物は、ビルの壁に付いている：上の段�
     return Math.hypot(x - (p[0] + (q[0] - p[0]) * t), z - (p[1] + (q[1] - p[1]) * t));
   }));
   const inside = ([x, z]) => edges.reduce((hit, [p, q]) => ((p[1] > z) !== (q[1] > z) && x < ((q[0] - p[0]) * (z - p[1])) / (q[1] - p[1]) + p[0] ? !hit : hit), false);
-  for (const corner of building.rearUpperBlock.outline) assert.ok(inside(corner) || distance(corner) <= 0.3, `奥の棟の角 ${corner} が軒の外形から ${distance(corner).toFixed(2)} m 出る`);
+  for (const corner of building.rearUpperBlock.blocks.flatMap(({ outline }) => outline)) assert.ok(inside(corner) || distance(corner) <= 0.3, `奥の棟の角 ${corner} が軒の外形から ${distance(corner).toFixed(2)} m 出る`);
   const { buildingWestFaceRouteDistanceM: westM, concourseEastRouteDistanceM: eastM } = terminal.terminalEnvelope;
   // 外形の6点の弦と円弧の差は0.3 m までなので、0.6 m まで許す。
   for (const m of [westM, eastM]) {
@@ -138,6 +143,75 @@ test("寄棟の屋根は、棟が長い辺に平行で両端から短い辺の�
   }
 });
 
+// 前後の量は、撮影位置を解いた写真の突き合わせから（資産の northFacade.steps の note）。
+test("玉電ビルの北の面を広場の側から測ると、両わきの壁・窓の面と軒の下の帯・足元の2段が、資料の前後の順に出る", async () => {
+  const THREE = await import("three");
+  const { installFakeDom } = await import("./fakeDom.mjs");
+  installFakeDom();
+  const { createTamadenTerminal, shibuyaStationStreetY } = await loadRuntime("sites/shibuya1969.ts");
+  const { placeLocal } = await loadRuntime("worldPlacement.ts");
+  const building = SHIBUYA_TERMINAL.assets.find((asset) => asset.id === "shibuya-tamaden-building");
+  const { steps, podium, ground, topStrip, floors } = building.rearUpperBlock.northFacade;
+  const scene = new THREE.Group();
+  const paint = new THREE.MeshBasicMaterial();
+  createTamadenTerminal(scene, paint, paint, paint);
+  scene.updateMatrixWorld(true);
+  const [a, b, c] = [2, 3, 4].map((i) => placeLocal(building.placement, ...building.footprint[i]));
+  const along = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize();
+  const outward = new THREE.Vector3(along.z, 0, -along.x);
+  if (outward.dot(new THREE.Vector3(c.x - b.x, 0, c.z - b.z)) > 0) outward.negate();
+  /** 広場の側 60 m 先から面へ当てた光線が、窓の面から何 m 前（奥は負）で当たるか。 */
+  const reach = (alongM, heightM) => {
+    const origin = new THREE.Vector3(a.x, shibuyaStationStreetY() + heightM, a.z).addScaledVector(along, alongM).addScaledVector(outward, 60);
+    const [hit] = new THREE.Raycaster(origin, outward.clone().negate(), 0, 120).intersectObject(scene, true);
+    assert.ok(hit, `${alongM} m・${heightM} m に面が無い`);
+    return 60 - hit.distance;
+  };
+  const near = (value, expected, what) => assert.ok(Math.abs(value - expected) <= 0.15, `${what}：${value.toFixed(2)} m、資料 ${expected} m`);
+  const middle = (steps.fromM + steps.toM) / 2;
+  const grooveM = (floors.linesM.at(-1) + topStrip.bottomM) / 2 + 0.1;
+  const row = (podium.rowsM[0][0] + podium.rowsM[0][1]) / 2;
+  for (const heightM of [20, 30, 40]) {
+    near(reach(steps.fromM - 3, heightM), steps.wallM, `西の壁 高さ ${heightM}`);
+    near(reach(steps.toM + 3, heightM), steps.wallM, `東の壁 高さ ${heightM}`);
+  }
+  for (const alongM of [2, middle, steps.toM - 2]) {
+    near(reach(alongM, 28), 0, "大きな窓の面");
+    near(reach(alongM, (topStrip.bottomM + topStrip.rowM[0]) / 2), 0, "軒の下の帯");
+    near(reach(alongM, grooveM), steps.wallM, "帯の下の溝");
+    near(reach(alongM, row), steps.podiumM, "足元の2段");
+  }
+  // 足元の2段は窓の面と同じ所で終わり、その東は壁。1階は軒より奥まる。
+  near(reach(steps.toM + 3, row), steps.wallM, "足元の2段の東の壁");
+  for (const alongM of [2, middle, steps.toM - 2]) assert.ok(reach(alongM, 2) <= ground.pierFrontM + 0.15, `1階が軒の下に奥まらない（${alongM} m）`);
+  // 縦の仕切りは等間隔で、1階の柱はその真下に立つ。両端の間も同じ幅。
+  const { dividersM } = podium;
+  const pitches = dividersM.slice(1).map((x, i) => x - dividersM[i]);
+  for (const pitch of pitches) assert.ok(Math.abs(pitch - pitches[0]) < 0.01);
+  for (const end of [dividersM[0] - podium.fromM - podium.endFrameM[0], podium.toM - podium.endFrameM[1] - dividersM.at(-1)]) assert.ok(Math.abs(end - pitches[0]) < 0.1, `端の間 ${end.toFixed(2)} m`);
+  for (const pier of ground.piersM) assert.ok(dividersM.includes(pier), `1階の柱 ${pier} m が仕切りの真下に無い`);
+});
+
+// 玉電ビルの階は、どの面でも同じ高さでつながる（撮影位置を解いた写真4枚と空撮。根拠は資産の curvedFacade.joints・southFacade・eastFacade の note）。
+test("玉電ビルの階の線は、北・曲面・南・東の面でつながり、曲面の区画は切れ目なく端から端まで並ぶ", async () => {
+  const terminal = JSON.parse(await readFile(new URL("data/world/shibuya-terminal-rec2.json", contentDirectory), "utf8"));
+  const { curvedFacade: curve, rearUpperBlock: upper } = terminal.assets.find((asset) => asset.id === "shibuya-tamaden-building");
+  const { fullM, zones } = curve.joints;
+  const [south, middle, north] = zones;
+  const floors = upper.northFacade.floors.linesM.map((line) => line + upper.northFacade.floors.lineM / 2);
+  const joints = [...fullM, ...middle.heightsM];
+  for (const floor of floors) assert.ok(joints.some((y) => Math.abs(y - floor) < 0.1), `北の白い線 ${floor} m が曲面の目地につながらない`);
+  const sills = upper.southFacade.openings.flatMap(({ rowsM }) => rowsM.map(([sill]) => sill));
+  for (const floor of floors) assert.ok(sills.some((sill) => sill - floor > 0.1 && sill - floor < 0.8), `階の線 ${floor} m のすぐ上に、南の窓の下端が無い`);
+  // 北と南の区画は同じ高さ。区画どうしは隙間も重なりも無い。
+  assert.deepEqual(south.heightsM, north.heightsM);
+  assert.equal(south.toDeg, middle.fromDeg);
+  assert.equal(middle.toDeg, north.fromDeg);
+  // 東の面・北の端の壁・引っ込んだ壁の板は、南の面の板と同じ段に載る。
+  const rows = new Set(upper.southFacade.panels.flatMap(({ rowsM }) => rowsM.map(String)));
+  for (const { rowsM } of [...upper.eastFacade.panels, ...upper.northFacade.eastWall, ...upper.northFacade.westWall.panels]) for (const row of rowsM) assert.ok(rows.has(String(row)), `板の段 ${row} が南の面に無い`);
+});
+
 test("井の頭線の駅ビルと連絡通路：通路は玉電ビルの曲面から駅ビルの東の面までつながり、屋根と塔は駅ビルの上に載る", async () => {
   const terminal = JSON.parse(await readFile(new URL("data/world/shibuya-terminal-rec2.json", contentDirectory), "utf8"));
   const { placeLocal } = await loadRuntime("worldPlacement.ts");
@@ -167,11 +241,12 @@ test("井の頭線の駅ビルと連絡通路：通路は玉電ビルの曲面�
   assert.ok(corridorOutline.some((corner) => distanceToOutline(corner, tamadenOutline) <= 1.5), "通路が玉電ビルに接しない");
   // 通路は下が通れる（持ち上がる）高さで、駅ビルより低い。柱は地面から通路の下端まで立ち、通路の外形の中にある。
   assert.ok(corridor.baseM > 3 && corridor.heightM < station.heightM);
-  for (const column of corridor.volumes) {
-    assert.equal(column.baseM, 0);
-    assert.equal(column.topM, corridor.baseM);
-    for (const corner of world(corridor, column.footprint)) assert.ok(inside(corner, corridorOutline), `柱の角 ${corner} が通路の外`);
-  }
+  // 地面から立たない塊は、通路の壁に付く板（東急フォトミュージアム 品番02088001160）で、通路の下端から屋根までの間に収まる。
+  const columns = corridor.volumes.filter((v) => v.baseM === 0);
+  assert.ok(columns.length > 0, "通路を支える柱が無い");
+  for (const column of columns) assert.equal(column.topM, corridor.baseM);
+  for (const panel of corridor.volumes.filter((v) => v.baseM !== 0)) assert.ok(panel.baseM >= corridor.baseM && panel.topM <= corridor.heightM, "壁の板が通路の高さから出る");
+  for (const volume of corridor.volumes) for (const corner of world(corridor, volume.footprint)) assert.ok(inside(corner, corridorOutline), `柱か板の角 ${corner} が通路の外`);
   // 寄棟の屋根は駅ビルの外形の中。屋上の物は、どれも本体か、下にある別の物の上に載る（宙に浮かない）。
   for (const corner of world(station, station.hipRoof.footprint)) assert.ok(inside(corner, stationOutline), `屋根の角 ${corner} が駅ビルの外`);
   const solids = [{ topM: station.heightM, poly: stationOutline }, ...station.volumes.map((v) => ({ topM: v.topM, poly: v.footprint && world(station, v.footprint) }))];

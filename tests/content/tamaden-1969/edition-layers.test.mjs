@@ -293,6 +293,12 @@ test("2025年版の玉電ビルの膜は、街路から時計の台の上まで1
   assert.ok(Math.abs(veiled.floors.heightM - tamaden.floorHeightM) < 0.01, `階高 ${veiled.floors.heightM}、資料 ${tamaden.floorHeightM}`);
   assert.ok(Math.abs(hall - street - tamaden.floorHeightM) < 0.01, "ホームの階の床は街路から1階分上");
   assert.ok(upper > hall + tamaden.floorHeightM, "上の階の床は、2層吹き抜けのホームの天井の上");
+  // 膜は外形だけ。小窓のような細かい物が入ると、稜線が網になって見える。軒より上に、短い稜線は無い。
+  const edges = new THREE.EdgesGeometry(veiled.exterior.geometry, 30).getAttribute("position");
+  const at = (i) => new THREE.Vector3().fromBufferAttribute(edges, i);
+  let short = 0;
+  for (let i = 0; i < edges.count; i += 2) if (at(i).y - streetY > tamaden.heightM + 0.5 && at(i).distanceTo(at(i + 1)) < 0.8) short += 1;
+  assert.equal(short, 0, `膜の軒より上に、短い稜線が ${short} 本ある（小窓などが外形に混ざっている）`);
 });
 
 // ---- LOD2 の棟の遠景用（layers/landmarksFar2025.ts） ----

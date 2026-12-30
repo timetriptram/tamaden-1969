@@ -102,7 +102,7 @@ export const ABOUT_WORK: Readonly<Record<Locale, AboutWorkText>> = {
     museumThanks: "The Deha 200 was modelled with reference to the car preserved at the Train and Bus Museum (電車とバスの博物館, Tokyu Railways).",
   },
 };
-/** ソースの置き場。読み込みの画面は置き場の頁へ、「出典と謝辞」の窓は連絡先なので Discussions へつなぐ。 */
+/** ソースの置き場。読み込みの画面と「出典と謝辞」の窓の「制作」は置き場の頁へ、窓の連絡先は Discussions へつなぐ。 */
 export const SOURCE_REPOSITORY = "timetriptram/tamaden-1969";
 export const SOURCE_REPOSITORY_URL = `https://github.com/${SOURCE_REPOSITORY}`;
 export const DISCUSSIONS_URL = `${SOURCE_REPOSITORY_URL}/discussions`;

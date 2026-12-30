@@ -26,7 +26,7 @@ const GRAVITY = 9.80665;
 const ROLL = vehicle.ride.rollModel;
 
 /** 車体1つの重さのうち、連接台車が受け持つ割合（長さ方向に一様な車体を2点で支えたとき）。残りが端台車。 */
-const CENTRE_SHARE = (mm("bodyUnitReferenceLength") / 2 - END_BOGIE_CENTER_STATION) / BOGIE_CENTER_OFFSET;
+export const CENTRE_SHARE = (mm("bodyUnitReferenceLength") / 2 - END_BOGIE_CENTER_STATION) / BOGIE_CENTER_OFFSET;
 export const END_BOGIE_SHARE = 1 - CENTRE_SHARE;
 
 /**

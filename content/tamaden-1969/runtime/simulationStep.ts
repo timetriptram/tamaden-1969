@@ -13,6 +13,8 @@
 // ここでは運転にかかわる状態の更新を全部1つの step に入れ、frame はその step を
 // 何回回すかを決めるだけにする。three.js には依存しない。
 import { createCurveRoll, stepCurveRoll, type CurveRoll } from "./bodyRollSpring.ts";
+import type { PivotKnock } from "./pivotSlack.ts";
+import { settledBody, sprungPose, stepSprungBody, type SprungBody, type SprungPose } from "./sprungBody.ts";
 import { ROUTE_LENGTH, TRAIN_START_OFFSET, gradeFor } from "./tamadenRoute.ts";
 import { RUN_END_M, atFrontEnd, oppositeDirection, shouldReverseAtTerminus, type RunDirection } from "./runDirection.ts";
 import { atRearEnd, travelSign, type ReverserPosition } from "./reverser.ts";
@@ -83,6 +85,10 @@ export interface SimulationView {
   distanceM: number;
   /** 自列車の車体の、曲線の遠心力による傾き（rad、bodyRollSpring.ts）。 */
   curveRollRad: number;
+  /** 自列車の車体が、ばねの上で上下・前後・左右に揺れている量（sprungBody.ts）。 */
+  body: SprungPose;
+  /** この frame の間に、心皿まわりのすき間が詰まって当たった所。`atS` は frame の始めの step からの模擬時間（s）。 */
+  knocks: PivotKnock[];
   /** 対向列車の全編成（画面外の編成も含む）。まだ1 stepも回っていなければ null。 */
   otherTrains: OtherTrainDispatchState[] | null;
 }
@@ -105,9 +111,16 @@ export function createSimulationStepper() {
   let steppedDirection: RunDirection | null = null;
   let curveRoll = createCurveRoll();
   let previousCurveRollRad = 0;
+  /** ばねの上の車体。null なら、次に据えるときに線路の上へ落ち着かせる。 */
+  let body: SprungBody | null = null;
+  let previousBody: SprungPose | null = null;
+  let knocks: PivotKnock[] = [];
+  let stepsThisFrame = 0;
   const settleCurveRoll = () => {
     curveRoll = createCurveRoll();
     previousCurveRollRad = 0;
+    body = null;
+    previousBody = null;
   };
 
   const reverseAtTerminus = (sim: SimulationState) => {
@@ -179,7 +192,14 @@ export function createSimulationStepper() {
       sim.speed = 0;
     }
     // 曲線の傾きは、この step で動いたあとの位置と速さから。一時停止のあいだは、傾いたまま止める。
-    if (sim.running) stepCurveRoll(curveRoll, centerOf(sim), sim.speed / 3.6, SIM_STEP_S);
+    if (sim.running) {
+      stepCurveRoll(curveRoll, centerOf(sim), sim.speed / 3.6, SIM_STEP_S);
+      body ??= settledBody(centerOf(sim), sim.direction);
+      // 止まった step の加速度は、止まる直前のブレーキの分が残っているので、速さが無ければ 0 と見る。
+      const frameS = stepsThisFrame * SIM_STEP_S;
+      stepSprungBody(body, centerOf(sim), sim.direction, sim.speed > 0 ? traction.accelerationMs2 * travel : 0, SIM_STEP_S)
+        .forEach((knock) => knocks.push({ ...knock, atS: frameS + knock.atS }));
+    }
   };
 
   /**
@@ -219,10 +239,13 @@ export function createSimulationStepper() {
 
     accumulatorS += Math.max(0, Math.min(realDeltaS, MAX_FRAME_REAL_S)) * sim.timeScale;
     let steps = 0;
+    knocks = [];
     while (accumulatorS + STEP_EPSILON_S >= SIM_STEP_S && steps < MAX_STEPS_PER_FRAME) {
       previousDistanceM = sim.distance;
       previousOtherTrains = otherTrains;
       previousCurveRollRad = curveRoll.rollRad;
+      previousBody = body && sprungPose(body);
+      stepsThisFrame = steps;
       step(sim, traction, controls);
       accumulatorS -= SIM_STEP_S;
       steps += 1;
@@ -245,7 +268,11 @@ export function createSimulationStepper() {
       return { ...current, distanceM: lerpWithin(previous.distanceM, current.distanceM, alpha) };
     }) ?? null;
     const curveRollRad = previousCurveRollRad + (curveRoll.rollRad - previousCurveRollRad) * alpha;
-    return { distanceM, curveRollRad, otherTrains: otherTrainView };
+    const now = sprungPose(body ?? settledBody(centerOf(sim), sim.direction));
+    const from = previousBody ?? now;
+    const between = (key: keyof SprungPose) => from[key] + (now[key] - from[key]) * alpha;
+    const bodyView = { frontLiftM: between("frontLiftM"), centreLiftM: between("centreLiftM"), rearLiftM: between("rearLiftM"), rollRad: between("rollRad"), frontAlongM: between("frontAlongM"), rearAlongM: between("rearAlongM") };
+    return { distanceM, curveRollRad, body: bodyView, knocks, otherTrains: otherTrainView };
   };
 
   /** まだ1 stepも回っていないときの対向列車の全編成（時計は進めない）。 */
@@ -263,7 +290,7 @@ export function createSimulationStepper() {
      */
     snapshot: () => structuredClone({
       accumulatorS, lastElapsedS, otherTrains, previousOtherTrains, previousDistanceM, steppedDistanceM, steppedDirection,
-      curveRoll, previousCurveRollRad,
+      curveRoll, previousCurveRollRad, body, previousBody,
       dispatcher: dispatcher.snapshot(),
     }),
     restore(saved: SimulationStepperSnapshot) {
@@ -272,6 +299,9 @@ export function createSimulationStepper() {
       // 2026-12-29 より前の撮影の記録には、曲線の傾きが無い。
       curveRoll = copy.curveRoll ?? createCurveRoll();
       previousCurveRollRad = copy.previousCurveRollRad ?? 0;
+      // 2026-12-30 より前の記録には、ばねの上の車体が無い。線路の上に落ち着いた所から始める。
+      body = copy.body ?? null;
+      previousBody = copy.previousBody ?? null;
       dispatcher.restore(copy.dispatcher);
     },
     get accumulatorS() { return accumulatorS; },
@@ -290,5 +320,7 @@ export type SimulationStepperSnapshot = {
   steppedDirection: RunDirection | null;
   curveRoll?: CurveRoll;
   previousCurveRollRad?: number;
+  body?: SprungBody | null;
+  previousBody?: SprungPose | null;
   dispatcher: ReturnType<ReturnType<typeof createOtherTrainDispatcher>["snapshot"]>;
 };

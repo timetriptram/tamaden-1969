@@ -999,6 +999,34 @@ button { color: inherit; }
 @media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
   .loading-screen:lang(en) .loading-sub { font-size: 13px; letter-spacing: 0; }
 }
+/* 始めの約2秒は、絵を画面いっぱいにして題だけを大きく見せ、そのあと詳しい字を順に出す（2026-12-30 作者）。
+   詳しい字は始めから自分の場所にあり、浮かび上がるだけなので、段は上下しない。opacity と transform だけを動かし、
+   組み立てでメインスレッドが塞がっても止めない。 */
+.loading-intro { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #1c2231; cursor: pointer; animation: loading-intro-out .8s 2.1s ease-in both; }
+.loading-intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 88% 100%; transform-origin: 70% 80%; animation: loading-drift 6s linear both; }
+.loading-intro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,34,49,.88), rgba(28,34,49,.55) 36%, rgba(28,34,49,0) 60%, rgba(28,34,49,.6)); }
+.loading-intro-title, .loading-intro .loading-bar { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); }
+.loading-intro-title { --years: min(8.4vw, 120px, 20svh); top: max(11svh, env(safe-area-inset-top)); font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.loading-intro-title p { margin: 0; animation: loading-rise .6s both; }
+.loading-intro-house { font-size: calc(var(--years) * .36); }
+.loading-intro-title .loading-intro-years { font-size: var(--years); animation-delay: .15s; }
+.loading-intro-years i { margin: 0 .15em; font-size: .6em; font-style: normal; font-weight: 400; vertical-align: .1em; }
+.loading-intro-years em { font-style: normal; color: #e0a458; }
+.loading-intro-title .loading-intro-tagline { margin-top: .5em; font-size: calc(var(--years) * .32); font-weight: 700; animation-delay: .6s; }
+.loading-intro .loading-bar { bottom: max(5svh, env(safe-area-inset-bottom)); }
+@media (max-width: 760px), (max-aspect-ratio: 6/5) and (max-width: 1100px) { .loading-intro-title { --years: min(12.6vw, 104px, 20svh); } }
+.loading-head { animation: loading-appear .7s 2.2s ease-out both; }
+.loading-card > * { animation: loading-rise .6s 2.5s ease-out both; }
+.loading-card > :last-child { animation-delay: 3.4s; }
+/* 待つあいだも、地の絵をゆっくり寄せ続ける。下の端を留め、字の側へはみ出さない。 */
+.loading-kv { transform-origin: 85% 100%; }
+.loading-kv:not(.loading-cab), .loading-cab[data-shown="true"] { animation: loading-drift 24s linear both; }
+@keyframes loading-intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes loading-drift { to { transform: scale(1.12); } }
+@keyframes loading-appear { from { opacity: 0; } }
+@keyframes loading-rise { from { opacity: 0; transform: translateY(14px); } }
+.loading-screen[data-intro="skipped"] :is(.loading-head, .loading-card > *) { animation: none; }
+.loading-screen[data-intro="skipped"] .loading-intro { display: none; }
 /* 言葉を替える口（「出典と謝辞」の窓の頭）。 */
 .locale-choice { margin: 0 0 4px; display: flex; gap: 6px; }
 .locale-choice button { min-height: 32px; padding: 0 12px; font: inherit; font-size: 13px; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; opacity: .55; cursor: pointer; }
@@ -1029,6 +1057,8 @@ button { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .loading-shimmer { animation: none; opacity: 0; }
+  .loading-intro { display: none; }
+  .loading-head, .loading-card > *, .loading-screen .loading-kv { animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

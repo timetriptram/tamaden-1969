@@ -22,6 +22,8 @@ import { createTileStreamer, routeTileWindow } from "../tileStreamer.ts";
 import type { ContextRailAsset } from "../worldAssetTypes";
 import { type PlazaTree, disposePlazaTrees, buildPlazaTrees } from "../plazaTrees.ts";
 import { buildParkedRoadVehicles } from "../parkedBuses.ts";
+import { buildHachikoPlaza1969 } from "../sites/hachikoPlaza1969.ts";
+import { buildWestBusBayLine1969 } from "../sites/westBusBayLine1969.ts";
 import DOGENZAKA_LOT from "../../data/world/dogenzaka-lot-1968.json" with { type: "json" };
 import { DOGENZAKA_EXIT_SE_KERB, DOGENZAKA_EXIT_SE_KERB_END_M, dogenzakaExitSeKerbAt } from "../sites/dogenzaka1969";
 import { createResidentRebuilder } from "../slicedJob.ts";
@@ -331,6 +333,10 @@ export function buildCorridorFabricLayer(ctx: EditionLayerContext, spec: WorldLa
     let plazaTreeGroup: THREE.Group | null = null;
     // 止まっている車（西口のバス乗り場のバス・道玄坂の駐車場の車、parkedBuses.ts）。木と同じく、面を作り直しても残す。
     let parkedBuses: THREE.Group | null = null;
+    // ハチ公前の広場の池・像の台・鉢・街灯（sites/hachikoPlaza1969.ts）。同じく、面を作り直しても残す。
+    let hachikoPlaza: THREE.Group | null = null;
+    // 西口の乗り場の白線（sites/westBusBayLine1969.ts）。
+    let westBusBayLine: THREE.Mesh | null = null;
     let plazaTreeSource: PlazaTree[][] = [];
     const streetPiecesFor = (key: number | "base", tile: HistoricalStreetTile) => {
       const known = streetPieces.get(key);
@@ -422,7 +428,7 @@ export function buildCorridorFabricLayer(ctx: EditionLayerContext, spec: WorldLa
       const ids = loaded.map(([id]) => id);
       streetRebuilder.rendered(key);
       // 古い面は新しい面が描かれてから捨てる（disposeAfterRender.ts）。
-      const replaced = streetsGroup.children.filter((child) => child !== plazaTreeGroup && child !== parkedBuses);
+      const replaced = streetsGroup.children.filter((child) => child !== plazaTreeGroup && child !== parkedBuses && child !== hachikoPlaza && child !== westBusBayLine);
       streetsGroup.remove(...replaced);
       disposeGeometriesAfterRender(replaced);
       for (const cached of [...streetPieces.keys()]) if (cached !== "base" && !ids.includes(cached)) { streetPieces.delete(cached); plazaTreesByTile.delete(cached); }
@@ -486,6 +492,22 @@ export function buildCorridorFabricLayer(ctx: EditionLayerContext, spec: WorldLa
           return ground === null ? y + 0.17 : Math.max(y + 0.17, ground);
         });
         if (parkedBuses) streetsGroup.add(parkedBuses);
+      }
+      if (!hachikoPlaza) {
+        // 広場の舗装の面（歩道と同じ、地形の面＋0.24 m）に置く。
+        hachikoPlaza = buildHachikoPlaza1969((x, z) => {
+          const y = planeAt(x, z);
+          return y === null ? null : y + 0.24;
+        });
+        if (hachikoPlaza) streetsGroup.add(hachikoPlaza);
+      }
+      if (!westBusBayLine) {
+        // 車道の面（地形の面＋0.17 m）に載せる。
+        westBusBayLine = buildWestBusBayLine1969((x, z) => {
+          const y = planeAt(x, z);
+          return y === null ? null : y + 0.17;
+        });
+        if (westBusBayLine) streetsGroup.add(westBusBayLine);
       }
       drapeRoadPaint();
       publishFabric({

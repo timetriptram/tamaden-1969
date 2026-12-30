@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { applyRunningSound, createRunningSound, runningSoundMix } from "../../../content/tamaden-1969/runtime/runningSound.ts";
+import { AXLE_FROM_CAB_M, applyRunningSound, createRunningSound, runningSoundMix } from "../../../content/tamaden-1969/runtime/runningSound.ts";
 import { createTractionState, gearMeshHz, stepTraction } from "../../../content/tamaden-1969/runtime/tractionModel.ts";
 import { FakeAudioContext, audibleOscillators, setNavigator } from "./fakeAudio.mjs";
 import { installFakeDom } from "./fakeDom.mjs";
@@ -300,4 +300,12 @@ test("ブレーキの空気の音は、弁を空気が通るあいだだけ鳴�
   Object.assign(state, { bcKpa: 0, speedKmh: 35 });
   hold(0.294, 0.6);
   assert.equal(hold(0.294, 2).end, 0);
+});
+
+test("転がる音：5軸が、軸の間隔だけ遅れて同じレールを踏み、読む速さは走る速さに比例する", () => {
+  const gaps = AXLE_FROM_CAB_M.slice(1).map((m, i) => Number((m - AXLE_FROM_CAB_M[i]).toFixed(3)));
+  assert.deepEqual(gaps, [1.5, 6.235, 6.235, 1.5]);
+  const rateAt = (speedKmh) => runningSoundMix({ speedKmh, motorLoadN: 0, bcKpa: 0, bcFillKpaS: 0, bcReleaseKpaS: 0, braking: false, compressorOn: false }).railRate;
+  assert.ok(Math.abs(rateAt(40) - 1) < 1e-9);
+  assert.ok(Math.abs(rateAt(10) - 0.25) < 1e-9);
 });

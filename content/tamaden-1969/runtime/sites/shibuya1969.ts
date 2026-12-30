@@ -18,6 +18,45 @@ import { createWorldTrack, platformCanopyEndM, createPlankPlatformEnd, createTre
 import type { ContextRailAsset } from "../worldAssetTypes";
 import { placeLocal, routeReferenceFor } from "../worldPlacement";
 
+/**
+ * 玉電ビルの足元の2段の、四角い穴の並ぶブロックの壁。1つの穴が模様の1周期。
+ * 色は、明るい灰色の帯（建物の壁の色）に対して、桟が約6割・穴を含む平均が約3割の明るさの、暗い赤茶
+ * （1971年1月に撮った rondougherty.com の写真。青みのかぶりが強いので、色味は目安）。
+ */
+function blockLattice(widthRatio: number, heightRatio: number) {
+  const size = 32;
+  const encode = (v: number) => Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+  const bar = [0.262, 0.2, 0.152];
+  const hole = [0.02, 0.018, 0.015];
+  // 縮小版は、上の版の2×2を線形の明るさで平均する（自動の縮小版に任せず、遠くの平均の色を決めておく）。
+  let level = Array.from({ length: size * size }, (_, i) => {
+    const [x, y] = [((i % size) + 0.5) / size - 0.5, (Math.floor(i / size) + 0.5) / size - 0.5];
+    return Math.abs(x) < widthRatio / 2 && Math.abs(y) < heightRatio / 2 ? hole : bar;
+  });
+  const levels: { data: Uint8Array; width: number; height: number }[] = [];
+  for (let width = size; width >= 1; width /= 2) {
+    const data = new Uint8Array(width * width * 4);
+    level.forEach((c, i) => data.set([encode(c[0]), encode(c[1]), encode(c[2]), 255], i * 4));
+    levels.push({ data, width, height: width });
+    const half = width / 2;
+    if (half >= 1) level = Array.from({ length: half * half }, (_, i) => {
+      const at = Math.floor(i / half) * 2 * width + (i % half) * 2;
+      return [0, 1, 2].map((k) => (level[at][k] + level[at + 1][k] + level[at + width][k] + level[at + width + 1][k]) / 4);
+    });
+  }
+  const map = new THREE.DataTexture(levels[0].data, size, size, THREE.RGBAFormat);
+  map.mipmaps = levels;
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.magFilter = THREE.LinearFilter;
+  map.minFilter = THREE.LinearMipmapLinearFilter;
+  map.generateMipmaps = false;
+  map.anisotropy = 4;
+  map.needsUpdate = true;
+  return new THREE.MeshStandardMaterial({ map, roughness: 0.95 });
+}
+
 export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Material, glass: THREE.Material, metal: THREE.Material) {
   // 玉電ビル / 東急会館 (東急百貨店東横店西館) - the corridor's key landmark.
   //
@@ -79,6 +118,17 @@ export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Mat
   });
 
   const wall = new THREE.MeshStandardMaterial({ color: 0xb8b2a4, roughness: 0.86 });
+  // 建物の塊の外形。北の面は、両わきの壁の線（窓の面から northFacade.steps.wallM 奥）まで下げ、窓の面・軒の下の帯・
+  // 足元の2段は、その前に箱で足す。塊を窓の面まで出すと、帯の下の溝と両わきの壁が作れない。
+  const northWallM = (asset as unknown as { rearUpperBlock: { northFacade: { steps: { wallM: number } } } }).rearUpperBlock.northFacade.steps.wallM;
+  const mass = (() => {
+    const [[ax, az], [bx, bz], [cx, cz]] = [outline[2], outline[3], outline[4]];
+    const [ex, ez] = [bx - ax, bz - az];
+    // 東の辺（北東の角→南東の角）の上で、北の辺から northWallM の所。
+    const depthAt4 = (ex * (cz - az) - ez * (cx - ax)) / Math.hypot(ex, ez);
+    const t = Math.abs(northWallM / depthAt4);
+    return [outline[0], outline[1], [bx + (cx - bx) * t, bz + (cz - bz) * t] as [number, number], ...outline.slice(4)];
+  })();
   // 線路が建物から出る所（route の距離程）を、軌道からの横の位置ごとに外形との交わりから取る。
   // 西の面は曲面で軌道に斜めなので、北と南で約3 m 違う。route は 58.3 m まで直線。
   const buildingFaceAt = (lateralM: number) => {
@@ -199,7 +249,7 @@ export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Mat
     { name: "tram-hall", from: floorH, to: hallCeilingY, holed: true },
     { name: "upper", from: hallCeilingY, to: asset.heightM, holed: false },
   ];
-  const outlineShapePoints = outline.map(toShapePoint);
+  const outlineShapePoints = mass.map(toShapePoint);
   const hallAxisFrom = hallLeft[0];
   const hallAxisTo = hallLeft[hallLeft.length - 1];
   const axis = new THREE.Vector2(hallAxisTo.x - hallAxisFrom.x, hallAxisTo.y - hallAxisFrom.y).normalize();
@@ -307,69 +357,307 @@ export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Mat
   }
 
   // ---- floor bands, spaced by the real storey height ----
-  // 曲面の壁に小窓の表（curvedFacade.windows）があれば、曲面には帯を巻かず、細い目地と小窓を付ける。
-  type CurvedWall = { centerLocal: [number, number]; radiusM: number; windows?: { sizeM: number; rows: Array<{ centreM: number; anglesDeg: number[] }> }; joints?: { heightsM: number[]; widthM: number; colorHex: number } };
+  // 曲面の壁：目地は、上の3本が通り、その下は3つの区画で高さが違う（資産の curvedFacade）。向きは円の中心からの角度。
+  type Span = { fromDeg: number; toDeg: number };
+  type CurvedWall = {
+    centerLocal: [number, number];
+    windows: { sizeM: number; rows: Array<{ centreM: number; anglesDeg: number[] }>; slots: Array<Span & { rowsM: [number, number][] }> };
+    joints: { fullM: number[]; zones: Array<Span & { heightsM: number[] }>; widthM: number; colorHex: number };
+    base: Span;
+  };
   const curved = asset.curvedFacade as unknown as CurvedWall;
-  const onArc = (p: { x: number; y: number }) => Math.abs(Math.hypot(p.x - curved.centerLocal[0], p.y - curved.centerLocal[1]) - curved.radiusM) < 1.2;
-  const wallStrips = (heightM: number, y: number, thicknessM: number, wantArc: boolean) => outline.flatMap(([ax, az], i) => {
-    const [bx, bz] = outline[(i + 1) % outline.length];
-    if ((onArc({ x: ax, y: az }) && onArc({ x: bx, y: bz })) !== wantArc) return [];
-    return [new THREE.BoxGeometry(Math.hypot(bx - ax, bz - az), heightM, thicknessM).rotateY(Math.atan2(-(bz - az), bx - ax)).translate((ax + bx) / 2, y, (az + bz) / 2)];
-  });
-  const bandShape = new THREE.Shape(outline.map(toShapePoint));
-  for (let floor = 2; floor < asset.storeys; floor += 1) {
-    const bottomM = floor * asset.floorHeightM + 1.4;
-    if (curved.windows) {
-      addMesh(group, mergeGeometries(wallStrips(0.5, bottomM + 0.25, 0.4, false))!, glass, [0, 0, 0], [0, 0, 0], `tamaden-building-band-${floor}`);
-      continue;
-    }
-    const band = new THREE.ExtrudeGeometry(bandShape, { depth: 0.5, bevelEnabled: false });
-    band.rotateX(-Math.PI / 2);
-    band.scale(1.006, 1, 1.006);
-    addMesh(group, band, glass, [0, bottomM, 0], [0, 0, 0], `tamaden-building-band-${floor}`);
-  }
-  if (curved.joints) {
-    const { heightsM, widthM, colorHex } = curved.joints;
-    addMesh(group, mergeGeometries(heightsM.flatMap((y) => wallStrips(widthM, y, 0.06, true)))!, new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.95 }), [0, 0, 0], [0, 0, 0], "tamaden-building-curve-joints");
-  }
-  if (curved.windows) {
-    const { sizeM, rows } = curved.windows;
+  /** その向きの壁の面。北の端から角までは直線なので、外形との交わりから取る。 */
+  const wallAt = (deg: number): [number, number] => {
     const [cx, cz] = curved.centerLocal;
-    const panes = rows.flatMap(({ centreM, anglesDeg }) => anglesDeg.map((deg) => {
-      const [ux, uz] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
-      // 円弧の北の端から角までは直線なので、壁までの距離は外形との交わりから取る。
-      const reachM = Math.max(...outline.map(([ax, az], i) => {
-        const [bx, bz] = outline[(i + 1) % outline.length];
-        const [ex, ez] = [bx - ax, bz - az];
-        const det = ex * uz - ez * ux;
-        const t = ((cx - ax) * uz - (cz - az) * ux) / det;
-        return t >= 0 && t <= 1 ? ((cx - ax) * ez - (cz - az) * ex) / det : 0;
-      }));
-      return new THREE.BoxGeometry(0.1, sizeM, sizeM).rotateY(-Math.atan2(uz, ux)).translate(cx + ux * reachM, centreM, cz + uz * reachM);
+    const [ux, uz] = [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+    const reachM = Math.max(...outline.map(([ax, az], i) => {
+      const [bx, bz] = outline[(i + 1) % outline.length];
+      const [ex, ez] = [bx - ax, bz - az];
+      const det = ex * uz - ez * ux;
+      const t = ((cx - ax) * uz - (cz - az) * ux) / det;
+      return t >= 0 && t <= 1 ? ((cx - ax) * ez - (cz - az) * ex) / det : 0;
     }));
-    addMesh(group, mergeGeometries(panes)!, glass, [0, 0, 0], [0, 0, 0], "tamaden-building-curve-windows");
+    return [cx + ux * reachM, cz + uz * reachM];
+  };
+  /** 曲面に沿う帯。depth は壁の面から外へ出る量。 */
+  const onCurve = (fromDeg: number, toDeg: number, y0: number, y1: number, depth: number) => {
+    const count = Math.max(1, Math.ceil((toDeg - fromDeg) / 3));
+    const points = Array.from({ length: count + 1 }, (_, i) => wallAt(fromDeg + ((toDeg - fromDeg) * i) / count));
+    return points.slice(1).map(([bx, bz], i) => {
+      const [ax, az] = points[i];
+      return new THREE.BoxGeometry(Math.hypot(bx - ax, bz - az) + depth * 0.05, y1 - y0, depth * 2)
+        .rotateY(Math.atan2(-(bz - az), bx - ax)).translate((ax + bx) / 2, (y0 + y1) / 2, (az + bz) / 2) as THREE.BufferGeometry;
+    });
+  };
+  const wholeCurve: [number, number] = [curved.joints.zones[0].fromDeg, curved.joints.zones[curved.joints.zones.length - 1].toDeg];
+  // 南と北の面の窓・壁の割り（資産の rearUpperBlock.southFacade・northFacade）。材質ごとに1つの mesh にまとめる。
+  type Rows = { fromM: number; toM: number; rowsM: [number, number][] };
+  type Block = { id: string; outline: [number, number][]; topM: number; penthouseTopM?: number; underDarkM?: number; landingsM?: [number, number][]; windows?: { fromSouthM: number[]; centreM: number; sizeM: number } };
+  type Upper = {
+    blocks: Block[];
+    clock: { at: [number, number]; boardM: number; standM: number; topM: number };
+    signBox: { at: [number, number]; boardM: number; standM: number; baseM: number; topM: number };
+    chimneys: { items: Array<{ at: [number, number]; radiusM: number; capM: number; topM: number }>; capHeightM: number; baseM: number };
+    southFacade: { openings: Array<Rows & { lights?: number; rail?: number; ribbed?: boolean }>; panels: Rows[]; canopy: { fromM: number; toM: number; heightM: number; reachM: number } };
+    eastFacade: { panels: Rows[]; dark: Rows[]; cornice: Rows; terrace: { fromM: number; toM: number; parapetTopM: number }; step: { fromM: number; toM: number; reachM: number; topM: number; window: Rows }; shaft: { fromM: number; toM: number; backM: number; topM: number }; penthouse: { fromM: number; toM: number; backM: number; topM: number } };
+    northFacade: {
+      module: { fromM: number; pitchM: number; count: number; stripM: number };
+      floors: { linesM: number[]; lineM: number; lineReachM: number; bottomM: number; lowerRailM: number; upperRailFromTopM: number; railM: number; frameReachM: number; curtained: boolean[] };
+      steps: { fromM: number; toM: number; wallM: number; podiumM: number };
+      topStrip: { fromM: number; rowM: [number, number]; bottomM: number };
+      eastWall: Rows[]; westWall: { panels: Rows[] };
+      podium: Rows & { corridorFromM: number; topM: number; bottomM: number; backBottomM: number; endFrameM: [number, number]; dividersM: number[]; dividerM: number; setbackM: number; holes: { perBay: number; perRow: number[]; widthRatio: number; heightRatio: number } };
+      ground: {
+        pierWidthM: number; pierFrontM: number; piersM: number[]; wallToM: number;
+        fascia: { frontM: number; rowM: [number, number] };
+        doors: { fromM: number; toM: number; faceM: number; headM: number; transomM: number; upperMullionsM: number[]; lowerMullionsM: number[] };
+        windows: Array<{ fromM: number; toM: number; mullionsM: number[] }>; transomM: number;
+      };
+    };
+  };
+  const upper = (asset as unknown as { rearUpperBlock: Upper }).rearUpperBlock;
+  {
+    const centre = outline.reduce(([sx, sz], [x, z]) => [sx + x / outline.length, sz + z / outline.length], [0, 0]);
+    /** 辺 a→b の上の箱。横は a からの距離、縦は街路からの高さ、depth は壁の面から外へ出る量、innerM は中へ入る量。 */
+    const onEdge = ([ax, az]: readonly [number, number], [bx, bz]: readonly [number, number]) => {
+      const lengthM = Math.hypot(bx - ax, bz - az);
+      const [ux, uz] = [(bx - ax) / lengthM, (bz - az) / lengthM];
+      const side = (centre[0] - ax) * -uz + (centre[1] - az) * ux > 0 ? -1 : 1;
+      return (s0: number, s1: number, y0: number, y1: number, depth: number, innerM = 0.2) => new THREE.BoxGeometry(s1 - s0, y1 - y0, depth + innerM)
+        .rotateY(Math.atan2(-uz, ux))
+        .translate(ax + ux * (s0 + s1) / 2 - uz * side * (depth - innerM) / 2, (y0 + y1) / 2, az + uz * (s0 + s1) / 2 + ux * side * (depth - innerM) / 2);
+    };
+    const onFace = (from: number, to: number) => onEdge(outline[from], outline[to]);
+    const south = onFace(5, 4);
+    const east = onFace(4, 3);
+    const north = onFace(2, 3);
+    const northWest = onFace(1, 0);
+    const { southFacade: s, northFacade: n, eastFacade: e } = upper;
+    type Face = typeof south;
+    const each = (face: Face, list: Rows[], depth: number, innerM = 0.2) => list.flatMap(({ fromM, toM, rowsM }) => rowsM.map(([y0, y1]) => face(fromM, toM, y0, y1, depth, innerM)));
+    /** fromM〜toM を、およそ pitchM ごとに割る線の位置（両端は除く）。 */
+    const between = (fromM: number, toM: number, pitchM: number) => {
+      const parts = Math.max(1, Math.round((toM - fromM) / pitchM));
+      return Array.from({ length: parts - 1 }, (_, i) => fromM + ((toM - fromM) * (i + 1)) / parts);
+    };
+    const ribs = (face: Face, list: Rows[], pitchM: number, widthM: number, depth: number, innerM = 0.2) => list.flatMap(({ fromM, toM, rowsM }) => rowsM.flatMap(([y0, y1]) => between(fromM, toM, pitchM).map((x) => face(x - widthM / 2, x + widthM / 2, y0, y1, depth, innerM))));
+    const paint = (color: number, roughness: number) => new THREE.MeshStandardMaterial({ color, roughness });
+    const add = (name: string, parts: THREE.BufferGeometry[], material: THREE.Material) => addMesh(group, mergeGeometries(parts)!, material, [0, 0, 0], [0, 0, 0], `tamaden-building-${name}`);
+
+    const westWallM = Math.hypot(outline[1][0] - outline[0][0], outline[1][1] - outline[0][1]);
+    const blockStartM = Math.min(...upper.southFacade.panels.filter(({ rowsM }) => rowsM.some(([, y1]) => y1 > asset.heightM + 2)).map(({ fromM }) => fromM)) - 0.5;
+
+    // 北の窓は柱間のくり返し：2枚組の窓と、柱の所の細い縦の帯で1ピッチ。両端は半分の窓で終わる（品番02088000101・品番02088001160）。
+    const { fromM: n0, pitchM, count, stripM } = n.module;
+    const n1 = n0 + pitchM * count;
+    const { linesM, lineM, lineReachM, bottomM, lowerRailM, upperRailFromTopM, railM, frameReachM, curtained } = n.floors;
+    const strips = Array.from({ length: count }, (_, i) => n0 + pitchM * (i + 0.5));
+    const units = [n0, ...strips.map((x) => x + stripM / 2)].map((from, i) => [from, i < count ? strips[i] - stripM / 2 : n1] as const);
+    const panes = units.flatMap(([a, b]) => (b - a > pitchM / 2 ? [[a, (a + b) / 2], [(a + b) / 2, b]] as const : [[a, b]] as const));
+    const floors = linesM.map((line, i) => [i ? linesM[i - 1] + lineM / 2 : bottomM, line - lineM / 2] as const);
+    const glassTop = floors[floors.length - 1][1];
+    // 面の前後：両わきの壁（wallM）・大きな窓と軒の下の帯（0）・足元の2段（podiumM）。
+    const { steps, podium, ground, topStrip } = n;
+    const { wallM, podiumM } = steps;
+    const { doors } = ground;
+    /** 前の面が窓の面から frontM の所にある、厚さ thickM の箱。 */
+    const behind = (s0: number, s1: number, y0: number, y1: number, frontM: number, thickM: number) => north(s0, s1, y0, y1, frontM, thickM - frontM);
+    const windowTopM = linesM[linesM.length - 1] + lineM / 2;
+    const stripSpan = [steps.fromM + 0.45, steps.toM - 0.45] as const;
+    /** 北の面の横断面（窓の面からの出、高さ）を、s0〜s1 へ延ばした塊。 */
+    const northPrism = (s0: number, s1: number, section: Array<readonly [number, number]>) => {
+      const corner = (s: number, d: number) => {
+        const [[ax, az], [bx, bz]] = [outline[2], outline[3]];
+        const lengthM = Math.hypot(bx - ax, bz - az);
+        const [ux, uz] = [(bx - ax) / lengthM, (bz - az) / lengthM];
+        const out = (centre[0] - ax) * -uz + (centre[1] - az) * ux > 0 ? -1 : 1;
+        return [ax + ux * s - uz * out * d, az + uz * s + ux * out * d] as const;
+      };
+      const [x0, z0] = corner(s0, 0);
+      const [xs, zs] = corner(s0 + 1, 0);
+      const [xd, zd] = corner(s0, 1);
+      const solid = new THREE.ExtrudeGeometry(new THREE.Shape(section.map(([d, y]) => new THREE.Vector2(d, y))), { depth: s1 - s0, bevelEnabled: false });
+      // 断面の x を面の外、押し出しの向きを面に沿う向きへ。
+      const place = new THREE.Matrix4().makeBasis(new THREE.Vector3(xd - x0, 0, zd - z0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(xs - x0, 0, zs - z0)).setPosition(x0, 0, z0);
+      if (place.determinant() < 0) throw new Error("northPrism: 面の向きが裏返る");
+      return solid.applyMatrix4(place) as THREE.BufferGeometry;
+    };
+    // 2025年版の膜の外形にもなる塊（shibuyaTerminalGhost.ts）。足元の2段の軒の裏は、奥へ低くなる斜めの面。
+    add("north-forms", [
+      behind(steps.fromM, steps.toM, podium.topM - 0.1, windowTopM, 0, -wallM).toNonIndexed(),
+      behind(steps.fromM, steps.toM, topStrip.bottomM, asset.heightM, 0, -wallM).toNonIndexed(),
+      northPrism(podium.fromM, podium.toM, [[wallM, podium.backBottomM], [podiumM, podium.bottomM], [podiumM, podium.topM], [wallM, podium.topM]]),
+    ], wall);
+
+    // 各階は上の小窓・大きな窓・下の低い窓の3段。いちばん下の階は背が低く、下の低い窓が無い。
+    const mainRows = floors.map(([y0, y1], i) => [i ? y0 + lowerRailM : y0, y1 - upperRailFromTopM] as const);
+    const mainLites = (curtain: boolean) => mainRows.flatMap(([y0, y1], i) => (curtained[i] === curtain ? panes.map(([a, b]) => north(a, b, y0, y1, 0.05)) : []));
+    add("facade-openings", [
+      ...each(south, s.openings.filter((o) => !o.ribbed), 0.05), south(s.canopy.fromM, s.canopy.toM, 0.2, s.canopy.heightM, 0.05),
+      ...mainLites(false),
+      north(...stripSpan, ...topStrip.rowM, 0.05),
+    ], glass);
+    // 軒の下の帯の窓は、端から端まで切れずに続き、大きな窓と同じ割りの細い桟だけ（柱の所の細い区画も暗い窓。品番02088001160）。
+    const topStripFrames = [...new Set(panes.flatMap(([a, b]) => [a, b]))].filter((x) => x > stripSpan[0] + 0.1 && x < stripSpan[1] - 0.1)
+      .map((x) => north(x - 0.05, x + 0.05, ...topStrip.rowM, frameReachM));
+    // 目立つのは大きな窓だけで、小窓と縦の帯は中間の灰色に沈む。中の3段の大きな窓はカーテンで明るい灰（品番02088001160）。
+    add("north-backing", [north(n0, n1, bottomM, glassTop, 0.02)], paint(0x85817a, 0.8));
+    add("north-curtains", mainLites(true), paint(0xa5a196, 0.7));
+    // 北の帯の下の溝と、南の縦の格子の奥は、同じ暗い色。
+    add("facade-dark", [
+      // 帯の下の溝の奥と、帯の裏。
+      behind(steps.fromM + 0.1, steps.toM - 0.1, windowTopM, topStrip.bottomM, wallM + 0.05, 0.1),
+      behind(steps.fromM + 0.1, steps.toM - 0.1, topStrip.bottomM - 0.03, topStrip.bottomM + 0.05, -0.1, -0.1 - wallM),
+      ...each(south, s.openings.filter((o) => o.ribbed), 0.05), ...each(east, e.dark, 0.05), ...each(east, [e.step.window], e.step.reachM + 0.05),
+      ...onCurve(curved.base.fromDeg, curved.base.toDeg, 0.2, s.canopy.heightM, 0.05),
+    ], paint(0x4d463f, 0.95));
+    // 階ごとの白い線と窓の枠は、壁より白い（品番02088001160）。桟は窓の組の中だけで、縦の帯の所では切れる。
+    add("north-frames", [
+      ...[bottomM - lineM / 2, ...linesM].map((y) => north(n0, n1, y - lineM / 2, y + lineM / 2, lineReachM)),
+      ...mainRows.flatMap(([y0, y1], i) => (i ? [y0, y1] : [y1]).flatMap((y) => units.map(([a, b]) => north(a, b, y - railM / 2, y + railM / 2, frameReachM)))),
+      ...panes.flatMap(([a, b]) => [a, b]).map((x) => north(x - 0.05, x + 0.05, bottomM, glassTop, frameReachM)),
+    ], paint(0xf2efe6, 0.85));
+    // 無地の壁に見える所は、縦の溝のある板（品番02088001439・品番02088001160）。
+    add("facade-panels", [...each(south, s.panels, 0.04), ...each(northWest, n.westWall.panels, 0.04), ...each(north, n.eastWall, wallM + 0.04, 0.2 - wallM), ...each(east, e.panels, 0.04)], paint(0xaca698, 0.92));
+    add("facade-ribs", [...ribs(south, s.panels, 0.55, 0.12, 0.05), ...ribs(northWest, n.westWall.panels, 0.55, 0.12, 0.05), ...ribs(north, n.eastWall, 0.55, 0.12, wallM + 0.05, 0.2 - wallM), ...ribs(east, e.panels, 0.55, 0.12, 0.05)], paint(0xa09a8c, 0.95));
+    // 縦の格子の桟は暗く、離れると開口ごと沈んで見える（品番02088001182）。
+    add("facade-louvres", [...ribs(south, s.openings.filter((o) => o.ribbed), 0.45, 0.08, 0.12),
+      // 北の両わきの壁の板は、上の縁に細い暗い線が見える（わずかに引っ込む。品番02088001160）。
+      ...[...n.westWall.panels.map((p) => [northWest, p, 0] as const), ...n.eastWall.map((p) => [north, p, wallM] as const)]
+        .flatMap(([face, { fromM, toM, rowsM }, d]) => rowsM.map(([, y1]) => face(fromM, toM, y1, y1 + 0.07, d + 0.045, 0.2 - d))),
+    ], paint(0x6c645a, 0.95));
+    add("facade-frames", [
+      south(s.canopy.fromM, s.canopy.toM, s.canopy.heightM, s.canopy.heightM + 0.35, s.canopy.reachM),
+      ...s.openings.flatMap(({ fromM, toM, rowsM, lights = 1, rail }) => rowsM.flatMap(([y0, y1]) => [
+        ...between(fromM, toM, (toM - fromM) / lights).map((x) => south(x - 0.05, x + 0.05, y0, y1, 0.1)),
+        ...(rail ? [south(fromM, toM, y0 + (y1 - y0) * rail - 0.06, y0 + (y1 - y0) * rail + 0.06, 0.12)] : []),
+      ])),
+      // 足元の2段の先は、連絡通路の側へ同じ面で続く（品番02088001160）。
+      behind(podium.corridorFromM, podium.fromM, podium.bottomM, podium.topM, podiumM, 0.6),
+      behind(ground.wallToM, podium.toM, ...ground.fascia.rowM, ground.fascia.frontM, ground.fascia.frontM - wallM),
+      ...topStripFrames,
+      // 軒の笠木は、棟の立たない所だけ（南の西寄り・東のテラス・引っ込んだ壁・曲面）。庇は曲面の足元を出口まで回る。
+      south(0, blockStartM, asset.heightM - 0.3, asset.heightM + 0.1, 0.2), east(e.terrace.fromM, e.terrace.toM, asset.heightM, e.terrace.parapetTopM, 0),
+      northWest(0, westWallM, asset.heightM - 0.3, asset.heightM + 0.1, 0.2), ...onCurve(...wholeCurve, asset.heightM - 0.3, asset.heightM + 0.1, 0.2),
+      ...onCurve(curved.base.fromDeg, curved.base.toDeg, s.canopy.heightM, s.canopy.heightM + 0.35, s.canopy.reachM),
+      // 東の面：南の塔の前へ出た所・その角から屋根の上へ伸びる筒・屋根の小屋と、北東の塔の見切り。
+      ...each(east, [e.cornice], 0.2), east(e.step.fromM, e.step.toM, 0, e.step.topM, e.step.reachM),
+      east(e.shaft.fromM, e.shaft.toM, e.step.topM, e.shaft.topM, e.step.reachM, e.shaft.backM), east(e.penthouse.fromM, e.penthouse.toM, e.step.topM, e.penthouse.topM, 0, e.penthouse.backM),
+    ], wall);
+    // 足元の2段の開口：横長の四角い穴が並ぶブロックの壁。穴は模様で描き、縮小版（mipmap）で、遠くでは平均の色になる。
+    // 帯より setbackM 奥に見えるように、帯・枠を前へ出さず、開口の上と両わきに陰の線を入れる。
+    const { holes } = podium;
+    const bays = [podium.fromM + podium.endFrameM[0], ...podium.dividersM.flatMap((x) => [x - podium.dividerM / 2, x + podium.dividerM / 2]), podium.toM - podium.endFrameM[1]];
+    const lattice = [
+      ...Array.from({ length: bays.length / 2 }, (_, i) => [bays[i * 2], bays[i * 2 + 1], holes.perBay] as const),
+      [podium.corridorFromM + 0.3, podium.fromM - 0.2, Math.round((holes.perBay * (podium.fromM - podium.corridorFromM - 0.5)) / (bays[3] - bays[2]))] as const,
+    ].flatMap(([s0, s1, columns]) => podium.rowsM.map(([y0, y1], row) => {
+      const plate = behind(s0, s1, y0, y1, podiumM + 0.02, 0.1);
+      const uv = plate.getAttribute("uv") as THREE.BufferAttribute;
+      for (let i = 0; i < uv.count; i += 1) uv.setXY(i, uv.getX(i) * columns, uv.getY(i) * holes.perRow[row]);
+      return plate;
+    }));
+    add("podium-blocks", lattice, blockLattice(holes.widthRatio, holes.heightRatio));
+    add("podium-shade", podium.rowsM.flatMap(([y0, y1]) => [
+      behind(bays[0], bays[bays.length - 1], y1 - podium.setbackM, y1, podiumM + 0.03, 0.1),
+      behind(podium.corridorFromM + 0.3, podium.fromM - 0.2, y1 - podium.setbackM, y1, podiumM + 0.03, 0.1),
+      behind(bays[0], bays[bays.length - 1], y0, y0 + 0.07, podiumM + 0.03, 0.1),
+    ]), paint(0x2f2a26, 0.95));
+    // 軒の裏は、帯の約4割の明るさの灰色で、昼でも暗く沈む。戸口と店の窓は、ガラスの奥が暗い（品番02088001168・品番02088001169）。
+    add("podium-soffit", [northPrism(podium.fromM + 0.1, podium.toM - 0.1, [
+      [wallM, podium.backBottomM - 0.02], [podiumM - 0.15, podium.bottomM - 0.02], [podiumM - 0.15, podium.bottomM + 0.1], [wallM, podium.backBottomM + 0.1],
+    ])], paint(0x57534d, 0.95));
+    add("ground-openings", [
+      behind(doors.fromM, doors.toM, 0, doors.headM, doors.faceM, 0.1),
+      ...ground.windows.map(({ fromM, toM }) => behind(fromM, toM, 0, ground.fascia.rowM[0], wallM + 0.05, 0.1)),
+    ], paint(0x2b2f33, 0.35));
+    // 1階の柱と西の壁は、黒っぽい石張り（品番02088001168・品番02088001169）。
+    add("ground-stone", [
+      ...ground.piersM.map((x) => behind(x - ground.pierWidthM / 2, x + ground.pierWidthM / 2, 0, podium.bottomM - 0.6, ground.pierFrontM, ground.pierFrontM - wallM)),
+      behind(podium.fromM, ground.wallToM, 0, podium.bottomM - 0.6, ground.pierFrontM, ground.pierFrontM - wallM),
+    ], paint(0x45423f, 0.7));
+    // 戸口と窓の、白っぽい金属の細い枠。
+    const bar = (s0: number, s1: number, y0: number, y1: number, frontM: number) => behind(s0, s1, y0, y1, frontM + 0.05, 0.1);
+    add("ground-frames", [
+      ...[doors.headM, doors.transomM].map((y) => bar(doors.fromM, doors.toM, y - 0.05, y + 0.05, doors.faceM)),
+      ...doors.upperMullionsM.map((x) => bar(x - 0.04, x + 0.04, doors.transomM, doors.headM, doors.faceM)),
+      ...[doors.fromM + 0.05, ...doors.lowerMullionsM, doors.toM - 0.05].map((x) => bar(x - 0.04, x + 0.04, 0, doors.transomM, doors.faceM)),
+      ...ground.windows.flatMap(({ fromM, toM, mullionsM }) => [
+        bar(fromM, toM, ground.transomM - 0.05, ground.transomM + 0.05, wallM + 0.05),
+        ...mullionsM.map((x) => bar(x - 0.04, x + 0.04, 0, ground.fascia.rowM[0], wallM + 0.05)),
+      ]),
+    ], paint(0xc9c6bc, 0.6));
+  }
+  {
+    const { fullM, zones, widthM, colorHex } = curved.joints;
+    const joint = (from: number, to: number, y: number) => onCurve(from, to, y - widthM / 2, y + widthM / 2, 0.04);
+    addMesh(group, mergeGeometries([...fullM.flatMap((y) => joint(...wholeCurve, y)), ...zones.flatMap(({ fromDeg, toDeg, heightsM }) => heightsM.flatMap((y) => joint(fromDeg, toDeg, y)))])!,
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.95 }), [0, 0, 0], [0, 0, 0], "tamaden-building-curve-joints");
+    const { sizeM, rows, slots } = curved.windows;
+    const [cx, cz] = curved.centerLocal;
+    addMesh(group, mergeGeometries([
+      ...rows.flatMap(({ centreM, anglesDeg }) => anglesDeg.map((deg) => {
+        const [x, z] = wallAt(deg);
+        return new THREE.BoxGeometry(0.1, sizeM, sizeM).rotateY(-Math.atan2(z - cz, x - cx)).translate(x, centreM, z) as THREE.BufferGeometry;
+      })),
+      ...slots.flatMap(({ fromDeg, toDeg, rowsM }) => rowsM.flatMap(([y0, y1]) => onCurve(fromDeg, toDeg, y0, y1, 0.05))),
+    ])!, glass, [0, 0, 0], [0, 0, 0], "tamaden-building-curve-windows");
   }
 
-  // ---- the higher block behind the curve, with the clock on its roof ----
-  // 東急フォトミュージアム 品番02088001741・02088000564では、時計は曲面の上ではなく、奥（東）に一段高く立つ棟の
-  // 屋上の西寄りに、四角い枠に丸い文字盤で載る。形と高さは資産の
-  // rearUpperBlock（world座標の外形、街路からの高さ）。
-  // 2026-11-08、1968年の空撮の立体復元で、その上にもう一段の塔屋（crownBlock）があり、時計は塔屋の
-  // 屋上の西の端に載ると分かった。塔屋があれば時計は塔屋の上から立てる。
-  type Block = { outline: [number, number][]; topM: number };
-  const rear = (asset as unknown as { rearUpperBlock?: Block & { crownBlock?: Block; clock: { at: [number, number]; boardM: number; standM: number; topM: number } } }).rearUpperBlock;
-  if (rear && rear.topM > asset.heightM) {
-    const extrude = (block: Block, baseM: number, name: string) => {
-      const shape = new THREE.Shape(block.outline.map(([wx, wz]) => toShapePoint(toLocal(wx, wz))));
-      const body = new THREE.ExtrudeGeometry(shape, { depth: block.topM - baseM, bevelEnabled: false });
-      body.rotateX(-Math.PI / 2);
-      addMesh(group, body, wall, [0, baseM, 0], [0, 0, 0], name);
-    };
-    extrude(rear, asset.heightM, "tamaden-building-rear-block");
-    const crown = rear.crownBlock && rear.crownBlock.topM > rear.topM ? rear.crownBlock : undefined;
-    if (crown) extrude(crown, rear.topM, "tamaden-building-crown-block");
-    const clockBaseM = crown ? crown.topM : rear.topM;
-    const [cx, cz] = toLocal(rear.clock.at[0], rear.clock.at[1]);
+  // ---- 軒より上の棟と、屋上の物（資産の rearUpperBlock、1968年1月の空撮から） ----
+  {
+    const rear = upper;
+    const parts = rear.blocks.map((block) => new THREE.ExtrudeGeometry(new THREE.Shape(block.outline.map(([wx, wz]) => toShapePoint(toLocal(wx, wz)))), { depth: block.topM - asset.heightM, bevelEnabled: false })
+      .rotateX(-Math.PI / 2).translate(0, asset.heightM, 0) as THREE.BufferGeometry);
+    const block = (id: string) => rear.blocks.find((b) => b.id === id)!;
+    const stair = block("south-slab-stair");
+    // 棟の塊と看板の箱は、2025年版の膜の外形にもなる（shibuyaTerminalGhost.ts）。細かい物は別の mesh にする。
+    const fittings: THREE.BufferGeometry[] = [];
+    // 階段の切れ目の、床の板。
+    for (const [y0, y1] of stair.landingsM ?? []) fittings.push(new THREE.ExtrudeGeometry(new THREE.Shape(stair.outline.map(([wx, wz]) => toShapePoint(toLocal(wx, wz)))), { depth: y1 - y0, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, y0, 0));
+    // 筒は、口に輪の付いた円筒（品番02088001160・品番02088000101）。
+    const { capHeightM, baseM: chimneyBaseM } = rear.chimneys;
+    for (const { at: [wx, wz], radiusM, capM, topM } of rear.chimneys.items) {
+      const [x, z] = toLocal(wx, wz);
+      fittings.push(new THREE.CylinderGeometry(radiusM, radiusM, topM - chimneyBaseM - capHeightM, 14).translate(x, (topM + chimneyBaseM - capHeightM) / 2, z).toNonIndexed());
+      fittings.push(new THREE.CylinderGeometry(capM, capM, capHeightM, 14).translate(x, topM - capHeightM / 2, z).toNonIndexed());
+    }
+    const sign = rear.signBox;
+    const [signX, signZ] = toLocal(sign.at[0], sign.at[1]);
+    parts.push(new THREE.BoxGeometry(sign.boardM, sign.topM - sign.baseM - sign.standM, sign.boardM).translate(signX, (sign.topM + sign.baseM + sign.standM) / 2, signZ).toNonIndexed());
+    addMesh(group, mergeGeometries(parts)!, wall, [0, 0, 0], [0, 0, 0], "tamaden-building-upper-blocks");
+    addMesh(group, mergeGeometries(fittings)!, wall, [0, 0, 0], [0, 0, 0], "tamaden-building-roof-fittings");
+    // 塔の見切りより上の箱と、ホールの棟の小窓は暗い（1968年1月の空撮（ANN）・東急フォトミュージアム 品番02088001158）。
+    const darkPaint = new THREE.MeshStandardMaterial({ color: 0x4d463f, roughness: 0.95 });
+    const crown = rear.blocks.flatMap(({ outline: o, topM, penthouseTopM }) => (penthouseTopM === undefined ? [] : [
+      new THREE.ExtrudeGeometry(new THREE.Shape(o.map(([wx, wz]) => toShapePoint(toLocal(wx, wz)))), { depth: penthouseTopM - topM, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, topM, 0),
+    ]));
+    addMesh(group, mergeGeometries(crown)!, darkPaint, [0, 0, 0], [0, 0, 0], "tamaden-building-upper-crown");
+    const dark: THREE.BufferGeometry[] = [];
+    // 看板の箱の下は、暗く透けた台。
+    dark.push(new THREE.BoxGeometry(sign.boardM - 0.5, sign.standM, sign.boardM - 0.5).translate(signX, sign.baseM + sign.standM / 2, signZ).toNonIndexed());
+    for (const { outline: o, windows, underDarkM } of rear.blocks) {
+      if (!windows) continue;
+      const { fromSouthM, centreM, sizeM } = windows;
+      // 角の並びは、北西・北東・南東・南西。東と西の面に、南の角から同じ位置で並べる。
+      for (const [from, to] of [[o[2], o[1]], [o[3], o[0]]]) {
+        const [[ax, az], [bx, bz]] = [toLocal(from[0], from[1]), toLocal(to[0], to[1])];
+        const lengthM = Math.hypot(bx - ax, bz - az);
+        // 東の壁の下は、テラスの奥の暗い引っ込み。
+        if (underDarkM && from === o[2]) dark.push(new THREE.BoxGeometry(lengthM, underDarkM - asset.heightM, 0.5).rotateY(Math.atan2(-(bz - az), bx - ax)).translate((ax + bx) / 2, (underDarkM + asset.heightM) / 2, (az + bz) / 2).toNonIndexed());
+        for (const s of fromSouthM) dark.push(new THREE.BoxGeometry(sizeM, sizeM, 0.1).rotateY(Math.atan2(-(bz - az), bx - ax)).translate(ax + ((bx - ax) * s) / lengthM, centreM, az + ((bz - az) * s) / lengthM).toNonIndexed());
+      }
+    }
+    addMesh(group, mergeGeometries(dark)!, darkPaint, [0, 0, 0], [0, 0, 0], "tamaden-building-roof-dark");
+    // 看板の箱と時計は、上の開いた枠なので、上から見ると中が暗い。筒の口も暗い。
+    const [clockX, clockZ] = toLocal(rear.clock.at[0], rear.clock.at[1]);
+    addMesh(group, mergeGeometries([
+      new THREE.BoxGeometry(sign.boardM - 0.7, 0.06, sign.boardM - 0.7).translate(signX, sign.topM + 0.03, signZ),
+      new THREE.BoxGeometry(rear.clock.boardM - 0.7, 0.06, rear.clock.boardM - 0.7).translate(clockX, rear.clock.topM + 0.03, clockZ),
+      ...rear.chimneys.items.map(({ at: [wx, wz], capM, topM }) => { const [x, z] = toLocal(wx, wz); return new THREE.CylinderGeometry(capM - 0.25, capM - 0.25, 0.06, 14).translate(x, topM + 0.03, z); }),
+    ])!, glass, [0, 0, 0], [0, 0, 0], "tamaden-building-roof-openings");
+    const clockBaseM = block("hall").topM;
+    const [cx, cz] = [clockX, clockZ];
     const board = rear.clock.boardM;
     const boardH = rear.clock.topM - clockBaseM;
     addMesh(group, new THREE.BoxGeometry(board, boardH, board), wall, [cx, clockBaseM + boardH / 2, cz], [0, 0, 0], "tamaden-building-clock-tower");

@@ -1432,8 +1432,11 @@ function LoadingScreen({ store, failed, stopped }: {
     return () => { live = false; };
   }, []);
   const cabShown = cabReady && fraction >= CAB_PICTURE_FROM;
+  // 始めの大きな題（2026-12-30 作者）。約2秒で CSS が自分で消すので、プログラムが届く前でも進む。触るか鍵盤で移ると、すぐ詳しい字へ。
+  const [introSkipped, setIntroSkipped] = useState(false);
+  const progressLine = <><span className="loading-fill" style={{ transform: `scaleX(${fraction.toFixed(3)})` }} /><span className="loading-shimmer" /><p className="loading-now"><span>{text.now}</span><b>{Math.round(fraction * 100)}%</b><span className="loading-remaining">{remaining}</span></p></>;
   return (
-    <div className="loading-screen" lang={locale} data-done={done} data-load-phase={state.segment ?? "done"} aria-hidden={done}>
+    <div className="loading-screen" lang={locale} data-done={done} data-load-phase={state.segment ?? "done"} data-intro={introSkipped || stopped || failed ? "skipped" : "shown"} aria-hidden={done} onFocusCapture={() => setIntroSkipped(true)}>
       <img className="loading-kv" src={dataUrl("/tamaden-1969/loading/kv.jpg")} alt="" />
       <img ref={cabRef} className="loading-kv loading-cab" src={dataUrl("/tamaden-1969/loading/cab.jpg")} alt="" fetchPriority="low" data-shown={cabShown} />
       <div className="loading-shade" />
@@ -1458,11 +1461,7 @@ function LoadingScreen({ store, failed, stopped }: {
           </div>
           {/* 進み具合は1本の帯に重ね、動きと画質のすぐ下に置く（2026-12-27 作者「読み込み中とかこっちの技術上なんだけど、
               玉電とは何かの方が時間とってもいい」）。 */}
-          {!stopped && !failed && <div className="loading-bar" role="progressbar" aria-label={text.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-valuetext={loadingLabel(state, segments, locale)}>
-            <span className="loading-fill" style={{ transform: `scaleX(${fraction.toFixed(3)})` }} />
-            <span className="loading-shimmer" />
-            <p className="loading-now"><span>{text.now}</span><b>{Math.round(fraction * 100)}%</b><span className="loading-remaining">{remaining}</span></p>
-          </div>}
+          {!stopped && !failed && <div className="loading-bar" role="progressbar" aria-label={text.progress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)} aria-valuetext={loadingLabel(state, segments, locale)}>{progressLine}</div>}
           <div>
             {/* 見出しの右に、言葉を替える口を小さく置く（2026-12-23 作者）。自動の判定が外れた人が、読めない断り書きの
                 すぐ横で替えられるように。働きは「出典と謝辞」の窓のボタンと同じ。 */}
@@ -1471,6 +1470,16 @@ function LoadingScreen({ store, failed, stopped }: {
             <p className="loading-source"><a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer">GitHub {SOURCE_REPOSITORY}</a></p>
           </div>
         </div>
+      </div>
+      {/* 読み上げには、下にある詳しい画面の同じ題と帯だけを渡す。 */}
+      <div className="loading-intro" aria-hidden="true" onClick={() => setIntroSkipped(true)}>
+        <img src={dataUrl("/tamaden-1969/loading/kv.jpg")} alt="" />
+        <div className="loading-intro-title">
+          <p className="loading-intro-house">{HOUSE_NAME}</p>
+          <p className="loading-intro-years">2025<i>⇔</i><em>1969</em></p>
+          <p className="loading-intro-tagline">{about.tagline ?? about.subtitle}</p>
+        </div>
+        <div className="loading-bar">{progressLine}</div>
       </div>
     </div>
   );
@@ -1499,11 +1508,11 @@ const LOADING_TEXT = {
 } as const satisfies Record<Locale, unknown>;
 
 const SOURCES_TEXT = {
-  ja: { about: "この作品について", language: "言葉", version: "いま見ている版：" },
-  en: { about: "About", language: "Language", version: "This version: " },
+  ja: { about: "この作品について", language: "言葉", maker: "制作：", version: "いま見ている版：" },
+  en: { about: "About", language: "Language", maker: "Made by ", version: "This version: " },
 } as const satisfies Record<Locale, unknown>;
 
-/** 「出典と謝辞」の窓の頭の「この作品について」。読み込みの画面と同じ文に、作者への連絡先と、いま見ている版を足す。 */
+/** 「出典と謝辞」の窓の頭の「この作品について」。読み込みの画面と同じ文に、作者への連絡先と、制作者の屋号とソースの置き場と、いま見ている版を足す。 */
 function AboutWorkSection() {
   const locale = useLocale();
   return (
@@ -1520,6 +1529,7 @@ function AboutWorkSection() {
         </li>
         {PUBLIC_BUILD && <li>{ABOUT_WORK[locale].analytics}</li>}
       </ul>
+      <p className="credit-note">{SOURCES_TEXT[locale].maker}{HOUSE_NAME}{locale === "ja" ? "（" : " ("}<a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer">GitHub {SOURCE_REPOSITORY}</a>{locale === "ja" ? "）" : ")"}</p>
       {WORK_VERSION && <p className="credit-note">{SOURCES_TEXT[locale].version}v{WORK_VERSION}</p>}
     </>
   );

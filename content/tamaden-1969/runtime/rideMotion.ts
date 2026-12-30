@@ -1,41 +1,21 @@
 /*
  * 車体の揺れのうち、車両の寸法から決まる所（2026-12-19）。
  *
- * 揺れの大きさは、前から置いてある値のまま（根拠は無い）。ここで決めるのは
- * 2つだけ。
- *
  * 1. 左右の揺れの速さ。円すいの踏面の輪軸は、まっすぐな線路でも左右へ
  *    うねりながら進む（蛇行動）。うねり1回に進む距離（波長）は、車輪の半径・
  *    左右の車輪がレールに触れる間隔・踏面の勾配・軸距で決まり、速さによらない
  *    （Klingel の式）。だから、揺れは時間ではなく距離程で進める。
- * 2. 継目の突き上げが、運転士の所でどう出るか。車体は端台車の心皿と連接台車の
- *    2点で載っている。運転士は端台車の心皿より外にいるので、端台車が上がれば
- *    それより大きく上がり、連接台車が上がれば逆に下がる。反対の車体の端台車は、
- *    こちらの車体を持ち上げない。
+ * 2. 蛇行動のローリング（2026-12-20、作者が仮定の値で入れると決めた）。蛇行動で
+ *    足もとが左右へ振られるのを入力にした、1自由度の揺れの、定常の答えを使う（速さと
+ *    距離程だけで決まり、時間の積分が要らない）。足もとの振れの大きさは置いた値。
  *
- * 3. ローリング（2026-12-20、作者が仮定の値で入れると決めた）。車体は、ばねの
- *    高さを軸に左右へ傾く。蛇行動で足もとが左右へ振られるのを入力にした、
- *    1自由度の揺れの、定常の答えを使う（速さと距離程だけで決まり、時間の
- *    積分が要らない）。ばねの硬さは、静たわみを置いて出す（assumed）。
- *    ばねの間隔・車体の断面・支える点の位置は、図の数字。ばねと、曲線の遠心力の
- *    傾きは bodyRollSpring.ts。
- *
- * 4. 上下と前後（2026-12-20、作者が入れると決めた）。
- *    - 継目：1軸が継目を越えるたびに、その軸の上のばねが車体を1回ゆする。
- *      車体は、端台車の心皿・連接台車・反対の端台車の心皿の3点の高さで据える
- *      ので、どの軸が越えたかで、上がり方と前後の傾きが決まる。
- *    - 加速・減速：重心がばねより上にあるので、加速すると後ろの支えが沈み、
- *      前の支えが浮く。連接台車は前後の車体の分が打ち消す。
- *    ばねの硬さはローリングと同じ静たわみ、継目の段の大きさは置いた値。
+ * 曲線の遠心力の傾きは bodyRollSpring.ts、線路の凹凸と加速・減速の揺れは sprungBody.ts。
  *
  * 値と根拠は `REF-VEH-DEHA200-PERFORMANCE` の `ride`。ばね定数と減衰は資料が無い。
  */
 import vehicle from "../reference/annotations/REF-VEH-DEHA200-PERFORMANCE.json" with { type: "json" };
-import { END_BOGIE_SHARE, ROLL_PER_LATERAL_ACCELERATION, bodyRollNaturalRadS } from "./bodyRollSpring.ts";
-import { D_VEH_EYE } from "./deha200Geometry.ts";
+import { ROLL_PER_LATERAL_ACCELERATION, bodyRollNaturalRadS } from "./bodyRollSpring.ts";
 import { TS302_WHEELBASE, WHEEL_RADIUS } from "./deha200Running.ts";
-import { BOGIE_CENTER_OFFSET } from "./deha200SideLayout.ts";
-import { RAIL_JOINT_PITCH_M, railJointKick } from "./railJoints.ts";
 import { RAIL_HALF_GAUGE_M } from "./trackGeometry.ts";
 
 /** 踏面の勾配（assumed）。 */
@@ -68,35 +48,6 @@ export function huntingPhases(leadingBogieRouteM: number, centreRouteM: number) 
   };
 }
 
-/** 運転士の目が、端台車の心皿より外にある長さ（m）。 */
-const EYE_OVERHANG_M = Math.abs(D_VEH_EYE.z) - BOGIE_CENTER_OFFSET;
-
-/**
- * 1軸が 1 上がったとき、運転士の所がどれだけ上がるか。並びは
- * `axleRouteDistances` と同じ（距離程の大きい側の端台車の2軸・連接台車・
- * 反対の端台車の2軸）。`direction` は進む向き（+1 は距離程の増える向き）。
- *
- * 車体を、端台車の心皿と連接台車で支えた棒として解く。端台車の心皿は2軸の
- * まん中なので、1軸の上がりの半分だけ上がる。
- */
-export function cabLiftPerAxle(direction: 1 | -1): number[] {
-  const atPivot = 1 + EYE_OVERHANG_M / BOGIE_CENTER_OFFSET;
-  const atCentre = -EYE_OVERHANG_M / BOGIE_CENTER_OFFSET;
-  const leading = [atPivot / 2, atPivot / 2];
-  return direction > 0 ? [...leading, atCentre, 0, 0] : [0, 0, atCentre, ...leading];
-}
-
-/**
- * 継目の突き上げが運転士の所で出る量。先頭の1軸が継目の真上にあるときを 1 と
- * する（前の大きさを保つ）。5軸それぞれの突き上げを、`cabLiftPerAxle` で足す。
- */
-export function cabJointKick(axlesRouteM: ReadonlyArray<number>, direction: 1 | -1, pitchM = RAIL_JOINT_PITCH_M) {
-  const lift = cabLiftPerAxle(direction);
-  const unit = Math.max(...lift);
-  return axlesRouteM.reduce((sum, routeM, axle) => sum + (lift[axle] / unit) * railJointKick(routeM, pitchM), 0);
-}
-
-const GRAVITY = 9.80665;
 const ROLL = vehicle.ride.rollModel;
 
 const ROLL_NATURAL_RAD_S = bodyRollNaturalRadS();
@@ -118,33 +69,9 @@ export function bodyRollRad(speedMs: number, phase: number, swayAmplitudeM: numb
 /** ローリングの軸の高さ（車両の local。レール面から、ばねの高さまで）。 */
 export const BODY_ROLL_AXIS_HEIGHT_M = ROLL.rollAxisAboveRail_m.value;
 
-const VERTICAL = vehicle.ride.verticalModel;
-/** 上下の固有の角振動数（rad/s）。静たわみ δ のばねに載った重さは √(g/δ) で揺れる。 */
-export const BODY_BOUNCE_NATURAL_RAD_S = Math.sqrt(GRAVITY / ROLL.staticDeflection_m.value);
-
-/**
- * 1軸が継目を越えてから `sinceM` 進んだ時の、その軸の上の車体の上下（m）。
- *
- * 継目は浅いくぼみ（深さ D、長さ ℓ）。車輪がくぼみを通る時間 ℓ/v は、ばねの上の
- * 揺れの周期より短いので、車体には短い突きとして入り、あとは固有の揺れで
- * 収まる。遅いほど、くぼみに長くいるので大きく、くぼみの深さより大きくはならない。
- * 時間は 進んだ長さ÷速さ で出す（速さはゆっくり変わるので、足りる）。
- */
-export function jointBounceM(sinceM: number, speedMs: number) {
-  const v = Math.abs(speedMs);
-  if (v < 0.5 || sinceM < 0) return 0;
-  const zeta = ROLL.dampingRatio.value;
-  const wn = BODY_BOUNCE_NATURAL_RAD_S;
-  const wd = wn * Math.sqrt(1 - zeta * zeta);
-  // 半波の正弦の形のくぼみの面積（2/π·D·ℓ/v）を、突きの大きさにする。
-  const amplitude = VERTICAL.jointDip_m.value * Math.min(1, ((2 / Math.PI) * wn * VERTICAL.jointDipLength_m.value) / v);
-  const t = sinceM / v;
-  return -amplitude * Math.exp(-zeta * wn * t) * Math.sin(wd * t);
-}
-
 /** 車体を据える3点の上がり（m）と傾き（rad）。 */
 export interface BodyRide {
-  /** 蛇行動と曲線の遠心力の傾きの和。 */
+  /** 蛇行動・曲線の遠心力・線路の凹凸の傾きの和。 */
   rollRad: number;
   /** 距離程の大きい側の端台車の心皿。 */
   frontLiftM: number;
@@ -152,33 +79,7 @@ export interface BodyRide {
   centreLiftM: number;
   /** 距離程の小さい側の端台車の心皿。 */
   rearLiftM: number;
-}
-
-/**
- * 継目と加速・減速で、車体を支える3点が上下する量。`axlesRouteM` は
- * `axleRouteDistances` の並び。`accelerationAlongRouteMs2` は距離程の増える向きを正に取る。
- */
-export function supportLifts(
-  axlesRouteM: ReadonlyArray<number>,
-  direction: 1 | -1,
-  speedMs: number,
-  accelerationAlongRouteMs2: number,
-  pitchM = RAIL_JOINT_PITCH_M,
-) {
-  const bounce = (routeM: number) => {
-    const along = (((routeM * direction) % pitchM) + pitchM) % pitchM;
-    // 直前の継目と、その1つ前の継目の揺れの残り。
-    return jointBounceM(along, speedMs) + jointBounceM(along + pitchM, speedMs);
-  };
-  const [a0, a1, centre, a3, a4] = axlesRouteM.map(bounce);
-  // 加速で前後の支えに移る重さ：m·a·h/L。その支えのばねは、受け持つ重さの割合 s で
-  // 硬さが決まる（s·m·g/δ）ので、沈む量は (a·h/(g·L))·δ/s。重さは式から消える。
-  const transfer =
-    ((accelerationAlongRouteMs2 * ROLL.centreOfGravityAboveSprings_m.value) / (GRAVITY * BOGIE_CENTER_OFFSET)) *
-    (ROLL.staticDeflection_m.value / END_BOGIE_SHARE);
-  return {
-    frontLiftM: (a0 + a1) / 2 + transfer,
-    centreLiftM: centre,
-    rearLiftM: (a3 + a4) / 2 - transfer,
-  };
+  /** 前後の車体が、心皿まわりのすき間の分だけ台車からずれた量（距離程の増える向きが正）。 */
+  frontAlongM: number;
+  rearAlongM: number;
 }

@@ -175,7 +175,7 @@ test("車体の傾き：ばねの高さの軸は動かず、2つの車体が同�
   poseArticulatedUnit(unit, sharpestCurveM, TRAIN_TRACK_OFFSET);
   const level = snapshot();
   const roll = (1.2 * Math.PI) / 180;
-  poseArticulatedUnit(unit, sharpestCurveM, TRAIN_TRACK_OFFSET, { rollRad: roll, frontLiftM: 0, centreLiftM: 0, rearLiftM: 0 });
+  poseArticulatedUnit(unit, sharpestCurveM, TRAIN_TRACK_OFFSET, { rollRad: roll, frontLiftM: 0, centreLiftM: 0, rearLiftM: 0, frontAlongM: 0, rearAlongM: 0 });
   const tilted = snapshot();
   for (const key of ["front", "rear"]) {
     assert.ok(Math.abs(level[key].q.angleTo(tilted[key].q) - roll) < 1e-9, `${key} の車体の傾き`);
@@ -204,7 +204,7 @@ test("車体の上下：端台車の心皿と連接台車の上の点が、渡�
   poseArticulatedUnit(unit, straightestM, TRAIN_TRACK_OFFSET);
   const at = (car, z) => new THREE.Vector3(0, 0.6, z).applyQuaternion(car.quaternion).add(car.position);
   const level = { front: at(unit.frontCar, -BOGIE_CENTER_OFFSET), frontJoint: at(unit.frontCar, 0), rearJoint: at(unit.rearCar, 0), rear: at(unit.rearCar, BOGIE_CENTER_OFFSET) };
-  const ride = { rollRad: 0, frontLiftM: 0.004, centreLiftM: -0.003, rearLiftM: 0.001 };
+  const ride = { rollRad: 0, frontLiftM: 0.004, centreLiftM: -0.003, rearLiftM: 0.001, frontAlongM: 0, rearAlongM: 0 };
   poseArticulatedUnit(unit, straightestM, TRAIN_TRACK_OFFSET, ride);
   const lifted = { front: at(unit.frontCar, -BOGIE_CENTER_OFFSET), frontJoint: at(unit.frontCar, 0), rearJoint: at(unit.rearCar, 0), rear: at(unit.rearCar, BOGIE_CENTER_OFFSET) };
   assert.ok(Math.abs(lifted.front.y - level.front.y - ride.frontLiftM) < 1e-6);

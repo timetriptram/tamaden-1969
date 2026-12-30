@@ -12,7 +12,6 @@ import {
   axleRouteDistances,
   railJointGain,
   railJointHits,
-  railJointKick,
 } from "../../../content/tamaden-1969/runtime/railJoints.ts";
 import { TS302_WHEELBASE } from "../../../content/tamaden-1969/runtime/deha200Running.ts";
 import { FakeAudioContext } from "./fakeAudio.mjs";
@@ -91,12 +90,6 @@ test("運転席から遠い軸ほど小さく、止まりかけでは鳴らな�
   // 反対の端台車も、近い台車の約半分は残す（−6 dB 前後）。5軸の「タタン・タン・タタン」を全部聞かせるため。
   assert.ok(far / near > 0.45 && far / near < 0.7, `${far / near}`);
   assert.ok(railJointGain(40, 3) > railJointGain(15, 3));
-});
-
-test("車体の跳ねは継目の上で最大、継目の間では0", () => {
-  assert.ok(Math.abs(railJointKick(4 * RAIL_JOINT_PITCH_M) - 1) < 1e-9);
-  assert.ok(railJointKick(4.5 * RAIL_JOINT_PITCH_M) < 1e-6);
-  assert.ok(Math.abs(railJointKick(-RAIL_JOINT_PITCH_M) - 1) < 1e-9);
 });
 
 test("継目の音はノイズの破裂音で、正弦波の打音を使わない", async () => {

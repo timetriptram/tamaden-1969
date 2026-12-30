@@ -51,8 +51,6 @@ export type CameraFrame = {
   leadingBodyForward: THREE.Vector3;
   leadingBodyLateral: THREE.Vector3;
   frontCarWorldQuaternion: THREE.Quaternion;
-  bodySway: number;
-  bodyHeave: number;
   /** 渋谷の専用軌道の中。追尾を近く・高くする。 */
   /** 渋谷の構内と専用軌道で 1、道では 0。あいだは 60 m かけて移る。 */
   confinedWeight: number;
@@ -202,7 +200,7 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
   /** 1 frame ぶんカメラを据える。返り値は据えたあとの誤差と、実際に見ている点。 */
   const update = ({
     mode, inspecting, realDeltaSeconds, center: p, forward, lateralVector, routeDistance, cabMirror,
-    leadingCar, leadingBodyForward, leadingBodyLateral, frontCarWorldQuaternion, bodySway, bodyHeave, confinedWeight,
+    leadingCar, leadingBodyForward, leadingBodyLateral, frontCarWorldQuaternion, confinedWeight,
   }: CameraFrame) => {
     const orbit = controls.orbit;
     // 前のコマで開いた直後の画が置いた所から、乗る人の視点の続きへ戻す。
@@ -228,7 +226,6 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
     }
     if (mode === "cab") {
       cabSight(desired, lookTarget, { leadingCar, leadingBodyForward, leadingBodyLateral, cabMirror }, orbit.yaw, orbit.pitch);
-      lookTarget.addScaledVector(leadingBodyLateral, bodySway * 0.18);
       camera.fov = cameraFovForFocalLength(orbit.focalLengthMm);
       camera.near = CAB_NEAR_M;
     } else if (mode === "passenger") {
@@ -462,7 +459,7 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
         const outwardLateral = followLateral / followHorizontal;
         followAlong = outwardAlong * followRange * Math.cos(followAngle);
         followLateral = outwardLateral * followRange * Math.cos(followAngle);
-        const followLift = followRange * Math.sin(followAngle) + bodyHeave * 0.12;
+        const followLift = followRange * Math.sin(followAngle);
         // 大きく寄ると（0.6倍より内側）カメラが編成の長さの内側へ入る。屋根より
         // 低ければ車体の脇（車体の半幅1.15 m＋0.85 m）へ押し出す。
         if (followLift < 4.2) followLateral = followCameraClearOfBody(followAlong, followLateral, 10.4, 2);
@@ -477,7 +474,6 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
         desired.copy(p)
           .addScaledVector(forward, followAlong)
           .addScaledVector(lateralVector, followLateral);
-        desired.addScaledVector(lateralVector, bodySway * 0.16);
         // 玉電ビルの屋根の下・高架の床下へ抑える場所ごとの制限は置かない
         // （2026-10-31）。屋根や床版は視線の筒で透け、隠れた電車は輪郭で見える。
         desired.y += followLift;

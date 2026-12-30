@@ -58,7 +58,7 @@ function setupRig(initialMode) {
       mode: controls.cameraMode, inspecting: controls.inspecting, realDeltaSeconds, center, forward, lateralVector,
       routeDistance: 600 + x, cabMirror, leadingCar: cabMirror > 0 ? frontCar : rearCar,
       leadingBodyForward: forward, leadingBodyLateral: lateralVector,
-      frontCarWorldQuaternion: frontCar.getWorldQuaternion(new THREE.Quaternion()), bodySway: 0, bodyHeave: 0, confinedWeight,
+      frontCarWorldQuaternion: frontCar.getWorldQuaternion(new THREE.Quaternion()), confinedWeight,
     });
   };
   return { camera, orthographicCamera, renderPass, canvas, controls, train, frontCar, rearCar, frameAt };

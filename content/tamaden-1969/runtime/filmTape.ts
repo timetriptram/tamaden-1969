@@ -12,7 +12,6 @@
 //     ワープ・転線・リセットのように step の外で運転の状態が変わった frame は、その状態を丸ごと残す。
 //   - カメラ：描いたカメラの位置・向き・画角。電車に付いて動く視点（運転席・客席・追尾・電車に付いた俯瞰）は、
 //     電車の中心と線路の向きから見た値で残す。流し直しで電車とカメラがずれない。
-//   - 揺れの位相（ridePhase）。
 //   - 画面の操作（マウス・ホイール・キー）。書き出しの側が同じ時刻に同じ所を押し、画面（React）の
 //     ボタン・メニュー・把手の札を同じに動かす。
 //
@@ -54,7 +53,6 @@ export type TapeFrame = {
   traction?: TractionState;
   /** step のあとの距離程（流し直しの検算）。 */
   d: number;
-  ride: number;
   cam: TapeCamera | null;
 };
 
@@ -66,7 +64,6 @@ export type TapeStart = {
   sim: SimulationState;
   traction: TractionState;
   stepper: SimulationStepperSnapshot;
-  ride: number;
 };
 
 export type Tape = {
@@ -216,7 +213,7 @@ function createFilmTape() {
     },
 
     /** 描画ループ：step の前。 */
-    beforeAdvance(frameNow: number, realDeltaS: number, controls: RuntimeControls, stepper: SimulationStepper, ridePhase: number) {
+    beforeAdvance(frameNow: number, realDeltaS: number, controls: RuntimeControls, stepper: SimulationStepper) {
       if (!recording) return;
       const sim = controls.sim;
       if (recording.pendingStart) {
@@ -229,7 +226,6 @@ function createFilmTape() {
           sim: structuredClone(sim),
           traction: structuredClone(controls.traction),
           stepper: stepper.snapshot(),
-          ride: ridePhase,
         };
         recording.lastPost = simKey(sim);
         recording.lastTraction = controls.traction;
@@ -239,7 +235,6 @@ function createFilmTape() {
         dt: realDeltaS,
         c: [controls.powerNotch, controls.brakeCommand, sim.emergency ? 1 : 0, sim.timeScale],
         d: 0,
-        ride: 0,
         cam: null,
       };
       if (simKey(sim) !== recording.lastPost || controls.traction !== recording.lastTraction) {
@@ -258,11 +253,10 @@ function createFilmTape() {
       recording.lastTraction = controls.traction;
     },
     /** 描画ループ：カメラを据えたあと。 */
-    afterCamera(camera: THREE.PerspectiveCamera, center: THREE.Vector3, routeForward: THREE.Vector3, controls: RuntimeControls, ridePhase: number) {
+    afterCamera(camera: THREE.PerspectiveCamera, center: THREE.Vector3, routeForward: THREE.Vector3, controls: RuntimeControls) {
       if (!recording) return;
       const frame = recording.tape.frames.at(-1);
       if (!frame) return;
-      frame.ride = ridePhase;
       if (controls.inspecting) return;
       const rel = attachedToTrain(controls.cameraMode, controls);
       const position = scratchV2.copy(camera.position);
@@ -355,12 +349,6 @@ function createFilmTape() {
       r.ownTraction = controls.traction;
       const last = frames[Math.min(r.index, frames.length - 1)];
       return result ?? stepper.advanceFrame(sim, controls.traction, { notch: last.c[0], brakeCommand: last.c[1] }, 0);
-    },
-    /** 流し直しの、いま描く時刻の揺れの位相。 */
-    replayRidePhase(): number {
-      const r = replay!;
-      const { a, b, k } = frameAt(r.tape, r.cursor);
-      return a.ride + (b.ride - a.ride) * k;
     },
     /** 流し直しの間、描くカメラを記録どおりに据える。 */
     placeReplayCamera(camera: THREE.PerspectiveCamera, center: THREE.Vector3, routeForward: THREE.Vector3) {

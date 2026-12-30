@@ -161,6 +161,30 @@ export function playCamStep(rig: AudioRig) {
 }
 
 /**
+ * 心皿まわりのすき間が詰まって、車体と台車が当たる音（pivotSlack.ts）。当たった速さの1.5乗で大きくなり
+ * （速さが倍で約 9 dB。置いた値）、遠い所ほど小さい。静かに止まればほとんど聞こえず、急に止まるとはっきり
+ * 聞こえる（作者 2026-12-30）。床下の重い鉄どうしなので、低く短い。
+ */
+export function playPivotKnock(rig: AudioRig, speedMs: number, fromCabM: number, delayS: number) {
+  const g = Math.min(2.4, 0.625 * (speedMs / 0.025) ** 1.5) / (1 + Math.max(0, fromCabM) / 16);
+  const pitch = 0.92 + 0.16 * Math.random();
+  playBurst(rig, { delayS, band: 95 * pitch, q: 1, gain: 0.75 * g, durationS: 0.32 });
+  playBurst(rig, { delayS, band: 230 * pitch, q: 1, gain: 0.5 * g, durationS: 0.2 });
+  playBurst(rig, { delayS, band: 560 * pitch, q: 0.9, gain: 0.15 * g, durationS: 0.12 });
+}
+
+/**
+ * 歯車のすき間が詰まる当たり。力の掛かっていない歯車は、歯と歯の間にすき間がある。電動機の力
+ * （力行か電気ブレーキ）が掛かり始めた時に、1回だけ当たる。段が進む間は、歯は片側に当たった
+ * ままなので鳴らない。
+ */
+export function playGearTakeUp(rig: AudioRig) {
+  const vary = 0.8 + 0.4 * Math.random();
+  playBurst(rig, { band: 180, q: 0.9, gain: 0.06 * vary, durationS: 0.3 });
+  playBurst(rig, { band: 420, q: 0.9, gain: 0.04 * vary, durationS: 0.22 });
+}
+
+/**
  * 断流器。入るときは電流が流れていないので、ほとんど聞こえない。
  * 聞こえるのは、力行を止めて電流を切る瞬間（作者、2026-12-23）。
  */

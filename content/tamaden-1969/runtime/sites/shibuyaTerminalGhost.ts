@@ -7,8 +7,8 @@
 //
 // 玉電ビルの外形は、はじめは描かなかった（2025年の建物と重なって線が増えるだけ、と見た）。
 // 2026-11-12 に足した（作者「現代の線画では、玉電ビルは必要」）。電車がなぜ2階の高さに浮くのかは、
-// ホームと改札だけでは分からない。描くのは外形（基壇・ホームの階・上の階・奥の高い棟・塔屋・
-// 時計の台）。2026-11-13 に、線だけから、軌道が中を通る2025年の棟と同じ膜（面・稜線・階の線）に
+// ホームと改札だけでは分からない。描くのは外形（基壇・ホームの階・上の階・北の面の前へ出た段・
+// 屋上の棟・看板の箱・時計の台）。2026-11-13 に、線だけから、軌道が中を通る2025年の棟と同じ膜（面・稜線・階の線）に
 // 替えた（作者が線だけ・階の線を足す・膜の3つを並べて膜を選んだ）。線だけでは遠くからほとんど
 // 見えず、窓の帯を線にすると、2025年の建物の間から途切れた水平線だけが浮いて見えた。膜は
 // enclosure veil（modernSightAids.ts）がいつも効かせ、階の線もそこが引く。
@@ -21,8 +21,8 @@ import { SHIBUYA_TERMINAL } from "../terminalDatum";
 
 // 駅の中で、細かすぎて線にすると網になる物、線路の一部として別に描いている物。
 const HALL_SKIP = /rail-fastenings|track-floor|lamps|stop-marker|ad-boards|fence|plank-crossing|openings/;
-// 玉電ビルの外形の枝（shibuya1969.ts の名前）。
-const TAMADEN_BUILDING_OUTLINE = /^tamaden-building-(podium|tram-hall|upper|rear-block|crown-block|clock-tower)/;
+// 玉電ビルの外形の枝（shibuya1969.ts の名前）。小窓・筒・床の板は線が網になるので入れない。
+const TAMADEN_BUILDING_OUTLINE = /^tamaden-building-((podium|tram-hall|upper)(-\d+)?|north-forms|upper-blocks|upper-crown|clock-tower)$/;
 // 東急文化会館の外形の枝（historicalLandmarks.ts の名前）。窓の帯・方立・窓・時計は描かない。
 const BUNKA_KAIKAN_ID = "shibuya-tokyu-bunka-kaikan";
 const DOMED_OUTLINE = /-(body|roof-block-\d+|hip-roof|volume-\d+|dome-drum|dome)$/;
@@ -56,7 +56,7 @@ function edgesOf(root: THREE.Object3D, keep: (name: string) => boolean) {
 }
 
 /**
- * 玉電ビルの外形（基壇・ホームの階・上の階・奥の高い棟・塔屋・時計の台）を1つの面にまとめる。
+ * 玉電ビルの外形（基壇・ホームの階・上の階・屋上の棟・看板の箱・時計の台）を1つの面にまとめる。
  * 2025年版で、軌道が中を通る棟（portal）と同じ膜・稜線・階の線で見せるため（modernSightAids.ts の
  * enclosure veil）。座標は world。階は基壇の足元・ホームの階の床・上の階の床から、上は階高ごと。
  */

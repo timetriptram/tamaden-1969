@@ -20,7 +20,7 @@
   "basis": "道路網（線形OSM・幅PLATEAU/宣言）は変えず、描く面だけを作り直した。隅切り半径・幅の勾配・延長の上限は宣言した値であって実測ではない。",
   "measuredInOwnedCells": {
     "roadAreaBeforeM2": 663436,
-    "roadAreaAfterM2": 674956,
+    "roadAreaAfterM2": 675039,
     "bandsDrawnTwiceBeforeM2": 143849,
     "bandsDrawnTwiceAfterM2": 0,
     "buildingFootprintOnRoadBeforeM2": 14,
@@ -2948,5 +2948,5 @@
     "road-connect49",
     "road-connect71"
   ],
-  "triangles": 113817
+  "triangles": 113822
 }

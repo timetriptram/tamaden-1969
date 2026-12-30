@@ -10,16 +10,72 @@
   },
   "plazaId": "shibuya-west-bus-terminal",
   "aerialSourceMasterId": "GEO-GSI-ORT-02",
-  "sourcePhotos": ["GSI MKT636-C10-14 (1963-06-26)"],
+  "sourcePhotos": [
+    "GSI MKT636-C10-14 (1963-06-26)"
+  ],
   "note": "1963-06 の航空写真（GEO-GSI-ORT-02、約0.5 m/画素）で、西口のバス溜まり（REF-WRD-AERIAL-TRACED-STREETS の plazas の shibuya-west-bus-terminal）に写る白い長方形（約2.5×9〜10 m）を、止まっているバスとして読んだ。のりばの島の脇に島と平行に着いたものと、東半分に斜めに止まったもの。位置は±2 m、向きは±10°。島の脇のバスは島の向きにそろえた。写真には11台写るが、1963年のある瞬間なので、半分の6台にした（作者、2026-11-03）。1969年の様子は写真が無い。形と塗りは走るバス（bus-route、東急バスの塗り D）と同じ。2026-11-02。",
   "vehicleType": "bus-route",
   "liveryId": "D",
   "parked": [
-    { "x": 90.0, "z": 90.0, "headingDeg": 170 },
-    { "x": 84.5, "z": 105.0, "headingDeg": 148 },
-    { "x": 81.5, "z": 120.0, "headingDeg": 131 },
-    { "x": 63.5, "z": 96.0, "headingDeg": 66 },
-    { "x": 67.0, "z": 104.0, "headingDeg": 77 },
-    { "x": 68.0, "z": 127.0, "headingDeg": 63 }
-  ]
+    {
+      "x": 90.0,
+      "z": 90.0,
+      "headingDeg": 170
+    },
+    {
+      "x": 84.5,
+      "z": 105.0,
+      "headingDeg": 148
+    },
+    {
+      "x": 81.5,
+      "z": 120.0,
+      "headingDeg": 131
+    },
+    {
+      "x": 63.5,
+      "z": 96.0,
+      "headingDeg": 66
+    },
+    {
+      "x": 67.0,
+      "z": 104.0,
+      "headingDeg": 77
+    },
+    {
+      "x": 68.0,
+      "z": 127.0,
+      "headingDeg": 63
+    }
+  ],
+  "bayLine": {
+    "points": [
+      [
+        50.7,
+        34.4
+      ],
+      [
+        49.4,
+        37.1
+      ],
+      [
+        58,
+        39.3
+      ],
+      [
+        64.6,
+        40.1
+      ],
+      [
+        71.2,
+        41.9
+      ]
+    ],
+    "widthM": 0.2,
+    "certainty": {
+      "points": "observed",
+      "widthM": "assumed"
+    },
+    "note": "玉電ビルの南の縁石に沿った乗り場を車道から分ける白線。ANNnewsCH「東京ヘリ撮50年　玉電が渋谷の路面を駆けたころ」（1968年1月の空撮）の2コマで読んだ点の平均（コマどうしの差は最大約3 m、位置は±2 m）。東の端は、止まったバスの陰で見えないので、見えた所で止めた。幅は見当。2026-12-29。"
+  }
 }

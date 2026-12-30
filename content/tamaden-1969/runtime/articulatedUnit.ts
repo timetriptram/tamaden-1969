@@ -271,16 +271,18 @@ export function poseArticulatedUnit(unit: ArticulatedUnit, routeDistanceM: numbe
   // 車体の local の原点は連接台車の上。前位車の端は −z、後位車の端は +z にある。
   if (ride) {
     pose.scratchRoll.setFromAxisAngle(LOCAL_Z, ride.rollRad);
-    const tilt = (car: THREE.Object3D, endLiftM: number, endSide: 1 | -1) => {
+    const tilt = (car: THREE.Object3D, endLiftM: number, alongM: number, endSide: 1 | -1) => {
       const pitch = (-endSide * (endLiftM - ride.centreLiftM)) / BOGIE_CENTER_OFFSET;
       car.quaternion.multiply(pose.scratchPitch.setFromAxisAngle(LOCAL_X, pitch));
       car.position.y += ride.centreLiftM;
+      // 心皿まわりのすき間の分だけ、車体は台車から前後へずれる。編成の local では −z が距離程の増える向き。
+      car.position.z -= alongM;
       const before = pose.scratchDirection.set(0, BODY_ROLL_AXIS_HEIGHT_M, 0).applyQuaternion(car.quaternion);
       car.quaternion.multiply(pose.scratchRoll);
       car.position.add(before).sub(pose.scratchPivot.set(0, BODY_ROLL_AXIS_HEIGHT_M, 0).applyQuaternion(car.quaternion));
     };
-    tilt(frontCar, ride.frontLiftM, -1);
-    tilt(rearCar, ride.rearLiftM, 1);
+    tilt(frontCar, ride.frontLiftM, ride.frontAlongM, -1);
+    tilt(rearCar, ride.rearLiftM, ride.rearAlongM, 1);
   }
 
   // The flexible hood spans the two moving body end-frames. Each visible
