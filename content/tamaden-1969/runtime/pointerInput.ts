@@ -49,7 +49,6 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
   // 俯瞰：右ドラッグ／Shift＋ドラッグはパン。2本指は寄り引きとパンを同時に。
   let mapPanPointer: number | null = null;
   let pinchStartMapDistanceM: number = MAP_ORBIT_DEFAULT.distanceM;
-  let pinchStartFollowZoom = 1;
   let pinchStartSightsZoom = 1;
   let pinchStartFilmZoom = 1;
   let pinchOnFilm = false;
@@ -101,7 +100,6 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
     pinchStartDistance = pointerDistance();
     pinchStartFocalLengthMm = controls.orbit.focalLengthMm;
     pinchStartMapDistanceM = controls.mapOrbit.distanceM;
-    pinchStartFollowZoom = controls.followZoom;
     pinchStartSightsZoom = controls.sightsNudge.zoom;
     pinchStartFilmZoom = controls.filmLook.zoom;
     pinchLastCentre = pointerCentre();
@@ -131,6 +129,7 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
   const onPointerMove = (event: PointerEvent) => {
     const previous = pointers.get(event.pointerId);
     if (!previous) return;
+    const distanceBefore = pointerDistance();
     pointers.set(event.pointerId, { ...previous, x: event.clientX, y: event.clientY });
     // 開いた直後の画をまたいで開いている指は、いまの寄りから数え直す。
     if (pointers.size === 2 && pinchOnFilm !== (controls.film !== null)) startPinch();
@@ -148,8 +147,9 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
       return;
     }
     if (pointers.size >= 2 && controls.cameraMode === "follow") {
-      // 追尾の2本指も俯瞰と同じく距離で寄り引きする。
-      controls.followZoom = followZoomFromPinch(pinchStartFollowZoom, pinchStartDistance, pointerDistance());
+      // 追尾の2本指も俯瞰と同じく距離で寄り引きする。いまの寄りに、前の動きからの開きを掛ける：扉のカットの途中でつまむと、
+      // カメラの側が寄りの値をその場の距離へ書き直す（cameraRig.ts）ので、始めの値から数えると遠くへ飛ぶ。
+      controls.followZoom = followZoomFromPinch(controls.followZoom, distanceBefore, pointerDistance());
       return;
     }
     if (pointers.size >= 2 && controls.cameraMode === "sights") {
@@ -279,7 +279,7 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
   // 2本指と同じ式で受ける。iPad・iPhone の Safari は指の2本指でもこれを送るが、そちらは
   // pointer の出来事で受けているので、指が画面にあるあいだは無視する。
   type GestureEvent = Event & { scale: number };
-  let gestureStart: { onFilm: boolean; filmZoom: number; focalLengthMm: number; mapDistanceM: number; followZoom: number; sightsZoom: number } | null = null;
+  let gestureStart: { onFilm: boolean; filmZoom: number; focalLengthMm: number; mapDistanceM: number; scale: number; sightsZoom: number } | null = null;
   const onGestureStart = (event: Event) => {
     event.preventDefault();
     if (pointers.size >= 2) return;
@@ -288,7 +288,7 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
       filmZoom: controls.filmLook.zoom,
       focalLengthMm: controls.orbit.focalLengthMm,
       mapDistanceM: controls.mapOrbit.distanceM,
-      followZoom: controls.followZoom,
+      scale: 1,
       sightsZoom: controls.sightsNudge.zoom,
     };
   };
@@ -299,9 +299,10 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
     if (controls.film) { zoomFilmLook(controls.filmLook, gestureStart.filmZoom * scale); return; }
     const mode = controls.cameraMode;
     if (mode === "map") controls.mapOrbit.distanceM = mapDistanceFromPinch(gestureStart.mapDistanceM, 1, scale);
-    else if (mode === "follow") controls.followZoom = followZoomFromPinch(gestureStart.followZoom, 1, scale);
+    else if (mode === "follow") controls.followZoom = followZoomFromPinch(controls.followZoom, gestureStart.scale, scale);
     else if (mode === "sights") controls.sightsNudge.zoom = clampSightNudgeZoom(gestureStart.sightsZoom / scale);
     else if (mode !== "review") applyCameraFocalLength(cameraFocalLengthFromPinch(mode, gestureStart.focalLengthMm, 1, scale));
+    gestureStart.scale = scale;
   };
   const onGestureEnd = (event: Event) => {
     event.preventDefault();

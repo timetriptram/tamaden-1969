@@ -9,7 +9,6 @@ import { stopCentreFor } from "../../../content/tamaden-1969/runtime/safetyZoneL
 import { SIM_STEP_S, createSimulationStepper } from "../../../content/tamaden-1969/runtime/simulationStep.ts";
 import { AFTER_DOORS_S, STOP_NOTICE_S, TERMINUS_WAIT_S, createStopArrival, stopOffsetOf } from "../../../content/tamaden-1969/runtime/stopArrival.ts";
 import { ROUTE_LENGTH, STOPS, TRAIN_START_OFFSET } from "../../../content/tamaden-1969/runtime/tamadenRoute.ts";
-import { DOOR_GLIDE_S } from "../../../content/tamaden-1969/runtime/doorView.ts";
 import { createTractionState } from "../../../content/tamaden-1969/runtime/tractionModel.ts";
 import { MIN_FOLLOWING_GAP_M, trackClearFor } from "../../../content/tamaden-1969/runtime/trainService.ts";
 
@@ -254,8 +253,7 @@ test("終点の端まで走ると、画の車体が止まるのと同時に速�
   }
 });
 
-test("終点で扉を開けると、閉まり切ってカメラが戻り、少したつまで折り返さない", () => {
-  assert.ok(AFTER_DOORS_S > DOOR_GLIDE_S.back, "カメラが運転席へ戻る前に折り返す");
+test("終点で扉を開けると、閉まり切って画が運転席へ戻り、少したつまで折り返さない", () => {
   for (const direction of [1, -1]) for (const timeScale of [1, 8]) {
     const ride = arriveAtTerminus(direction, { timeScale });
     ride.sim.doors.command = "open";

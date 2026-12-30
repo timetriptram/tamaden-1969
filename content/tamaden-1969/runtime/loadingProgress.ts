@@ -114,6 +114,19 @@ export function createLoadingStore(initial: LoadingState = INITIAL_LOADING_STATE
   };
 }
 
+/** もう一方の年代を描く段の中の順。 */
+export type OtherPhase = "idle" | "loading" | "draw" | "done";
+
+/**
+ * 幕が開いたあとの用意の進み。`waited` は、画を待つ分（0–1）で、もう一方の年代の用意の前半に数える。描き終えてから次の段へ
+ * 移るまでのコマでも、進みを戻さない。
+ */
+export function behindProgress(stage: StartupFinishStage, otherPhase: OtherPhase, waited: number): { behind: LoadSegmentId; within: number } {
+  if (stage === "prepare") return { behind: "prepare", within: waited * 0.7 };
+  if (stage === "other") return { behind: "other", within: otherPhase === "draw" || otherPhase === "done" ? 0.6 : 0 };
+  return { behind: "warm", within: 0 };
+}
+
 /** 全体の進み（0–1）。区間の前までの重みと、区間の中の進みを足す。 */
 export function loadingFraction(state: LoadingState, segments: readonly LoadSegment[]): number {
   const current = state.segment ?? state.behind;
@@ -128,6 +141,21 @@ export function loadingFraction(state: LoadingState, segments: readonly LoadSegm
     before += segment.weight;
   }
   return 0;
+}
+
+/** 帯が、次の区切りの手前まで伸びていく割合と、かける長さ [s]。 */
+const CREEP_SHARE = 0.85;
+const CREEP_S = 14;
+
+/**
+ * 帯の塗りの行き先と、そこまでの長さ。区切りの中では本体が塞がって書き直せないので、いまの区切りの終わりの手前へ向けて、始めは
+ * 速く、だんだんゆっくり伸ばしておく（伸びはブラウザの合成の側で進む）。数字は済んだ分のまま。
+ */
+export function loadingFill(state: LoadingState, segments: readonly LoadSegment[]): { fraction: number; seconds: number } {
+  const now = loadingFraction(state, segments);
+  if ((state.segment ?? state.behind) === undefined) return { fraction: now, seconds: 0.45 };
+  const end = loadingFraction({ ...state, within: 1 }, segments);
+  return { fraction: now + (end - now) * CREEP_SHARE, seconds: CREEP_S };
 }
 
 export function loadingLabel(state: LoadingState, segments: readonly LoadSegment[], locale: Locale = "ja"): string {

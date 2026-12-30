@@ -58,12 +58,12 @@ test("描くのに時間の掛かったコマの次は休む", () => {
   assert.deepEqual(run(scene, 4, (count) => 10 + count * 20), [["a"], [], ["b"], []]);
 });
 
-test("材質を描いたことのある物はまとめて描き、InstancedMesh は材質が同じでも1つずつ描く", () => {
+test("材質を描いたことのある物はまとめて描く。InstancedMesh は、同じ材質でもはじめの1つだけがシェーダを組む", () => {
   const material = new THREE.MeshStandardMaterial();
   const scene = world({ name: "shown", z: 20, material },
     ...[10, 20, 30].map((z) => ({ name: `plain-${z}`, z: -z, material })),
-    ...[40, 50].map((z) => ({ name: `instanced-${z}`, z: -z, material, instanced: true })));
-  assert.deepEqual(run(scene, 4), [["plain-10", "plain-20", "plain-30"], ["instanced-40"], ["instanced-50"], []]);
+    ...[40, 50, 60].map((z) => ({ name: `instanced-${z}`, z: -z, material, instanced: true })));
+  assert.deepEqual(run(scene, 4), [["plain-10", "plain-20", "plain-30"], ["instanced-40"], ["instanced-50", "instanced-60"], []]);
 });
 
 test("影の届かない物は、そのコマだけ影のカメラから隠す", () => {
@@ -121,4 +121,59 @@ test("待っているあいだに眠った年代の物は、起きたときに�
   for (const ms of [1033, 1600, 2200]) assert.deepEqual(drawnAt(ms), []);
   era.visible = true;
   assert.deepEqual([3000, 3033, 3066].map(drawnAt), [["b"], ["c"], []]);
+});
+
+// 起動の画の裏で描くとき（rush）。つかえても見えないので休まず描き、描き終えたら null を返す。起動の段は、それで次へ進む。
+function rush(scene, warm, { shadersOnly = false } = {}) {
+  const all = [];
+  for (let i = 0; i < 100; i += 1) {
+    const restore = warm.next(scene, back, [ahead], near, 1000 + i, 500, { shadersOnly });
+    if (!restore) return all;
+    all.push(names(scene, (mesh) => !mesh.frustumCulled));
+    restore();
+  }
+  assert.fail("描き終わらない");
+}
+
+test("急ぐときは、前のコマが重くても休まず、残らず1度ずつ描いて終わる", () => {
+  const scene = world(...Array.from({ length: 40 }, (_, i) => ({ name: `m${i}`, z: -10 - i })), { name: "shown", z: 20 });
+  const frames = rush(scene, createCabWarm());
+  assert.deepEqual(frames.flat().sort(), Array.from({ length: 40 }, (_, i) => `m${i}`).sort());
+  assert.ok(frames.length > 1 && frames.length < 10, `${frames.length} コマ`);
+});
+
+test("シェーダを組む物だけに絞ると、残りは描いた事にせず、あとで追尾のあいだに描く", () => {
+  const material = new THREE.MeshStandardMaterial();
+  const scene = world({ name: "shown", z: 20, material }, { name: "plain", z: -10, material }, { name: "built", z: -20 });
+  const warm = createCabWarm();
+  assert.deepEqual(rush(scene, warm, { shadersOnly: true }), [["built"]]);
+  const restore = warm.next(scene, back, [ahead], near, 5000, 10);
+  assert.deepEqual(names(scene, (mesh) => !mesh.frustumCulled), ["plain"]);
+  restore();
+});
+
+test("ほかの所で描いたと控えた物は、もう描かない。視野の外は、全部描いたコマのときだけ控える", () => {
+  const scene = world({ name: "seen", z: -10 }, { name: "behind", z: 10 });
+  const aside = new THREE.PerspectiveCamera(60, 1, 0.1, 2000);
+  aside.lookAt(1, 0, 0); // どちらも映らない
+  const drawnAfter = (everything) => {
+    const warm = createCabWarm();
+    warm.markDrawn(scene, ahead, everything);
+    const restore = warm.next(scene, aside, [ahead, back], near, 5000, 10);
+    const drawn = names(scene, (mesh) => !mesh.frustumCulled);
+    restore?.();
+    return drawn;
+  };
+  assert.deepEqual(drawnAfter(false), ["behind"]);
+  assert.deepEqual(drawnAfter(true), []);
+});
+
+test("材質が同じでも、頂点の組が違えばシェーダを組む物と数える。向きの持ち方の違いは、描く直前にそろうので数えない", () => {
+  const material = new THREE.MeshStandardMaterial();
+  const scene = world({ name: "shown", z: 20, material }, { name: "same", z: -10, material }, { name: "coloured", z: -20, material });
+  const [, same, coloured] = scene.children;
+  same.geometry = new THREE.BoxGeometry(1, 1, 1); // まだ描いていない形。向きは 32 bit のまま
+  coloured.geometry = new THREE.BoxGeometry(1, 1, 1);
+  coloured.geometry.setAttribute("color", new THREE.Float32BufferAttribute(new Float32Array(72).fill(0.5), 3));
+  assert.deepEqual(rush(scene, createCabWarm(), { shadersOnly: true }), [["coloured"]]);
 });

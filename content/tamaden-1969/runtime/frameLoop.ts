@@ -27,10 +27,11 @@ import {
   syncShadowCasters,
 } from "./renderPipeline.ts";
 import { endStartupPrefetch } from "./startupPrefetch.ts";
-import { STARTUP_FINISH_LIMIT_MS, advanceStartupFinish, canDismissLoading, startupLoadProgress, townArriving, townWithin, type LoadingStore, type StartupFinishStage } from "./loadingProgress.ts";
+import { STARTUP_FINISH_LIMIT_MS, advanceStartupFinish, behindProgress, canDismissLoading, startupLoadProgress, townArriving, townWithin, type LoadingStore, type OtherPhase, type StartupFinishStage } from "./loadingProgress.ts";
 import { townRebuilding } from "./slicedJob.ts";
-import { drawEverything, warmsOffscreen } from "./startupWarm.ts";
+import { drawEverything, warmsOffscreen, warmsShadersOnly } from "./startupWarm.ts";
 import { createCabWarm } from "./cabWarm.ts";
+import { createDoorStepLight } from "./doorStepLight.ts";
 import { focalLengthForFov, viewpointFromCamera, type Viewpoint, type ViewpointEdition } from "./viewpoint.ts";
 import { prepareTrackIrregularity } from "./trackIrregularity.ts";
 import { MAX_FRAME_REAL_S, SIM_STEP_S, createSimulationStepper } from "./simulationStep.ts";
@@ -62,7 +63,7 @@ import { periodTrafficPoseAt } from "./periodTrafficLayer";
 import { CAB_SIGHTLINE_NOT_MEASURED, createCabSightlineAudit, createCabViewGlass } from "./cabView.ts";
 import { createCameraRig, placeCabCameras } from "./cameraRig.ts";
 import { filmLookOnPicture, settleFilmLook, type FilmLook } from "./filmLook.ts";
-import { FILM, FILM_START, filmEnds, filmFirstFrames, filmFrameAt, filmMayPrepare, filmOtherFrame, filmPrepareWait, filmStills, filmWarmFrames, stepFilm, type FilmBeatId, type FilmClock, type FilmFrame } from "./openingFilm.ts";
+import { FILM, FILM_START, filmEnds, filmFirstFrames, filmFrameAt, filmMayPrepare, filmPrepareWait, filmStills, filmWarmFrames, stepFilm, type FilmBeatId, type FilmClock, type FilmFrame } from "./openingFilm.ts";
 import { createFilmBuilding } from "./filmBuilding.ts";
 import { BUILDING_LINES, STATION_LINES, TRACK_PARTS, createDrawing, createHeldPicture } from "./filmProps.ts";
 import { sightAidsFor, trackTraceShownFor } from "./modernSightAids";
@@ -169,7 +170,7 @@ export function writeWorldDataset(canvas: HTMLCanvasElement, runtimeScenario: Re
  * `scenarioId` は場面を組んだときの版で、起動時の dataset と準備の知らせに書く。
  * 走っている間の版は `controls.scenarioId` を読む。
  */
-export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, controls, ui, playFilm }: {
+export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, controls, ui, playFilm, resumed }: {
   canvas: HTMLCanvasElement;
   built: Awaited<ReturnType<typeof createScene>>;
   sceneBuildMs: number;
@@ -178,6 +179,8 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   ui: FrameLoopUi;
   /** 開いた直後の画を流すか。流さないときは、用意を全部、読み込みの幕の下で済ませる。 */
   playFilm: boolean;
+  /** 閉じずに落ちて、続きから開き直した（sessionResume.ts）。 */
+  resumed: boolean;
 }) {
   const { updateSightAids, updatePeriodTraffic, changeEdition, prepareAssets1969, revealGate, updateEditionForRoute, portalUniforms, updatePortalRoute, osmReference, osmReferenceState, scene, renderer, composer, camera, orthographicCamera, renderPass, train, otherTrainUnits, otherTrainLodRigs, otherTrainFarPaints, sun, sunCascades, bloomPass, gtaoPass, inspectionStudio, environmentObjects, worldRoot, worldBackground, worldFog, contactLineStats, auditCabRoute, sky, syncSkyLook, worldEnvironment, hemisphereLight, ambientLight, pipelineLink } = built;
   // 計測用の出口。描画の内訳（物ごと・影の pass・後処理）を、実際の場面で切り替えて測る。
@@ -202,6 +205,7 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   // 自列車の戸板（停留場でボタンで開け閉めする）。対向列車は自列車の clone で、束ねてあるので動かさない。
   const playerDoorLeaves = collectDoorLeaves(train);
   const playerDoorSteps = collectDoorSteps(train);
+  const lightDoorSteps = createDoorStepLight(playerDoorSteps, ambientLight);
   playerUnit.lastWheelDistanceM = controls.sim.distance;
   canvas.dataset.oncomingServiceSource = TRAIN_SERVICE_SOURCE_ID;
   const runtimeScenario = scenarioProfile(scenarioId);
@@ -258,11 +262,11 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   let warmDrawn = false;
   let linkWaiting = false;
   let linked = false;
-  const startupReport = { prepareMs: 0, otherMs: 0, otherDrawMs: 0, warmMs: 0, linkMs: 0, limited: false };
+  const startupReport = { prepareMs: 0, otherMs: 0, otherDrawMs: 0, warmMs: 0, cabMs: 0, cabFrames: 0, linkMs: 0, limited: false };
   // other の段：もう一方の年代へ替え（走りながらの切り替えと同じ changeEdition）、その場の街が揃ったら
   // 全部1度描き、元の年代へ戻す。一度描いて眠らせた版は、人が初めて押したときも起こすだけで済む
   // （revealGate.ts の markDrawn）。`controls.scenarioId` は元の年代のまま、触らない。
-  let otherPhase: "idle" | "loading" | "draw" | "done" = "idle";
+  let otherPhase: OtherPhase = "idle";
   let otherQuietFrames = 0;
   let otherStartedAt = 0;
   // 開いた直後の画。流すときは、2025年の街が描けた所で幕を開け、残りの用意は止まった画のあいだに進める。
@@ -277,8 +281,10 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   let firstLeft: FilmFrame[] | null = null;
   /** 写したときの手のずれ。写した1枚には、そこからの差だけを重ねる。 */
   let lookWhenHeld: FilmLook | null = null;
-  /** 写した1枚の裏で描いておく所の残り。 */
+  /** 写した1枚の裏で描いておく所の残り。other の段で一巡し、元の年代へ戻ってもう一巡する。 */
   let filmWarm: FilmFrame[] = [];
+  /** 運転席から見える物を、いまの段で描き始めた時刻。乗る人の視点を描くまでは null。 */
+  let cabRushAt: number | null = null;
   /** 用意を待つあいだに見せる絵の残り。描いたら写して重ねる。 */
   let stillsLeft: FilmFrame[] = [];
   const buildingDrawing = createDrawing(scene, BUILDING_LINES);
@@ -293,6 +299,8 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     otherPhase = "done";
   };
   (window as Window & { __tamadenStartupWarm?: typeof startupReport }).__tamadenStartupWarm = startupReport;
+  /** 起動の仕上げで、運転席から見える物を描く時間の上限（年代ごと）。残りは、走りながら描く（cabWarm.ts）。 */
+  const CAB_RUSH_LIMIT_MS = 6000;
   /** 1969年版の層を作り進める1 frame の予算。読み込みの画面の下なので、走りへの響きは見ない。 */
   const PREPARE_BUDGET_MS = 120;
   let lateStepTick = 0;
@@ -359,6 +367,9 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   // 端末の種類（読み込みの画面で選ぶ、deviceBudget.ts）は、描き始めるここで固める。
   const deviceKind = deviceKindStore.lock();
   const cabWarm = createCabWarm();
+  /** 起動の仕上げでの描き方。WebGL2 の予備は、リンクを待つ分だけ読み込みが延び、運転席は速くならなかったので、しない。
+   * 落ちて開き直したときも、読み込みのあいだに続けて落ちないよう、しない（走りながら描く）。 */
+  const cabRush = pipelineLink || resumed ? null : { shadersOnly: warmsShadersOnly(deviceKind) };
   const cabCamera = new THREE.PerspectiveCamera();
   const leavingCamera = new THREE.PerspectiveCamera();
   const resize = () => {
@@ -661,7 +672,7 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     const filmFrame = !film ? null
       : loadingOpen && firstLeft?.length ? firstLeft[0]
       : !heldForFinish || releasing ? filmFrameAt(film.index, film.elapsedS, camera.aspect)
-        : stillsLeft[0] ?? (startupStage === "other" && otherPhase !== "idle" ? filmOtherFrame() : filmWarm[0]) ?? filmFrameAt(film.index, film.elapsedS, camera.aspect);
+        : stillsLeft[0] ?? filmWarm[0] ?? filmFrameAt(film.index, film.elapsedS, camera.aspect);
     controls.film = filmFrame;
     if (film || !train.visible) {
       const tram = filmFrame?.tram ?? true;
@@ -675,11 +686,12 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     stationDrawing.update(Math.min(1, (filmFrame?.track ?? 1) * 1.6), frameNow);
     trackDrawing.update(Math.max(0, ((filmFrame?.track ?? 1) - 0.25) / 0.75), frameNow);
     if (tramAppears) { tramAppears = false; composer.beginTramDrawing(); }
-    const { poseErrorM: cameraPoseErrorM, lookTarget: resolvedLookTarget } = cameraRig.update({
+    const { poseErrorM: cameraPoseErrorM, lookTarget: resolvedLookTarget, doorStepLight, seeThrough } = cameraRig.update({
       mode, inspecting, realDeltaSeconds, center: p, forward, lateralVector, routeDistance, cabMirror,
       leadingCar, leadingBodyForward, leadingBodyLateral, frontCarWorldQuaternion: playerPose.frontCarWorldQuaternion,
       confinedWeight,
     });
+    lightDoorSteps(doorStepLight);
     if (replaying && !inspecting) filmTape.placeReplayCamera(camera, p, routeForward);
     filmTape.afterCamera(camera, p, routeForward, controls);
     // 影は俯瞰だけ段に分ける。ほかの視点は電車を中心にした1枚（sunCascades.ts）。
@@ -695,10 +707,12 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     const sightAids = { ...sightAidsFor(mode, controls.inspecting, controls.sightAidChoice), ...cameraRig.stillSightAids() };
     // 開いた直後の画では、線路が伸び始めるまで、今の街を実物のまま見せる（openingFilm.ts）。
     if (filmFrame && filmFrame.track === 0) sightAids.portal = sightAids.sightTube = false;
-    portalUniforms.portalEnabled.value = sightAids.portal ? 1 : 0;
+    // 2025年版の渋谷は、今の建物の中を電車が通る。透かさないと、扉のカットが壁の中になる。
+    const portalWeight = scenarioProfile(controls.scenarioId).edition === "1969" ? seeThrough : 1;
+    portalUniforms.portalEnabled.value = sightAids.portal ? portalWeight : 0;
     // 俯瞰は引くほど筒を太くする（30 mまで）。
     const mapView = mode === "map" && !controls.inspecting;
-    portalUniforms.portalSightEnabled.value = sightAids.sightTube ? 1 : 0;
+    portalUniforms.portalSightEnabled.value = sightAids.sightTube ? portalWeight : 0;
     portalUniforms.portalRadiusM.value = mapView ? mapSightRadiusM(controls.mapOrbit.distanceM) : 9;
     portalUniforms.portalFeatherM.value = portalUniforms.portalRadiusM.value * 0.75;
     updateSightAids(portalUniforms.portalEye.value, sightAids, trackTraceShownFor(mode, controls.inspecting) && (filmFrame?.track ?? 1) >= 1, Math.min(realDeltaSeconds, 0.1), sim.direction, filmFrame?.building);
@@ -732,9 +746,12 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     // 追尾で街が落ち着いているあいだに、運転席から見える物を少しずつ描いておく（cabWarm.ts）。霧を切ると
     // シェーダの鍵が変わるので、大きく引いているあいだは進めない。
     let restoreCab: (() => void) | null = null;
-    if (mode === "follow" && !inspecting && !film && startupStage === "done" && scene.fog && !composer.sweepWaiting && !composer.sweeping()) {
+    const mayWarmCab = mode === "follow" && !inspecting && scene.fog !== null;
+    // 起動の仕上げでも、年代ごとに、乗る人の視点を描いたあとのコマから、描き終わるまで続ける。画は写した1枚か幕に隠れている。
+    const rushingCab = cabRush !== null && warming && mayWarmCab && cabRushAt !== null && frameNow - cabRushAt < CAB_RUSH_LIMIT_MS;
+    if (rushingCab || (mayWarmCab && !film && startupStage === "done" && !composer.sweepWaiting && !composer.sweeping())) {
       placeCabCameras(cabCamera, leavingCamera, camera, { leadingCar, leadingBodyForward, leadingBodyLateral, cabMirror });
-      restoreCab = cabWarm.next(scene, camera, [cabCamera, leavingCamera], (sphere) => sunCascades.covers(sphere), frameNow, lastRenderMs);
+      restoreCab = cabWarm.next(scene, camera, [cabCamera, leavingCamera], (sphere) => sunCascades.covers(sphere), frameNow, lastRenderMs, rushingCab ? cabRush! : undefined);
     }
     let drawn = false;
     try {
@@ -750,11 +767,13 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
         ui.onRenderDead();
       }
     }
+    // 描いた物を控えてから、印を戻す。切り替えたとき、控えた物はその場で全部出る（revealGate.ts）。
+    if (warming && drawn) for (const memo of [revealGate, cabWarm]) memo.markDrawn(scene, renderPass.camera, restoreCulling !== null);
     restoreCulling?.();
     restoreCab?.();
     if (loadingOpen && drawn) firstLeft?.shift();
     if (heldForFinish && drawn) {
-      if (stillsLeft.length) { heldPicture.addStill(); stillsLeft.shift(); }
+      if (stillsLeft.length) { stillsLeft.shift(); heldPicture.addStill(!stillsLeft.length); }
       // 用意で本体の処理が塞がっていても、手のずれは空いたコマごとに重ねる。
       if (film && lookWhenHeld) {
         const { yaw, pitch, zoom } = controls.filmLook;
@@ -764,16 +783,23 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     // 次の場面へ溶けて替わるコマは、ここで写しておく。
     if (film && drawn && startupStage === "done" && !heldForFinish && filmEnds(film, filmSkipped)) heldPicture.hold(false);
     if (warming && drawn) {
-      // 描いた物を控えてから戻す。切り替えたとき、控えた物はその場で全部出る（revealGate.ts）。
-      revealGate.markDrawn(scene, renderPass.camera, restoreCulling !== null);
-      if (otherDraw) {
-        startupReport.otherDrawMs = Math.round(performance.now() - renderStartedAt);
-        switchBackFromOther();
-        startupReport.otherMs = Math.round(performance.now() - otherStartedAt);
-      } else {
+      const drawMs = Math.round(performance.now() - renderStartedAt);
+      if (restoreCab) { startupReport.cabMs += drawMs; startupReport.cabFrames += 1; }
+      else if (otherDraw) startupReport.otherDrawMs += drawMs;
+      else startupReport.warmMs += drawMs;
+      if (cabRush && cabRushAt === null && mayWarmCab && !restoreCulling && (!film || filmFrame?.weight === 0)) cabRushAt = performance.now();
+      else if (!restoreCab || !cabWarm.waiting()) {
+        // 視野の外まで全部描いたら、もう一方の年代は1コマで足りる。
+        if (otherDraw && restoreCulling) filmWarm = [];
         filmWarm.shift();
-        warmDrawn = filmWarm.length === 0;
-        startupReport.warmMs += Math.round(performance.now() - renderStartedAt);
+        if (!filmWarm.length) {
+          cabRushAt = null;
+          if (otherDraw) {
+            switchBackFromOther();
+            startupReport.otherMs = Math.round(performance.now() - otherStartedAt);
+            if (film) filmWarm = filmWarmFrames();
+          } else warmDrawn = true;
+        }
       }
     }
     lastRenderMs = performance.now() - renderStartedAt;
@@ -892,9 +918,7 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
       // 開いたあとの用意は、画（openingFilm.ts）の裏で進む。帯は幕の続きから伸ばし、画を待つ分を区間の前半に数える。
       if (film && !loadingOpen && startupStage !== "done" && frameNow - lastBehindUi >= 250) {
         lastBehindUi = frameNow;
-        const behind = startupStage === "prepare" || startupStage === "other" ? startupStage : "warm";
-        const drawing = startupStage === "other" && otherPhase === "draw" ? 0.6 : 0;
-        ui.loadingStore.set({ segment: null, within: behind === "prepare" ? (heldForFinish ? 0.7 : filmPrepareWait(film) * 0.7) : drawing, behind });
+        ui.loadingStore.set({ segment: null, ...behindProgress(startupStage, otherPhase, heldForFinish ? 1 : filmPrepareWait(film)) });
       }
       if (startupStage !== "done" && mayFinish && (startupStage !== "town" || firstLeft || frameNow - lastLoadingUi >= 250) && !stillsLeft.length) {
         lastLoadingUi = frameNow;

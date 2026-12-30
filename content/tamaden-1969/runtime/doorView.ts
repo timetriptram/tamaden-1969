@@ -1,44 +1,143 @@
 // 扉を開けているあいだだけ、外から見せる（2026-12-26 作者「運転席からドアを開けると、ドアを開けたところが見えて、
-// 閉じたら元になる方があった方がいい」）。運転席からは自分の車の扉が見えないので、開ける側の斜め上の追尾へ移り、
+// 閉じたら元になる方があった方がいい」）。運転席からは自分の車の扉が見えないので、外の1カットを見せて追尾へ着き、
 // 閉まり切ったら、元の向きとレンズの運転席へ戻す。ボタンもモードも足さない。ほかの視点で開けたときは動かさない。
-import { CAB_VIEWPOINT, DEFAULT_CAMERA_FOCAL_LENGTH_MM, type CameraMode } from "./cameraControls.ts";
-import { doorsClosed, type DoorPhase, type DoorState } from "./doorControl.ts";
-import { smootherstep, wrapAngle } from "./cameraSwing.ts";
+import { CONFINED_FOLLOW, STREET_FOLLOW, followAimAt, type CameraMode } from "./cameraControls.ts";
+import { doorsClosed, stepsUsedAt, type DoorPhase, type DoorState } from "./doorControl.ts";
+import { islandSidesFor } from "./safetyZoneLayout.ts";
+import { STOPS } from "./tamadenRoute.ts";
+import type { RunDirection } from "./runDirection.ts";
+import { smootherstep } from "./cameraSwing.ts";
+import { smoothPath, type PathKey } from "./cameraPath.ts";
 
-/**
- * 扉を見る追尾の構図。yaw は電車のまわりの角度で、正の側が進行方向の左（扉が開くのは左。frameLoop.ts）。
- * 左後ろの低い所に置き、2両とも・2つの戸口・ステップ・安全地帯を入れる（2026-12-29 作者「もうすこしカメラを下げて回り込む、
- * にりょううつすがうしろから」。隣の車線のバスや車が前を通るのはかまわない、同日「バスは過ぎてく」）。
- * 横の画面は横まで回り込む（同日「今の横は良い」）。縦の画面は、作者が iPhone で合わせた構図（同日「こんなかんじとかでもよき」。
- * 画面の数字は上通の停止位置で方位 217.89°・上向き 1.15°・高さ 36.39 m・27 mm）で、後ろ寄りから近く低く見る。
- * `acrossDeg` は水平に写す角度で、画面の縦横比が違っても2両が切れないよう、レンズをここから決める（縦の画面では約25 mm）。
- * 採らなかった案：縦も横の画面と同じ位置で、レンズだけ広くする（2両を入れると 8.5 mm になり、電車が小さくてステップが見えない）。
- * 縦で離れて横まで回る（上通で沿道の家の中へ入る）。扉のそばまで寄せる（両端が切れる）。
- */
-const DOOR_VIEW = {
-  wide: { yaw: 0.85, pitch: -0.15, zoom: 0.95, acrossDeg: 71 },
-  tall: { yaw: 0.58, pitch: -0.23, zoom: 1.1, acrossDeg: 25 },
-} as const;
-/** 2両とも入る構図とレンズ（2026-12-28 作者「2両全部見えるぐらいの角度で」）。幅の足りる画面では、追尾のふだんのレンズのまま。 */
-export function doorViewFor(width: number, height: number) {
-  const { acrossDeg, ...view } = width < height ? DOOR_VIEW.tall : DOOR_VIEW.wide;
-  // 焦点距離は高さ 24 mm の画面で数える（cameraControls.ts の cameraFovForFocalLength）ので、半分は 12 mm。
-  const focalLengthMm = 12 * (width / height) / Math.tan(acrossDeg * Math.PI / 360);
-  return { ...view, focalLengthMm: Math.min(DEFAULT_CAMERA_FOCAL_LENGTH_MM.follow, focalLengthMm) };
+/** 扉を開ける所の種類：道の安全地帯、歩道から乗る所（安全地帯が無い）、玉電ビルの中の渋谷。カメラの通れる所が違う。 */
+export type DoorPlace = "street" | "kerb" | "shibuya";
+/** その位置（車体の中心）と向きで開ける扉の、所の種類。いちばん近い停留場で決める。 */
+export function doorPlaceAt(trainCentreM: number, direction: RunDirection): DoorPlace {
+  if (!stepsUsedAt(trainCentreM)) return "shibuya";
+  const stop = STOPS.reduce((best, next) => (Math.abs(next.distance - trainCentreM) < Math.abs(best.distance - trainCentreM) ? next : best));
+  return islandSidesFor(stop).includes(direction > 0 ? 1 : -1) ? "street" : "kerb";
 }
 
 /**
- * 運転席から外へ回り込む時間と、戻る時間 [s]。ふだんの視点の切り替え（0.45 秒）では、どこを回ったか分からないほど
- * 速い（2026-12-26 作者「シュッて回る時に少し早すぎる」）。動かし方は、ほかの回り込みと同じ、ゆっくり始めて
- * ゆっくり終わる曲線（cameraSwing.ts）。
+ * 着いた先の追尾の構図：カットの終わりの所を、その場所の追尾の置き方で言い直す。後ろの上から、2両とも・停留場・まわりの街を
+ * 入れる（2026-12-30 作者「引きで全体が写る」）。縦の画面は、2両が切れないよう遠くから見る。
  */
-export const DOOR_GLIDE_S = { outside: 4, back: 3 } as const;
+export function doorViewFor(width: number, height: number, place: DoorPlace) {
+  const id = doorShotFor(width < height, place);
+  const { eye, focalLengthMm } = doorShotAt(id, doorShotSeconds(id));
+  const { distanceM, liftM, lateralM } = place === "shibuya" ? CONFINED_FOLLOW : STREET_FOLLOW;
+  return { ...followAimAt(eye[0], eye[1], eye[2], distanceM, liftM, lateralM), focalLengthMm };
+}
+
+/** 電車の中心から見た点 [m]：前・左・レールからの高さ。 */
+export type TrainPoint = readonly [ahead: number, left: number, up: number];
 /**
- * 運転席で押してから、扉の弁を切り替えるまで待つ時間 [s]（作者「押してから開くまで多少回り込んでから開く」）。
- * 弁を切り替えると先にステップが約 1 秒で出て、それから戸が開くので、カメラが着くころに戸が動き出す。
- * 見せ方のための間で、実物の操作に基づく値ではない。
+ * 扉を開けたときの1カット。先頭の戸口の脇から振り返った画へ切り替え → ステップが出て片開きの戸が開き始めるのを、ごくゆっくり
+ * 進みながら見せ → 立った人の目の高さのまま真ん中の戸まで歩き、両開きが開くのを見せ → 車体を見たまま後ろの戸の側へ回り込み、
+ * 上がりながら、これから走る向きの俯瞰で終わる（2026-12-30 作者「真ん中まで歩き、車体方向を見ながらくるっと回って前向きの俯瞰に」
+ * 「動き始めに後ろに引くのは不要、シンプルな動きに」）。前後には後ろへ進むだけで、戻らない。途中の点で止めない。
+ * 採らなかった案：後ろの戸を過ぎるまで同じ高さで進んでから回る（同日作者「最後まで後ろへ行くと遅い」）、前の位置のまま上がって
+ * 回る（真ん中の戸が開く所が小さい）、真ん中の戸から俯瞰へ画を切り替える、前へ下がって3つの戸を全部入れてから、上がりながら横を
+ * 回る（同日作者「ぐるってねじりながら」）、運転席から外へ回り込んでから開ける（ステップが出る所を見逃す）、扉から降りて歩く
+ * （電車を透かすか、変に見える）、まわりを1周する（冗長）。
+ * 渋谷は、上がらずに終える。玉電ビルの中のホームなので、高く引くとカメラが壁の中へ入り、電車が隠れる。ホームの柱と車体のあいだを通る。
+ * 歩道から乗る所（三軒茶屋の上り）は、沿道の家と電柱が近い。車体と電柱（左 約4 m）のあいだを通り、家の壁より内で終える。
+ * 並びは、時刻 [s]・目の位置（前・左・高さ）・見ている点（同じ）・レンズ [mm]。
  */
-export const DOOR_HOLD_S = 2.5;
+const DOOR_SHOT = {
+  tall: [
+    [0, 10.8, 2.6, 2.02, 5.7, -0.3, -0.15, 12.2],
+    [1.9, 10.35, 2.72, 2.02, 5.5, -0.2, -0.05, 12.1],
+    [2.8, 9.2, 3.05, 2.01, 4.7, 0, 0.35, 12],
+    [4.3, 5.9, 3.85, 2, 2, 0.5, 1.05, 12],
+    [5.2, 3.6, 4.6, 2.35, 0.6, 0.3, 1.2, 12],
+    [6.2, -2.5, 6.3, 4.1, -1, 0.1, 1.4, 13.5],
+    [7.4, -16, 5.6, 9.2, -0.9, 0, 1.5, 19],
+    [9.2, -33.52, 7.04, 14.63, -0.5, 0, 1.55, 27],
+  ],
+  wide: [
+    [0, 10.8, 2.5, 2.02, 5.55, 0.08, -0.22, 16.8],
+    [1.9, 10.35, 2.65, 2.02, 5.4, 0.1, -0.1, 16.6],
+    [2.8, 9.2, 3, 2.01, 4.6, 0.2, 0.4, 16.2],
+    [4.3, 5.9, 3.85, 2, 1.9, 0.6, 1.2, 15.5],
+    [5.2, 3.6, 4.8, 2.3, 0.6, 0.4, 1.3, 15.5],
+    [6.3, -1.8, 6.9, 3.7, -0.8, 0.1, 1.5, 18],
+    [7.4, -8.6, 8.4, 5.9, -0.7, 0, 1.55, 23],
+    [8.9, -15.29, 9.11, 7.81, -0.5, 0, 1.55, 27],
+  ],
+  kerbTall: [
+    [0, 10.8, 2.5, 2.02, 5.7, -0.3, -0.15, 12.2],
+    [1.9, 10.35, 2.55, 2.02, 5.5, -0.2, -0.05, 12.1],
+    [2.8, 9.2, 2.7, 2.01, 4.6, 0, 0.35, 11.8],
+    [4.3, 5.9, 2.85, 2, 2, 0.5, 1.1, 11.5],
+    [5.3, 2.8, 2.95, 2.2, 0, 0.2, 1.3, 11.5],
+    [6.4, -3.2, 3.9, 3.9, -1, 0.1, 1.4, 13],
+    [7.6, -13, 4.7, 7.8, -0.9, 0, 1.5, 16.5],
+    [9.4, -23.5, 5.2, 11.6, -0.5, 0, 1.55, 20],
+  ],
+  kerbWide: [
+    [0, 10.8, 2.5, 2.02, 5.55, 0.08, -0.22, 16.8],
+    [1.9, 10.35, 2.55, 2.02, 5.4, 0.1, -0.1, 16.6],
+    [2.8, 9.2, 2.7, 2.01, 4.6, 0.2, 0.4, 16],
+    [4.3, 5.9, 2.85, 2, 1.9, 0.6, 1.2, 15],
+    [5.3, 2.8, 2.95, 2.2, 0, 0.3, 1.35, 14.5],
+    [6.4, -3.2, 3.5, 3.6, -0.9, 0.1, 1.5, 16],
+    [7.6, -10, 3.7, 6.2, -0.8, 0, 1.55, 19],
+    [9.2, -17, 4, 8.2, -0.5, 0, 1.55, 22],
+  ],
+  shibuyaTall: [
+    [0, 10.8, 2.3, 2, 5.89, -0.31, -0.1, 12.6],
+    [1.2, 10.3, 2.35, 2.02, 5.5, -0.2, 0.1, 12.2],
+    [2.1, 8.8, 2.4, 2.03, 4.4, 0, 0.5, 12],
+    [3.6, 5.4, 2.5, 2.05, 1.6, 0.3, 1.1, 11.5],
+    [4.8, 2.2, 2.5, 2.1, -0.8, 0.2, 1.3, 11],
+    [6.2, -3, 2.5, 2.25, -0.9, 0.1, 1.4, 10.5],
+    [7.7, -9.5, 2.45, 2.55, -0.5, 0, 1.4, 10.5],
+    [9.2, -14, 2.4, 2.9, 0, 0, 1.4, 10.5],
+  ],
+  shibuyaWide: [
+    [0, 10.8, 2.3, 2, 5.68, 0.13, -0.15, 17],
+    [1.2, 10.3, 2.35, 2.02, 5.4, 0.1, 0.05, 16.6],
+    [2.1, 8.8, 2.4, 2.03, 4.4, 0.2, 0.6, 16],
+    [3.6, 5.4, 2.5, 2.05, 1.6, 0.4, 1.2, 14.5],
+    [4.8, 2.2, 2.5, 2.1, -0.8, 0.3, 1.35, 13],
+    [6.2, -3, 2.5, 2.25, -0.9, 0.1, 1.4, 13],
+    [7.7, -9.5, 2.45, 2.55, -0.5, 0, 1.4, 15],
+    [9.2, -14, 2.4, 2.9, 0, 0, 1.4, 18],
+  ],
+} as const satisfies Record<string, readonly PathKey[]>;
+/** 点の前後で速さをならす幅 [s]。 */
+const DOOR_SHOT_SPREAD_S = 0.22;
+export type DoorShotId = keyof typeof DOOR_SHOT;
+const SHOT_IDS = { street: ["tall", "wide"], kerb: ["kerbTall", "kerbWide"], shibuya: ["shibuyaTall", "shibuyaWide"] } as const;
+export const doorShotFor = (tall: boolean, place: DoorPlace): DoorShotId => SHOT_IDS[place][tall ? 0 : 1];
+/** カットの長さ [s]。 */
+export const doorShotSeconds = (id: DoorShotId): number => DOOR_SHOT[id][DOOR_SHOT[id].length - 1][0];
+const shotOf = (id: DoorShotId) => {
+  const path = smoothPath(DOOR_SHOT[id], DOOR_SHOT_SPREAD_S);
+  return (t: number): { eye: TrainPoint; look: TrainPoint; focalLengthMm: number } => {
+    const [ahead, left, up, lookAhead, lookLeft, lookUp, focalLengthMm] = path(t);
+    return { eye: [ahead, left, up], look: [lookAhead, lookLeft, lookUp], focalLengthMm };
+  };
+};
+const SHOTS: Record<DoorShotId, ReturnType<typeof shotOf>> = { tall: shotOf("tall"), wide: shotOf("wide"), kerbTall: shotOf("kerbTall"), kerbWide: shotOf("kerbWide"), shibuyaTall: shotOf("shibuyaTall"), shibuyaWide: shotOf("shibuyaWide") };
+/** カットの `t` 秒の、目の位置・見ている点・レンズ。 */
+export const doorShotAt = (id: DoorShotId, t: number) => SHOTS[id](t);
+/** 実際の追尾の構図へ寄せる割合。曲がった線路では、追尾の構図が少しずれる（cameraRig.ts）。カットの後ろの半分で寄せる。 */
+export const doorShotSettle = (id: DoorShotId, t: number) => { const s = doorShotSeconds(id); return smootherstep((2 * t) / s - 1); };
+/** ステップのまわりを明るくする割合（doorStepLight.ts）。人の目の高さで戸を見せるあいだ点け、上がるにつれて消す：残したまま
+ * 車の列の上へ出ると、すぐ下を通る淡い色の車が白く飛んだ。渋谷はステップが出ないので点けない。 */
+export const doorShotLight = (id: DoorShotId, t: number) => {
+  if (id === "shibuyaTall" || id === "shibuyaWide") return 0;
+  const u = Math.min(1, Math.max(0, (doorShotAt(id, t).eye[2] - 2.05) / 0.9));
+  return 1 - u * u * (3 - 2 * u);
+};
+
+/**
+ * 運転席で押してから、扉の弁を切り替えるまで待つ時間 [s]。画が替わったと分かってから、ステップが動き出す。弁を切り替えると
+ * 先にステップが約 1 秒で出て、それから戸が開く。見せ方のための間で、実物の操作に基づく値ではない。
+ */
+export const DOOR_HOLD_S = 0.6;
 
 /**
  * 扉のボタンを押したとき、弁を切り替えるまで待つ時間（模擬時間 [s]）。待つのは運転席から、閉まり切った扉を開ける
@@ -49,56 +148,11 @@ export function doorHoldFor(doors: DoorState, mode: CameraMode, timeScale: numbe
   return mode === "cab" && doorsClosed(doors) ? DOOR_HOLD_S * timeScale : 0;
 }
 
-/** 扉を見せる回り込み。`outside` は運転席から外へ、`back` は外から運転席へ。 */
-export type DoorGlide = keyof typeof DOOR_GLIDE_S;
-
-export interface Vec3 { x: number; y: number; z: number }
 /**
- * 弧の引っぱり [m]：運転台の脇からすぐ出て（cab）、横へふくらみながら後ろへ回る（outside）。
- * 前の窓から出ると、三軒茶屋の安全地帯の先に立つ鉄の柱が、目の 1 m 前を横切って画面をふさいだ（2026-12-26）。
- * `aside` は電車の中心線からの横。外で見回して右側や真後ろに居たときも、車体の上や中を通らないだけ離す。
+ * 扉を見せる切り替え。所の種類なら外のカットへ、`back` は運転席へ。どちらも途中の移動を見せずに替える。前は運転席から外へ
+ * 回り込み、同じ道を戻っていて、ステップが出る所と戻る途中の車体の脇が見どころにならなかった。
  */
-const ARC = { cab: { ahead: 1, aside: 4.1, up: 0.5 }, outside: { ahead: 9, aside: 6, clearM: 1.5 }, fullM: 19 } as const;
-
-/**
- * 回り込みの途中のカメラの位置。始めと終わりの点を結ぶ3次のベジェで、まっすぐ結ぶと車体の中を長く通るので、
- * 運転台の脇からすぐ出て（戻るときはそこから入って）車体の外を回る。回るのは、外の点のある側。`progress` は
- * 緩めたあとの進み（0〜1）。
- */
-export function doorGlidePoint(glide: DoorGlide, from: Vec3, to: Vec3, forward: Vec3, left: Vec3, progress: number): Vec3 {
-  const [cab, outside, t] = glide === "outside" ? [from, to, progress] : [to, from, 1 - progress];
-  const reach = Math.min(1, Math.hypot(cab.x - outside.x, cab.y - outside.y, cab.z - outside.z) / ARC.fullM);
-  // 運転士の目は中心線の左 0.58 m（どちらの向きに走っても進行方向の左）。
-  const cabAside = -CAB_VIEWPOINT.x;
-  const outsideAside = cabAside + (outside.x - cab.x) * left.x + (outside.y - cab.y) * left.y + (outside.z - cab.z) * left.z;
-  const side = outsideAside < 0 ? -1 : 1;
-  const cabPull = side * ARC.cab.aside - cabAside;
-  const outsidePull = side * Math.max(ARC.outside.aside, Math.abs(outsideAside) + ARC.outside.clearM) - outsideAside;
-  const u = 1 - t;
-  const at = (axis: "x" | "y" | "z") => {
-    const nearCab = cab[axis] + reach * (forward[axis] * ARC.cab.ahead + left[axis] * cabPull + (axis === "y" ? ARC.cab.up : 0));
-    const nearOutside = outside[axis] + reach * (forward[axis] * ARC.outside.ahead + left[axis] * outsidePull);
-    return u * u * u * cab[axis] + 3 * u * u * t * nearCab + 3 * u * t * t * nearOutside + t * t * t * outside[axis];
-  };
-  return { x: at("x"), y: at("y"), z: at("z") };
-}
-
-/**
- * 回り込みの途中の視線の向き。注視点を直線で動かすと、横や後ろを見ていたときに点が目のすぐそばを通り、画面が
- * 振り回される。水平の角度と俯仰を、近い向きに回す。
- */
-export function doorGlideLook(from: Vec3, to: Vec3, progress: number): Vec3 {
-  const pitchOf = (v: Vec3) => Math.atan2(v.y, Math.hypot(v.x, v.z));
-  const yawFrom = Math.atan2(from.x, from.z);
-  const yaw = yawFrom + wrapAngle(Math.atan2(to.x, to.z) - yawFrom) * progress;
-  const pitch = pitchOf(from) + (pitchOf(to) - pitchOf(from)) * progress;
-  return { x: Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) };
-}
-
-/** これより離れていたら回り込まずに据える [m]。電車がよそへ移ったとき（ワープなど）に、街の中を長く飛ばさない。 */
-export const DOOR_GLIDE_MAX_M = 100;
-
-export const doorGlideProgress = (glide: DoorGlide, elapsedS: number) => smootherstep(elapsedS / DOOR_GLIDE_S[glide]);
+export type DoorGlide = DoorPlace | "back";
 
 export type DoorViewMove = "outside" | "back" | "forget" | null;
 

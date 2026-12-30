@@ -261,7 +261,7 @@ export function useDriving(controlsRef: RefObject<RuntimeControls>, { setSnapsho
     const sim = controlsRef.current.sim;
     if (sim.doors.command === "open") sim.doors.command = "closed";
     else if (canOpenDoors(sim.speed, Math.min(ROUTE_LENGTH, sim.distance + TRAIN_START_OFFSET))) {
-      // 運転席からは、カメラが外へ回り込むのを待って開ける（doorView.ts）。
+      // 運転席からは、画が外へ替わったと分かってから開ける（doorView.ts）。
       sim.doors.holdS = doorHoldFor(sim.doors, controlsRef.current.cameraMode, sim.timeScale);
       sim.doors.command = "open";
     } else return;

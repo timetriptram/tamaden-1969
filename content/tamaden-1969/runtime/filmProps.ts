@@ -49,23 +49,52 @@ export function createDrawing(scene: THREE.Object3D, names: RegExp) {
   };
 }
 
-/** 差し替える絵が寄る速さ [1/s] と、寄り続ける長さ [s]。止まって見えない速さで、放っておいてもぼけない所まで。 */
+/** 最初の1枚が寄る速さ [1/s] と、寄り続ける長さ [s]。 */
 const PUSH_PER_S = 0.035;
 const PUSH_S = 12;
-/** 差し替える絵：最初の1枚を見せておく長さ、1枚ごとの長さ、溶ける長さ [s]。 */
-const FIRST_STILL_S = 3.2;
+/** 絵1枚ごとの長さと、溶けて替わる長さ [s]。 */
 const STILL_S = 4;
 const STILL_FADE_S = 0.7;
+/** 差し替える絵は、この倍率に広げた余りの中で動かす。端が見えない範囲の、横・縦のずれ [%] と、左右へ振る角 [°]。 */
+const STILL_SCALE = 1.3;
+/** そのうち、流す動きに使わずに残る分。手でなぞったときに使う。 */
+const STILL_ROOM = 1.08;
+const SLIDE = { x: 6.5, y: 5, turn: 7 } as const;
+/** 回り込んで見えるように、どの絵も同じ向きへ流す。縦は1枚ごとに上下を替える。 */
+const slide = (index: number, side: 1 | -1) => {
+  const up = index % 2 ? 1 : -1;
+  return `perspective(300vmax) rotateY(${SLIDE.turn * side}deg) scale(${STILL_SCALE}) translate(${SLIDE.x * side}%, ${SLIDE.y * side * up}%)`;
+};
+
+/**
+ * 差し替える絵 `index` の動きと出入り。1枚目は出たら下に居続け、2枚目からはその上に出ては消える。最後の1枚が消えると、
+ * 1枚目へ戻る。
+ */
+export function stillTurn(index: number, count: number) {
+  const cycleS = count * STILL_S;
+  const at = (seconds: number) => Math.min(1, (index * STILL_S + seconds) / cycleS);
+  const [from, to] = [slide(index, 1), slide(index, -1)];
+  const move = [{ transform: from, offset: 0 }, { transform: from, offset: at(0) }, { transform: to, offset: at(STILL_S + STILL_FADE_S) }, { transform: to, offset: 1 }];
+  const gone = at(STILL_S + STILL_FADE_S);
+  const out = index === count - 1 ? [{ opacity: 1, offset: at(STILL_S - STILL_FADE_S) }] : [{ opacity: 1, offset: gone }, { opacity: 0, offset: gone }];
+  const fade = index === 0 ? [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 1 }]
+    : [{ opacity: 0, offset: 0 }, { opacity: 0, offset: at(0) }, { opacity: 1, offset: at(STILL_FADE_S) }, ...out, { opacity: 0, offset: 1 }];
+  return { move, fade, cycleMs: cycleS * 1000, fadeMs: (index === 0 ? STILL_FADE_S : cycleS) * 1000 };
+}
 
 /**
  * 描いたばかりの1枚を写して、描く面の上に重ねる。裏で1969年版を組んで描くあいだも、寄る動きと絵の差し替えはブラウザの合成の側で
- * 進むので、本体の処理が塞がっても止まらない。
+ * 進むので、本体の処理が塞がっても止まらない。差し替える絵は、用意が済むまで順にくり返す（2026-12-29 作者「止まった状態で待つと
+ * 飽きてくる」。前は、絵が一巡したあと最後の1枚で止まっていた）。
  * WebGPU の面は、描いた同じ task の中でだけ読める。
  */
 export function createHeldPicture(canvas: HTMLCanvasElement) {
   let frame: HTMLElement | null = null;
   let heldAt = 0;
-  let stills = 0;
+  /** 差し替える絵。全部そろったら、同じ時計で回し始める。 */
+  let stills: HTMLElement[] = [];
+  let turningAt = Infinity;
+  let fades: Animation[] = [];
   const remove = (picture: HTMLElement | null) => {
     if (!picture) return;
     picture.remove();
@@ -79,37 +108,44 @@ export function createHeldPicture(canvas: HTMLCanvasElement) {
     frame?.append(copy);
     return copy;
   };
-  const pushIn = (copy: HTMLElement, delayS: number) =>
-    copy.animate([{ transform: "scale(1)" }, { transform: `scale(${1 + PUSH_PER_S * PUSH_S})` }], { duration: PUSH_S * 1000, delay: delayS * 1000, fill: "both" });
-  const drop = () => { remove(frame); frame = null; };
+  const turn = (delay: number) => {
+    fades = stills.map((copy, index) => {
+      const { move, fade, cycleMs, fadeMs } = stillTurn(index, stills.length);
+      copy.style.opacity = "";
+      copy.animate(move, { duration: cycleMs, iterations: Infinity, delay, fill: "both" });
+      return copy.animate(fade, { duration: fadeMs, iterations: index === 0 ? 1 : Infinity, delay, fill: "both" });
+    });
+  };
+  const drop = () => { remove(frame); frame = null; stills = []; fades = []; turningAt = Infinity; };
   /** 写してからの時間。アニメーションの時計は、寄り切ると止まるので使わない。 */
   const elapsedS = () => (performance.now() - heldAt) / 1000;
   return {
     get shown() { return frame !== null; },
     /** いま何倍に寄っているか。 */
-    zoom: () => 1 + PUSH_PER_S * Math.min(PUSH_S, elapsedS()),
+    zoom: () => performance.now() >= turningAt ? STILL_ROOM : 1 + PUSH_PER_S * Math.min(PUSH_S, elapsedS()),
     /** 次の場面へ移ってよいか。替わったばかりの絵は、少し見せてから。 */
-    settled: () => stills === 0 || elapsedS() < FIRST_STILL_S || elapsedS() >= FIRST_STILL_S + stills * STILL_S || (elapsedS() - FIRST_STILL_S) % STILL_S > 1.8,
+    settled: () => performance.now() < turningAt || ((performance.now() - turningAt) / 1000) % STILL_S > 1,
     /** `pushing` でなければ、溶かすために写すだけ。 */
     hold(pushing: boolean) {
       drop();
-      stills = 0;
       heldAt = performance.now();
       frame = document.createElement("div");
       frame.className = "held-picture";
       frame.setAttribute("aria-hidden", "true");
       canvas.after(frame);
       const copy = copyOf();
-      if (pushing) pushIn(copy, 0);
+      if (pushing) copy.animate([{ transform: "scale(1)" }, { transform: `scale(${1 + PUSH_PER_S * PUSH_S})` }], { duration: PUSH_S * 1000, fill: "both" });
     },
-    /** いま描いた1枚を、次に見せる絵として重ねる。出る時刻は、最初の1枚から数える。 */
-    addStill() {
+    /** いま描いた1枚を、差し替える絵として重ねる。`last` で全部そろい、最初の1枚を見せ終えてから回り始める。 */
+    addStill(last: boolean) {
       if (!frame) return;
-      const delayS = Math.max(0, FIRST_STILL_S + stills * STILL_S - elapsedS());
-      stills += 1;
       const copy = copyOf();
-      copy.animate([{ opacity: 0 }, { opacity: 1 }], { duration: STILL_FADE_S * 1000, delay: delayS * 1000, fill: "both" });
-      pushIn(copy, delayS);
+      copy.style.opacity = "0";
+      stills.push(copy);
+      if (!last) return;
+      const delayS = Math.max(0, STILL_S - elapsedS());
+      turningAt = performance.now() + delayS * 1000;
+      turn(delayS * 1000);
     },
     /** 手のずれ（filmLook.ts）を重ねる。寄る動きとは別の要素に掛けるので、互いに打ち消さない。 */
     look({ scale, x, y }: { scale: number; x: number; y: number }) {
@@ -120,8 +156,9 @@ export function createHeldPicture(canvas: HTMLCanvasElement) {
       const picture = frame;
       frame = null; // 寄ったまま薄れる。
       if (!picture) return;
-      // まだ出ていない差し替えの絵は、溶けるあいだにも出さない。
-      for (const waiting of picture.getAnimations({ subtree: true })) if (Number(waiting.currentTime) < Number(waiting.effect?.getTiming().delay ?? 0)) waiting.pause();
+      // 溶けるあいだに、次の絵へ替えない。
+      for (const fade of fades) if (fade.playState === "running") fade.pause();
+      stills = []; fades = []; turningAt = Infinity;
       picture.animate([{ opacity: 1 }, { opacity: 0 }], { duration: seconds * 1000, easing: "ease-in-out", fill: "forwards" }).finished.then(() => remove(picture), () => remove(picture));
     },
   };

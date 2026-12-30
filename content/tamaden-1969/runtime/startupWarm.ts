@@ -23,6 +23,12 @@ type Drawable = THREE.Object3D & { isMesh?: boolean; isLine?: boolean; isPoints?
 /** 読み込みの画面の下で、視野の外の物まで描いておくか。メモリの予算なので、端末の種類で決める。 */
 export const warmsOffscreen = (kind: DeviceKind): boolean => kind === "pc";
 
+/**
+ * 起動の仕上げで、運転席から見える物（cabWarm.ts）のうち、シェーダを組む物だけに絞るか。残りは走りながら描く。
+ * 「軽さ優先」は、読み込みのあいだの GPU の確保を少しでも低く保つ（2026-12-29）。
+ */
+export const warmsShadersOnly = (kind: DeviceKind): boolean => kind === "light";
+
 /** 視野の外を省く印をいったん切る。戻すときは返した関数を呼ぶ。 */
 export function drawEverything(root: THREE.Object3D): () => void {
   const culled: THREE.Object3D[] = [];

@@ -14,13 +14,13 @@ import {
   clampCameraFocalLength,
   type CameraMode,
 } from "./cameraControls";
-import { SPINE_LENGTH, elevationFor, routeX, routeZ } from "./tamadenRoute";
+import { SPINE_LENGTH, TRAIN_START_OFFSET, elevationFor, routeX, routeZ } from "./tamadenRoute";
 import { defaultPassengerSeat, nearestSeat } from "./passengerView.ts";
 import type { PassengerStickInput } from "./PassengerStick";
 import type { InspectionView, RuntimeControls } from "./runtimeControls.ts";
 import type { Viewpoint } from "./viewpoint.ts";
 import { FOLLOW_FLIP_SECONDS, swingDelta } from "./cameraSwing.ts";
-import { doorViewFor, doorViewMove } from "./doorView.ts";
+import { doorPlaceAt, doorViewFor, doorViewMove } from "./doorView.ts";
 import type { DoorPhase } from "./doorControl.ts";
 
 /**
@@ -112,16 +112,18 @@ export function useCameraControls(controlsRef: RefObject<RuntimeControls>) {
   /** 扉の動きに合わせて、外へ出る・運転席へ戻る。 */
   const followDoors = useCallback((doors: DoorPhase) => {
     const controls = controlsRef.current;
-    const move = doorViewMove({ before: doorsBeforeRef.current, doors, mode: controls.cameraMode, outside: controls.doorReturn !== null });
+    // ガイドで歩いて乗る扉（guideWalk.ts）は、外から見せない。
+    const move = controls.walk ? null : doorViewMove({ before: doorsBeforeRef.current, doors, mode: controls.cameraMode, outside: controls.doorReturn !== null });
     doorsBeforeRef.current = doors;
     if (move === "outside") {
       setDoorReturn({ ...controls.orbit });
       changeCamera("follow");
-      const { zoom, ...orbit } = doorViewFor(window.innerWidth, window.innerHeight);
+      const place = doorPlaceAt(controls.sim.distance + TRAIN_START_OFFSET, controls.sim.direction);
+      const { zoom, ...orbit } = doorViewFor(window.innerWidth, window.innerHeight, place);
       Object.assign(controls.orbit, orbit);
       setFocalLengthMm(orbit.focalLengthMm);
       controls.followZoom = zoom;
-      controls.doorGlide = "outside";
+      controls.doorGlide = place;
     } else if (move === "back" && controls.doorReturn) {
       const orbit = controls.doorReturn;
       setDoorReturn(null);

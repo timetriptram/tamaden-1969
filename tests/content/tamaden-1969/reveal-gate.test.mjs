@@ -30,7 +30,7 @@ function world() {
   return { scene, shared, root };
 }
 
-test("初めて描く材質と InstancedMesh だけを外し、描いたことのある材質の物は外さない", () => {
+test("初めて描く材質の物と、その材質では初めての InstancedMesh だけを外し、描いたことのある材質の物は外さない", () => {
   const { scene, shared, root } = world();
   const gate = createRevealGate();
   gate.open(scene, () => [root], 0);
@@ -47,7 +47,30 @@ test("初めて描く材質と InstancedMesh だけを外し、描いたこと�
   assert.equal(known.layers.mask, 1, "描いたことのある材質は外さない");
   assert.deepEqual(fillers.map((m) => m.layers.mask), [1, 1]);
   assert.equal(fresh.layers.mask, 0, "初めての材質");
-  assert.equal(instanced.layers.mask, 0, "InstancedMesh は材質が同じでも物ごとに組む");
+  assert.equal(instanced.layers.mask, 0, "1つずつの物で描いたことのある材質でも、InstancedMesh のシェーダは別に組む");
+});
+
+test("InstancedMesh は、同じ材質の別の1つを描いたことがあれば、本数が違っても外さない。1本ごとの色を持つ物は別に数える", () => {
+  const { scene, shared, root } = world();
+  const gate = createRevealGate();
+  const instancedAt = (count, z) => {
+    const mesh = new THREE.InstancedMesh(box, shared, count);
+    mesh.position.z = z;
+    return mesh;
+  };
+  scene.add(instancedAt(2, -10));
+  scene.updateMatrixWorld();
+  gate.markDrawn(scene, camera());
+  gate.open(scene, () => [root], 0);
+  const same = instancedAt(9, -40);
+  const coloured = instancedAt(2, -50);
+  coloured.setColorAt(0, new THREE.Color(1, 0, 0));
+  root.add(same, coloured, ...[-8, -9].map((z, i) => meshAt(new THREE.MeshStandardMaterial(), z, `filler-${i}`)));
+  scene.add(root);
+  scene.updateMatrixWorld();
+  assert.equal(gate.pump(camera(), 0, 0), 1);
+  assert.equal(same.layers.mask, 1);
+  assert.equal(coloured.layers.mask, 0);
 });
 
 test("画面の外の物はすぐ戻し、画面に入る物は近い順に戻す", () => {

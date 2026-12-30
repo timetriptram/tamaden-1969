@@ -2,7 +2,7 @@
 
 // 開いた直後の案内（2026-12-26 作者「ガイドするかどうかを、手動で選べば良い」）。ガイド付き（Practice.tsx）で乗るか、
 // ガイドなしで乗るかを選んでもらう。どんな体験かも、ここで短く言う（2026-12-27 作者）。開くたびに聞き、前にどちらを選んだかの記録は持たない（作者「二回目に聞いても良い」）。
-// 画面をなぞっても消えない。ボタンか把手か鍵盤を使い始めたら「ガイドなし」と同じで、触った所はそのまま効く。
+// 画面をなぞっても消えない。ボタンか把手か鍵盤を使い始めたら「操作ガイドなし」と同じで、触った所はそのまま効く。
 // 落ちたあとの乗り直し（sessionResume.ts）では出さない。
 import { useEffect, useSyncExternalStore } from "react";
 import type { LoadingStore } from "./loadingProgress.ts";
@@ -43,11 +43,11 @@ export function StartGuide({ store, onPractice, onRide }: { store: LoadingStore;
   return (
     <div className="start-guide">
       <section className="start-card start-choice" role="dialog" aria-labelledby="start-choice-title">
-        <h2 id="start-choice-title">{tr("かつての玉電に乗る", "Ride the old Tamaden")}</h2>
-        <p>{tr("1969年の路線と街を資料から復元", "The 1969 line and city, rebuilt")}<br />{tr("2025年の街にも玉電が復活", "The line runs in 2025 too")}<br />{tr("走りながら見比べられる", "Compare the two as you ride")}</p>
+        <h2 id="start-choice-title">{tr("もう一度 渋谷を玉電が走る", "The Tamaden rides again")}</h2>
+        <p>{tr("令和の街を あなたの運転で", "Drive it through today’s Shibuya")}<br />{tr("走りながら昭和へタイムトリップ", "and slip back to 1969 on the way")}</p>
         <div>
-          <button type="button" className="primary" onClick={onPractice}>{tr("ガイド付き", "With a guide")}<small>{tr("大橋まで約5分", "About 5 minutes")}</small></button>
-          <button type="button" onClick={onRide}>{tr("ガイドなし", "On your own")}<small>{tr("あとからガイドも選べる", "Guide in the menu")}</small></button>
+          <button type="button" className="primary" onClick={onPractice}>{tr("操作ガイドあり", "With a guide")}<small>{tr("大橋まで約5分", "About 5 minutes")}</small></button>
+          <button type="button" onClick={onRide}>{tr("操作ガイドなし", "On your own")}<small>{tr("あとからガイドも選べる", "Guide in the menu")}</small></button>
         </div>
       </section>
     </div>

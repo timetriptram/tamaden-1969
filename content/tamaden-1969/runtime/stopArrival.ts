@@ -14,8 +14,8 @@ export const STOP_NOTICE_S = 4;
  */
 export const TERMINUS_WAIT_S = 8;
 /**
- * 終点で扉を開けたとき、閉まり切ってから折り返すまでの長さ。見る人の実時間 [s]。扉を見せるカメラが運転席へ戻り切る
- * 時間（doorView.ts の DOOR_GLIDE_S.back、3 秒）より長くする。
+ * 終点で扉を開けたとき、閉まり切ってから折り返すまでの長さ。見る人の実時間 [s]。閉まり切ると画が運転席へ替わる
+ * （doorView.ts）ので、着いた街をもう一度見てから折り返せる長さにする。
  */
 export const AFTER_DOORS_S = 4;
 

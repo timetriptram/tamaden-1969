@@ -278,7 +278,7 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
     /** 自列車の2車体の先端（レール面の点）。車体の中に入った地面・路面を抜くのに使う（applyTrainFootprintCutNodes）。 */
     portalTrainFront: { value: new THREE.Vector3() },
     portalTrainRear: { value: new THREE.Vector3() },
-    /** 1 = 透かしを効かせる（運転席・客席・追尾・俯瞰）。0 = 建物をそのまま描く。 */
+    /** 1 = 透かしを効かせる（運転席・客席・追尾・俯瞰）。0 = 建物をそのまま描く。あいだの値は、その割合で効く（扉のカット、cameraRig.ts の seeThrough）。 */
     portalEnabled: { value: 1 },
     /** 1 = 追尾・俯瞰。軌道が中を通らない建物にも視線の筒を効かせる（`sightOnly`）。 */
     portalSightEnabled: { value: 0 },
@@ -813,6 +813,7 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
     if (paced) beginEditionSweep?.(scenarioProfile(nextScenarioId).edition === "1969");
     return swapEdition(nextScenarioId, paced);
   };
+  let editionSwaps = 0;
   const swapEdition = (nextScenarioId: ScenarioId, paced: boolean) => {
     // 前の切り替えで出しきっていない物は、片付けたり眠らせたりする前に全部戻す。
     // その前に、いま見えている物を「描いたことがある」と控える（まだ出していない物は控えない）。
@@ -837,7 +838,11 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
     // 2025年は日陰を照らす空の光を弱め、影を深くする（2026-11-08 作者「現代版が灰色っぽい」）。
     // 11/7 の道玄坂下の写真のコントラストは 0.26〜0.29、0.4 のままの画は 0.17 前後。0.3 で
     // 俯瞰600 mが 0.166 → 0.173、0.2 で 0.182。「少し深く」なので 0.3 にした。
-    scene.environmentIntensity = historical ? WORLD_ENVIRONMENT_INTENSITY : WORLD_ENVIRONMENT_INTENSITY * 0.75;
+    // 替えるたびに、画に出ない桁だけ違う値にする。three（r185）は、この値が前に描いたときと違う物だけ、霧の色なども含めて値を
+    // GPU へ送り直すが、同じシェーダの物のうちコマの先頭で描いた物は、送っても控えを直さない。2つの版を行き来して同じ値に戻すと、
+    // その物（レールなど）だけ、もう一方の版の光と霧のまま残る。
+    editionSwaps += 1;
+    scene.environmentIntensity = (historical ? WORLD_ENVIRONMENT_INTENSITY : WORLD_ENVIRONMENT_INTENSITY * 0.75) * (1 + editionSwaps * 1e-10);
     earthMat.color.setHex(historical ? 0x65735e : 0x7b8584);
     if (pacedBuild) revealGate.open(scene, edition.objects, 3000);
     applyEraGhosts(historical, pacedBuild);

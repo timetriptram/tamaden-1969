@@ -11,7 +11,7 @@ import { loadRuntime } from "./runtimeModule.mjs";
 
 const { PRACTICE_BRAKE_CUE_M, PRACTICE_LOOKS, PRACTICE_NEAR_M, PRACTICE_STEPS, firstPracticeStep, nextPracticeStep, practiceLapse, practiceLeavingStop, practiceOnward, practiceStepAgain, practiceStepDone, practiceStepLate, practiceStepReady, practiceSlopePhase, practiceStepBarred, practiceStopDistances, practiceStopFor, practiceStopOffset, practiceStopPhase } = await loadRuntime("practiceSteps.ts");
 const { beatAim, openingPart } = await loadRuntime("practiceView.ts");
-const { OPENING, TOWN_MS } = await loadRuntime("guideOpening.ts");
+const { NOW_MS, OPENING, TOWN_MS } = await loadRuntime("guideOpening.ts");
 const { createGuidePictures } = await loadRuntime("guidePictures.ts");
 const { STOP_WINDOW_M } = await loadRuntime("doorControl.ts");
 const { MAP_FOG_OFF_DISTANCE_M } = await loadRuntime("cameraControls.ts");
@@ -275,13 +275,15 @@ test("見回すのはホームの上屋を抜けてから言い、触らない�
 
 test("待つあいだにカメラを回すのは渋谷で止まっているあいだだけで、霧も読む範囲も変えず、同じ向きに回り続ける", () => {
   const waiting = { step: "year", praise: false, again: false, following: true, standing: true, trainCentreM: TRAIN_START_OFFSET, direction: 1 };
-  assert.equal(openingPart(waiting), "before");
   assert.equal(openingPart({ ...waiting, step: "turn" }), "before");
+  // 見回したら、2025年のまま玉電ビルの正面へ回り、着いた所で 1969 を押してもらう。
+  assert.equal(openingPart({ ...waiting, step: "turn", praise: true }), "now");
+  assert.equal(openingPart(waiting), "now");
   assert.equal(openingPart({ ...waiting, praise: true }), "after");
   assert.equal(openingPart({ ...waiting, again: true }), "again");
   assert.equal(openingPart({ ...waiting, step: "cab" }), "ready");
   for (const change of [{ step: "cab", praise: true }, { step: "go" }, { step: "look" }, { step: null }, { following: false }, { standing: false }, { trainCentreM: 700 }, { direction: -1 }]) assert.equal(openingPart({ ...waiting, ...change }), null);
-  const aims = [...OPENING.before, ...OPENING.after, ...OPENING.ready].flatMap((beat) => beat.aim ?? []);
+  const aims = [...OPENING.before, ...OPENING.now, ...OPENING.after, ...OPENING.ready].flatMap((beat) => beat.aim ?? []);
   for (const [i, aim] of aims.entries()) {
     assert.ok(23 * aim.zoom < MAP_FOG_OFF_DISTANCE_M);
     assert.ok(aim.yaw <= (aims[i - 1]?.yaw ?? 0), "引き返さない");
@@ -294,12 +296,15 @@ test("どの場面も、最後は乗る人が触るまで待つ。押した直�
   }
   assert.equal(OPENING.after[0].id, "hush");
   assert.equal(OPENING.after[0].aim, undefined);
-  // 引いて玉電ビルの正面に着いてから、次の札へ替わる。
+  // 2025年のうちに玉電ビルの正面へ着いてから押してもらい、替わったあとは、向きをほとんど変えずに見せる。
+  assert.ok(NOW_MS / 1000 >= OPENING.now[0].aim.seconds);
+  assert.ok(Math.abs(OPENING.after[1].aim.yaw - OPENING.now[0].aim.yaw) < 0.2);
+  // 玉電ビルの話を読める長さを取ってから、次の札へ替わる。
   assert.ok(TOWN_MS / 1000 >= OPENING.after[0].s + OPENING.after.find((beat) => beat.id === "tower").aim.seconds - 1);
 });
 
 test("着いた向きが畳まれても、同じ側へ回り続け、押し直した人を1周させない", () => {
-  const [, town] = OPENING.after; // 引く場面。
+  const [town] = OPENING.now; // 引く場面。
   const drift = OPENING.ready.at(-1);
   const folded = Math.atan2(Math.sin(town.aim.yaw), Math.cos(town.aim.yaw));
   assert.equal(beatAim(town, OPENING.before[0].aim.yaw).yaw, town.aim.yaw);

@@ -101,6 +101,18 @@ test("2本指で開くと、運転席は焦点距離を長く、追尾と俯瞰�
   assert.ok(map.controls.mapOrbit.distanceM < distanceBefore, "俯瞰で開いても寄らない");
 });
 
+test("2本指の途中で寄りの値が書き直されても、そこから広げた分だけ寄る", () => {
+  const { controls, send } = setup("follow");
+  controls.followZoom = 1.8;
+  send("pointerdown", { pointerId: 1, clientX: 500, clientY: 300 });
+  send("pointerdown", { pointerId: 2, clientX: 700, clientY: 300 });
+  send("pointermove", { pointerId: 2, clientX: 710, clientY: 300 });
+  // 扉のカットを途中で手に取ると、カメラの側がその場の距離へ書き直す（cameraRig.ts）。
+  controls.followZoom = 0.5;
+  send("pointermove", { pointerId: 2, clientX: 760, clientY: 300 });
+  assert.ok(Math.abs(controls.followZoom - (0.5 * 210) / 260) < 1e-9, `寄りが ${controls.followZoom} へ飛んだ`);
+});
+
 test("ホイールは、レビューで高さ、俯瞰と追尾で距離、運転席で焦点距離を変え、画面は流さない", () => {
   const wheel = (mode) => {
     const rig = setup(mode);

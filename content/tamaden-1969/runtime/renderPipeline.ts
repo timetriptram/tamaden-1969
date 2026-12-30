@@ -10,6 +10,7 @@ import { TAMADEN_LOCAL_ORIGIN } from "./geospatialTransform.ts";
 import historicalScenario from "../data/scenarios/tamaden-1969.json" with { type: "json" };
 import { SHADOW_MAP_SIZES, deviceKindStore, pixelRatioFor } from "./deviceBudget.ts";
 import { compactVertices, installPaddedUpload } from "./compactVertices.ts";
+import { installPolygonOffsetKey } from "./pipelineKey.ts";
 import { installArrayRelease, installFirstDraw, releaseIfDrawnOnly } from "./gpuOnlyGeometry.ts";
 import { installAsyncLink, type AsyncLink } from "./webglAsyncLink";
 import { currentColorLook, currentLook, srgbToLinear } from "./colorLook.ts";
@@ -191,7 +192,11 @@ type BindGroupLike = { bindings: { isSampledTexture?: boolean; texture?: unknown
  */
 export async function createNodeRenderer(canvas: HTMLCanvasElement) {
   // MSAA は後処理の場面のパスに頼む（nodePostProcessing.ts）。画面そのものには要らない。
-  const [{ WebGPURenderer }, hooks] = await Promise.all([import("three/webgpu"), import("./nodeMaterialHooks.ts")]);
+  const [{ WebGPURenderer }, hooks, { installSharedInstancing }] = await Promise.all([
+    import("three/webgpu"),
+    import("./nodeMaterialHooks.ts"),
+    import("./sharedInstancing.ts"),
+  ]);
   applyCutout = hooks.applyCutoutNodes;
   applyVertexShade = hooks.applyVertexShadeNodes;
   applyVelvet = hooks.applyVelvetNodes;
@@ -205,6 +210,8 @@ export async function createNodeRenderer(canvas: HTMLCanvasElement) {
   releaseRenderStateOnGeometryDispose(nodeRenderer);
   installArrayRelease(nodeRenderer);
   installPaddedUpload(nodeRenderer);
+  installPolygonOffsetKey(nodeRenderer);
+  installSharedInstancing(nodeRenderer);
   installFirstDraw(nodeRenderer, (mesh) => {
     compactVertices(mesh.geometry);
     releaseIfDrawnOnly(mesh);

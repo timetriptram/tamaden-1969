@@ -470,7 +470,7 @@ export function buildCorridorFabricLayer(ctx: EditionLayerContext, spec: WorldLa
         receiveShadowOnly(mesh);
         streetsGroup.add(mesh);
       }
-      // 木は InstancedMesh で、作り直すと WebGPU がノードを組み直す（instancedReuse.ts）。
+      // 木は InstancedMesh で、作り直すと GPU のバッファも作り直しになる（instancedReuse.ts）。
       // 木の載ったタイルが変わったときだけ作り直す。
       const plazaTrees = [...plazaTreesByTile.values()];
       if (plazaTrees.length !== plazaTreeSource.length || plazaTrees.some((trees, i) => trees !== plazaTreeSource[i])) {

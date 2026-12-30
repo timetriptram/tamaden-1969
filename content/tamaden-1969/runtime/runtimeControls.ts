@@ -1,6 +1,7 @@
 // 画面（React）の操作と描画ループが共有する状態。操作が書き、描画ループが毎frame読む。
 // React の state にしないのは、変えるたびに描き直さないため。画面に出す値は別に state で持つ。
 import type { DoorGlide } from "./doorView.ts";
+import type { GuideWalk } from "./guideWalk.ts";
 import type { FilmFrame } from "./openingFilm.ts";
 import { createFilmLook, type FilmLook } from "./filmLook.ts";
 import { CANONICAL_VEHICLE_VIEWS } from "./deha200Geometry";
@@ -49,13 +50,15 @@ export type RuntimeControls = {
     /** 最後に回り込みが書いた yaw・俯仰・寄り引き。違っていれば乗る人が触った。 */
     wrote: { yaw: number; pitch: number; zoom: number };
   } | null;
-  /** 次の視点の切り替えを、扉を見せる回り込みで移る（doorView.ts）。null ならふだんの速さ。 */
+  /** 次の視点の切り替えを、扉を見せる物にする（doorView.ts）。null ならふだんの切り替え。 */
   doorGlide: DoorGlide | null;
   /**
    * 扉を外から見せているあいだ、戻る先の運転席の向きとレンズ。null なら、今の視点は乗る人が選んだ物。
    * 練習と乗り直しは、これがあるあいだ「運転席に居る」とみなす（chosenCameraMode）。
    */
   doorReturn: { yaw: number; pitch: number; focalLengthMm: number } | null;
+  /** ガイドで、引いた街からホームへ降りて運転席へ行く途中（guideWalk.ts）。 */
+  walk: GuideWalk | null;
   // 俯瞰（周回カメラ）。方位はワールド固定、距離で寄り引きする。`detached` は
   // パンで電車から注視点を離した状態。`aimBehind` は入った直後に電車の後ろへ
   // 向けるための印。
@@ -140,6 +143,7 @@ export function createRuntimeControls(titleCapture: boolean): RuntimeControls {
     followSwing: null,
     doorGlide: null,
     doorReturn: null,
+    walk: null,
     mapOrbit: {
       yaw: 0,
       elevation: MAP_ORBIT_DEFAULT.elevation,

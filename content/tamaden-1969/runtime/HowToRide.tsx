@@ -75,7 +75,7 @@ export function HowToRide({ years, onPractice, onClose }: { years: readonly stri
       <section className="sources-modal how-to" role="dialog" aria-modal="true" aria-labelledby="how-to-title">
         <button className="modal-close" onClick={onClose} aria-label={tr("乗り方の窓を閉じる", "Close how to ride")}>×</button>
         <h2 id="how-to-title">{tr("乗り方", "How to ride")}</h2>
-        <button type="button" className="how-to-practice" onClick={onPractice}>{tr("ガイド付きで乗る", "Ride with a guide")}</button>
+        <button type="button" className="how-to-practice" onClick={onPractice}>{tr("操作ガイドを始める", "Ride with a guide")}</button>
         <ol className="how-to-steps">
           {steps.map((step) => (
             <li key={step.title} className={step.lever ? "with-lever" : undefined}>

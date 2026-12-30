@@ -9,10 +9,13 @@ import { MARK_CITY_EAST_M } from "./practiceRoute.ts";
 import { DOWN } from "./runDirection.ts";
 import type { RuntimeControls } from "./runtimeControls.ts";
 
-/** 出だしを見せるのは、渋谷のホームで止まって、電車を後ろから追う視点にいるときだけ。1969 を押す前（見回す歩と押す歩）と後で分かれる。 */
+/** 出だしを見せるのは、渋谷のホームで止まって、電車を後ろから追う視点にいるときだけ。見回す歩・玉電ビルの正面で 1969 を押す歩・押したあとで分かれる。 */
 export function openingPart(now: { step: string | null; praise: boolean; again: boolean; following: boolean; standing: boolean; trainCentreM: number; direction: number }): OpeningPart | null {
   const waiting = (now.step === "turn" || now.step === "year" || (now.step === "cab" && !now.praise)) && now.following && now.standing && now.direction === DOWN && now.trainCentreM < MARK_CITY_EAST_M;
-  return !waiting ? null : now.step === "cab" ? "ready" : now.praise ? "after" : now.again ? "again" : "before";
+  if (!waiting) return null;
+  if (now.step === "cab") return "ready";
+  if (now.step === "turn") return now.praise ? "now" : "before";
+  return now.praise ? "after" : now.again ? "again" : "now";
 }
 
 /** これより正の側か、1周の向こう（−π より負の側）を向いている人は、近い側から回す [rad]。自分で見回した人（2026-12-28 から、押す前に見回してもらう）を、大きく逆へ振り回さない。なぞった向きは畳まれずにたまる（pointerInput.ts）。 */
@@ -48,16 +51,17 @@ export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: B
     // 乗る人が選んだ向きへ回っている途中には、割り込まない。
     if (!last && controls.followSwing) return;
     // 街が替わる所では、カメラを止める。押す前に見回した人も、その構図から次の場面へ回る（見回してもらったのはガイドなので、手に取ったとは見ない）。
-    if (beat.id === "hush") {
+    const looked = beat.id === "now" && last !== null;
+    if (beat.id === "hush" || looked) {
       controls.followSwing = null;
       aimed.current = { yaw: controls.orbit.yaw, pitch: controls.orbit.pitch, zoom: controls.followZoom };
-      return;
+      if (!looked) return;
     }
     // 手に取った人の構図は動かさない。
     const aim = beatAim(beat, controls.orbit.yaw);
-    if (!beat.aim || !aim || (last && taken(controls, last))) return;
+    if (!beat.aim || !aim || (!looked && last && taken(controls, last))) return;
     // 札が替わっても行き先が同じなら、回っている途中のまま続ける。
-    const same = last && controls.followSwing && last.zoom === aim.zoom && Math.abs(wrapAngle(last.yaw - aim.yaw)) < 1e-6;
+    const same = !looked && last && controls.followSwing && last.zoom === aim.zoom && Math.abs(wrapAngle(last.yaw - aim.yaw)) < 1e-6;
     if (same) return;
     const { seconds } = beat.aim;
     const go = () => {
@@ -68,7 +72,7 @@ export function usePracticeView(controlsRef: RefObject<RuntimeControls>, beat: B
       if (controls.cameraMode === "follow" && rear) swingFollow(to, seconds);
     };
     // 重い端末では、回り込みが場面の時間より遅れる。引き終わらないうちに、ゆっくり回る場面へ替えない。
-    if (beat.id !== "town" || !last || !controls.followSwing) { go(); return; }
+    if ((beat.id !== "town" && beat.id !== "wait") || !last || !controls.followSwing) { go(); return; }
     const timer = window.setInterval(() => {
       if (controls.followSwing) return;
       window.clearInterval(timer);

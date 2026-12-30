@@ -6,9 +6,11 @@ import {
   STARTUP_FINISH_LIMIT_MS,
   TOWN_WAIT_LIMIT_MS,
   advanceStartupFinish,
+  behindProgress,
   canDismissLoading,
   createLoadingStore,
   loadSegments,
+  loadingFill,
   loadingFraction,
   loadingLabel,
   resetStartupLoads,
@@ -30,6 +32,35 @@ test("待ち画面の区切りは起動の順に並び、重みの合計は100",
   assert.equal(Math.round(loadSegments(3).reduce((sum, segment) => sum + segment.weight, 0)), 100);
   assert.equal(loadSegments(0).filter((segment) => segment.id.startsWith("oncoming-")).length, 1);
   for (const segment of segments) assert.ok(segment.label.length > 0, segment.id);
+});
+
+test("幕が開いたあとの用意の進みは、段が進むあいだ戻らない", () => {
+  const segments = loadSegments(2);
+  const steps = [["prepare", "idle", 0], ["prepare", "idle", 0.5], ["prepare", "idle", 1], ["other", "idle", 1], ["other", "loading", 1], ["other", "draw", 1], ["other", "done", 1], ["warm", "done", 1], ["link", "done", 1]];
+  let previous = 0;
+  for (const [stage, otherPhase, waited] of steps) {
+    const fraction = loadingFraction({ segment: null, ...behindProgress(stage, otherPhase, waited) }, segments);
+    assert.ok(fraction >= previous, `${stage} ${otherPhase}: ${previous} → ${fraction}`);
+    previous = fraction;
+  }
+});
+
+test("帯の塗りは、区切りの中でも伸び続け、次の区切りを追い越さず、戻らない", () => {
+  const segments = loadSegments(2);
+  let previous = 0;
+  segments.forEach((segment, index) => {
+    for (const within of [0, 0.5, 1]) {
+      const state = { segment: segment.id, within };
+      const { fraction, seconds } = loadingFill(state, segments);
+      assert.ok(fraction >= loadingFraction(state, segments), `${segment.id}: 済んだ分より短い`);
+      if (within < 1) assert.ok(fraction > loadingFraction(state, segments) && seconds > 5, `${segment.id}: 止まって見える`);
+      const next = segments[index + 1];
+      if (next) assert.ok(fraction <= loadingFraction({ segment: next.id, within: 0 }, segments) + 1e-9, `${segment.id}: 次の区切りを追い越す`);
+      assert.ok(fraction >= previous - 1e-9, `${segment.id}: ${previous} → ${fraction}`);
+      previous = fraction;
+    }
+  });
+  assert.equal(loadingFill({ segment: null, within: 1 }, segments).fraction, 1);
 });
 
 test("進みは区切りを進むほど増え、終われば1", () => {

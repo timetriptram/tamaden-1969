@@ -7,6 +7,7 @@ import * as THREE from "three";
 import {
   ROUTE_LENGTH,
   SHARED_TRACK_START,
+  STOPS,
   TRAIN_START_OFFSET,
 } from "./tamadenRoute";
 import {
@@ -21,7 +22,7 @@ import { HudValue } from "./HudValue.tsx";
 import { HUD_WIDEST, stopDistanceDigits } from "./hudWidest.ts";
 import { PassengerStick } from "./PassengerStick";
 import { RouteSwitch } from "./RouteSwitch";
-import { cameraFocalLengthLimits } from "./cameraControls";
+import { cameraFocalLengthLimits, type CameraMode } from "./cameraControls";
 import { createDebugMetricsExport, type DebugMetricsSample } from "./debugMetrics";
 import {
   INITIAL_LOADING_STATE,
@@ -63,14 +64,16 @@ import { useFullscreen } from "./useFullscreen.ts";
 import { KEY_CAMERA_ORDER, KeyList } from "./KeyList.tsx";
 import { useLeverGuide } from "./LeverGuide.tsx";
 import { FilmCaption } from "./FilmCaption.tsx";
+import { LoadingFill } from "./LoadingFill.tsx";
 import { filmWanted, type FilmBeatId } from "./openingFilm.ts";
 import { StartGuide } from "./StartGuide.tsx";
 import { chosenCameraMode } from "./doorView.ts";
-import { stepsUsedAt } from "./doorControl.ts";
+import { doorsClosed, stepsUsedAt } from "./doorControl.ts";
 import { Practice, practiceStepOf, usePractice, type PracticeState } from "./Practice.tsx";
 import { PRACTICE_STEPS, firstPracticeStep, isLeaveStep, isStopStep, practiceLeavingStop, practiceOnward, practiceSlopePhase, practiceStepReady, practiceStopDistances, practiceStopFor, practiceStopOffset, practiceStopPhase } from "./practiceSteps.ts";
 import { openingPart, usePracticeView } from "./practiceView.ts";
 import { useOpening } from "./guideOpening.ts";
+import { useGuideWalk } from "./guideWalk.ts";
 import { prepareGuidePictures } from "./guidePictures.ts";
 import { SpeedTip, useSpeedTip } from "./SpeedTip.tsx";
 import { useViewTips, ViewTips } from "./ViewTips.tsx";
@@ -200,6 +203,7 @@ export default function TrainSimulator() {
   const [practised, setPractised] = useState(false);
   const finishPractice = useCallback(() => setPractised(true), []);
   const closeAllGuides = useCallback(() => { setShowGuide(false); setPractice(null); }, []);
+  const { walking, walked, start: startWalk, curtainRef: walkCurtainRef } = useGuideWalk(controlsRef);
   /** 乗る人が選んだ視点。扉を見せるために外へ出ているあいだも、運転席のまま（doorView.ts）。 */
   const chosenMode = chosenCameraMode(cameraMode, doorOutside);
   const startPractice = () => {
@@ -354,8 +358,21 @@ export default function TrainSimulator() {
   });
   const opening = useOpening(openingNow);
   const missedTown = usePracticeView(controlsRef, opening, followPreset === "rear", swingFollow);
-  const practiceLooks = usePractice(practice, setPractice, { cameraMode: chosenMode, year: scenarioProfile(scenarioId).representedYearLabel, power: powerNotch, brake: brakeCommand, emergency: snapshot.emergency, speedKmh: snapshot.speed, doors: snapshot.doors, doorsOperable: snapshot.doorsOperable, worldReady: worldLifecycle === "ready", trainCentreM: practiceAtM, direction: snapshot.direction, ...practiceStops }, openingNow === "after" && !missedTown, finishPractice);
+  // ホームへ降りて歩いているあいだは、まだ運転席に着いていない（guideWalk.ts）。
+  const practiceLooks = usePractice(practice, setPractice, { cameraMode: walking ? "follow" : chosenMode, year: scenarioProfile(scenarioId).representedYearLabel, power: powerNotch, brake: brakeCommand, emergency: snapshot.emergency, speedKmh: snapshot.speed, doors: snapshot.doors, doorsOperable: snapshot.doorsOperable, worldReady: worldLifecycle === "ready", trainCentreM: practiceAtM, direction: snapshot.direction, ...practiceStops }, openingNow === "after" && !missedTown, finishPractice);
   const practiceStep = practiceStepOf(practice);
+  /** 視点のボタンとキーから、その視点へ移る。ガイドで初めて運転席へ行くときだけ、渋谷のホームへ降りて、歩いて乗る（guideWalk.ts）。 */
+  const goToView = (mode: CameraMode) => {
+    const { distance, speed, direction, doors } = controlsRef.current.sim;
+    const boards = mode === "cab" && practiceStep === "cab" && !walked.current && chosenMode === "follow" && !inspectionMode && speed === 0
+      && scenarioProfile(scenarioId).edition === "1969" && worldLifecycle === "ready" && doorsClosed(doors)
+      && direction === DOWN && Math.abs(distance + TRAIN_START_OFFSET - stopCentreFor(STOPS[0], DOWN)) < 1
+      && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    changeCamera(mode);
+    if (boards) startWalk();
+  };
+  const goToViewRef = useRef(goToView);
+  useEffect(() => { goToViewRef.current = goToView; });
   const practiceStop = practiceStopPhase({ power: powerNotch, brake: brakeCommand, speedKmh: snapshot.speed, ...practiceStops });
   const practiceWaiting = practiceStep !== null && !practiceStepReady(practiceStep, practiceAtM, snapshot.direction);
   // 待っているあいだは、発車したばかりの遅さを「止まってしまった」と間違えないように、止まり切ったときだけ言う。
@@ -557,7 +574,7 @@ export default function TrainSimulator() {
         // 4〜8 は視点。一覧と同じ順。定点はキーを持たない（視点の値を選んでから入る物なので）。
         event.preventDefault();
         keepChosenView();
-        changeCamera(KEY_CAMERA_ORDER[Number(event.key) - 4]);
+        goToViewRef.current(KEY_CAMERA_ORDER[Number(event.key) - 4]);
       } else if (event.key.toLowerCase() === "h" && controlsRef.current.cameraMode === "map") {
         // 俯瞰で、パンして離した注視点を電車へ戻す。右下の「電車へ戻る」と同じ。
         event.preventDefault();
@@ -579,7 +596,7 @@ export default function TrainSimulator() {
         event.preventDefault();
         toggleDoors();
       } else if (event.key.toLowerCase() === "c") {
-        changeCamera(KEY_CAMERA_ORDER[(KEY_CAMERA_ORDER.indexOf(controlsRef.current.cameraMode) + 1) % KEY_CAMERA_ORDER.length]);
+        goToViewRef.current(KEY_CAMERA_ORDER[(KEY_CAMERA_ORDER.indexOf(controlsRef.current.cameraMode) + 1) % KEY_CAMERA_ORDER.length]);
       } else if (event.key === "+" || event.key === "=" || event.key === "^") {
         // US は − と = が隣。JIS は = が Shift＋− なので、− の右隣の ^ でも長くする。
         event.preventDefault();
@@ -658,6 +675,7 @@ export default function TrainSimulator() {
       scenarioId,
       controls: controlsRef.current,
       playFilm: resume === null && filmWanted(window.location.search, window.matchMedia("(prefers-reduced-motion: reduce)").matches),
+      resumed: resume !== null,
       ui: { setWorldLifecycle, setFilmBeat, setSnapshot, setDebugMetrics, setCabGauges, setPassengerSeated, setPassengerSeatNearby, setSightShot, setViewpointReadout, loadingStore, setRewindReady, onRenderDead: () => onRenderDeadRef.current() },
     });
     frameLoopRef.current = loop;
@@ -911,7 +929,8 @@ export default function TrainSimulator() {
         <div className="grain" aria-hidden="true" />
         {filmBeat !== null && !renderDead && <FilmCaption beat={filmBeat} store={loadingStore} segments={loadSegments(OTHER_TRAIN_POOL_SIZE)} skipped={filmSkipped} onSkip={skipFilm} />}
         {showGuide && filmBeat === null && <StartGuide store={loadingStore} onPractice={startPractice} onRide={closeStartGuide} />}
-        {practice && !menuOpen && !toolPanelOpen && !keyListOpen && (
+        {walking && <div ref={walkCurtainRef} className="walk-curtain" aria-hidden="true" />}
+        {practice && !walking && !menuOpen && !toolPanelOpen && !keyListOpen && (
           <Practice
             practice={practice}
             opening={openingNow}
@@ -1026,7 +1045,7 @@ export default function TrainSimulator() {
                     aria-label={CAMERA_MODE_LABELS[locale][mode]}
                     title={cameraMode === mode ? tr(`${CAMERA_MODE_LABELS.ja[mode]}（もう一度押すと正面に戻す）`, `${CAMERA_MODE_LABELS.en[mode]} (press again to face forward)`) : CAMERA_MODE_LABELS[locale][mode]}
                     className={cameraMode === mode ? "menu-tile active" : "menu-tile"}
-                    onClick={() => { keepChosenView(); if (cameraMode === mode) resetView(); else changeCamera(mode); setViewMenuOpen(false); }}
+                    onClick={() => { keepChosenView(); if (cameraMode === mode) resetView(); else goToView(mode); setViewMenuOpen(false); }}
                   ><HudIcon name={CAMERA_MODE_ICONS[mode]} size={20} /><span className="tile-name" aria-hidden="true">{CAMERA_MODE_SHORT[locale][mode]}</span></button>
                 ))}
               </div>
@@ -1434,7 +1453,7 @@ function LoadingScreen({ store, failed, stopped }: {
   const cabShown = cabReady && fraction >= CAB_PICTURE_FROM;
   // 始めの大きな題（2026-12-30 作者）。約2秒で CSS が自分で消すので、プログラムが届く前でも進む。触るか鍵盤で移ると、すぐ詳しい字へ。
   const [introSkipped, setIntroSkipped] = useState(false);
-  const progressLine = <><span className="loading-fill" style={{ transform: `scaleX(${fraction.toFixed(3)})` }} /><span className="loading-shimmer" /><p className="loading-now"><span>{text.now}</span><b>{Math.round(fraction * 100)}%</b><span className="loading-remaining">{remaining}</span></p></>;
+  const progressLine = <><LoadingFill state={state} segments={segments} /><span className="loading-shimmer" /><p className="loading-now"><span>{text.now}</span><b>{Math.round(fraction * 100)}%</b><span className="loading-remaining">{remaining}</span></p></>;
   return (
     <div className="loading-screen" lang={locale} data-done={done} data-load-phase={state.segment ?? "done"} data-intro={introSkipped || stopped || failed ? "skipped" : "shown"} aria-hidden={done} onFocusCapture={() => setIntroSkipped(true)}>
       <img className="loading-kv" src={dataUrl("/tamaden-1969/loading/kv.jpg")} alt="" />

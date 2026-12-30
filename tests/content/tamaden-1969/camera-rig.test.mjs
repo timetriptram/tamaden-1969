@@ -8,13 +8,14 @@ import {
   CAB_VIEWPOINT,
   CAMERA_FAR_M,
   CAMERA_MODE_TRANSITION_SECONDS,
+  CONFINED_FOLLOW,
   DEFAULT_CAMERA_FOCAL_LENGTH_MM,
   MAP_ORBIT_LIMITS,
   REVIEW_HEIGHT_LIMITS,
   clampReviewHeight,
   worldFogOff,
 } from "../../../content/tamaden-1969/runtime/cameraControls.ts";
-import { DOOR_GLIDE_S, doorViewFor } from "../../../content/tamaden-1969/runtime/doorView.ts";
+import { doorShotAt, doorShotFor, doorShotSeconds, doorViewFor } from "../../../content/tamaden-1969/runtime/doorView.ts";
 import { VEHICLE_LENGTH } from "../../../content/tamaden-1969/runtime/deha200SideLayout.ts";
 import { ROUTE_LENGTH, routeZ } from "../../../content/tamaden-1969/runtime/tamadenRoute.ts";
 import { installFakeDom } from "./fakeDom.mjs";
@@ -161,44 +162,100 @@ test("視点を替えると、前の位置と注視点から新しい視点へ�
   assert.equal(frameAt(0).poseErrorM, 0);
 });
 
-test("扉を見せる回り込みは、画角も飛ばさずに決めた時間で移り、そのあとの切り替えはふだんの速さに戻る", () => {
-  // 専用軌道（渋谷のホーム、confinedWeight 1）では、外の視点がさらに遠い。
-  for (const confinedWeight of [0, 1]) {
-  const { camera, canvas, controls, frameAt } = setupRig("cab");
-  controls.orbit.focalLengthMm = 12;
-  frameAt(0, { confinedWeight });
-  const cabFov = camera.fov;
+/** 運転席で扉を開けたときの、外の画への切り替え（useCameraControls.ts と同じ書き込み）。渋谷はビルの中のホーム。 */
+function openDoorsFromCab(place) {
+  const rig = setupRig("cab");
+  // 実物の編成と同じく、車体の原点は連接の中心（articulatedUnit.ts）。
+  rig.frontCar.position.z = 0;
+  rig.rearCar.position.z = 0;
+  const at = { confinedWeight: place === "shibuya" ? 1 : 0 };
+  rig.frameAt(0, at);
+  const { controls } = rig;
+  const { zoom, ...orbit } = doorViewFor(1280, 720, place);
+  controls.doorReturn = { ...controls.orbit };
   controls.cameraMode = "follow";
-  const view = doorViewFor(390, 844);
-  controls.orbit = { yaw: view.yaw, pitch: view.pitch, focalLengthMm: view.focalLengthMm };
-  controls.followZoom = view.zoom;
-  controls.doorGlide = "outside";
-  let previous = camera.position.clone();
-  let fov = cabFov;
-  let elapsed = 0;
-  let fastest = 0;
-  while (elapsed < DOOR_GLIDE_S.outside + 0.05) {
-    frameAt(0, { confinedWeight });
-    elapsed += 1 / 60;
-    fastest = Math.max(fastest, camera.position.distanceTo(previous) * 60);
-    assert.ok(fov - camera.fov < 3 && fov - camera.fov > -1e-9, `画角が1コマで ${fov - camera.fov}° 変わった`);
-    if (elapsed < DOOR_GLIDE_S.outside * 0.9) assert.notEqual(canvas.dataset.cameraTransitionProgress, "1.000");
-    previous = camera.position.clone();
-    fov = camera.fov;
-  }
-  assert.equal(frameAt(0, { confinedWeight }).poseErrorM, 0);
-  // 道のりは約38 m と43 m。どちらも、いちばん速い所で1秒に道のりの約2/3。
-  assert.ok(fastest < (confinedWeight ? 29 : 26), `いちばん速い所で ${fastest.toFixed(1)} m/s`);
-  controls.cameraMode = "cab";
-  for (elapsed = 0; elapsed < CAMERA_MODE_TRANSITION_SECONDS + 0.05; elapsed += 1 / 60) frameAt(0, { confinedWeight });
-  assert.equal(frameAt(0, { confinedWeight }).poseErrorM, 0);
+  controls.orbit = orbit;
+  controls.followZoom = zoom;
+  controls.doorGlide = place;
+  return { ...rig, at, id: doorShotFor(false, place) };
+}
+
+test("運転席で扉を開けると、外の画へ1コマで替わり、飛ばずに追尾の構図へ着き、閉まると1コマで運転席に戻る", () => {
+  for (const place of ["street", "kerb", "shibuya"]) {
+    const { camera, controls, frameAt, at, id } = openDoorsFromCab(place);
+    frameAt(0, at);
+    const [ahead, left, up] = doorShotAt(id, 0).eye;
+    // 電車は −z を向き、原点に居る。
+    assert.ok(camera.position.distanceTo(new THREE.Vector3(-left, up, -ahead)) < 0.01, "最初のコマが、戸口の脇から振り返った画でない");
+    let previous = camera.position.clone();
+    let fov = camera.fov;
+    for (let elapsed = 0; elapsed < doorShotSeconds(id) + 0.5; elapsed += 1 / 60) {
+      frameAt(0, at);
+      const speed = camera.position.distanceTo(previous) * 60;
+      assert.ok(speed < 25, `${id} ${elapsed.toFixed(2)} 秒で ${speed.toFixed(1)} m/s`);
+      assert.ok(Math.abs(camera.fov - fov) < 1, `${id} ${elapsed.toFixed(2)} 秒で画角が飛ぶ`);
+      previous = camera.position.clone();
+      fov = camera.fov;
+    }
+    assert.ok(frameAt(0, at).poseErrorM < 1e-6, "カットのあと、追尾の構図に着いていない");
+    controls.doorReturn = null;
+    controls.cameraMode = "cab";
+    controls.doorGlide = "back";
+    assert.ok(frameAt(0, at).poseErrorM < 1e-6, "運転席へ1コマで戻らない");
   }
 });
 
+test("扉のカットの途中でなぞると、カメラは飛ばずにその所からの追尾になり、ステップの光もなだらかに消える", () => {
+  const { camera, controls, frameAt, at } = openDoorsFromCab("street");
+  let light = 0;
+  for (let elapsed = 0; elapsed < 3; elapsed += 1 / 60) light = frameAt(0, at).doorStepLight;
+  assert.equal(light, 1);
+  const held = camera.position.clone();
+  controls.orbit.yaw += 0.02;
+  for (let frame = 0; frame < 90; frame += 1) {
+    const next = frameAt(0, at).doorStepLight;
+    assert.ok(next <= light && light - next < 0.05, "ステップの光がぱっと消える");
+    light = next;
+  }
+  assert.equal(light, 0);
+  assert.ok(camera.position.distanceTo(held) < 0.5, `なぞった所から ${camera.position.distanceTo(held).toFixed(2)} m 動いた`);
+});
+
+test("扉のカットの途中でレンズを替えると、その場で効き、着くときに画角が飛ばない", () => {
+  const { camera, controls, frameAt, at, id } = openDoorsFromCab("street");
+  for (let elapsed = 0; elapsed < 2; elapsed += 1 / 60) frameAt(0, at);
+  const before = camera.fov;
+  controls.orbit.focalLengthMm *= 1.4;
+  frameAt(0, at);
+  assert.ok(camera.fov < before - 5, "レンズを替えても画が変わらない");
+  let fov = camera.fov;
+  for (let elapsed = 0; elapsed < doorShotSeconds(id) + 0.5; elapsed += 1 / 60) {
+    frameAt(0, at);
+    assert.ok(Math.abs(camera.fov - fov) < 1, `画角が ${fov.toFixed(1)}° から ${camera.fov.toFixed(1)}° へ飛ぶ`);
+    fov = camera.fov;
+  }
+  assert.ok(frameAt(0, at).poseErrorM < 1e-6, "追尾の構図に着いていない");
+});
+
+test("渋谷の扉のカットでは、着いたあとも手前の物を透かさず、なぞるとなだらかに透かし始める", () => {
+  const { controls, frameAt, at, id } = openDoorsFromCab("shibuya");
+  for (let elapsed = 0; elapsed < doorShotSeconds(id) + 1; elapsed += 1 / 60) assert.equal(frameAt(0, at).seeThrough, 0);
+  controls.orbit.yaw += 0.02;
+  let before = 0;
+  for (let frame = 0; frame < 70; frame += 1) {
+    const { seeThrough } = frameAt(0, at);
+    assert.ok(seeThrough >= before && seeThrough - before < 0.05, "透け方がぱっと変わる");
+    before = seeThrough;
+  }
+  assert.equal(before, 1);
+  const street = openDoorsFromCab("street");
+  assert.equal(street.frameAt(0, street.at).seeThrough, 1);
+});
+
 test("扉を見る構図では、縦の画面でも横の画面でも、2両とも端まで入る", () => {
-  for (const [width, height] of [[360, 800], [390, 844], [430, 932], [820, 1180], [844, 390], [1024, 768], [1280, 800], [1920, 1080]]) {
+  for (const place of ["street", "kerb"]) for (const [width, height] of [[360, 800], [390, 844], [430, 932], [820, 1180], [844, 390], [1024, 768], [1280, 800], [1920, 1080]]) {
     const { camera, controls, frameAt } = setupRig("follow");
-    const { zoom, ...orbit } = doorViewFor(width, height);
+    const { zoom, ...orbit } = doorViewFor(width, height, place);
     controls.orbit = orbit;
     controls.followZoom = zoom;
     frameAt(0);
@@ -209,7 +266,7 @@ test("扉を見る構図では、縦の画面でも横の画面でも、2両と�
     for (let station = 0; station <= 3; station += 0.1) for (const end of [-1, 1]) for (const side of [-1, 1]) {
       const [x, z] = [side * bodyPlanHalfWidthAtStation(station), end * (VEHICLE_LENGTH / 2 - station)];
       const seen = new THREE.Vector3(x, 1.5, z).project(camera);
-      assert.ok(Math.abs(seen.x) < 1 && Math.abs(seen.y) < 1 && seen.z < 1, `${width}x${height}：車体の外周 (${x.toFixed(2)}, ${z.toFixed(2)}) が ${seen.x.toFixed(2)}, ${seen.y.toFixed(2)}`);
+      assert.ok(Math.abs(seen.x) < 1 && Math.abs(seen.y) < 1 && seen.z < 1, `${place} ${width}x${height}：車体の外周 (${x.toFixed(2)}, ${z.toFixed(2)}) が ${seen.x.toFixed(2)}, ${seen.y.toFixed(2)}`);
     }
   }
 });

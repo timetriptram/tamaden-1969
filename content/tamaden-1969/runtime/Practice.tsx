@@ -3,14 +3,14 @@
 // 練習（2026-12-26 作者「デモを出しながら、ハンズオンで実際に動かしてやる方がいい」）。札を1枚ずつ出し、その通りに
 // 動かせたら次へ進む。見せる所は本物の部品で、把手は LeverGuide.tsx の手本、ほかは同じ指（TouchHint.tsx）で指す。
 // 読むだけで待つ札は作らず、街や電車の話は、走っているあいだと、待つあいだに動くカメラ（guideOpening.ts）で添える（2026-12-28 作者
-// 「ただ読むだけじゃなくてインタラクティブなガイドにする、その上で時間の空きに補足するくらいで」）。画面では「ガイド付き」と呼ぶ
+// 「ただ読むだけじゃなくてインタラクティブなガイドにする、その上で時間の空きに補足するくらいで」）。画面では「操作ガイド」と呼ぶ
 // （2026-12-27 作者「ガイド付き、ガイドなしみたいな感じでもいい」）。選ぶのは乗る人（StartGuide.tsx）。「乗り方」の窓からも始められ、「やめる」でいつでも抜けられる。
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 import { useTr } from "./locale.ts";
 import { stepsUsedAt, type DoorPhase } from "./doorControl.ts";
 import { PRACTICE_BACK_YEAR, PRACTICE_BRAKE_CUE_M, PRACTICE_CHAPTERS, PRACTICE_LOOKS, PRACTICE_NEAR_M, PRACTICE_STEPS, PRACTICE_YEAR, isDoorStep, isLeaveStep, isNowStep, isStopStep, isThenStep, nextPracticeStep, practiceLapse, practiceLeavingStop, practiceStepAgain, practiceStepBarred, practiceStepDone, practiceStepLate, practiceStopDistances, type PracticeNow, type PracticeSlopePhase, type PracticeStep, type PracticeStopPhase } from "./practiceSteps.ts";
-import { HUSH_MS, TOWN_MS, type OpeningPart } from "./guideOpening.ts";
+import { HUSH_MS, NOW_MS, TOWN_MS, type OpeningPart } from "./guideOpening.ts";
 import { routeNoteAt, type RouteNoteId } from "./practiceRoute.ts";
 import type { RunDirection } from "./runDirection.ts";
 import type { stopOffsetOf } from "./stopArrival.ts";
@@ -29,12 +29,12 @@ const PRAISE_DEPART_MS = 4000;
 const PRAISE_YEAR_MS = HUSH_MS + 2000;
 /** 走りながら見る2025年。押し戻して大坂の上（専用軌道では銀座線の車庫）に間に合う長さ。早く戻した人は、そこで次へ進む。 */
 const PRAISE_COMPARE_MS = 3500;
-/** 何も言わずに次へ進む歩：見回した・1969年へ戻した・扉が開いた・坂を下り切ったあと。すぐ次の操作か景色がある。 */
-const isSilentStep = (step: PracticeStep | null) => step === "turn" || step === "look" || step === "doors" || step === "slope" || isThenStep(step);
+/** 何も言わずに次へ進む歩：走りながら見回した・1969年へ戻した・扉が開いた・坂を下り切ったあと。すぐ次の操作か景色がある。 */
+const isSilentStep = (step: PracticeStep | null) => step === "look" || step === "doors" || step === "slope" || isThenStep(step);
 const praiseMsOf = (step: PracticeStep | null | undefined, town: boolean) => town ? TOWN_MS
   : step === "go" || isLeaveStep(step) ? PRAISE_DEPART_MS
     : isNowStep(step) || step === "colour" ? PRAISE_COMPARE_MS
-      : step === "year" ? PRAISE_YEAR_MS : step === "cab" || isStopStep(step) ? PRAISE_NOTE_MS : PRAISE_MS;
+      : step === "turn" ? NOW_MS : step === "year" ? PRAISE_YEAR_MS : step === "cab" || isStopStep(step) ? PRAISE_NOTE_MS : PRAISE_MS;
 /** 路線の説明を1つ出しておく短くても長さ [ms]。読んでいる途中で次へ替えない。 */
 const NOTE_MIN_MS = 4500;
 /** 継目の絵は、ひと回り（globals.css の --beat-s、5秒）見せる。 */
@@ -43,6 +43,8 @@ const BEAT_MIN_MS = 5200;
 const SOON_M = 220;
 /** なぞった・指を開いたと数える長さ [px]。触っただけの揺れと分ける。 */
 const LOOK_PX = 50;
+/** 渋谷を見回し終えたとみる、指を離してからの長さ [ms]。このあとカメラが玉電ビルの正面へ回るので、なぞっている途中では替えない。 */
+const LOOK_OVER_MS = 700;
 /** 指す部品の位置を測り直す間隔 [ms]。一覧の開け閉めや年代の切り替えで動く。 */
 const TRACK_MS = 200;
 
@@ -61,11 +63,23 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
   const [looked, setLooked] = useState(false);
   useEffect(() => {
     if (lookingAt === null) return;
+    const settles = PRACTICE_STEPS[lookingAt] === "turn";
+    let moved = false;
+    let timer = 0;
+    const look = () => {
+      moved = true;
+      if (!settles) setLooked(true);
+    };
+    const rest = () => {
+      window.clearTimeout(timer);
+      if (settles && moved && touches.size === 0) timer = window.setTimeout(() => setLooked(true), LOOK_OVER_MS);
+    };
     const onCanvas = (event: Event) => event.target instanceof Element && event.target.closest(".three-canvas") !== null;
     const touches = new Map<number, { from: { x: number; y: number }; at: { x: number; y: number } }>();
     const spread = (of: "from" | "at") => { const [a, b] = [...touches.values()]; return Math.hypot(a[of].x - b[of].x, a[of].y - b[of].y); };
     const down = (event: PointerEvent) => {
       if (!onCanvas(event)) return;
+      window.clearTimeout(timer);
       const at = { x: event.clientX, y: event.clientY };
       touches.set(event.pointerId, { from: at, at });
       // 2本目が触れた所から、指の間の開きを測る。
@@ -75,10 +89,10 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
       const touch = touches.get(event.pointerId);
       if (!touch) return;
       touch.at = { x: event.clientX, y: event.clientY };
-      if (Math.hypot(touch.at.x - touch.from.x, touch.at.y - touch.from.y) >= LOOK_PX || (touches.size === 2 && Math.abs(spread("at") - spread("from")) >= LOOK_PX)) setLooked(true);
+      if (Math.hypot(touch.at.x - touch.from.x, touch.at.y - touch.from.y) >= LOOK_PX || (touches.size === 2 && Math.abs(spread("at") - spread("from")) >= LOOK_PX)) look();
     };
-    const up = (event: PointerEvent) => { touches.delete(event.pointerId); };
-    const wheel = (event: WheelEvent) => { if (onCanvas(event)) setLooked(true); };
+    const up = (event: PointerEvent) => { if (touches.delete(event.pointerId)) rest(); };
+    const wheel = (event: WheelEvent) => { if (onCanvas(event)) { look(); rest(); } };
     window.addEventListener("pointerdown", down, true);
     window.addEventListener("pointermove", move, true);
     window.addEventListener("pointerup", up, true);
@@ -90,6 +104,7 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
       window.removeEventListener("pointerup", up, true);
       window.removeEventListener("pointercancel", up, true);
       window.removeEventListener("wheel", wheel, true);
+      window.clearTimeout(timer);
       setLooked(false);
     };
   }, [lookingAt]);
@@ -145,6 +160,9 @@ export function usePractice(practice: PracticeState | null, setPractice: Dispatc
   // 1969年の街を見せている途中で2025年へ戻したら、1969 を押す所からやり直す。戻さないと、2025年の街を「1969年の渋谷」と呼び続ける。
   const undone = praise && praisedStep === "year" && now.year !== PRACTICE_YEAR;
   useEffect(() => { if (undone) setPractice((current) => current && { ...current, praise: false, again: true }); }, [undone, setPractice]);
+  // 今の渋谷を見せている途中で 1969 を押した人は、札を待たずに、押したあとの話へ進む。
+  const early = praise && praisedStep === "turn" && now.year === PRACTICE_YEAR && now.worldReady;
+  useEffect(() => { if (early) setPractice((current) => current && { ...current, index: PRACTICE_STEPS.indexOf("year"), praisedAt: performance.now() }); }, [early, setPractice]);
   // 走りながら見る2025年は、言い終わる前に1969年へ戻したら、すぐ次へ進む。
   const backAlready = praise && isNowStep(praisedStep) && now.year === PRACTICE_YEAR;
   useEffect(() => { if (backAlready) goOn(at); }, [backAlready, at, goOn]);
@@ -390,7 +408,8 @@ export function Practice({ practice, opening, tower, year, waiting, slopePhase, 
     turn: {
       title: keys(tr("画面をなぞって渋谷を見回す", "Swipe to look around Shibuya"), tr("画面をドラッグして渋谷を見回す", "Drag to look around Shibuya")),
       more: tr("ここに玉電のホームがあった", "The tram platform was here"),
-      done: null,
+      done: tr(`${PRACTICE_BACK_YEAR}年の渋谷`, `Shibuya in ${PRACTICE_BACK_YEAR}`),
+      note: tr("線で描いたのが かつての玉電ビル", "Drawn in lines: the old Tamaden Building"),
     },
     look: {
       title: keys(tr("画面をなぞって見回す", "Swipe to look around"), tr("画面をドラッグして見回す", "Drag to look around")),

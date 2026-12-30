@@ -3,15 +3,15 @@
 // 2025年版から1969年版へ初めて切り替えると、走行が約0.8秒止まっていた。止まって
 // いたのは切り替えたあとの最初の1 frameで、その中身はほぼ全部が three の
 // NodeBuilder（TSL からシェーダを組む JS）だった。1969年版の街には、初めて描く
-// 組み合わせが約50あり、1つ約17 ms掛かる。そのうち多いのは InstancedMesh で、
-// three r185 は InstancedMesh の鍵に物の uuid を入れる（RenderObject.getCacheKey の
-// TODO）ので、材質が同じでも1本ずつ組み直す。
+// 組み合わせが約50あり、1つ約17 ms掛かった。そのうち多かったのは InstancedMesh で、
+// three r185 は材質が同じでも1本ずつ組み直す。2026-12-29 からは、作りの同じ物どうしで
+// 使い回す（sharedInstancing.ts）。
 //
 // `compileAsync` は使えない。この画は後処理の scene pass（入れ子の render、
 // callDepth 1）で描いていて、`compileAsync` が組むのは callDepth 0 の文脈なので、
 // 鍵が一致せず、本番の描画でもう一度組むことになる。
 //
-// そこで、初めて描く物（InstancedMesh と、まだ描いたことのない材質を持つ物）を
+// そこで、初めて描く物（まだ描いたことのない材質を持つ物と、その材質では初めての作りの InstancedMesh）を
 // いったんレイヤから外し（mask 0）、画面に入る物を近い順に少しずつ戻す。1 frameに
 // 戻す数は、前の frame の描画に掛かった時間で増減する（初めは2個、`budgetMs` より
 // 速ければ倍、2倍より遅ければ半分）。外した物の多くは、同じ形のシェーダが既にあって
@@ -20,6 +20,7 @@
 // `visible` は使わない。回廊fabricや波が `visible` で隠す物と取り合いになるから。
 // 戻したあとの画は、外さなかった場合と同じになる。
 import * as THREE from "three";
+import { shaderLayoutOf } from "./shaderLayout.ts";
 
 type Renderable = THREE.Mesh | THREE.Line | THREE.Points;
 
@@ -61,6 +62,8 @@ const isRenderable = (object: THREE.Object3D): object is Renderable => (
 );
 const materialsOf = (object: Renderable) => (Array.isArray(object.material) ? object.material : [object.material]);
 
+const isInstanced = (object: THREE.Object3D) => (object as THREE.InstancedMesh).isInstancedMesh === true;
+
 const visibleChain = (object: THREE.Object3D) => {
   for (let o: THREE.Object3D | null = object; o; o = o.parent) if (!o.visible) return false;
   return true;
@@ -74,8 +77,8 @@ export function createRevealGate(budgetMs = 40, maxPerFrame = 8): RevealGate {
   let closeAfter = 0;
   let rootsOf: () => readonly THREE.Object3D[] = () => [];
   const known = new WeakSet<THREE.Material>();
-  /** 描いたことのある物。InstancedMesh は材質が同じでも1本ずつ組むので、物で控える。 */
-  const drawn = new WeakSet<THREE.Object3D>();
+  /** 描いたことのある InstancedMesh の作り（材質ごと）。1本ずつの物と同じ材質でも、並べる物のシェーダは別に組む。 */
+  const instancedLayouts = new WeakMap<THREE.Material, Set<string>>();
   let seen = new WeakSet<THREE.Object3D>();
   let buckets: Bucket[] = [];
   const frustum = new THREE.Frustum();
@@ -84,8 +87,20 @@ export function createRevealGate(budgetMs = 40, maxPerFrame = 8): RevealGate {
   const eye = new THREE.Vector3();
 
   const remember = (object: Renderable) => {
-    drawn.add(object);
-    for (const material of materialsOf(object)) known.add(material);
+    const layout = isInstanced(object) ? shaderLayoutOf(object) : null;
+    for (const material of materialsOf(object)) {
+      known.add(material);
+      if (layout === null) continue;
+      const layouts = instancedLayouts.get(material);
+      if (layouts) layouts.add(layout);
+      else instancedLayouts.set(material, new Set([layout]));
+    }
+  };
+
+  /** 描くと、シェーダを組むことになる物か。 */
+  const isNew = (object: Renderable) => {
+    const layout = isInstanced(object) ? shaderLayoutOf(object) : null;
+    return materialsOf(object).some((material) => !known.has(material) || (layout !== null && !instancedLayouts.get(material)?.has(layout)));
   };
 
   const hold = (object: Renderable) => {
@@ -106,8 +121,7 @@ export function createRevealGate(budgetMs = 40, maxPerFrame = 8): RevealGate {
       if (seen.has(object)) return;
       seen.add(object);
       if (!isRenderable(object)) return;
-      const instanced = (object as THREE.InstancedMesh).isInstancedMesh === true;
-      if ((instanced && !drawn.has(object)) || materialsOf(object).some((material) => !known.has(material))) hold(object);
+      if (isNew(object)) hold(object);
     });
   };
 

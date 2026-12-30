@@ -664,13 +664,14 @@ export function applyPortalFadeNodes(material: THREE.Material, u: PortalUniforms
   // 法線を画面に出して確かめた）。alpha の中で使う normalView が、枝の中で初めて値を入れる変数に
   // なったためとみている。日陰の壁・橋脚が真っ黒に出た（2026-11-04、2025年版の上通の客席で、
   // 窓の外の明るさ 23 → 84）。
-  let covered = mix(float(1), alpha, step(0.5, enabled));
+  const faded = mix(float(1), alpha, enabled);
+  let covered = faded;
   if (options.maxAlpha < 1) covered = min(covered, float(options.maxAlpha));
   material.alphaToCoverage = true;
 
   const previousMask = nodes(material).maskNode;
   // 影の型には MSAA が無いので、これまでどおり間引きで落とす。
-  const shadowKeep = enabled.lessThanEqual(0.5).or(alpha.greaterThanEqual(0.999).or(alpha.greaterThan(bayer16(screenCoordinate.xy).r)));
+  const shadowKeep = faded.greaterThanEqual(0.999).or(faded.greaterThan(bayer16(screenCoordinate.xy).r));
   const previousShadowMask = nodes(material).maskShadowNode ?? previousMask;
   nodes(material).maskShadowNode = previousShadowMask ? shadowKeep.and(previousShadowMask as never) : shadowKeep;
 

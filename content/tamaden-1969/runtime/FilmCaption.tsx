@@ -3,6 +3,7 @@
 // 開いた直後の画（openingFilm.ts）に重ねる言葉。飛ばすのは下のボタン（と鍵盤）だけで、ほかは画の中を見回せる（filmLook.ts）。
 import { useEffect, useSyncExternalStore } from "react";
 import { loadingFraction, type LoadSegment, type LoadingStore } from "./loadingProgress.ts";
+import { LoadingFill } from "./LoadingFill.tsx";
 import type { FilmBeatId } from "./openingFilm.ts";
 import { useTr } from "./locale.ts";
 
@@ -61,7 +62,7 @@ export function FilmCaption({ beat, store, segments, skipped, onSkip }: { beat: 
         </span>
       )}
       {loading && <button type="button" className="film-skip" onClick={onSkip} aria-label={tr("始まりの画をとばす", "Skip the opening")}>
-        <span className="loading-fill" style={{ transform: `scaleX(${fraction.toFixed(3)})` }} />
+        <LoadingFill state={state} segments={segments} />
         <span className="loading-shimmer" />
         <span>{tr("読み込み中", "Loading")} <b>{Math.round(fraction * 100)}%</b></span>
       </button>}

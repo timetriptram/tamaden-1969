@@ -8,9 +8,14 @@
 // 画は変わらない。シェーダと、形とテクスチャの送りが、本番と同じ描画の道で済む（`compileAsync` が使えない理由は
 // revealGate.ts の頭の注）。影の届かない遠くの物は、影のパスには描かせない（使わない控えが GPU に増えるだけなので）。
 //
+// 同じ事を、起動の画（openingFilm.ts）の裏でも、年代ごとに済ませる（2026-12-29 作者「もう少し前倒ししたり」。frameLoop.ts の
+// other と warm の段）。追尾で待つあいだの用意は、1969年版へ替えてから始まるので、すぐに運転席へ移る人には間に合わず、GPU が
+// シェーダを初めて組む端末では、1つ 0.4〜0.8 秒ずつつかえていた。こちらは、残りと、走って新しく届いた街の分を受け持つ。
+//
 // 描くのは、運転席と、そこへ移る途中の画に入る物だけ。街を全部描いておくのは、iPhone のメモリの都合で「最高画質」だけにしている
 // （startupWarm.ts の `warmsOffscreen`）。
 import * as THREE from "three";
+import { shaderLayoutOf } from "./shaderLayout.ts";
 import { VIEW_ONLY_LAYER } from "./vehicleShadowPass.ts";
 
 type Drawable = THREE.Mesh | THREE.Line | THREE.Points;
@@ -21,13 +26,24 @@ const SCAN_INTERVAL_MS = 500;
 const COSTLY_MS = 6;
 /** 材質も描いたことのある物は、シェーダを組まずに済むことが多いので、1コマにまとめて描く。 */
 const CHEAP_PER_FRAME = 4;
+/** 急ぐとき（起動の画の裏）に、1コマで描く数。シェーダを組む物と、物の全部。 */
+const HURRIED_SHADERS = 16;
+const HURRIED_OBJECTS = 96;
+
+export interface CabRush {
+  /** シェーダを組む物だけを描き、残りは走りながら描く分に回す（startupWarm.ts の `warmsShadersOnly`）。 */
+  shadersOnly: boolean;
+}
 
 export interface CabWarm {
   /**
    * 描く直前に呼ぶ。`shown` はいま描くカメラ、`coming` は運転席へ移ると描くカメラ（大事な順）、`shadowed` は影が届くか、
    * `lastRenderMs` は前のコマの描画に掛かった時間。描いたあとに、返した関数を呼んで印を戻す。描く物が無ければ null。
+   * `rush` を渡すのは、起動の画の裏で描くとき。つかえても見えないので、休まず、1コマにまとめて描く。null は、描き終えたこと。
    */
-  next(scene: THREE.Object3D, shown: THREE.Camera, coming: readonly THREE.Camera[], shadowed: (sphere: THREE.Sphere) => boolean, nowMs: number, lastRenderMs: number): (() => void) | null;
+  next(scene: THREE.Object3D, shown: THREE.Camera, coming: readonly THREE.Camera[], shadowed: (sphere: THREE.Sphere) => boolean, nowMs: number, lastRenderMs: number, rush?: CabRush): (() => void) | null;
+  /** ほかの所（起動の仕上げ）で描いた物を控える。`everything` は、視野の外も描いたコマのあと。 */
+  markDrawn(scene: THREE.Object3D, camera: THREE.Camera, everything?: boolean): void;
   /** 残りの数。 */
   waiting(): number;
 }
@@ -44,9 +60,9 @@ const shownIn = (scene: THREE.Object3D, object: THREE.Object3D) => {
 const materialsOf = (object: Drawable) => (Array.isArray(object.material) ? object.material : [object.material]);
 
 export function createCabWarm(): CabWarm {
-  /** 描いた物と、描いた物の材質。 */
+  /** 描いた物と、描いた物の材質（形の持つ頂点の組ごと）。 */
   const drawn = new WeakSet<THREE.Object3D>();
-  const known = new WeakSet<THREE.Material>();
+  const known = new WeakMap<THREE.Material, Set<string>>();
   let waiting: Drawable[] = [];
   let scannedAt = -Infinity;
   let usualMs: number | null = null;
@@ -59,11 +75,17 @@ export function createCabWarm(): CabWarm {
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
   const remember = (object: Drawable) => {
     drawn.add(object);
-    for (const material of materialsOf(object)) known.add(material);
+    const layout = shaderLayoutOf(object);
+    for (const material of materialsOf(object)) {
+      const layouts = known.get(material);
+      if (layouts) layouts.add(layout);
+      else known.set(material, new Set([layout]));
+    }
   };
-  /** InstancedMesh のシェーダは物ごとに組む（revealGate.ts の頭の注）。 */
-  const buildsShader = (object: Drawable) =>
-    (object as THREE.InstancedMesh).isInstancedMesh === true || materialsOf(object).some((material) => !known.has(material));
+  const buildsShader = (object: Drawable) => {
+    const layout = shaderLayoutOf(object);
+    return materialsOf(object).some((material) => !known.get(material)?.has(layout));
+  };
   const place = (object: Drawable) => {
     const instanced = object as THREE.InstancedMesh;
     const holder = instanced.isInstancedMesh ? instanced : object.geometry;
@@ -92,20 +114,24 @@ export function createCabWarm(): CabWarm {
   };
 
   return {
-    next(scene, shown, coming, shadowed, nowMs, lastRenderMs) {
-      if (warmed) {
+    next(scene, shown, coming, shadowed, nowMs, lastRenderMs, rush) {
+      const hurried = rush !== undefined;
+      if (hurried) warmed = false;
+      else if (warmed) {
         warmed = false;
         if (usualMs !== null && lastRenderMs - usualMs > COSTLY_MS) return null;
       } else usualMs = usualMs === null ? lastRenderMs : usualMs * 0.8 + lastRenderMs * 0.2;
-      if (!waiting.length && nowMs - scannedAt >= SCAN_INTERVAL_MS) {
+      if (!waiting.length && (hurried || nowMs - scannedAt >= SCAN_INTERVAL_MS)) {
         scannedAt = nowMs;
         scan(scene, shown, coming);
       }
       const batch: Array<{ object: Drawable; mask: number }> = [];
-      while (waiting.length && batch.length < CHEAP_PER_FRAME) {
+      let shaders = 0;
+      while (waiting.length && batch.length < (hurried ? HURRIED_OBJECTS : CHEAP_PER_FRAME)) {
         const costly = buildsShader(waiting[0]);
-        if (costly && batch.length) break;
+        if (costly && (hurried ? shaders >= HURRIED_SHADERS : batch.length)) break;
         const object = waiting.shift()!;
+        if (!costly && rush?.shadersOnly) continue;
         // 拾ったあとに、組み直しで外れたか隠れた物（年代を替えて眠った街など）は描かない。描いた事にもしない。また見えたら拾い直す。
         if (!object.frustumCulled || object.layers.mask === 0 || !shownIn(scene, object)) continue;
         remember(object);
@@ -113,16 +139,29 @@ export function createCabWarm(): CabWarm {
         object.frustumCulled = false;
         place(object);
         if (!shadowed(sphere)) object.layers.set(VIEW_ONLY_LAYER);
-        if (costly) break;
+        if (costly) shaders += 1;
+        if (costly && !hurried) break;
       }
       if (!batch.length) return null;
-      warmed = true;
+      warmed = !hurried;
       return () => {
         for (const { object, mask } of batch) {
           object.frustumCulled = true;
           object.layers.mask = mask;
         }
       };
+    },
+    markDrawn(scene, camera, everything = false) {
+      camera.updateMatrixWorld();
+      aim(shownFrustum, camera);
+      scene.traverseVisible((object) => {
+        if (!isDrawable(object) || drawn.has(object) || !object.layers.test(camera.layers)) return;
+        if (!everything && object.frustumCulled) {
+          place(object);
+          if (!shownFrustum.intersectsSphere(sphere)) return;
+        }
+        remember(object);
+      });
     },
     waiting: () => waiting.length,
   };

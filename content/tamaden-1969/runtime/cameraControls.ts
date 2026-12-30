@@ -429,6 +429,35 @@ export function followElevationForZoom(zoom: number, baseElevation: number) {
   return Math.max(baseElevation, baseElevation + (MAP_ORBIT_DEFAULT.elevation - baseElevation) * eased);
 }
 
+/** 追尾カメラの1倍の置き方 [m]：電車の後ろ・横・高さと、見ている点の前・高さ。 */
+export interface FollowSeat { distanceM: number; lateralM: number; liftM: number; aheadM: number; aimYM: number }
+/** 道の上での置き方。 */
+export const STREET_FOLLOW: FollowSeat = { distanceM: 23, lateralM: -9, liftM: 7.2, aheadM: -0.5, aimYM: 1.55 };
+/**
+ * 渋谷の構内と専用軌道の追尾の置き方（2026-11-11 作者「少し引いて、電車は真ん中で鼻を見せ、
+ * 坂の上を見せる方向で」）。後ろ（yaw 0、既定）では電車の右（進む向きに右、負の lateral）の
+ * 後ろから、電車の中ほどの少し先を見る。後ろの端の顔が真ん中に入り、その奥に道玄坂の上へ
+ * 向かう線路が見える。前（yaw π、`FOLLOW_PRESETS`）では前の右から前の端の顔を見る。
+ * それまでは後ろの左上 8.1 m から見ていて、1969年版ではカメラが玉電ビルの屋根の骨組みの
+ * 中に入り、電車の鼻は右下の把手に重なっていた。
+ */
+export const CONFINED_FOLLOW: FollowSeat = { distanceM: 28, lateralM: -4.5, liftM: 5, aheadM: 2, aimYM: 1 };
+/**
+ * 電車の中心から前後・横・高さだけ離れた所に、追尾のカメラが来る構図（寄りの側だけ。20倍より引いた所は扱わない）。
+ * 後ろ `distanceM`・横 `baseLateralM`・高さ `liftM` は、その場所の1倍の置き方（cameraRig.ts）。
+ */
+export function followAimAt(alongM: number, lateralM: number, upM: number, distanceM: number, liftM: number, baseLateralM: number) {
+  const level = Math.max(1e-6, Math.hypot(alongM, lateralM));
+  const [along, lateral] = [alongM / level, lateralM / level];
+  // 1倍のカメラは、横へ baseLateral ずれた半径 distance の円の上。電車から見て同じ向きの点を選ぶ。
+  const reach = baseLateralM * lateral + Math.sqrt(Math.max(0, distanceM ** 2 - (baseLateralM * along) ** 2));
+  return {
+    yaw: Math.atan2(reach * lateral - baseLateralM, -reach * along),
+    pitch: Math.atan2(upM, level) - Math.atan2(liftM, Math.hypot(distanceM, baseLateralM)),
+    zoom: Math.hypot(level, upM) / Math.hypot(reach, liftM),
+  };
+}
+
 /** 追尾カメラの高さの下限（カメラの真下の地面から）。路面へ潜らない。 */
 export const FOLLOW_MIN_LIFT_M = 0.5;
 

@@ -9,11 +9,15 @@ import {
   CAB_VIEWPOINT,
   CAMERA_FOLLOW_RESPONSE_PER_SECOND,
   CAMERA_MODE_TRANSITION_SECONDS,
+  CONFINED_FOLLOW,
+  STREET_FOLLOW,
   DEFAULT_CAMERA_FOCAL_LENGTH_MM,
   FOLLOW_MIN_LIFT_M,
   cameraFovForFocalLength,
   cameraSmoothingAlpha,
   cameraTransitionProgress,
+  clampFollowZoom,
+  followAimAt,
   followCameraClearOfBody,
   followCameraUp,
   followCameraUpForView,
@@ -24,7 +28,8 @@ import {
   shouldSnapCamera,
   type CameraMode,
 } from "./cameraControls";
-import { DOOR_GLIDE_MAX_M, DOOR_GLIDE_S, doorGlideLook, doorGlidePoint, doorGlideProgress, type DoorGlide } from "./doorView.ts";
+import { doorShotAt, doorShotFor, doorShotLight, doorShotSeconds, doorShotSettle, type DoorShotId, type TrainPoint } from "./doorView.ts";
+import { WALK_S, guideWalkPath, stepWalk, walkClockFrom, walkDivesFrom, type WalkShot, type WalkStart } from "./guideWalk.ts";
 import { nearestSeat, PASSENGER_STANDING_EYE_Y, passengerViewDirection, PASSENGER_TURN_RATE_RAD_PER_S, stickAxis, walkStep } from "./passengerView.ts";
 import { scenarioProfile } from "./scenarioRuntime";
 import { cameraFromViewpoint, stepViewpoint, viewpointFromCamera, type ViewpointEdition } from "./viewpoint.ts";
@@ -66,17 +71,10 @@ export type StillCameraPose = {
   sightAids?: { portal?: boolean; sightTube?: boolean };
 };
 
-/**
- * 渋谷の構内と専用軌道の追尾の置き方（2026-11-11 作者「少し引いて、電車は真ん中で鼻を見せ、
- * 坂の上を見せる方向で」）。後ろ（yaw 0、既定）では電車の右（進む向きに右、負の lateral）の
- * 後ろから、電車の中ほどの少し先を見る。後ろの端の顔が真ん中に入り、その奥に道玄坂の上へ
- * 向かう線路が見える。前（yaw π、`FOLLOW_PRESETS`）では前の右から前の端の顔を見る。
- * それまでは後ろの左上 8.1 m から見ていて、1969年版ではカメラが玉電ビルの屋根の骨組みの
- * 中に入り、電車の鼻は右下の把手に重なっていた。
- */
-const CONFINED_FOLLOW = { distanceM: 28, lateralM: -4.5, liftM: 5, aheadM: 2, aimYM: 1 };
 
 const CAB_NEAR_M = 0.075;
+/** 扉のカットと歩くムービーの手前の切り口 [m]。戸口や車体のすぐ脇を通る。 */
+const CLOSE_NEAR_M = 0.06;
 const cabForward = new THREE.Vector3();
 const cabTarget = new THREE.Vector3();
 /**
@@ -146,12 +144,24 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
   const resolvedLookTarget = new THREE.Vector3();
   let cameraModeTransitionElapsed = CAMERA_MODE_TRANSITION_SECONDS;
   let transitionSeconds = CAMERA_MODE_TRANSITION_SECONDS;
-  /** 扉を見せる回り込みの途中（doorView.ts）。画角と手前の切り口も、位置と一緒に移す。 */
-  let doorGlide: DoorGlide | null = null;
+  /** 扉を開けたときの1カットの途中（doorView.ts）。`held` は始めたときの構図で、違っていれば乗る人が触った。 */
+  let doorShot: { elapsedS: number; id: DoorShotId; held: { yaw: number; pitch: number; zoom: number; focalLengthMm: number } } | null = null;
+  /** ステップを明るくする割合（doorStepLight.ts）。途中で触られても、ぱっと暗くせず 1 秒で消す。 */
+  let stepLight = 0;
+  /**
+   * 電車の手前の物を透かす割合（nodeMaterialHooks.ts の視線の筒）。渋谷の扉のカットは、ホームの柱と車体のあいだを通り、
+   * 手前をふさぐ物が無い。透かすと足もとの床や天井が抜けたので、カットから、乗る人が触るまで透かさない（`unfadedSeat`）。
+   */
+  let seeThrough = 1;
+  let unfadedSeat: { yaw: number; pitch: number; zoom: number } | null = null;
+  /** カットの途中で乗る人が視点を選び直した。途中の車体を突き抜けて移らないよう、そこで切り替える。 */
+  let cutToView = false;
+  /** ガイドで運転席へ行くムービー（guideWalk.ts）の、押したときの画と、そこからの道。 */
+  let walkFrom: { eye: THREE.Vector3; look: THREE.Vector3; fov: number; near: number; path: (t: number) => WalkShot } | null = null;
+  const shotEye = new THREE.Vector3();
+  const shotLook = new THREE.Vector3();
   let renderedFov = camera.fov;
   let renderedNear = camera.near;
-  let transitionStartFov = camera.fov;
-  let transitionStartNear = camera.near;
   const previousCameraAnchor = new THREE.Vector3();
   const cameraAnchorDelta = new THREE.Vector3();
   let hasCameraAnchor = false;
@@ -301,8 +311,8 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
       if (!controls.fixedView) {
         camera.getWorldDirection(fixedDirection);
         fixedUp.setFromMatrixColumn(camera.matrixWorld, 1);
-        // 扉を見せる回り込みの途中なら、レンズも描いている物で止める。
-        if (doorGlide && cameraModeTransitionElapsed < transitionSeconds) controls.orbit.focalLengthMm = 12 / Math.tan(renderedFov * Math.PI / 360);
+        // 扉を見せるカットの途中なら、レンズも描いている物で止める。
+        if (doorShot) controls.orbit.focalLengthMm = 12 / Math.tan(renderedFov * Math.PI / 360);
         const edition = scenarioProfile(controls.scenarioId).edition as ViewpointEdition;
         controls.fixedView = viewpointFromCamera(edition, camera.position, fixedDirection, fixedUp, controls.orbit.focalLengthMm);
       }
@@ -440,13 +450,33 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
             }
           }
         }
-        const followZoom = controls.followZoom;
         const confined = (inside: number, outside: number) => outside + (inside - outside) * confinedWeight;
-        const followDistance = confined(CONFINED_FOLLOW.distanceM, 23) * followZoom;
-        const baseLift = confined(CONFINED_FOLLOW.liftM, 7.2) * followZoom;
+        // 扉のカットの途中で乗る人がなぞるか寄り引きしたら、そこで止めて、その所からの追尾として手に渡す。
+        if (doorShot && !controls.doorReturn) {
+          doorShot = null;
+          cutToView = true;
+        } else if (doorShot && (orbit.yaw !== doorShot.held.yaw || orbit.pitch !== doorShot.held.pitch || controls.followZoom !== doorShot.held.zoom)) {
+          const { held } = doorShot;
+          doorShot = null;
+          const here = shotEye.copy(camera.position).sub(p);
+          const aim = followAimAt(here.dot(forward), here.dot(lateralVector), here.y, confined(CONFINED_FOLLOW.distanceM, STREET_FOLLOW.distanceM), confined(CONFINED_FOLLOW.liftM, STREET_FOLLOW.liftM), confined(CONFINED_FOLLOW.lateralM, STREET_FOLLOW.lateralM));
+          orbit.yaw = aim.yaw + orbit.yaw - held.yaw;
+          orbit.pitch = aim.pitch + orbit.pitch - held.pitch;
+          controls.followZoom = clampFollowZoom(aim.zoom * (controls.followZoom / held.zoom));
+          orbit.focalLengthMm = 12 / Math.tan(renderedFov * Math.PI / 360);
+          cameraModeTransitionElapsed = 0;
+          // 所は動かず、向きだけが電車の真ん中へ寄る。ふだんの切り替えの長さでは、首を振ったように見える。
+          transitionSeconds = CAMERA_MODE_TRANSITION_SECONDS * 2;
+          transitionStartPosition.copy(camera.position);
+          camera.getWorldDirection(cameraViewDirection);
+          transitionStartLookTarget.copy(camera.position).addScaledVector(cameraViewDirection, 30);
+        }
+        const followZoom = controls.followZoom;
+        const followDistance = confined(CONFINED_FOLLOW.distanceM, STREET_FOLLOW.distanceM) * followZoom;
+        const baseLift = confined(CONFINED_FOLLOW.liftM, STREET_FOLLOW.liftM) * followZoom;
         // 既定の角度は真後ろ（yaw 0）の配置で決める。yaw で回しても見下ろす角度は変えない。
         // 道でも電車の右から（渋谷と同じ側。左右を替えると 60 m のあいだに屋根を越えてしまう）。
-        const baseLateral = confined(CONFINED_FOLLOW.lateralM, -9) * followZoom;
+        const baseLateral = confined(CONFINED_FOLLOW.lateralM, STREET_FOLLOW.lateralM) * followZoom;
         followBaseElevation = Math.atan2(baseLift, Math.hypot(followDistance, baseLateral));
         let followAlong = -Math.cos(orbit.yaw) * followDistance;
         let followLateral = baseLateral + Math.sin(orbit.yaw) * followDistance;
@@ -482,9 +512,9 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
         const groundBelow = terrainHeightAt(desired.x, desired.z);
         desired.y = Math.max(desired.y, (groundBelow ?? p.y) + FOLLOW_MIN_LIFT_M);
         // 渋谷の構内と専用軌道は線路の先を見る。後ろから見ているほど先を見て、横・前へ回ると中ほどへ戻す。
-        const aheadM = confined(CONFINED_FOLLOW.aheadM * Math.max(0, Math.cos(orbit.yaw)), -0.5);
+        const aheadM = confined(CONFINED_FOLLOW.aheadM * Math.max(0, Math.cos(orbit.yaw)), STREET_FOLLOW.aheadM);
         lookTarget.copy(p).addScaledVector(forward, aheadM);
-        lookTarget.y += confined(CONFINED_FOLLOW.aimYM, 1.55);
+        lookTarget.y += confined(CONFINED_FOLLOW.aimYM, STREET_FOLLOW.aimYM);
         camera.fov = cameraFovForFocalLength(orbit.focalLengthMm);
       }
       camera.near = inspecting ? 0.22 : Math.max(0.22, 23 * controls.followZoom * 0.002);
@@ -494,15 +524,11 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
     const firstCameraFrame = renderedCameraMode === null;
     if (cameraModeChanged) {
       cameraModeTransitionElapsed = 0;
-      doorGlide = controls.doorGlide;
+      // 扉を見せるカットへも、そこから運転席へも、途中の移動を見せずに切り替える。
+      transitionSeconds = controls.doorGlide ? 0 : CAMERA_MODE_TRANSITION_SECONDS;
+      doorShot = controls.doorGlide && controls.doorGlide !== "back" ? { elapsedS: 0, id: doorShotFor(camera.aspect < 1, controls.doorGlide), held: { yaw: orbit.yaw, pitch: orbit.pitch, zoom: controls.followZoom, focalLengthMm: orbit.focalLengthMm } } : null;
+      unfadedSeat = doorShot && controls.doorGlide === "shibuya" ? doorShot.held : null;
       controls.doorGlide = null;
-      transitionSeconds = doorGlide ? DOOR_GLIDE_S[doorGlide] : CAMERA_MODE_TRANSITION_SECONDS;
-      if (doorGlide && camera.position.distanceTo(desired) > DOOR_GLIDE_MAX_M) {
-        doorGlide = null;
-        transitionSeconds = 0;
-      }
-      transitionStartFov = renderedFov;
-      transitionStartNear = renderedNear;
       transitionStartPosition.copy(camera.position);
       camera.getWorldDirection(cameraViewDirection);
       transitionStartLookTarget.copy(camera.position).addScaledVector(cameraViewDirection, 30);
@@ -514,23 +540,9 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
         transitionSeconds,
         cameraModeTransitionElapsed + realDeltaSeconds,
       );
-      const transitionProgress = doorGlide
-        ? doorGlideProgress(doorGlide, cameraModeTransitionElapsed)
-        : cameraTransitionProgress(cameraModeTransitionElapsed, transitionSeconds);
-      if (doorGlide) {
-        camera.position.copy(doorGlidePoint(doorGlide, transitionStartPosition, desired, forward, lateralVector, transitionProgress));
-        camera.fov = transitionStartFov + (camera.fov - transitionStartFov) * transitionProgress;
-        camera.near = Math.min(transitionStartNear, camera.near);
-        const look = doorGlideLook(
-          cameraViewDirection.copy(transitionStartLookTarget).sub(transitionStartPosition),
-          viewForward.copy(lookTarget).sub(desired),
-          transitionProgress,
-        );
-        resolvedLookTarget.set(look.x, look.y, look.z).multiplyScalar(30).add(camera.position);
-      } else {
-        camera.position.copy(transitionStartPosition).lerp(desired, transitionProgress);
-        resolvedLookTarget.copy(transitionStartLookTarget).lerp(lookTarget, transitionProgress);
-      }
+      const transitionProgress = cameraTransitionProgress(cameraModeTransitionElapsed, transitionSeconds);
+      camera.position.copy(transitionStartPosition).lerp(desired, transitionProgress);
+      resolvedLookTarget.copy(transitionStartLookTarget).lerp(lookTarget, transitionProgress);
       canvas.dataset.cameraTransitionProgress = transitionProgress.toFixed(3);
     } else if (mode === "cab" || mode === "passenger" || mode === "review" || mode === "map" || mode === "fixed" || mode === "sights") {
       // D-VEH-EYE is a vehicle-local datum: never interpolate it in world space.
@@ -545,6 +557,7 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
       // 前後の回り込みは曲線で緩めてあるので、そのまま置く。追いかけて遅らせると、
       // 円の内側を近道して車体に近づく（3秒で半周するとき）。
       || controls.followSwing
+      || cutToView
     ) {
       camera.position.copy(desired);
     } else {
@@ -553,6 +566,62 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
     }
     if (!cameraModeChanged && cameraModeTransitionElapsed >= transitionSeconds && canvas.dataset.cameraTransitionProgress !== "1.000") {
       canvas.dataset.cameraTransitionProgress = "1.000";
+    }
+    cutToView = false;
+    // 電車の中心から見た点（前・左・高さ）を世界へ。反対向きに走るときは、後ろの車体から鏡に返す。
+    const fromTrain = (out: THREE.Vector3, [ahead, left, up]: TrainPoint) => leadingCar.localToWorld(out.set(-left * cabMirror, up, -ahead * cabMirror));
+    if (inspecting) doorShot = null;
+    if (doorShot) {
+      const { elapsedS, id, held } = doorShot;
+      const lastS = doorShotSeconds(id);
+      const shot = doorShotAt(id, elapsedS);
+      // 着く先は、いまの実際の追尾の構図。カットの終わりとのずれを、引きながら少しずつ足す。
+      const end = doorShotAt(id, lastS);
+      const settle = doorShotSettle(id, elapsedS);
+      const settleTo = (out: THREE.Vector3, at: TrainPoint, last: TrainPoint, to: THREE.Vector3) => {
+        const offset = viewForward.copy(to).sub(fromTrain(out, last)).multiplyScalar(settle);
+        return fromTrain(out, at).add(offset);
+      };
+      camera.position.copy(settleTo(shotEye, shot.eye, end.eye, desired));
+      resolvedLookTarget.copy(settleTo(shotLook, shot.look, end.look, lookTarget));
+      // 途中でレンズを替えたら、替えた割合だけカットのレンズに掛ける。その場で効き、終わりは選んだレンズになる。
+      camera.fov = cameraFovForFocalLength(shot.focalLengthMm * (orbit.focalLengthMm / held.focalLengthMm));
+      camera.near = CLOSE_NEAR_M + (camera.near - CLOSE_NEAR_M) * settle;
+      canvas.dataset.cameraTransitionProgress = Math.min(1, elapsedS / lastS).toFixed(3);
+      // つかえたコマの分まで進めない。飛ぶより、少し遅れるほうがよい。
+      doorShot.elapsedS += Math.min(realDeltaSeconds, 0.1);
+      if (elapsedS >= lastS) doorShot = null;
+    }
+    const walk = controls.walk;
+    if (!walk) walkFrom = null;
+    else {
+      if (!walkFrom) {
+        // 押したときの画を、電車の座標で控える。ここから、暗くせずにそのまま降りていく。
+        leadingCar.updateWorldMatrix(true, false);
+        const at = leadingCar.worldToLocal(shotEye.copy(transitionStartPosition));
+        const to = leadingCar.worldToLocal(shotLook.copy(transitionStartLookTarget)).sub(at).normalize();
+        const yaw = THREE.MathUtils.radToDeg(Math.atan2(-to.x * cabMirror, -to.z * cabMirror));
+        const start: WalkStart = [0, -at.z * cabMirror, -at.x * cabMirror, at.y, yaw > 0 ? yaw - 360 : yaw, THREE.MathUtils.radToDeg(Math.asin(to.y)), 12 / Math.tan(THREE.MathUtils.degToRad(renderedFov) / 2)];
+        const dives = walkDivesFrom(start);
+        Object.assign(walk, walkClockFrom(dives));
+        walkFrom = { eye: transitionStartPosition.clone(), look: transitionStartLookTarget.clone(), fov: renderedFov, near: renderedNear, path: guideWalkPath(dives ? start : null) };
+      }
+      if (walk.elapsedS < 0) {
+        camera.position.copy(walkFrom.eye);
+        resolvedLookTarget.copy(walkFrom.look);
+        camera.fov = walkFrom.fov;
+        camera.near = walkFrom.near;
+      } else {
+        const { eye, yaw, pitch, focalLengthMm } = walkFrom.path(walk.elapsedS);
+        const level = Math.cos(pitch);
+        fromTrain(camera.position, eye);
+        fromTrain(resolvedLookTarget, [eye[0] + Math.cos(yaw) * level * 30, eye[1] + Math.sin(yaw) * level * 30, eye[2] + Math.sin(pitch) * 30]);
+        camera.fov = cameraFovForFocalLength(focalLengthMm);
+        // 遠いあいだは引いた画と同じだけ離し、駅へ近づくにつれて手前まで描く。始めから手前に寄せると、遠くの面がちらつく。
+        camera.near = Math.max(CLOSE_NEAR_M, Math.min(walkFrom.near, (Math.hypot(...eye) - 15) * 0.02));
+      }
+      stepWalk(walk, Math.min(realDeltaSeconds, 0.1));
+      if (walk.elapsedS >= WALK_S) controls.walk = null;
     }
     const cameraPoseErrorM = camera.position.distanceTo(desired);
     renderedFov = camera.fov;
@@ -644,7 +713,12 @@ export function createCameraRig({ canvas, camera, orthographicCamera, renderPass
       gtaoPass.camera = camera;
       if (canvas.dataset.projection !== "perspective") canvas.dataset.projection = "perspective";
     }
-    return { poseErrorM: cameraPoseErrorM, lookTarget: resolvedLookTarget };
+    if (mode !== "follow" || inspecting) stepLight = 0;
+    else stepLight = doorShot ? doorShotLight(doorShot.id, doorShot.elapsedS) : Math.max(0, stepLight - realDeltaSeconds);
+    if (unfadedSeat && (mode !== "follow" || inspecting || !controls.doorReturn || orbit.yaw !== unfadedSeat.yaw || orbit.pitch !== unfadedSeat.pitch || controls.followZoom !== unfadedSeat.zoom)) unfadedSeat = null;
+    if (unfadedSeat) seeThrough = 0;
+    else seeThrough = mode === "follow" && !inspecting ? Math.min(1, seeThrough + realDeltaSeconds) : 1;
+    return { poseErrorM: cameraPoseErrorM, lookTarget: resolvedLookTarget, doorStepLight: stepLight, seeThrough };
   };
   return { update, followBaseElevation: () => followBaseElevation, stillSightAids: () => stillPose?.sightAids ?? null };
 }
