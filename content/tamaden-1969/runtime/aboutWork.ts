@@ -54,6 +54,7 @@ export interface AboutWorkText {
   analytics: string;
   /** 博物館への礼。謝辞に当たるので、上の断りとは分けて持つ。 */
   museumThanks: string;
+  makingNotes: string;
 }
 
 /**
@@ -82,6 +83,7 @@ export const ABOUT_WORK: Readonly<Record<Locale, AboutWorkText>> = {
     formContact: "お問い合わせのフォーム",
     analytics: "このサイトでは、どこから来たか、端末の種類、無事に動いたか、遊んだ時間、着いた停留場、年代を替えたかを数えています。残すのは件数だけで、名前や IP アドレスのように人を見分ける物は残しません。訪れた人の数は Cloudflare Web Analytics でも数えています。",
     museumThanks: "デハ200形は、「電車とバスの博物館」（東急電鉄）の保存車を参考にさせていただきました。",
+    makingNotes: "作成録",
   },
   en: {
     tagline: null,
@@ -101,6 +103,7 @@ export const ABOUT_WORK: Readonly<Record<Locale, AboutWorkText>> = {
     formContact: "Contact form (in Japanese)",
     analytics: "This site counts where visits come from, the type of device, whether the work ran, how long it was played, which stops were reached and whether the year was switched. Only totals are kept, and nothing that identifies a person, such as a name or IP address. Visits are also counted with Cloudflare Web Analytics.",
     museumThanks: "The Deha 200 was modelled with reference to the car preserved at the Train and Bus Museum (電車とバスの博物館, Tokyu Railways).",
+    makingNotes: "Making-of notes (in Japanese)",
   },
 };
 /** ソースの置き場。読み込みの画面と「出典と謝辞」の窓の「制作」は置き場の頁へ、窓の連絡先は Discussions へつなぐ。 */
@@ -111,6 +114,8 @@ export const ABOUT_WORK_URL: Readonly<Record<Locale, string>> = {
   ja: `${SOURCE_REPOSITORY_URL}/blob/main/content/tamaden-1969/docs/sources.md#この作品について`,
   en: `${SOURCE_REPOSITORY_URL}/blob/main/README.en.md#an-independent-work`,
 };
+/** どう作ったかの記録のサイト。「出典と謝辞」の窓の制作の下からつなぐ。 */
+export const MAKING_NOTES_URL = "https://timetriptram.github.io/tamaden-1969/";
 export const DISCUSSIONS_URL = `${SOURCE_REPOSITORY_URL}/discussions`;
 /**
  * 作者への連絡先は、GitHub（上の置き場の Discussions）を主、Google フォームを副にする（2026-12-26 作者）。

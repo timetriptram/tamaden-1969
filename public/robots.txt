@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://timetriptram-tamaden.pages.dev/sitemap.xml

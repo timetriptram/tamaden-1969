@@ -34,7 +34,7 @@ import {
   type LoadingStore,
 } from "./loadingProgress.ts";
 import { createLoadingClock, createWaitingClock, readLastLoad_s, remainingLabel, saveLastLoad_s, type LoadingClock } from "./loadingTime.ts";
-import { ABOUT_WORK, ABOUT_WORK_URL, CONTACT_FORM_URL, DISCUSSIONS_URL, HOUSE_NAME, SOURCE_REPOSITORY, SOURCE_REPOSITORY_URL } from "./aboutWork.ts";
+import { ABOUT_WORK, ABOUT_WORK_URL, CONTACT_FORM_URL, DISCUSSIONS_URL, HOUSE_NAME, MAKING_NOTES_URL, SOURCE_REPOSITORY, SOURCE_REPOSITORY_URL } from "./aboutWork.ts";
 import { PUBLIC_BUILD, WORK_VERSION } from "./workVersion.ts";
 import { HowToRide } from "./HowToRide.tsx";
 import { LOCALES, localeStore, useLocale, useTr, type Locale } from "./locale.ts";
@@ -1554,6 +1554,7 @@ function AboutWorkSection() {
         {PUBLIC_BUILD && <li>{ABOUT_WORK[locale].analytics}</li>}
       </ul>
       <p className="credit-note">{SOURCES_TEXT[locale].maker}{HOUSE_NAME}{locale === "ja" ? "（" : " ("}<a href={SOURCE_REPOSITORY_URL} target="_blank" rel="noreferrer">GitHub {SOURCE_REPOSITORY}</a>{locale === "ja" ? "）" : ")"}</p>
+      <p className="credit-note"><a href={MAKING_NOTES_URL} target="_blank" rel="noreferrer">{ABOUT_WORK[locale].makingNotes}</a></p>
       {WORK_VERSION && <p className="credit-note">{SOURCES_TEXT[locale].version}v{WORK_VERSION}</p>}
     </>
   );
