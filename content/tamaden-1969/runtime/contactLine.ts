@@ -51,6 +51,11 @@ const POLE_PUSH_OUT_STEP_M = 0.25;
 export const CARRIER_WIRE_HEIGHT_M = 5.5;
 
 export const CONTACT_WIRE_RADIUS_M = 0.016;
+/** トロリ線をレール面に沿わせるときの線分の長さ。 */
+const CONTACT_WIRE_PIECE_M = 5;
+/** まっすぐな1本との高さの差がこれ以下なら、分けない。 */
+const CONTACT_WIRE_PROFILE_TOLERANCE_M = 0.003;
+const CONTACT_WIRE_PROFILE_SAMPLES = 8;
 const SPAN_WIRE_RADIUS_M = 0.014;
 const SPAN_WIRE_PIECES = 6;
 
@@ -397,6 +402,36 @@ export function createContactLine(parent: THREE.Object3D, material: THREE.Materi
     return point;
   };
 
+  /**
+   * 支持から支持へのトロリ線。横の位置は2点を結ぶまっすぐな線のまま、高さだけをレール面に沿わせる。
+   * 線路が縦に曲がる所で1本の線分にすると、舟の上端（レール面から CONTACT_WIRE_HEIGHT_M）と線の下面が
+   * 離れたり食い込んだりする（測った所：道玄坂上で −86 mm、上通で ＋94 mm）。実物は吊りの長さで高さを
+   * そろえ、残る差はパンタグラフが上下して吸う。その動きは作っていないので、線の側をレール面に合わせる。
+   * 縦の曲がりが小さい所は、1本のまま。返すのは線分の数。
+   */
+  const contactWire = (fromM: number, fromLateralM: number, toM: number, toLateralM: number) => {
+    const from = at(fromM, fromLateralM, contactY);
+    const to = at(toM, toLateralM, contactY);
+    const onProfile = (t: number) => {
+      const point = from.clone().lerp(to, t);
+      point.y = at(THREE.MathUtils.lerp(fromM, toM, t), THREE.MathUtils.lerp(fromLateralM, toLateralM, t), contactY).y;
+      return point;
+    };
+    let worstM = 0;
+    for (let i = 1; i < CONTACT_WIRE_PROFILE_SAMPLES; i += 1) {
+      const t = i / CONTACT_WIRE_PROFILE_SAMPLES;
+      worstM = Math.max(worstM, Math.abs(onProfile(t).y - THREE.MathUtils.lerp(from.y, to.y, t)));
+    }
+    const pieces = worstM <= CONTACT_WIRE_PROFILE_TOLERANCE_M ? 1 : Math.max(2, Math.ceil(Math.abs(toM - fromM) / CONTACT_WIRE_PIECE_M));
+    let previous = from;
+    for (let i = 1; i <= pieces; i += 1) {
+      const point = i === pieces ? to : onProfile(i / pieces);
+      segment(previous, point, CONTACT_WIRE_RADIUS_M);
+      previous = point;
+    }
+    return pieces;
+  };
+
   let wireSegmentCount = 0;
   // 門形は横幅ごとに1つの形を作り、同じ幅の門形を instancing する。
   const portalsBySpan = new Map<string, { left: number; right: number; detail?: LatticePortalDetail; matrices: THREE.Matrix4[] }>();
@@ -430,8 +465,7 @@ export function createContactLine(parent: THREE.Object3D, material: THREE.Materi
         wireSegmentCount += 1;
         const next = supports[index + 1];
         if (!next) return;
-        segment(hangerFoot, at(next.distanceM, track + next.staggerM[k], contactY), CONTACT_WIRE_RADIUS_M);
-        wireSegmentCount += 1;
+        wireSegmentCount += contactWire(support.distanceM, track + support.staggerM[k], next.distanceM, track + next.staggerM[k]);
       });
       return;
     }
@@ -480,8 +514,7 @@ export function createContactLine(parent: THREE.Object3D, material: THREE.Materi
       wireSegmentCount += 1;
       const next = supports[index + 1];
       if (!next) return;
-      segment(hangerFoot, at(next.distanceM, track + next.staggerM[k], contactY), CONTACT_WIRE_RADIUS_M);
-      wireSegmentCount += 1;
+      wireSegmentCount += contactWire(support.distanceM, track + support.staggerM[k], next.distanceM, track + next.staggerM[k]);
     });
   });
 

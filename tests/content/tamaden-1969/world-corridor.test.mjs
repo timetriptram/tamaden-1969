@@ -211,8 +211,10 @@ test("歩道橋・目黒川・大橋停留場・車庫は安全寸法と必要�
 test("車庫の引込線の架線は、線の上で折れ、あいだの直線も線の中心からパンタグラフの舟の幅の内にある", async () => {
   const { depotTrackPointsAt, sampleDepotTrack } = await loadRuntime("sites/ohashiDepotTracks.ts");
   const { contactWire, tracks } = (await readJson("data/world/uemichi-ohashi-world-rec3.json")).landmarks.depot;
-  // デハ200形のパンタグラフの舟は幅 1.72 m（deha200Body.ts）。
-  const shoeHalfWidthM = 0.86;
+  // 舟の全幅（ホーンの先まで。deha200Pantograph.ts）。本線は平らな所の内に収めている（CONTACT_WIRE_MAX_OFFSET_M）が、
+  // 車庫の引込線は急な曲がりなので、ホーンの曲がりに掛かる所までを許す。
+  const { PANTOGRAPH } = await loadRuntime("deha200Pantograph.ts");
+  const shoeHalfWidthM = PANTOGRAPH.shoe.overallWidthM / 2;
   const lines = contactWire.runs.map((run) => {
     const track = tracks.find(({ id }) => id === run.trackId);
     return { ...run, track, points: depotTrackPointsAt(track, run.pointsAlongM) };

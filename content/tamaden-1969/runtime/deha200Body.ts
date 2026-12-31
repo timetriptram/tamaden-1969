@@ -4,7 +4,6 @@ import * as THREE from "three";
 import { dataUrl } from "./dataUrl.ts";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import interiorLayout from "../reference/annotations/REF-VEH-DEHA200-INTERIOR-LAYOUT.json" with { type: "json" };
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
   CAB_CLEAR_VOLUME,
   CAB_QUARTER_GLASS_RECESS,
@@ -19,12 +18,10 @@ import {
   FRONT_GLASS_RECESS,
   FRONT_GLASS_THICKNESS,
   NOSE_LOWER_RADIUS,
-  PANTOGRAPH_CONTACT_SHOE_TOP_Y,
   BODY_CREAM_RGB,
   BODY_GREEN_RGB,
   bodyPaintTextureV,
   bodyPlanScaleAtStation,
-  PANTOGRAPH_DIAMOND_HALF_LENGTH,
   SIDE_WINDOW_SASH,
   bodySideXAt,
   bodyRoofYAtX,
@@ -103,6 +100,7 @@ import { CONNECTION_BOARD_FACE, createFrontFittings, foreheadRoofCapBands } from
 import { drawLettering, hasFilledGlyphs, letteringWidth, type LetteringStyle } from "./vehicleLettering.ts";
 import { createRunningMaterials, createTs302Frame, createTs501Frame, createWheel, TS302_WHEEL_DISC_HOLES, TS302_WHEELBASE, TS501_WHEEL_DISC_HOLES, WHEEL_CENTER_X, WHEEL_CENTER_Y } from "./deha200Running.ts";
 import { withRecipe } from "./frozenTree.ts";
+import { createPantographGeometry, createPantographMaterial } from "./deha200Pantograph.ts";
 import { UPPER_ROOF_COLOR, createBellowsCanvasGeometry, createBellowsMaterials, createDeha200Roof, createSecondBodyRoofVents } from "./deha200Exterior.ts";
 import { buildFrontWindowSash, buildQuarterGlass, buildQuarterInnerFrame, type MeshArrays } from "./windowFrames.ts";
 import type { } from "./corridorFabric.ts";
@@ -403,44 +401,14 @@ export function addRodBetween(parent: THREE.Object3D, start: THREE.Vector3, end:
   return mesh;
 }
 
-export function createPantograph(parent: THREE.Object3D, z: number, dark: THREE.Material, silver: THREE.Material) {
-  const ceramic = new THREE.MeshStandardMaterial({ color: 0xd8d0b7, roughness: 0.68 });
-  [-0.48, 0.48].forEach((x) => [-0.68, 0.68].forEach((dz) => {
-    const roofY = bodyRoofYAtX(x);
-    addMesh(parent, new THREE.CylinderGeometry(0.095, 0.115, 0.2, 16), ceramic, [x, roofY + 0.11, z + dz]);
-    addRodBetween(parent, new THREE.Vector3(x, roofY + 0.22, z + dz), new THREE.Vector3(0, bodyRoofYAtX(0) + 0.3, z + dz), 0.025, dark);
-  }));
-  const bottomY = bodyRoofYAtX(0) + 0.31;
-  // PT52は1969年の側面写真では低く幅広く見える。旧値は車体に対して
-  // 菱形が立ちすぎ、デハ200形より近代的な路面電車の印象を強めていた。
-  // The solid PT52 outline, not the higher dashed motion envelope, is modeled.
-  // Against the 3045 mm roof datum its contact-shoe top is about 4.79 m. The
-  // broad 2.44 m diamond and offset lower pivots follow the side elevation.
-  // 舟体（銀）の上端が図面の太い実線の舟上端。取付offsetと厚みは図面に寸法が
-  // ないruntime側の造形なので、Master datumから菱形頂点を逆算する。旧実装は
-  // topYを直書きして舟上端が4772.5 mmになっており、datumから17.5 mm低かった。
-  const shoeCentreOffset = 0.035;
-  const shoeThickness = 0.045;
-  const topY = PANTOGRAPH_CONTACT_SHOE_TOP_Y - shoeCentreOffset - shoeThickness / 2;
-  const shoulderY = 3.97;
-  const diamondHalf = PANTOGRAPH_DIAMOND_HALF_LENGTH;
-  [-0.23, 0.23].forEach((x) => {
-    const bottomLeft = new THREE.Vector3(x, bottomY, z - 0.52);
-    const bottomRight = new THREE.Vector3(x, bottomY, z + 0.52);
-    const left = new THREE.Vector3(x, shoulderY, z - diamondHalf);
-    const top = new THREE.Vector3(x, topY, z);
-    const right = new THREE.Vector3(x, shoulderY, z + diamondHalf);
-    [[bottomLeft, left], [left, top], [top, right], [right, bottomRight]].forEach(([start, end]) => {
-      addRodBetween(parent, start, end, 0.027, dark);
-    });
-    addRodBetween(parent, bottomLeft, bottomRight, 0.024, dark);
-  });
-  addRodBetween(parent, new THREE.Vector3(-0.23, bottomY, z - 0.52), new THREE.Vector3(0.23, bottomY, z - 0.52), 0.024, dark);
-  addRodBetween(parent, new THREE.Vector3(-0.23, bottomY, z + 0.52), new THREE.Vector3(0.23, bottomY, z + 0.52), 0.024, dark);
-  addRodBetween(parent, new THREE.Vector3(-0.27, shoulderY, z - diamondHalf), new THREE.Vector3(0.27, shoulderY, z - diamondHalf), 0.018, dark);
-  addRodBetween(parent, new THREE.Vector3(-0.27, shoulderY, z + diamondHalf), new THREE.Vector3(0.27, shoulderY, z + diamondHalf), 0.018, dark);
-  addMesh(parent, new RoundedBoxGeometry(1.72, shoeThickness, 0.09, 3, 0.018), silver, [0, topY + shoeCentreOffset, z]);
-  addMesh(parent, new RoundedBoxGeometry(1.48, 0.03, 0.07, 3, 0.012), dark, [0, topY + 0.075, z]);
+/** パンタグラフと台。形と根拠は deha200Pantograph.ts。動かない1つの部品として置く。 */
+export function createPantograph(parent: THREE.Object3D, z: number) {
+  const roofHex = parseInt(UPPER_ROOF_COLOR.slice(1), 16);
+  const mesh = addMesh(parent, createPantographGeometry(roofHex), createPantographMaterial(), [0, 0, z], [0, 0, 0], "pantograph");
+  // 影は落とすが、受けない。屋根の上のいちばん高い物で、掛かる影は自分の細い腕の物だけ。受けると、台の上の面に
+  // 影マップの粗さの点々が出て、同じ色の屋根より暗く見えた。
+  mesh.receiveShadow = false;
+  return mesh;
 }
 
 export function equipmentRoofYAtX(x: number) {
@@ -449,7 +417,7 @@ export function equipmentRoofYAtX(x: number) {
   return Math.max(2.88, bodyRoofYAtX(x));
 }
 
-export function createRoofEquipment(parent: THREE.Object3D, dark: THREE.Material, silver: THREE.Material) {
+export function createRoofEquipment(parent: THREE.Object3D, dark: THREE.Material) {
   const roofElectrical = new THREE.MeshStandardMaterial({ color: 0x707770, roughness: 0.78, metalness: 0.28 });
   // 抵抗器は第2車体の下屋根と上屋根の間にあり外からは見えない（Wikipedia、1969年の
   // 写真）。外に見える上屋根・ルーバーは deha200Exterior.ts が作る。
@@ -461,7 +429,7 @@ export function createRoofEquipment(parent: THREE.Object3D, dark: THREE.Material
   // remain one rigid 18.8 m member when the two bodies yaw independently.
   addRodBetween(parent, new THREE.Vector3(-0.72, conduitY, -9.42), new THREE.Vector3(-0.72, conduitY, -0.32), 0.018, dark);
   addRodBetween(parent, new THREE.Vector3(-0.72, conduitY, 0.32), new THREE.Vector3(-0.72, conduitY, 9.42), 0.018, dark);
-  createPantograph(parent, PANTOGRAPH_Z, dark, silver);
+  createPantograph(parent, PANTOGRAPH_Z);
 }
 
 /** 車体localのz（車体中心=0）から、その車体のD-VEH-ENDまでの距離。 */
@@ -2007,7 +1975,7 @@ export function createTrain(anisotropy: number) {
   // 2026-10-28：旧来は中心0.5 mで上端が0.64 mになり、床（0.59 m）を突き抜けて連接部の床の中央に
   // 出っ張っていた。床板の下（上端0.57 m）へ下げる。
   centerBogieParts.push(addMesh(train, new THREE.CylinderGeometry(0.14, 0.14, 0.28, 18), silver, [0, INTERIOR_FLOOR_TOP_Y - 0.02 - 0.14, 0], [Math.PI / 2, 0, 0]));
-  createRoofEquipment(train, dark, silver);
+  createRoofEquipment(train, dark);
 
   // Split the formerly rigid model into independently posed assemblies.  The
   // two body groups pivot at D-VEH-ART (the origin); each end-bogie group has

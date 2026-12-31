@@ -92,6 +92,38 @@ test("トロリ線の下面はパンタグラフの舟上端と同じ高さ", ()
   assert.ok(contactSegments > 20);
 });
 
+test("線路が縦に曲がる所でも、トロリ線の下面は舟の上端の高さから離れない", () => {
+  // 直線の上に、半径 1,000 m の縦の曲がり（山）を置く。支持の間を1本でまっすぐ張ると、30 m の中ほどで
+  // レール面が線へ約 11 cm 近づく。実測で、上通の約 1,000 m の所で舟が線を 94 mm 越えていた。
+  const CREST_RADIUS_M = 1000;
+  const heightAt = (d) => -((d - 100) ** 2) / (2 * CREST_RADIUS_M);
+  const hill = { ...layout, toM: 200, pointAt: (d, lateral) => new THREE.Vector3(lateral, heightAt(d), d) };
+  const parent = new THREE.Group();
+  createContactLine(parent, new THREE.MeshBasicMaterial(), hill);
+  const wires = parent.getObjectByName("overhead-wires-instanced");
+  const matrix = new THREE.Matrix4();
+  const position = new THREE.Vector3();
+  const quaternion = new THREE.Quaternion();
+  const scale = new THREE.Vector3();
+  let checked = 0;
+  let worstM = 0;
+  for (let i = 0; i < wires.count; i += 1) {
+    wires.getMatrixAt(i, matrix);
+    matrix.decompose(position, quaternion, scale);
+    const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion);
+    if (Math.abs(axis.y) > 0.2 || scale.x <= 0.015) continue;
+    // 線分の両端と中ほどで、下面とレール面の差を見る。
+    for (const t of [-0.5, 0, 0.5]) {
+      const point = position.clone().addScaledVector(axis, t * scale.y);
+      const gapM = point.y - scale.x - (heightAt(point.z) + RAIL_TOP_Y + PANTOGRAPH_CONTACT_SHOE_TOP_Y);
+      worstM = Math.max(worstM, Math.abs(gapM));
+      checked += 1;
+    }
+  }
+  assert.ok(checked > 30);
+  assert.ok(worstM < 0.005, `いちばん大きい差 ${(worstM * 1000).toFixed(1)} mm`);
+});
+
 test("直線は30 mごと、曲線ではトロリ線が軌道中心から外れすぎないところまで詰める", () => {
   const supports = planContactLineSupports(layout);
   const spans = supports.slice(1).map((s, i) => [supports[i].distanceM, s.distanceM]);
@@ -355,23 +387,19 @@ test("専用軌道の門形は柱が梁の上へ突き出し、北の柱にだ�
 });
 
 test("パンタグラフの舟の上端は形式図の舟上端（PANTOGRAPH_CONTACT_SHOE_TOP_Y）にあり、菱形は形式図の長さで開く", async () => {
-  // 菱形の頂点は舟上端から逆算する。直書きの頂点（4.715）だった頃は、舟上端が 17.5 mm 低かった。
+  // 舟の上端がトロリ線の下面（CONTACT_WIRE_HEIGHT_M）で、それより上へ出る物は無い。前は、舟の上に暗い板が
+  // 重ねてあり、線の高さを 9 cm 越えていた。
   installFakeDom();
-  const { createPantograph } = await loadRuntime("deha200Body.ts");
-  const root = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial();
-  const silver = new THREE.MeshStandardMaterial();
-  createPantograph(root, 0, dark, silver);
-  root.updateMatrixWorld(true);
-  const boxOf = (filter) => {
-    const box = new THREE.Box3();
-    root.traverse((object) => { if (object instanceof THREE.Mesh && filter(object)) box.expandByObject(object); });
-    return box;
-  };
-  const shoe = boxOf((mesh) => mesh.material === silver);
-  assert.ok(Math.abs(shoe.max.y - PANTOGRAPH_CONTACT_SHOE_TOP_Y) < 1e-6, `舟の上端 ${shoe.max.y}`);
-  const frame = boxOf((mesh) => mesh.material === dark);
-  assert.ok(Math.abs((frame.max.z - frame.min.z) / 2 - PANTOGRAPH_DIAMOND_HALF_LENGTH) < 0.03, `菱形の半分の長さ ${(frame.max.z - frame.min.z) / 2}`);
+  const { createPantographGeometry, pantographLayout, PANTOGRAPH } = await loadRuntime("deha200Pantograph.ts");
+  const geometry = createPantographGeometry(0x808080);
+  const box = geometry.boundingBox;
+  assert.ok(Math.abs(box.max.y - PANTOGRAPH_CONTACT_SHOE_TOP_Y) < 1e-6, `いちばん上 ${box.max.y}`);
+  // 膝は菱形の端。継ぎ手の太さだけ外へ出る。
+  const kneeReach = PANTOGRAPH_DIAMOND_HALF_LENGTH + PANTOGRAPH.hingeBoss.radiusM;
+  assert.ok(Math.abs(box.max.z - kneeReach) < 1e-4 && Math.abs(box.min.z + kneeReach) < 1e-4, `菱形の端 ${box.min.z}〜${box.max.z}`);
+  // 下から順に積む：屋根 → 台 → 主軸 → 膝 → 頂部の軸 → 舟。
+  const layout = pantographLayout();
+  assert.ok(layout.roofY < layout.mainShaftY && layout.mainShaftY < layout.kneeY && layout.kneeY < layout.topShaftY && layout.topShaftY < layout.shoeTopY);
 });
 
 test("写真で位置を読んだ支持には必ず柱が立ち、あいだは30 m以下の等しいスパンで割る", () => {
