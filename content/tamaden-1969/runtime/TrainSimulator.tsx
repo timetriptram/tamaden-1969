@@ -1459,7 +1459,7 @@ function LoadingScreen({ store, failed, stopped }: {
   const cabShown = cabReady && fraction >= CAB_PICTURE_FROM;
   // 始めの大きな題（2026-12-30 作者）。約2秒で CSS が自分で消すので、プログラムが届く前でも進む。触るか鍵盤で移ると、すぐ詳しい字へ。
   const [introSkipped, setIntroSkipped] = useState(false);
-  const progressLine = <><LoadingFill state={state} segments={segments} /><span className="loading-shimmer" /><p className="loading-now"><span>{text.now}</span><b>{Math.round(fraction * 100)}%</b><span className="loading-remaining">{remaining}</span></p></>;
+  const progressLine = <LoadingFill state={state} segments={segments} label={text.now} note={remaining} />;
   return (
     <div className="loading-screen" lang={locale} data-done={done} data-load-phase={state.segment ?? "done"} data-intro={introSkipped || stopped || failed ? "skipped" : "shown"} aria-hidden={done} onFocusCapture={() => setIntroSkipped(true)}>
       <img className="loading-kv" src={dataUrl("/tamaden-1969/loading/kv.jpg")} alt="" />
@@ -1500,6 +1500,8 @@ function LoadingScreen({ store, failed, stopped }: {
         <div className="loading-intro-title">
           <p className="loading-intro-house">{HOUSE_NAME}<span>2025<i>⇔</i><em>1969</em></span></p>
           <p className="loading-intro-tagline">{headlineLines}</p>
+          <p className="loading-intro-what">{about.what.map((line) => <span key={line}>{line}</span>)}</p>
+          <p className="loading-intro-own">{about.independent}</p>
         </div>
         <div className="loading-bar">{progressLine}</div>
       </div>

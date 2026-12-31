@@ -18,6 +18,7 @@ import {
   townWithin,
   trackStartupLoad,
 } from "../../../content/tamaden-1969/runtime/loadingProgress.ts";
+import { creepAt, percentAt, percentSteps } from "../../../content/tamaden-1969/runtime/loadingCreep.ts";
 import { createTileStreamer } from "../../../content/tamaden-1969/runtime/tileStreamer.ts";
 
 const root = new URL("../../../", import.meta.url);
@@ -226,4 +227,23 @@ test("捨てた版の層の streamer は、待ち画面の数え方が掴み続�
   assert.deepEqual(startupLoadProgress(), { wanted: 1, done: 0, settling: true });
   assert.ok(kept);
   kept = null;
+});
+
+test("帯の数字は、どの伸びの途中でも帯の長さと合う", () => {
+  const segments = loadSegments(2);
+  let from = 0;
+  for (const segment of segments) {
+    const { fraction: to, seconds } = loadingFill({ segment: segment.id, within: 0 }, segments);
+    const creep = { from, to, seconds };
+    const steps = percentSteps(creep);
+    for (let i = 0; i <= 200; i += 1) {
+      const share = i / 200;
+      const shown = steps.findLast((step) => step.offset <= share).percent;
+      const length = creepAt(creep, share * seconds);
+      // 替わり目ちょうどの、計算の丸めだけを許す。
+      assert.ok(shown === percentAt(length) || Math.abs(length * 100 - Math.round(length * 100)) < 1e-3, `${segment.id} ${share}: ${shown}% と ${length}`);
+    }
+    // 次の区切りは、伸びの途中から始まる。
+    from = creepAt(creep, seconds * 0.3);
+  }
 });

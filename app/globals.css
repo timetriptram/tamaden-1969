@@ -49,10 +49,10 @@ button { color: inherit; }
 /* 続けて読む2行は、同じ大きさにそろえる（2026-12-28 作者「二行を同じ大きさで」）。 */
 .film-words b[data-pair="true"] { font-size: clamp(15px, 4.45vw, 34px); }
 /* 読み込みの帯の続き。触ると画を飛ばせる。済んだら帯ごと消える。 */
-.film-skip { --film-skip-h: 50px; padding: 0; border: 0; font-family: inherit; pointer-events: auto; cursor: pointer; position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); width: min(320px, calc(100% - 40px)); height: var(--film-skip-h); display: grid; place-items: center; overflow: hidden; transform: translateX(-50%); color: #f8f3e6; background: rgba(28,34,49,.78); border-radius: 8px; font-size: 18px; font-weight: 700; }
-.film-skip > span:last-child { position: relative; font-variant-numeric: tabular-nums; }
-.film-skip b { display: inline-block; min-width: 3.1em; text-align: right; }
-@media (max-height: 500px) { .film-skip { --film-skip-h: 42px; bottom: 12px; font-size: 16px; } .film-words { bottom: 66px; } .film-words b,.film-words b[data-pair="true"] { font-size: 22px; } .film-words small { font-size: 13px; } }
+/* 押せる所は 48 px、見える帯は読み込みの画面と同じ（.loading-bar）。 */
+.film-skip { padding: 0; border: 0; background: none; font-family: inherit; pointer-events: auto; cursor: pointer; position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(520px, calc(100% - 40px)); height: 48px; display: grid; align-items: center; transform: translateX(-50%); }
+.film-skip .loading-bar { display: block; }
+@media (max-height: 500px) { .film-skip { bottom: 6px; } .film-words { bottom: 66px; } .film-words b,.film-words b[data-pair="true"] { font-size: 22px; } .film-words small { font-size: 13px; } }
 @keyframes film-words { from { opacity: 0; transform: translateY(8px); } }
 .vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 39%, transparent 44%, rgba(10,18,16,.32) 118%); z-index: 1; }
 /* ガイドで運転席へ行くとき、見回していた人だけに掛ける暗い幕（guideWalk.ts）。濃さは画の時計で決める。操作の部品は隠さない。 */
@@ -962,7 +962,7 @@ button { color: inherit; }
 .loading-foot .locale-choice { flex: none; margin-right: -8px; }
 /* 2. 縦長と細い窓。字まで1画面に収め、残りの高さを絵にする（svh は、iPhone の上下の帯が出ているときの高さ）。 */
 @media (max-width: 760px), (max-aspect-ratio: 6/5) and (max-width: 1100px) {
-  .loading-screen { --kv: clamp(200px, calc(100svh - 340px), 72svh); overflow: hidden auto; }
+  .loading-screen { --kv: clamp(200px, calc(100svh - 346px), 72svh); overflow: hidden auto; }
   .loading-scroll { position: relative; inset: auto; align-items: center; padding-top: 0; overflow: visible; }
   .loading-kv, .loading-shade { inset: 0 0 auto; }
   .loading-kv { height: var(--kv); object-position: 80% 100%; }
@@ -972,8 +972,8 @@ button { color: inherit; }
   .loading-head { height: calc(var(--kv) - 16px); margin-top: 0; align-content: start; padding-top: max(28px, env(safe-area-inset-top)); gap: 8px; }
 }
 @media (max-width: 760px) {
-  .loading-screen { --pad: 20px; --kv: clamp(200px, calc(100svh - 298px), 72svh); }
-  .loading-screen:lang(en) { --kv: clamp(200px, calc(100svh - 342px), 72svh); }
+  .loading-screen { --pad: 20px; --kv: clamp(200px, calc(100svh - 304px), 72svh); }
+  .loading-screen:lang(en) { --kv: clamp(200px, calc(100svh - 348px), 72svh); }
   .loading-scroll { gap: 8px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
   .loading-head { padding-top: max(16px, env(safe-area-inset-top)); gap: 3px; }
   .loading-card { gap: 10px; }
@@ -1011,35 +1011,43 @@ button { color: inherit; }
 .loading-failed .loading-now { margin-bottom: 4px; font-size: 19px; }
 .loading-again { margin-top: 12px; padding: 11px 22px; color: #1c2231; background: #e0a458; border: 0; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
 /* 進み具合の帯。字を帯に重ねて1行にする。 */
-.loading-bar { position: relative; height: 26px; overflow: hidden; background: rgba(239,232,213,.13); border-radius: 5px; }
-.loading-bar .loading-now { position: relative; height: 100%; padding: 0 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; color: #f3eee4; }
-.loading-bar b { font-variant-numeric: tabular-nums; }
+.loading-bar { position: relative; height: 32px; overflow: hidden; background: #373c46; border-radius: 6px; }
+.loading-bar .loading-now { position: relative; height: 100%; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #f3eee4; }
+/* 0〜100を縦に並べて送る（LoadingFill.tsx）。1行の高さは LINE_EM と同じ。 */
+.loading-count { display: flex; line-height: 1.5; font-weight: 700; font-variant-numeric: tabular-nums; }
+.loading-count > span { height: 1.5em; min-width: 2ch; overflow: hidden; text-align: right; }
+.loading-count > span > span { display: block; white-space: pre; animation: loading-first-count 14s linear both; }
 .loading-remaining { margin-left: auto; font-variant-numeric: tabular-nums; }
-.loading-fill { position: absolute; inset: 0; background: rgba(224,164,88,.55); transform-origin: left center; transition: transform var(--creep, .45s) cubic-bezier(.15,.65,.35,1); }
+.loading-fill { position: absolute; inset: 0; background: #7e684e; transform-origin: left center; animation: loading-first 14s cubic-bezier(.15,.65,.35,1) backwards; }
 /* 最初の HTML には塗りの行き先しか無いので、始めの区切りだけ 0 から伸ばす。 */
-.loading-fill[data-first] { animation: loading-first 14s cubic-bezier(.15,.65,.35,1) backwards; }
 @keyframes loading-first { from { transform: scaleX(0); } }
 .loading-shimmer { position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, rgba(255,250,236,0), rgba(255,250,236,.22), rgba(255,250,236,0)); transform: translateX(-100%); animation: loading-shimmer 1.6s ease-in-out infinite; will-change: transform; }
 @keyframes loading-shimmer { to { transform: translateX(260%); } }
 /* 始めの約2秒は、絵を画面いっぱいにして題だけを大きく見せ、そのあと詳しい字を順に出す（2026-12-30 作者）。
    詳しい字は始めから自分の場所にあり、浮かび上がるだけなので、段は上下しない。opacity と transform だけを動かし、
    組み立てでメインスレッドが塞がっても止めない。 */
-.loading-intro { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #1c2231; cursor: pointer; animation: loading-intro-out .8s 2.1s ease-in both; }
+.loading-intro { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: #1c2231; cursor: pointer; animation: loading-intro-out .6s 1.7s ease-in both; }
 .loading-intro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 88% 100%; transform-origin: 70% 80%; animation: loading-drift 6s linear both; }
-.loading-intro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,34,49,.88), rgba(28,34,49,.55) 36%, rgba(28,34,49,0) 60%, rgba(28,34,49,.6)); }
+.loading-intro::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,34,49,.9), rgba(28,34,49,.74) 38%, rgba(28,34,49,0) 58%, rgba(28,34,49,.6)); }
 .loading-intro-title, .loading-intro .loading-bar { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); }
+/* 横に広い画面では、左の字の下にも幕を敷く。 */
+@media (min-aspect-ratio: 1/1) { .loading-intro::after { background: linear-gradient(90deg, rgba(28,34,49,.82), rgba(28,34,49,.6) 40%, rgba(28,34,49,0) 72%), linear-gradient(180deg, rgba(28,34,49,.5), rgba(28,34,49,0) 50%); } }
 .loading-intro-title { --headline: min(5.6vw, 80px, 12svh); top: max(11svh, env(safe-area-inset-top)); font-weight: 800; line-height: 1.25; white-space: nowrap; }
 .loading-intro-title p { margin: 0; animation: loading-rise .6s both; }
 .loading-intro-house { font-size: calc(var(--headline) * .56); }
 .loading-intro-house span { margin-left: .4em; }
 .loading-intro-house i { margin: 0 .12em; font-size: .8em; font-style: normal; font-weight: 400; }
 .loading-intro-house em { font-style: normal; color: #e0a458; }
-.loading-intro-title .loading-intro-tagline { margin-top: .15em; font-size: var(--headline); animation-delay: .3s; }
-.loading-intro .loading-bar { bottom: max(5svh, env(safe-area-inset-bottom)); }
+.loading-intro-title .loading-intro-tagline { margin-top: .15em; font-size: var(--headline); animation-delay: .15s; }
+.loading-intro-title :is(.loading-intro-what,.loading-intro-own) { font-size: clamp(13px, min(calc(var(--headline) * .52), 4.2svh), 26px); line-height: 1.55; font-weight: 600; animation-delay: .3s; }
+.loading-intro-title .loading-intro-what { margin-top: .9em; }
+.loading-intro-what span { display: block; }
+.loading-intro-title .loading-intro-own { margin-top: .4em; font-size: clamp(11.5px, min(calc(var(--headline) * .445), 3.8svh), 22px); white-space: normal; max-width: 34em; }
+.loading-intro .loading-bar { bottom: max(5svh, env(safe-area-inset-bottom)); right: auto; width: min(520px, calc(100% - 2 * var(--pad))); }
 @media (max-width: 760px), (max-aspect-ratio: 6/5) and (max-width: 1100px) { .loading-intro-title { --headline: min(7.4vw, 64px, 12svh); } }
 .loading-head { animation: loading-appear .7s 2.2s ease-out both; }
-.loading-card > * { animation: loading-rise .6s 2.5s ease-out both; }
-.loading-card > :nth-last-child(-n+2) { animation-delay: 3.4s; }
+.loading-card > * { animation: loading-rise .5s 1.9s ease-out both; }
+.loading-card > :nth-last-child(-n+2) { animation-delay: 2.3s; }
 @keyframes loading-intro-out { to { opacity: 0; visibility: hidden; } }
 @keyframes loading-drift { to { transform: scale(1.12); } }
 @keyframes loading-appear { from { opacity: 0; } }

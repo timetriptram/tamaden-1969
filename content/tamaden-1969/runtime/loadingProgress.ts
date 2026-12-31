@@ -21,6 +21,9 @@
 // 電車を組んで配るようにする前（同じ日の公開中の版）は、電車が 14.7 秒、全部で 43.4 秒だった（trainAsset.ts）。
 // 重みは初めて開いたときの秒数の割合（百分率）。残り時間（loadingTime.ts）もこの重みから出すので、起動の中身を大きく
 // 変えたら測り直す。
+// 終わりの2つの大きな区間（1969年版の用意・もう一方の年代を描く）だけは、上の秒数でなく、始まりの画（openingFilm.ts）の裏で
+// 掛かる時間で分ける。用意は電車の場面まで待つので、CPU×4 で、用意が約20秒、描くのが約2秒だった（2026-12-31）。2つの和は同じ。
+//
 // 各区間の中は、分かる区間（タイルの数）だけ細かく進め、分からない区間は終わった
 // ときに進める。止まって見えないよう、帯の光は compositor で流す（CSS）——
 // 組み立て中はメインスレッドが塞がり、JSからは描き直せない。
@@ -70,8 +73,8 @@ export function loadSegments(otherTrainUnits: number, locale: Locale = "ja"): Lo
     { id: "finish", label: text.finish, weight: 1 },
     { id: "frame", label: text.frame, weight: 17 },
     { id: "town", label: text.town, weight: 8 },
-    { id: "prepare", label: text.prepare, weight: 12 },
-    { id: "other", label: text.other, weight: 26 },
+    { id: "prepare", label: text.prepare, weight: 26 },
+    { id: "other", label: text.other, weight: 12 },
     { id: "warm", label: text.warm, weight: 1 },
   ];
 }
@@ -146,6 +149,8 @@ export function loadingFraction(state: LoadingState, segments: readonly LoadSegm
 /** 帯が、次の区切りの手前まで伸びていく割合と、かける長さ [s]。 */
 const CREEP_SHARE = 0.85;
 const CREEP_S = 14;
+/** 幕が開いたあとの用意は、画を待つ分だけ長い。 */
+const CREEP_BEHIND_S = 26;
 
 /**
  * 帯の塗りの行き先と、そこまでの長さ。区切りの中では本体が塞がって書き直せないので、いまの区切りの終わりの手前へ向けて、始めは
@@ -155,7 +160,7 @@ export function loadingFill(state: LoadingState, segments: readonly LoadSegment[
   const now = loadingFraction(state, segments);
   if ((state.segment ?? state.behind) === undefined) return { fraction: now, seconds: 0.45 };
   const end = loadingFraction({ ...state, within: 1 }, segments);
-  return { fraction: now + (end - now) * CREEP_SHARE, seconds: CREEP_S };
+  return { fraction: now + (end - now) * CREEP_SHARE, seconds: state.behind === "prepare" ? CREEP_BEHIND_S : CREEP_S };
 }
 
 export function loadingLabel(state: LoadingState, segments: readonly LoadSegment[], locale: Locale = "ja"): string {

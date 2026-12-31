@@ -26,6 +26,8 @@ export interface AboutWorkText {
    * 英語は直訳にせず、1画面に収まるように短くする（2026-12-28 作者）。
    */
   story: string;
+  /** 始めの大きな題の下に出す、何の作品か（2026-12-31 作者）。行ごとに持つ。詳しくは `story`。 */
+  what: readonly string[];
   /**
    * 礼。読み込みの画面のいちばん下に出す（2026-12-31 作者）。博物館に許可や協力をもらったと読めないよう、個人の作品の断りより後に置く。
    * 「資料の持ち主の皆さま」は提供を受けたように読めるので使わない（2026-12-30 作者）。詳しい礼は sources.md「謝辞」と窓にある。
@@ -66,6 +68,7 @@ export const ABOUT_WORK: Readonly<Record<Locale, AboutWorkText>> = {
     tagline: "あの路面電車が、今もこの街を走っていたら",
     subtitle: "PLATEAUの渋谷と消えた玉電",
     story: `1969年5月に廃止された玉電（${unbroken("たまでん")}）の${unbroken("渋谷〜三軒茶屋")}を、資料から復元した当時の街と、${unbroken("今の街の両方で")}運転できる${unbroken("シミュレーターです。")}`,
+    what: ["1969年に廃止された玉電の渋谷〜三軒茶屋を", "運転できるシミュレーターです。"],
     thanks: `「${unbroken("電車とバスの博物館")}」と、玉電の歴史を記録し、貴重な資料を${unbroken("公開")}してくださっている方々に${unbroken("感謝します。")}`,
     independent: "個人の作品です。鉄道会社の公認や監修は受けていません。",
     independence: "個人の作品です。東急グループの公認・監修は受けておらず、関係はありません。",
@@ -84,6 +87,7 @@ export const ABOUT_WORK: Readonly<Record<Locale, AboutWorkText>> = {
     tagline: null,
     subtitle: "Shibuya’s lost tram, the Tamaden",
     story: "Drive the Tamaden tram line from Shibuya to Sangenjaya, a stretch closed in May 1969, through the city of that time, reconstructed from historical sources, and the city of today.",
+    what: ["Drive a Tokyo tram line closed in 1969,", "from Shibuya to Sangenjaya."],
     thanks: "With thanks to the Train and Bus Museum, and to all who recorded and share the Tamaden’s history.",
     independent: "An independent project, not endorsed or supervised by any railway company.",
     independence: "This is an independent, one-person project. It is not endorsed or supervised by the Tokyu Group, and has no connection with it.",

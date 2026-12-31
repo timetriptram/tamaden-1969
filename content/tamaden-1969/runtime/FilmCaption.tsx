@@ -2,7 +2,7 @@
 
 // 開いた直後の画（openingFilm.ts）に重ねる言葉。飛ばすのは下のボタン（と鍵盤）だけで、ほかは画の中を見回せる（filmLook.ts）。
 import { useEffect, useSyncExternalStore } from "react";
-import { loadingFraction, type LoadSegment, type LoadingStore } from "./loadingProgress.ts";
+import type { LoadSegment, LoadingStore } from "./loadingProgress.ts";
 import { LoadingFill } from "./LoadingFill.tsx";
 import type { FilmBeatId } from "./openingFilm.ts";
 import { useTr } from "./locale.ts";
@@ -40,7 +40,6 @@ const WORDS: Partial<Record<FilmBeatId, { ja: Words; en: Words }>> = {
 export function FilmCaption({ beat, store, segments, skipped, onSkip }: { beat: FilmBeatId; store: LoadingStore; segments: readonly LoadSegment[]; skipped: boolean; onSkip: () => void }) {
   const tr = useTr();
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
-  const fraction = loadingFraction(state, segments);
   const loading = state.behind !== undefined;
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -62,9 +61,7 @@ export function FilmCaption({ beat, store, segments, skipped, onSkip }: { beat: 
         </span>
       )}
       {loading && <button type="button" className="film-skip" onClick={onSkip} aria-label={tr("始まりの画をとばす", "Skip the opening")}>
-        <LoadingFill state={state} segments={segments} />
-        <span className="loading-shimmer" />
-        <span>{tr("読み込み中", "Loading")} <b>{Math.round(fraction * 100)}%</b></span>
+        <span className="loading-bar"><LoadingFill state={state} segments={segments} label={tr("読み込み中", "Loading")} /></span>
       </button>}
     </div>
   );
