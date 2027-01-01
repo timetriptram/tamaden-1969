@@ -41,11 +41,25 @@ const meshesOf = (group) => {
   return meshes;
 };
 
+const isOverheadBox = (mesh) => mesh.name.startsWith("cab-overhead-");
+/** 複製のあとで車体ごとに足す物。 */
+const isPerBody = (mesh) => mesh.name === interiorModule.EXIT_SIGN_MESH_NAME || isOverheadBox(mesh);
+
+test("運転台の頭の上の箱は、どちらの車体にも自分の物が1組ずつあり、車内の部品として扱われる", () => {
+  const [front, rear] = [interior.front, interior.rear].map((body) => meshesOf(body).filter(isOverheadBox));
+  assert.ok(front.length > 0);
+  assert.deepEqual(front.map((mesh) => mesh.name), rear.map((mesh) => mesh.name));
+  front.forEach((mesh, index) => assert.notEqual(mesh.geometry, rear[index].geometry));
+  // 種類が車内の部品と違うと、車内を隠す段（otherTrainLod.ts）で箱だけが残りうる。
+  for (const mesh of [...front, ...rear]) assert.equal(mesh.userData.partClass, "vehicle-interior");
+});
+
 test("第2車体は第1車体を連接中心で180°回したもので、geometryを共有する（左右反転ではない）", () => {
   // 渡り板は第1車体だけに付く（回した複製に入れると同じ高さの板が2枚重なる）。
   // 「出口」の札は、保存車で見えた戸の上だけに車体ごとに置くので、複製で写さない。
-  const front = meshesOf(interior.front).filter((mesh) => mesh.name !== "gangway-plate" && mesh.name !== interiorModule.EXIT_SIGN_MESH_NAME);
-  const rear = meshesOf(interior.rear).filter((mesh) => mesh.name !== interiorModule.EXIT_SIGN_MESH_NAME);
+  // 運転台の頭の上の箱は、保存車のA車とB車で幅と窓・差し口の数が違うので、車体ごとに作る（2027-01-02）。
+  const front = meshesOf(interior.front).filter((mesh) => mesh.name !== "gangway-plate" && !isPerBody(mesh));
+  const rear = meshesOf(interior.rear).filter((mesh) => !isPerBody(mesh));
   assert.equal(front.length, rear.length);
   assert.equal(meshesOf(interior.rear).filter((mesh) => mesh.name === "gangway-plate").length, 0);
   front.forEach((mesh, index) => assert.equal(mesh.geometry, rear[index].geometry));
@@ -59,14 +73,15 @@ test("内装は材質ごとに1つへまとめ、影を落とさず受けもし�
   const meshes = meshesOf(interior.front);
   // 前面窓の車内側の窓枠だけは、ほかの細部と同じ材質のまま別の mesh にしてある（2026-11-12）：運転士の眼からの
   // 視界の検査（cabView.ts）が、部品の種類（front-window-frame）で窓枠と中央の柱の覆いを見分ける。
-  const staticMeshes = meshes.filter((mesh) => !mesh.parent.name.startsWith("cab-") && mesh.userData.partClass !== "front-window-frame");
+  const staticMeshes = meshes.filter((mesh) => !mesh.parent.name.startsWith("cab-") && mesh.userData.partClass !== "front-window-frame" && !isOverheadBox(mesh));
   const materials = new Set(staticMeshes.map((mesh) => mesh.material));
   assert.equal(materials.size, staticMeshes.length, "同じ材質の静的meshが2つある");
   // 動く物（主幹制御器・ブレーキ弁の把手、計器の針）は別の mesh。針は全部で1つ（2026-11-08 に1つ増えた）。
   // 前面窓の窓枠で1つ増えた（2026-11-12）。
   // 両開き戸の上の「出口」の札で1つ増えた（2026-12-22）：絵が写真なので、canvas で描く運転台の atlas に入らない。
   // 床の点検蓋の枠の鋼で1つ増えた（2026-12-22）。
-  assert.ok(meshes.length <= 28, `1車体の内装が${meshes.length} draw callある`);
+  // 運転台の頭の上の箱で2つ増えた（2027-01-02）：車体ごとに違うので、両車体で共有する部品に混ぜない。
+  assert.ok(meshes.length <= 30, `1車体の内装が${meshes.length} draw callある`);
   for (const mesh of meshes.filter((m) => m.userData.partClass !== "vehicle-exterior")) {
     assert.equal(mesh.castShadow, false, mesh.name);
     assert.equal(mesh.receiveShadow, false, mesh.name);

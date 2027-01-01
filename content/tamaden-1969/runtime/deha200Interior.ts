@@ -2966,17 +2966,36 @@ export function createDeha200Interior({ tipZ }: { tipZ: number }): Deha200Interi
       peelAt: [panelLayout.peel[0], stationAt(panelLayout.peel[1])] as [number, number],
     },
   });
-  // 頭の上の箱（cab.overhead、2026-11-07 のスキャンと 2026-12-20 の動画）：窓の上の板に付く灰の箱と
-  // 黒い機器。どちらも、板に平行な面を持つ箱：板の上の四角を、板に垂直な水平の向きへ同じ奥行きだけ
-  // 引き出す（上と下の面は水平、左右の面は板に直角、運転士へ向く面は板と同じ後ろ倒れ）。
+  // 頭の上の箱（cab.overhead）：窓の上の板に台座の板が付き、その上に灰の箱と黒い機器が載る。
+  // どれも、板の上の四角を、板に垂直な平面の中で少し前下がり（tiltDeg）に引き出した箱：運転士へ向く面は板と
+  // 平行、左右の面は板に直角、上と下の面は前へ行くほど下がる。data の下と上の高さは、板に付く側の値。
+  // 作りは両車とも同じで、箱の幅・窓の数・差し口の数だけが違う（第1車体＝保存車のB車、第2車体＝A車）。
+  // 第2車体は第1車体の複製なので、ここだけ別の束に集めて複製のあとで足す。運転席は進む側の車体に移るので、
+  // 三軒茶屋ゆきでは第1車体、渋谷ゆきでは第2車体の箱が見える。
+  const overheadFront = new MaterialBatch();
+  const overheadRear = new MaterialBatch();
   {
     const overhead = cab.overhead;
     const n = windowInward(-1);
-    const out = new THREE.Vector3(n.x, 0, n.z).normalize();
+    // 引き出す向き：板から室内へ、水平より tiltDeg だけ前下がり。下の面に直角な向きが downward。
+    const level = new THREE.Vector3(n.x, 0, n.z).normalize();
+    const tilt = THREE.MathUtils.degToRad(overhead.tiltDeg);
+    const out = level.clone().multiplyScalar(Math.cos(tilt)).add(new THREE.Vector3(0, -Math.sin(tilt), 0));
+    const downward = level.clone().multiplyScalar(-Math.sin(tilt)).add(new THREE.Vector3(0, -Math.cos(tilt), 0));
+    const hang = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), downward);
+    /** 下の面の点 top から、面に直角に drop だけ離れた所に置く、長さ length の丸棒。 */
+    const hanging = (top: THREE.Vector3, r: number, length: number, drop = 0) => {
+      const at = top.clone().addScaledVector(downward, drop + length / 2);
+      return new THREE.CylinderGeometry(r, r, length, 16).applyQuaternion(hang).translate(at.x, at.y, at.z);
+    };
     const platePoint = (x: number, y: number, depth = windowFrame.headPlate.depthM) => new THREE.Vector3(x, y, zAt(stationOnWindowPlane(x, y, depth)));
     /** 板の上の x の範囲・高さの範囲の四角を、from から to まで引き出した箱。 */
-    const slab = (x: [number, number], y: [number, number], from: number, to: number) => {
-      const v = [from, to].flatMap((d) => [[x[0], y[0]], [x[1], y[0]], [x[1], y[1]], [x[0], y[1]]].map(([px, py]) => platePoint(px, py).addScaledVector(out, d)));
+    const slab = (x: [number, number], y: [number, number], from: number, to: number, inset = 0) => {
+      // inset：室内へ向く面を、左右と下でこれだけ小さくする（台座の縁の丸みの代わりの面取り）。
+      const v = [from, to].flatMap((d, far) => {
+        const i = far * inset;
+        return [[x[0] + i, y[0] + i], [x[1] - i, y[0] + i], [x[1] - i, y[1]], [x[0] + i, y[1]]].map(([px, py]) => platePoint(px, py).addScaledVector(out, d));
+      });
       const centre = v.reduce((sum, point) => sum.add(point), new THREE.Vector3()).multiplyScalar(1 / 8);
       const positions: number[] = [];
       for (const [a, b, c, d] of [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]]) {
@@ -2996,31 +3015,43 @@ export function createDeha200Interior({ tipZ }: { tipZ: number }): Deha200Interi
       for (let i = 0; i < 6; i += 1) depth = (zAt(part.faceStation) - platePoint(centreX - depth * out.x, part.bottomY).z) / out.z;
       return { depth, onPlate: (x: number) => x - depth * out.x };
     };
-    const box = overhead.switchBox;
-    const boxAt = placed(box);
-    const boxY: [number, number] = [box.bottomY, box.topY];
-    batch.add(cabGrey, slab([boxAt.onPlate(box.x[0]), boxAt.onPlate(box.x[1])], boxY, -0.005, boxAt.depth));
-    const centreX = (box.x[0] + box.x[1]) / 2;
-    // 面は左右対称（2026-12-20 作者）：真ん中の線を挟んで縦に細い暗い窓2つ、その上に札1枚。面から 1 mm 浮かせる。
-    for (const side of [-1, 1]) {
-      const slotX = centreX + side * box.slots.halfSpacingM;
-      batch.add(detail, solidUv(slab([boxAt.onPlate(slotX - box.slots.widthM / 2), boxAt.onPlate(slotX + box.slots.widthM / 2)],
-        [box.bottomY + box.slots.fromBottomM, box.bottomY + box.slots.fromBottomM + box.slots.heightM], boxAt.depth, boxAt.depth + 0.001), "black"));
-      // 下の面から下がる黒いつまみ（軸と、糸巻き形の2枚のつば）。窓の真下。
-      const knobAt = platePoint(boxAt.onPlate(slotX), box.bottomY).addScaledVector(out, boxAt.depth - box.knobs.fromFaceM);
-      const { stemM, stemR, flangeR, flangeM } = box.knobs;
-      batch.add(detail, solidUv(new THREE.CylinderGeometry(stemR, stemR, stemM, 12).translate(knobAt.x, knobAt.y - stemM / 2, knobAt.z), "black"));
-      for (const drop of [flangeM / 2, stemM - flangeM / 2]) {
-        batch.add(detail, solidUv(new THREE.CylinderGeometry(flangeR, flangeR, flangeM, 16).translate(knobAt.x, knobAt.y - drop, knobAt.z), "black"));
+    const black = (geometry: THREE.BufferGeometry) => solidUv(geometry, "black");
+    for (const [target, body] of [[overheadFront, overhead.firstBody], [overheadRear, overhead.secondBody]] as const) {
+      const { base, switchBox: box, blackDevice: device } = body;
+      const baseY: [number, number] = [overhead.base.bottomY, overhead.base.topY];
+      const bevel = overhead.base.bevelM;
+      target.add(cabGrey, slab([base.x[0], base.x[1]], baseY, -0.005, overhead.base.thicknessM - bevel));
+      target.add(cabGrey, slab([base.x[0], base.x[1]], baseY, overhead.base.thicknessM - bevel, overhead.base.thicknessM, bevel));
+
+      const at = placed(box);
+      target.add(cabGrey, slab([at.onPlate(box.x[0]), at.onPlate(box.x[1])], [box.bottomY, box.topY], -0.005, at.depth));
+      // 面の窓と札。面から 1 mm 浮かせる。x は面の左の端から。
+      for (const mark of box.marks) {
+        for (const fromLeft of mark.fromLeftM) {
+          const x = box.x[0] + fromLeft;
+          target.add(detail, black(slab([at.onPlate(x - mark.widthM / 2), at.onPlate(x + mark.widthM / 2)],
+            [box.bottomY + mark.fromBottomM, box.bottomY + mark.fromBottomM + mark.heightM], at.depth, at.depth + 0.001)));
+        }
+      }
+      // 下の面のスイッチ：丸い口と、そこから下がる棒（先に薄いつば）。棒の無い口もある。
+      const { socketR, socketM, rodR, endR, endM } = overhead.switchShape;
+      box.switches.fromLeftM.forEach((fromLeft, index) => {
+        const top = platePoint(at.onPlate(box.x[0] + fromLeft), box.bottomY).addScaledVector(out, at.depth - box.switches.fromFaceM);
+        const disc = (r: number, length: number, drop: number) => target.add(detail, black(hanging(top, r, length, drop)));
+        disc(socketR, socketM, 0);
+        if (!box.switches.withRod.includes(index)) return;
+        const length = box.switches.rodM;
+        disc(rodR, length, 0);
+        disc(endR, endM, length - endM);
+      });
+
+      const deviceAt = placed(device);
+      target.add(detail, black(slab([deviceAt.onPlate(device.x[0]), deviceAt.onPlate(device.x[1])], [device.bottomY, device.topY], -0.005, deviceAt.depth)));
+      if ("rod" in device) {
+        const rodAt = platePoint(deviceAt.onPlate(device.rod.x), device.bottomY).addScaledVector(out, deviceAt.depth - device.rod.fromFaceM);
+        target.add(detail, black(hanging(rodAt, device.rod.radiusM, device.rod.lengthM)));
       }
     }
-    batch.add(detail, solidUv(slab([boxAt.onPlate(centreX - box.plate.widthM / 2), boxAt.onPlate(centreX + box.plate.widthM / 2)],
-      [box.bottomY + box.plate.fromBottomM, box.bottomY + box.plate.fromBottomM + box.plate.heightM], boxAt.depth, boxAt.depth + 0.001), "black"));
-    const device = overhead.blackDevice;
-    const deviceAt = placed(device);
-    batch.add(detail, solidUv(slab([deviceAt.onPlate(device.x[0]), deviceAt.onPlate(device.x[1])], [device.bottomY, device.topY], -0.005, deviceAt.depth), "black"));
-    const rodAt = platePoint(deviceAt.onPlate(device.rod.x), device.bottomY).addScaledVector(out, deviceAt.depth - device.rod.fromFaceM);
-    batch.add(detail, solidUv(new THREE.CylinderGeometry(device.rod.radiusM, device.rod.radiusM, device.rod.lengthM, 10).translate(rodAt.x, rodAt.y - device.rod.lengthM / 2, rodAt.z), "black"));
   }
   // 車内の明るさの補い（INTERIOR_FILL_INTENSITY）をほかの車内の材質と同じく、絵の色で光らせる。
   // 補いが無いと、空の光を絞った車内（INTERIOR_SKY_LIGHT）で計器盤と窓枠だけ黒く沈む（2026-10-29）。
@@ -4187,6 +4218,8 @@ export function createDeha200Interior({ tipZ }: { tipZ: number }): Deha200Interi
   const rear = front.clone(true);
   rear.name = "deha200-interior-second-body";
   rear.rotation.y = Math.PI;
+  overheadFront.build(front, "cab-overhead", () => "vehicle-interior");
+  overheadRear.build(rear, "cab-overhead", () => "vehicle-interior");
   front.userData.bodyAssembly = "front";
   rear.userData.bodyAssembly = "rear";
   const rearMaster = rear.getObjectByName(master.name);
