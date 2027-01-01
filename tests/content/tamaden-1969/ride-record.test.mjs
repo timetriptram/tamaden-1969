@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  VISIT_GAP_MS, addPlayed, createStopWatch, FAILURES, openVisit, readRideMessage, rideDevice, rideSource, saveVisit, screenSize, takeUnsent,
+  LOADING_MARKS, VISIT_GAP_MS, addPlayed, createStopWatch, FAILURES, loadingMarks, openVisit, readRideMessage, rideDevice, rideSource, saveVisit, screenSize, takeUnsent,
 } from "../../../content/tamaden-1969/runtime/rideRecord.ts";
 import { DEVICE_KIND_STEPS } from "../../../content/tamaden-1969/runtime/deviceBudget.ts";
+import { loadSegments } from "../../../content/tamaden-1969/runtime/loadingProgress.ts";
 import { DOWN, UP, stopWithinWindow } from "../../../content/tamaden-1969/runtime/runDirection.ts";
 import { stopCentreFor } from "../../../content/tamaden-1969/runtime/safetyZoneLayout.ts";
 import { ROUTE_LENGTH, STOPS } from "../../../content/tamaden-1969/runtime/tamadenRoute.ts";
@@ -46,6 +47,16 @@ test("走り出したときの段の名前は、どれも受ける側の決ま�
   for (const kind of DEVICE_KIND_STEPS) for (const backend of ["webgpu", "webgl2"]) {
     assert.ok(readRideMessage({ from: "", device: "iphone", browser: "safari", marks: [["started", `${backend}/${kind}`]] }), kind);
   }
+});
+
+test("読み込みの区切りは起こる順に1度ずつ数え、知らせを取りこぼしても手前の分が入り、受ける側の決まりに通る", () => {
+  const ids = loadSegments(1).map((segment) => segment.id);
+  const { visit } = openVisit(memoryStorage(), "", 0);
+  const sent = ["program", "base", "world", "frame", "frame", "town"].map((id) => takeUnsent(visit, loadingMarks(ids, id)).map((mark) => mark[1]));
+  assert.deepEqual(sent, [[], ["base"], [], ["train", "frame"], [], ["town"]]);
+  assert.deepEqual(sent.flat(), [...LOADING_MARKS]);
+  assert.ok(readRideMessage({ from: "", device: "iphone", browser: "safari", marks: loadingMarks(ids, "town") }));
+  assert.deepEqual(loadingMarks(ids, "知らない区間"), []);
 });
 
 test("見えたまま終わった訪問の続きは、落ちたと数える。閉じた・裏に回った後は数えない", () => {

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import type { ContextRailAsset, ContextRailDeck, ContextRailHeights } from "./worldAssetTypes";
+import type { ContextRailAsset, ContextRailDeck, ContextRailHeights, ScreenCladding } from "./worldAssetTypes";
 import { receiveShadowOnly } from "./shadowReceiverOnly.ts";
 import { createLatticePortalGeometry, PORTAL_BEAM_UNDERSIDE_M } from "./contactLine.ts";
 import { EIDAN_2000, EIDAN_VARIANTS, buildEidan2000Geometry, createEidan2000Materials, eidanVariantForCarNumber, type Eidan2000Variant } from "./eidan2000";
@@ -214,6 +214,86 @@ function lateralOfPolyline(polyline: readonly Vec2[], point: Vec2, normal: Vec2)
   return best;
 }
 
+/**
+ * 桁の下の壁の表の面と、細い柱。uv はメートル（横は床の道のり、縦は高さ）。
+ * 明るさは深さごとの比を頂点の色に焼く。柱も同じ材質で、1つの geometry にまとめる。
+ */
+export function claddingGeometry(
+  part: { points: Vec2[] },
+  lateralM: number,
+  side: 1 | -1,
+  bottom: readonly number[],
+  top: readonly number[],
+  fromM: number,
+  cladding: ScreenCladding,
+) {
+  const chain = cumulative(part.points);
+  const normals = rightNormals(part.points);
+  const position: number[] = [];
+  const uv: number[] = [];
+  const color: number[] = [];
+  type Corner = { p: [number, number, number]; uv: [number, number]; shade: number };
+  const quad = (a: Corner, b: Corner, c: Corner, d: Corner) => {
+    for (const k of side > 0 ? [a, c, b, a, d, c] : [a, b, c, a, c, d]) {
+      position.push(...k.p);
+      uv.push(...k.uv);
+      color.push(k.shade, k.shade, k.shade);
+    }
+  };
+  /** 道のり s の、壁の面から outM だけ線路の側へ出た点。 */
+  const at = (s: number, outM: number) => {
+    let i = 0;
+    while (i < chain.length - 2 && chain[i + 1] < s) i += 1;
+    const k = (s - chain[i]) / (chain[i + 1] - chain[i]);
+    const mix = (a: number, b: number) => a + (b - a) * k;
+    const lateral = lateralM + side * outM;
+    return {
+      x: mix(part.points[i][0] + normals[i][0] * lateral, part.points[i + 1][0] + normals[i + 1][0] * lateral),
+      z: mix(part.points[i][1] + normals[i][1] * lateral, part.points[i + 1][1] + normals[i + 1][1] * lateral),
+      bottom: mix(bottom[i], bottom[i + 1]),
+      top: mix(top[i], top[i + 1]),
+    };
+  };
+  const SKIN_M = 0.02;
+  const rows = cladding.shadeByDepthM;
+  for (let i = 0; i < chain.length - 1; i += 1) {
+    const [s0, s1] = [chain[i], chain[i + 1]];
+    const [p0, p1] = [at(s0, SKIN_M), at(s1, SKIN_M)];
+    const corner = (p: typeof p0, s: number, depthM: number, shade: number): Corner => {
+      const y = Math.max(p.bottom, p.top - depthM);
+      return { p: [p.x, y, p.z], uv: [s, y], shade };
+    };
+    rows.forEach(([depthM, shade], r) => {
+      const [nextDepthM, nextShade] = rows[r + 1] ?? [Infinity, shade];
+      quad(corner(p0, s0, nextDepthM, nextShade), corner(p0, s0, depthM, shade), corner(p1, s1, depthM, shade), corner(p1, s1, nextDepthM, nextShade));
+    });
+  }
+  const total = chain.at(-1) ?? 0;
+  const first = cladding.postAtM - fromM - Math.floor((cladding.postAtM - fromM) / cladding.postPitchM) * cladding.postPitchM;
+  const half = cladding.postWidthM / 2;
+  for (let s = first; s + half < total; s += cladding.postPitchM) {
+    if (s - half <= 0) continue;
+    // 前の面と、両わきの面。柱も、桁のすぐ下は壁と同じだけ沈む。
+    const outM = SKIN_M + cladding.postWidthM;
+    const ring = [at(s - half, SKIN_M), at(s - half, outM), at(s + half, outM), at(s + half, SKIN_M)];
+    rows.forEach(([depthM, shade], r) => {
+      const [nextDepthM, nextShade] = rows[r + 1] ?? [Infinity, shade];
+      const scale = cladding.postShade / rows[rows.length - 1][1];
+      // 絵は1点だけを読む（柱に波板の筋を出さない）。
+      const corner = (p: (typeof ring)[number], depth: number, value: number): Corner => ({ p: [p.x, Math.max(p.bottom, p.top - depth), p.z], uv: [0, 0.5], shade: value * scale });
+      for (let k = 0; k < 3; k += 1) {
+        quad(corner(ring[k], nextDepthM, nextShade), corner(ring[k], depthM, shade), corner(ring[k + 1], depthM, shade), corner(ring[k + 1], nextDepthM, nextShade));
+      }
+    });
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(position, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geometry.setAttribute("color", new THREE.Float32BufferAttribute(color, 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function sweepPrism(
   points: readonly Vec2[],
   leftIn: number | readonly number[],
@@ -315,6 +395,8 @@ export interface ContextRailMaterials {
   rail: THREE.Material;
   /** 桁の下の奥まった壁。無ければ concrete。 */
   recess?: THREE.Material;
+  /** 桁の下の壁の仕上げ（縦の筋の絵 × 頂点の色、光を受けない）。頂点の色は、淡い手すり壁の帯に対する明るさの比。 */
+  recessCladding?: THREE.Material;
   /** 専用軌道に面する手すり壁と桁の面（目地の無い淡いコンクリート、東急フォトミュージアム 品番02088001741）。無ければ concrete。 */
   plainConcrete?: THREE.Material;
 }
@@ -656,7 +738,12 @@ export function createContextRail(parent: THREE.Object3D, asset: ContextRailAsse
       // 桁の側面も日の当たらない暗い色にする（東急フォトミュージアム 品番02088001741：淡いのは手すり壁の帯だけで、
       // その下は暗い。作者指摘）。淡い帯は床面より約0.35 m下まで。
       const [sl, sr] = wall.side > 0 ? [edge, edge + 0.03] : [edge - 0.03, edge];
-      add(sweepPrism(part.points, sl, sr, wallTop, part.heights.map((h) => h - 0.35)), soffitMat, `${deck.id}-girder-shade`, false);
+      // 壁に仕上げのある所は、桁のすぐ下がいちばん暗いので、壁の奥と同じ、光を受けない色にする。
+      const shadeMat = wall.cladding && materials.recess ? materials.recess : soffitMat;
+      add(sweepPrism(part.points, sl, sr, wallTop, part.heights.map((h) => h - 0.35)), shadeMat, `${deck.id}-girder-shade`, false);
+      if (wall.cladding && materials.recessCladding) {
+        add(claddingGeometry(part, back, wall.side, wallBottom, wallTop, wall.fromM, wall.cladding), materials.recessCladding, `${deck.id}-screen-cladding`, false);
+      }
       const pilasters: THREE.BufferGeometry[] = [];
       for (let s = 0; wall.pilasterPitchM > 0 && s <= wall.toM - wall.fromM; s += wall.pilasterPitchM) {
         const p = sampleAt(part.points, part.heights, s);

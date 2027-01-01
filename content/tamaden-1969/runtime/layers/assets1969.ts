@@ -450,6 +450,11 @@ function* assets1969Steps(ctx: EditionLayerContext, stage: Assets1969Stage): Gen
     // 銀座線の車庫の床の下（東急フォトミュージアム 品番02088001741では張り出した桁の奥が暗く沈んでいる）。
     // 光を受けない色で塗る。標準の材質では空の照り返しで青灰色に浮いていた。
     const recessMat = new THREE.MeshBasicMaterial({ color: 0x1c1c1a });
+    // その奥の壁の仕上げ。頂点の色が「淡い帯に対する明るさの比」なので、ここの色で画面の明るさへ直す：
+    // 光を受けない色の線形 0.0116 が、もやの分を除いて帯の約0.044倍に写ること（東急フォトミュージアム 品番02088001741 と
+    // 同じ視点の画で測った）と、波板の絵の平均（線形 約0.22）から。
+    const claddingScale = 0.0116 / 0.044 / 0.22;
+    const claddingMat = new THREE.MeshBasicMaterial({ map: corrugated.map, vertexColors: true, color: new THREE.Color(claddingScale, claddingScale * 0.98, claddingScale * 0.91) });
     // 銀座線の床の専用軌道に面する縁（東急フォトミュージアム 品番02088001741：目地の見えない淡いコンクリートの帯）。
     const plainConcreteMat = new THREE.MeshStandardMaterial({ color: 0xc6c0ae, roughness: 0.9 });
     const contextRails: Array<Parameters<typeof createContextRail>[1]> = [];
@@ -457,7 +462,7 @@ function* assets1969Steps(ctx: EditionLayerContext, stage: Assets1969Stage): Gen
       if (asset.type === "context-rail") contextRails.push(asset);
     });
     for (const asset of contextRails) {
-      createContextRail(historicalRoot, asset, stationStreetY, { concrete: concreteMat, metal: urbanMetalMat, rail: railMat, recess: recessMat, plainConcrete: plainConcreteMat });
+      createContextRail(historicalRoot, asset, stationStreetY, { concrete: concreteMat, metal: urbanMetalMat, rail: railMat, recess: recessMat, recessCladding: claddingMat, plainConcrete: plainConcreteMat });
       pause();
       yield;
       resume();

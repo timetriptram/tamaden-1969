@@ -1,9 +1,9 @@
 // 遊べるサイトの記録（rideRecord.ts）を、画面の出来事につなぐ。配る版だけで動く。
 import { useCallback, useEffect, useRef } from "react";
 import { deviceKindStore } from "./deviceBudget.ts";
-import type { LoadingStore } from "./loadingProgress.ts";
+import { loadSegments, type LoadingStore } from "./loadingProgress.ts";
 import {
-  addPlayed, createStopWatch, openVisit, rideDevice, rideSource, saveVisit, screenSize, takeUnsent, type Failure, type Mark, type Visit,
+  addPlayed, createStopWatch, loadingMarks, openVisit, rideDevice, rideSource, saveVisit, screenSize, takeUnsent, type Failure, type Mark, type Visit,
 } from "./rideRecord.ts";
 import { stopWithinWindow, type RunDirection } from "./runDirection.ts";
 import { PUBLIC_BUILD } from "./workVersion.ts";
@@ -72,8 +72,17 @@ export function useRideRecord({ loadingStore, buildFailed, riding, centreM, dire
       countedAt = now;
       mark(visit.started && visit.page === "visible" ? addPlayed(visit, seconds) : []);
     };
+    const segmentIds = loadSegments(1).map((segment) => segment.id);
+    let lastSegment: string | null = null;
     const onLoading = () => {
-      if (visit.started || loadingStore.get().segment !== null) return;
+      const { segment } = loadingStore.get();
+      if (visit.started) return;
+      if (segment !== null) {
+        // 区間の中の進みでも呼ばれるので、区間が替わったときだけ見る。
+        if (segment !== lastSegment) mark(loadingMarks(segmentIds, segment));
+        lastSegment = segment;
+        return;
+      }
       countedAt = performance.now();
       visit.started = true;
       const backend = (window as Window & { __tamadenRendererBackend?: string }).__tamadenRendererBackend ?? "";

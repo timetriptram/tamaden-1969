@@ -1,6 +1,6 @@
 // @ts-nocheck
-// three r185 の examples/jsm/objects/SkyMesh.js（MIT）の写し。変えたのは1か所だけ：
-// 雲の色に `cloudBrightness` を掛ける。
+// three r185 の examples/jsm/objects/SkyMesh.js（MIT）の写し。変えたのは2か所：
+// 雲の色に `cloudBrightness` を掛ける。空の奥行きを、いちばん奥からわずかに手前へ置く（SKY_DEPTH）。
 //
 // Sky.js も SkyMesh も、雲を `vSunE * 0.00002` で描く。これは同じ単位で空が1前後に
 // あるのに対して2桁暗く、雲を増やすと空が夜のように暗くなる。`cloudBrightness`（55）を
@@ -15,6 +15,13 @@ import {
 } from 'three/webgpu';
 
 import { Fn, float, vec2, vec3, acos, add, mul, clamp, cos, dot, exp, max, mix, modelViewProjection, normalize, positionWorld, pow, smoothstep, sub, varyingProperty, vec4, uniform, cameraPosition, fract, floor, sin, time, Loop, If } from 'three/tsl';
+
+// 空の奥行き（1 がいちばん奥）。元の SkyMesh は 1 ちょうどに置く。計算の丸めで 1 を超えた所は
+// 範囲の外として描かれないので、余裕を取る。Android（HONOR、2027-01-02）で、空だけが画面の幅の
+// 1/8 の境目で四角く黒に抜けたことへの対策。
+// 同じ端末で、この値にして消えた。
+// near 0.22 m・far 5,000 m では、約 4,070 m より奥の物と前後が入れ替わりうる。
+const SKY_DEPTH = 0.99999;
 
 /**
  * Represents a skydome for scene backgrounds. Based on [A Practical Analytic Model for Daylight](https://www.researchgate.net/publication/220720443_A_Practical_Analytic_Model_for_Daylight)
@@ -230,7 +237,7 @@ class SkyMesh extends Mesh {
 			// position
 
 			const position = modelViewProjection;
-			position.z.assign( position.w ); // set z to camera.far
+			position.z.assign( position.w.mul( SKY_DEPTH ) ); // 玉電：元は position.w（camera.far ちょうど）
 
 			return position;
 

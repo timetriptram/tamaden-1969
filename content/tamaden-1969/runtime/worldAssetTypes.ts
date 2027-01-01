@@ -1,5 +1,17 @@
 import type { AbsolutePlacement } from "./worldPlacement.ts";
 
+/** 桁の下の壁の仕上げ。明るさは、淡い手すり壁の帯に対する比で持つ。 */
+export interface ScreenCladding {
+  /** ［桁の下端からの深さ m、明るさの比］。深さの順。 */
+  shadeByDepthM: Array<[number, number]>;
+  /** 細い柱。`postAtM` は1本の位置（床の折れ線の道のり）で、そこから `postPitchM` ごとに立つ。 */
+  postAtM: number;
+  postPitchM: number;
+  postWidthM: number;
+  postShade: number;
+  note?: string;
+}
+
 export type ReconstructionLevel = "REC-1" | "REC-2" | "REC-3";
 
 /**
@@ -117,7 +129,7 @@ export interface ContextRailDeck {
    * 桁の下の片側を、縁から少し奥へ下げた暗い壁と、縁に並ぶ柱型で閉じる
    * 区間（床の折れ線に沿った [fromM, toM]）。`side` は右手が +1。
    */
-  screenWall?: { side: 1 | -1; fromM: number; toM: number; insetM: number; pilasterPitchM: number; parapetHeightM?: number; note?: string };
+  screenWall?: { side: 1 | -1; fromM: number; toM: number; insetM: number; pilasterPitchM: number; parapetHeightM?: number; cladding?: ScreenCladding; note?: string };
   /** 格子の門形の架線柱を、床の折れ線に沿ってこの間隔で立てる。 */
   portalPitchM?: number;
   /** 格子の門形を、床の折れ線に沿ったこの位置にだけ立てる（`portalPitchM` の代わり）。 */

@@ -25,11 +25,17 @@ export const FAILURES = ["build", "drawing", "crash-loading", "crash-riding"] as
 export type Failure = (typeof FAILURES)[number];
 
 /**
- * 数える出来事。`started` の値は描き方と段（webgpu/phone など）、`stop` は向きと停留場（outbound/ohashi など）、`screen` は
- * 開いた・走り出した・うまくいかなかった事と、その画面の大きさ（open/375x812@3 など）。件数は出来事ごとに別なので、
+ * 読み込みの区切り（loadingProgress.ts の区間の名前、起こる順）。その区間に入ったところで数えるので、次の区切りとの差が、
+ * その間に閉じた（か落ちた）数になる。`town` が済むと幕が開き、`started` を数える。
+ */
+export const LOADING_MARKS = ["base", "train", "frame", "town"] as const;
+
+/**
+ * 数える出来事。`started` の値は描き方と段（webgpu/phone など）、`loading` は読み込みの区切り、`stop` は向きと停留場
+ * （outbound/ohashi など）、`screen` は開いた・走り出した・うまくいかなかった事と、その画面の大きさ（open/375x812@3 など）。件数は出来事ごとに別なので、
  * どの大きさの端末で落ちたかを見るには、大きさと出来事を1つの値にしておく。
  */
-export type MarkKind = "open" | "started" | "failed" | "minutes" | "stop" | "year" | "screen";
+export type MarkKind = "open" | "loading" | "started" | "failed" | "minutes" | "stop" | "year" | "screen";
 export type Mark = readonly [kind: MarkKind, value: string];
 
 export interface RideMessage {
@@ -42,6 +48,7 @@ export interface RideMessage {
 /** 受けてよい値。決まった言葉のほかは受けない。 */
 const VALUE_RULES: Readonly<Record<MarkKind, RegExp>> = {
   open: /^$/,
+  loading: new RegExp(`^(${LOADING_MARKS.join("|")})$`),
   started: /^(webgpu|webgl2)\/(light|phone|tablet|pc)$/,
   failed: new RegExp(`^(${FAILURES.join("|")})$`),
   minutes: new RegExp(`^(${MINUTE_MARKS.join("|")})$`),
@@ -151,6 +158,12 @@ export function takeUnsent(visit: Visit, marks: readonly Mark[]): Mark[] {
     visit.sent.push(key);
     return true;
   });
+}
+
+/** いま入っている区間までに通った区切り。短い区間の知らせを取りこぼしても抜けないよう、手前の分も返す。 */
+export function loadingMarks(segmentIds: readonly string[], current: string): Mark[] {
+  const at = segmentIds.indexOf(current);
+  return LOADING_MARKS.filter((id) => at >= 0 && segmentIds.indexOf(id) <= at).map((id) => ["loading", id] as const);
 }
 
 /** 時計が止まっていた（スリープなど）とみなす長さ [s]。それより長い間は足さない。 */
