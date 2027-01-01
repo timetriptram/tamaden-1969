@@ -114,7 +114,8 @@ async function collectCanvases() {
     }))`);
   } finally {
     proc.kill();
-    rmSync(userDataDir, { recursive: true, force: true });
+    // Chrome が閉じきるまでは、消している間にも中にファイルが増えるので、少し待って消し直す。
+    rmSync(userDataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   }
 }
 

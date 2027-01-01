@@ -3029,8 +3029,8 @@ export function createDeha200Interior({ tipZ }: { tipZ: number }): Deha200Interi
       for (const mark of box.marks) {
         for (const fromLeft of mark.fromLeftM) {
           const x = box.x[0] + fromLeft;
-          target.add(detail, black(slab([at.onPlate(x - mark.widthM / 2), at.onPlate(x + mark.widthM / 2)],
-            [box.bottomY + mark.fromBottomM, box.bottomY + mark.fromBottomM + mark.heightM], at.depth, at.depth + 0.001)));
+          target.add(detail, solidUv(slab([at.onPlate(x - mark.widthM / 2), at.onPlate(x + mark.widthM / 2)],
+            [box.bottomY + mark.fromBottomM, box.bottomY + mark.fromBottomM + mark.heightM], at.depth, at.depth + 0.001), "overheadWindow"));
         }
       }
       // 下の面のスイッチ：丸い口と、そこから下がる棒（先に薄いつば）。棒の無い口もある。
