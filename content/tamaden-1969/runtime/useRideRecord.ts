@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { deviceKindStore } from "./deviceBudget.ts";
 import type { LoadingStore } from "./loadingProgress.ts";
 import {
-  addPlayed, createStopWatch, openVisit, rideDevice, rideSource, saveVisit, takeUnsent, type Failure, type Mark, type Visit,
+  addPlayed, createStopWatch, openVisit, rideDevice, rideSource, saveVisit, screenSize, takeUnsent, type Failure, type Mark, type Visit,
 } from "./rideRecord.ts";
 import { stopWithinWindow, type RunDirection } from "./runDirection.ts";
 import { PUBLIC_BUILD } from "./workVersion.ts";
@@ -52,8 +52,13 @@ export function useRideRecord({ loadingStore, buildFailed, riding, centreM, dire
     const visit: Visit = opened.visit;
     dropFromTag();
 
+    const size = screenSize(window.screen.width, window.screen.height, window.devicePixelRatio);
+    const withScreen = (mark: Mark): readonly Mark[] => {
+      const event = mark[0] === "failed" ? mark[1] : mark[0];
+      return mark[0] === "open" || mark[0] === "started" || mark[0] === "failed" ? [mark, ["screen", `${event}/${size}`]] : [mark];
+    };
     const mark = (marks: readonly Mark[]) => {
-      const unsent = takeUnsent(visit, marks);
+      const unsent = takeUnsent(visit, marks.flatMap(withScreen));
       saveVisit(storage, visit, Date.now());
       if (unsent.length > 0) navigator.sendBeacon("/ride", JSON.stringify({ from: visit.from, ...kind, marks: unsent }));
     };

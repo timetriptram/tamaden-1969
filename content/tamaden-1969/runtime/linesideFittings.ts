@@ -164,7 +164,8 @@ export function createStreetLights(
   };
   const meshes = [
     make("street-light-arms", new THREE.CylinderGeometry(0.035, 0.035, 1, 6), material, lamps.length * STREET_LAMP_ARM_PIECES),
-    make("street-light-lamps", new RoundedBoxGeometry(0.42, 0.16, 0.22, 4, 0.06), lampMaterial, lamps.length),
+    // 角の丸みは1刻み（1個 108 三角形）。全部を毎コマ描くので、運転席から数画素の灯具に細かい丸みは要らない。
+    make("street-light-lamps", new RoundedBoxGeometry(0.42, 0.16, 0.22, 1, 0.06), lampMaterial, lamps.length),
   ];
   // 腕の折れ線（柱の局所座標：x は道の側、y は地面から）。柱の面から立ち上がり、上で道の側へ曲がる。
   const arm = Array.from({ length: STREET_LAMP_ARM_PIECES + 1 }, (_, i) => {

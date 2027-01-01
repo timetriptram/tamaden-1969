@@ -24,8 +24,12 @@ export type Browser = (typeof BROWSERS)[number];
 export const FAILURES = ["build", "drawing", "crash-loading", "crash-riding"] as const;
 export type Failure = (typeof FAILURES)[number];
 
-/** 数える出来事。`started` の値は描き方と段（webgpu/phone など）、`stop` は向きと停留場（outbound/ohashi など）。 */
-export type MarkKind = "open" | "started" | "failed" | "minutes" | "stop" | "year";
+/**
+ * 数える出来事。`started` の値は描き方と段（webgpu/phone など）、`stop` は向きと停留場（outbound/ohashi など）、`screen` は
+ * 開いた・走り出した・うまくいかなかった事と、その画面の大きさ（open/375x812@3 など）。件数は出来事ごとに別なので、
+ * どの大きさの端末で落ちたかを見るには、大きさと出来事を1つの値にしておく。
+ */
+export type MarkKind = "open" | "started" | "failed" | "minutes" | "stop" | "year" | "screen";
 export type Mark = readonly [kind: MarkKind, value: string];
 
 export interface RideMessage {
@@ -43,6 +47,7 @@ const VALUE_RULES: Readonly<Record<MarkKind, RegExp>> = {
   minutes: new RegExp(`^(${MINUTE_MARKS.join("|")})$`),
   stop: /^(outbound|inbound)\/[a-z0-9-]{1,40}$/,
   year: /^switched$/,
+  screen: new RegExp(`^(open|started|${FAILURES.join("|")})/\\d{2,5}x\\d{2,5}@\\d{1,2}(\\.\\d{1,2})?$`),
 };
 /** 告知ごとの目印（?from=x）か、直前のサイトの名前。目印には点が入らないので、見分けられる。空は分からない。 */
 const FROM_RULE = /^[a-z0-9.-]{0,80}$/;
@@ -71,6 +76,15 @@ export function rideSource(search: string, referrer: string, ownHost: string): s
   } catch {
     return "";
   }
+}
+
+/**
+ * 端末の画面（窓ではない）の大きさ。CSS の px で、短い辺を先に書く（持つ向きで変わらないように）。@ の後は画素比。
+ * iPhone は機種を名乗らないので、どの世代で動かないかを見る手がかりにする（2027-01-01 作者）。
+ */
+export function screenSize(width_px: number, height_px: number, pixelRatio: number): string {
+  const [short, long] = [Math.round(width_px), Math.round(height_px)].sort((a, b) => a - b);
+  return `${short}x${long}@${Math.round(pixelRatio * 100) / 100}`;
 }
 
 /** 端末とブラウザの大まかな種類。機種の名前や版は、人の見分けに近づくので取らない。 */
@@ -125,12 +139,15 @@ export function openVisit(storage: Store, from: string, nowMs: number): { visit:
 
 /**
  * この訪問でまだ数えていない物だけを残し、数えた事にする。走り出したのは、画質を替えて読み直しても1度だけ（段は、
- * 初めに走り出したときの物）。値ごとに数えると、開いた数より多くなり、走り出せなかった訪問が隠れる。
+ * 初めに走り出したときの物）。値ごとに数えると、開いた数より多くなり、走り出せなかった訪問が隠れる。画面の大きさも、
+ * 画面をまたいで窓を移しても、1つの出来事に1度だけ。
  */
 export function takeUnsent(visit: Visit, marks: readonly Mark[]): Mark[] {
   return marks.filter((mark) => {
+    const [kind, value] = mark;
     const key = mark.join(":");
-    if (visit.sent.some((sent) => sent === key || (mark[0] === "started" && sent.startsWith("started:")))) return false;
+    const once = kind === "started" ? "started:" : kind === "screen" ? `screen:${value.split("/")[0]}/` : null;
+    if (visit.sent.some((sent) => sent === key || (once !== null && sent.startsWith(once)))) return false;
     visit.sent.push(key);
     return true;
   });

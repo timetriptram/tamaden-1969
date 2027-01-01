@@ -19,6 +19,7 @@ import { Fn, abs, clamp, diffuseColor, dot, float, hash, ivec2, max, mix, mrt, n
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { bloom } from "three/examples/jsm/tsl/display/BloomNode.js";
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
+import { DRAWS_CORNER_SHADE, deviceKindStore } from "./deviceBudget.ts";
 import { OPENING, createEditionSweep } from "./editionSweep.ts";
 import { TRAM_DRAWING } from "./editionStyle.ts";
 import { LOOKS, SHADOW_LIFT_END, SHADOW_LIFT_FULL, currentColorLook, type ColorGrade } from "./colorLook.ts";
@@ -223,7 +224,8 @@ export function createNodePostProcessing(renderer: unknown, scene: THREE.Scene, 
   // 色の変換（トーンマッピング・sRGB）は後処理の最後で済ませる。
   pipeline.outputColorTransform = false;
 
-  const state = { camera: initialCamera, ao: true, bloom: true };
+  const state = { camera: initialCamera, ao: DRAWS_CORNER_SHADE[deviceKindStore.get().kind], bloom: true };
+  deviceKindStore.whenLocked((kind) => { state.ao = DRAWS_CORNER_SHADE[kind]; });
   const aoBlend = uniform(0.72);
   const bloomStrength = uniform(BLOOM.strength * BLOOM_MATCH);
   let built = "";

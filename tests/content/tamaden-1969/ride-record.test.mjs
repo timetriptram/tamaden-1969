@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  VISIT_GAP_MS, addPlayed, createStopWatch, openVisit, readRideMessage, rideDevice, rideSource, saveVisit, takeUnsent,
+  VISIT_GAP_MS, addPlayed, createStopWatch, FAILURES, openVisit, readRideMessage, rideDevice, rideSource, saveVisit, screenSize, takeUnsent,
 } from "../../../content/tamaden-1969/runtime/rideRecord.ts";
 import { DEVICE_KIND_STEPS } from "../../../content/tamaden-1969/runtime/deviceBudget.ts";
 import { DOWN, UP, stopWithinWindow } from "../../../content/tamaden-1969/runtime/runDirection.ts";
@@ -69,6 +69,20 @@ test("画質を替えて読み直しても、走り出したのは1回の訪問�
   assert.deepEqual(takeUnsent(openVisit(storage, "", 2000).visit, [["open", ""], ["started", "webgpu/phone"]]), [["open", ""]]);
 });
 
+test("画面の大きさは持つ向きで変わらず、受ける側の決まりに通り、1つの出来事に1度だけ数える", () => {
+  // iPhone 13 mini、画素比に端数のある Android と PC
+  for (const [w, h, ratio, size] of [[375, 812, 3, "375x812@3"], [412, 915, 2.625, "412x915@2.63"], [1536, 864, 1.25, "864x1536@1.25"]]) {
+    assert.equal(screenSize(w, h, ratio), size);
+    assert.equal(screenSize(h, w, ratio), size);
+    for (const event of ["open", "started", ...FAILURES]) {
+      assert.ok(readRideMessage({ from: "", device: "iphone", browser: "safari", marks: [["screen", `${event}/${size}`]] }), event);
+    }
+  }
+  const { visit } = openVisit(memoryStorage(), "", 0);
+  assert.equal(takeUnsent(visit, [["screen", "open/375x812@3"], ["screen", "started/375x812@3"]]).length, 2);
+  assert.deepEqual(takeUnsent(visit, [["screen", "open/864x1536@1.25"]]), []);
+});
+
 test("間が空いて開いたら、新しい訪問に数える", () => {
   const storage = memoryStorage();
   const { visit } = openVisit(storage, "x", 0);
@@ -123,7 +137,7 @@ test("受ける口は、日と、送られた決まった言葉だけを書く",
 test("受ける口は、決まりに無い値・よそのサイトからの送信を断り、試しに置いた版は数えない", async () => {
   for (const wrong of [
     null, {}, { ...message, from: "名前" }, { ...message, device: "iPhone17,1" }, { ...message, marks: [] },
-    { ...message, marks: [["minutes", "4"]] }, { ...message, marks: [["toString", ""]] }, { ...message, marks: Array(9).fill(["open", ""]) },
+    { ...message, marks: [["minutes", "4"]] }, { ...message, marks: [["toString", ""]] }, { ...message, marks: [["screen", "open/iPhone13mini"]] }, { ...message, marks: Array(9).fill(["open", ""]) },
   ]) assert.deepEqual(await post(wrong), { status: 400, rows: [] });
   assert.deepEqual(await post(message, { origin: "https://elsewhere.example" }), { status: 403, rows: [] });
   assert.deepEqual(await post(message, { site: "https://abc123.timetriptram-tamaden.pages.dev" }), { status: 204, rows: [] });
