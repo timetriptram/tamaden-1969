@@ -8,29 +8,36 @@ import type { FilmBeatId } from "./openingFilm.ts";
 import { useTr } from "./locale.ts";
 
 /**
- * 場面ごとの言葉。1行目を大きく、`notes` に確かめた事実を添える。続けて読む1文（街と電車の話）は `pair` にして、2行とも同じ大きさにする
- * （2026-12-28 作者「二行を同じ大きさで」）。英語も同じ組み。行は言葉の途中で折らない（CSS の keep-all）。スマホの幅に入らない長い行だけ、
- * 折れてよい所に \u200b を入れる。
+ * 場面ごとの言葉。4枚とも、続けて読む2行を同じ大きさで出す（2026-12-28 作者「二行を同じ大きさで」、2027-01-01 作者「ちっちゃい字って
+ * 読まれない」。前は駅と電車の札に小さい添え書きが2行あった）。街 → 無くなった百貨店 → そこにいた玉電 → 電車、と全体から部分へ進む。
+ * 2行目は1行目より遅れて浮かぶ（`PAIR_LATE_S`）。年数は「半世紀あまり」と言う（サイトは何年も置くので、「56年」は見る年でずれる）。
+ * 英語も同じ組み。行は言葉の途中で折らない（CSS の keep-all）。
  */
-type Words = { lead: string; pair?: string; notes?: readonly string[] };
+type Words = { lead: string; pair: string };
 const WORDS: Partial<Record<FilmBeatId, { ja: Words; en: Words }>> = {
   today: {
-    ja: { lead: "再開発で変わりゆく渋谷の街", pair: "かつては路面電車が走っていた" },
-    en: { lead: "Shibuya, being rebuilt once again", pair: "Streetcars used to run here" },
+    ja: { lead: "再開発で変わりゆく渋谷の街", pair: "半世紀あまり 時を巻き戻す" },
+    en: { lead: "Shibuya, being rebuilt once again", pair: "Turn back over half a century" },
   },
   building: {
-    ja: { lead: "今は姿を消した東急百貨店東横店", pair: "ここから路面電車「玉電」が\u200b出発していた" },
-    en: { lead: "Tokyu’s Toyoko store, now gone", pair: "The Tamaden tram set out from here" },
+    ja: { lead: "今は姿を消した東急百貨店東横店", pair: "その2階には玉電という路面電車がいた" },
+    en: { lead: "Tokyu’s Toyoko store, now gone", pair: "Its second floor housed a tram, the Tamaden" },
   },
   approach: {
-    ja: { lead: "玉電（東急玉川線）の\u200b渋谷駅", notes: ["1969年（昭和44年）5月10日まで", "ここの2階に乗り入れていた"] },
-    en: { lead: "The Tamaden’s Shibuya station", notes: ["Trams came in on the second floor", "until May 10, 1969"] },
+    ja: { lead: "渋谷のホームから二子玉川園へ", pair: "1969年（昭和44年）まで走っていた" },
+    en: { lead: "From its Shibuya platform to Futako-Tamagawaen", pair: "it ran until 1969" },
   },
   tram: {
-    ja: { lead: "玉電で親しまれたデハ\u2060200形", notes: ["1955年に航空機の技術を取り入れて誕生", "今は204号が博物館で大切に保存されている"] },
-    en: { lead: "The Deha 200, a Tamaden favourite", notes: ["Built in 1955 with techniques from aircraft", "No. 204 is kept with care in a museum"] },
+    ja: { lead: "航空機の技術で生まれた玉電の名車", pair: "デハ\u2060200形 204号は今も博物館にいる" },
+    en: { lead: "The Tamaden’s classic, born of aircraft technology", pair: "Deha 200 No. 204 is still in a museum" },
   },
 };
+/**
+ * 2行目が1行目より遅れて浮かぶまで [s]（2027-01-01 作者「フェードで入れたい」「0.5秒くらい」「2枚目はすこし貯めても良い、0.8 s くらい」）。
+ * 玉電ビルの札は、建物が建ってから「その2階には」が来るように長く待つ。動きの形は globals.css の film-words。
+ */
+const PAIR_LATE_S: Partial<Record<FilmBeatId, number>> = { building: 0.8 };
+const PAIR_LATE_DEFAULT_S = 0.5;
 
 /**
  * 裏で用意が続くあいだは、読み込みの画面の帯の続きを大きく出す（2026-12-27 作者「ロードの目安のプログレスバーも引き続き出して」）。触ると画を
@@ -56,8 +63,8 @@ export function FilmCaption({ beat, store, segments, skipped, onSkip }: { beat: 
     <div className="film-caption">
       {words && !skipped && (
         <span key={beat} className="film-words" data-beat={beat}>
-          {(["lead", "pair"] as const).map((line) => words.ja[line] && <b key={line} data-pair={words.ja.pair !== undefined}>{tr(words.ja[line], words.en[line] ?? "")}</b>)}
-          {words.ja.notes?.map((note, i) => <small key={note}>{tr(note, words.en.notes?.[i] ?? "")}</small>)}
+          <b data-pair="true">{tr(words.ja.lead, words.en.lead)}</b>
+          <b data-pair="true" style={{ animation: `film-words .9s ease-out ${PAIR_LATE_S[beat] ?? PAIR_LATE_DEFAULT_S}s both` }}>{tr(words.ja.pair, words.en.pair)}</b>
         </span>
       )}
       {loading && <button type="button" className="film-skip" onClick={onSkip} aria-label={tr("始まりの画をとばす", "Skip the opening")}>
