@@ -12,6 +12,7 @@ import { DoorStepPicture } from "./DoorStepFigure.tsx";
 import { HudIcon } from "./HudIcon.tsx";
 import { useLocale, useTr } from "./locale.ts";
 import { SwipeHint } from "./TouchHint.tsx";
+import { TapRangeFigure } from "./YearTapFigure.tsx";
 import { CAMERA_MODE_ICONS, CAMERA_MODE_LABELS, RIDER_VIEWS, type RiderView } from "./viewNames.ts";
 
 const idle = () => {};
@@ -68,6 +69,11 @@ export function HowToRide({ years, onPractice, onClose }: { years: readonly stri
       title: tr("年代を選べる", "Choose the year"),
       picture: <span className="how-to-years">{years.map((year) => <b key={year}>{year}</b>)}</span>,
       body: tr("走っている街をその場で入れ替えられる。", "Swap the city around you, right where you are."),
+      // 触る端末だけ：景色のタップと、その効く所。
+      under: <figure className="how-to-tap">
+        <TapRangeFigure />
+        <figcaption><b>{tr("景色をタップしても入れ替わる", "Or just tap the scenery")}</b>{tr("黄色の所ならどこでもよい。もう一度タップすると戻る。", "Anywhere in the yellow area. Tap again to go back.")}</figcaption>
+      </figure>,
     },
   ];
   return (

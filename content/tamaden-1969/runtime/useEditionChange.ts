@@ -21,6 +21,8 @@ import type { RuntimeControls } from "./runtimeControls.ts";
 /** `resumeScenarioId`：落ちる前に乗っていた年代（sessionResume.ts）。URL の指定があればそちらを取る。 */
 export function useEditionChange(controlsRef: RefObject<RuntimeControls>, canvasRef: RefObject<HTMLCanvasElement | null>, resumeScenarioId?: string) {
   const worldSwapTokenRef = useRef(0);
+  /** もう頼んだ年代。画面へ出る前に同じ年代を重ねて頼むと、替わる物が無いまま「読み込み中」で止まるので、受けない（景色を続けてタップしたとき）。 */
+  const requestedRef = useRef<ScenarioId | null>(null);
   // Set by the scene effect, read by the world-swap effect below. A ref rather
   // than state because swapping the world must not re-render the component -
   // that is the loop the edition-change rework is getting out of.
@@ -53,7 +55,8 @@ export function useEditionChange(controlsRef: RefObject<RuntimeControls>, canvas
   }, []);
 
   const changeScenario = useCallback((nextId: ScenarioId) => {
-    if (nextId === scenarioId || !canSelectScenario(nextId)) return;
+    if (nextId === scenarioId || nextId === requestedRef.current || !canSelectScenario(nextId)) return;
+    requestedRef.current = nextId;
     const token = worldSwapTokenRef.current + 1;
     worldSwapTokenRef.current = token;
     const preserved = preserveRuntimeState({
@@ -83,6 +86,7 @@ export function useEditionChange(controlsRef: RefObject<RuntimeControls>, canvas
   // renderer, textures, sky, vehicle, audio - stays exactly where it is.
   useEffect(() => {
     controlsRef.current.scenarioId = scenarioId;
+    requestedRef.current = null;
     const changeEdition = changeEditionRef.current;
     if (!changeEdition) return; // first run: the scene effect has just built it
     const canvas = canvasRef.current;

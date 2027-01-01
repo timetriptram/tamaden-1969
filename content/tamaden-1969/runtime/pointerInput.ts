@@ -24,6 +24,7 @@ import { routeReferenceFor } from "./worldPlacement";
 import { clampSightNudgeZoom } from "./sightsView.ts";
 import { dragFilmLook, wheelFilmLook, zoomFilmLook } from "./filmLook.ts";
 import type { RuntimeControls } from "./runtimeControls.ts";
+import { TAP_MAX_MS, TAP_SLOP_PX } from "./yearTap.ts";
 
 /** トラックパッドの2本指の開閉（Ctrl を押したホイール）に掛ける倍率。 */
 export const WHEEL_PINCH_GAIN = 10;
@@ -32,7 +33,7 @@ export const WHEEL_PINCH_GAIN = 10;
 /** 俯瞰で、電車から離れるまでのパンの量 [px]。寄り引きの指の揺れより大きく、パンしたと分かる量。 */
 export const MAP_DETACH_PAN_PX = 24;
 
-export function attachPointerInput({ canvas, camera, controls, applyCameraFocalLength, onMapDetached, followBaseElevation }: {
+export function attachPointerInput({ canvas, camera, controls, applyCameraFocalLength, onMapDetached, followBaseElevation, canTap = () => false, onTap = () => {} }: {
   canvas: HTMLCanvasElement;
   camera: THREE.PerspectiveCamera;
   controls: RuntimeControls;
@@ -42,6 +43,10 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
   onMapDetached: (detached: boolean) => void;
   /** 追尾の既定の見下ろし角。描画ループが区間ごとに決める。 */
   followBaseElevation: () => number;
+  /** 今触れた指を、景色のタップに数えてよいか（useYearTap.ts）。 */
+  canTap?: (pointerId: number) => boolean;
+  /** 景色を短くタップした。`atMs` は離した時刻（出来事の時計）。 */
+  onTap?: (x: number, y: number, atMs: number) => void;
 }) {
   const pointers = new Map<number, { x: number; y: number; touch: boolean }>();
   let pinchStartDistance = 0;
@@ -76,6 +81,12 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
     mapOrbit.focus.z = next.z;
     mapOrbit.focus.y = elevationFor(routeReferenceFor(next.x, next.z).distanceM);
   };
+
+  /** タップになるかもしれない指。短いあいだ、ほとんど動かないうちは、見回しに使わずに待つ：指の揺れで向きがずれると、入れ替えた前と後を
+   *  同じ構図で見比べられない。待った分は、なぞり始めても足さない（足すと景色が飛ぶ）。もう片方の親指が把手を握っていると isPrimary は付かないので、canvas の上の指の数で見る。 */
+  let tap: { id: number; x: number; y: number; atMs: number } | null = null;
+  const stillTap = (event: PointerEvent) => tap !== null && tap.id === event.pointerId && event.timeStamp - tap.atMs <= TAP_MAX_MS
+    && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) <= TAP_SLOP_PX;
 
   const pointerDistance = () => {
     const [first, second] = [...pointers.values()];
@@ -121,6 +132,7 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
     if (mapMode && (event.button === 2 || event.shiftKey)) mapPanPointer = event.pointerId;
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, touch: event.pointerType === "touch" });
     canvas.setPointerCapture(event.pointerId);
+    tap = pointers.size === 1 && canTap(event.pointerId) ? { id: event.pointerId, x: event.clientX, y: event.clientY, atMs: event.timeStamp } : null;
     if (pointers.size === 1) canvas.dataset.dragging = "true";
     controls.filmLook.touching = true;
     if (pointers.size === 2) {
@@ -134,6 +146,8 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
     if (!previous) return;
     const distanceBefore = pointerDistance();
     pointers.set(event.pointerId, { ...previous, x: event.clientX, y: event.clientY });
+    if (stillTap(event)) return;
+    if (tap?.id === event.pointerId) tap = null;
     // 開いた直後の画をまたいで開いている指は、いまの寄りから数え直す。
     if (pointers.size === 2 && pinchOnFilm !== (controls.film !== null)) startPinch();
     if (controls.film) {
@@ -235,7 +249,14 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
       : clampOrbitPitch(controls.cameraMode, nextPitch);
   };
   const onPointerUp = (event: PointerEvent) => {
+    if (tap?.id === event.pointerId) tap = null;
     if (pointers.has(event.pointerId)) forget(event.pointerId);
+  };
+  // タップに数えるのは、指を離したときだけ。取り消し（pointercancel）と、指を失ったとき（lostpointercapture）は数えない。
+  const onPointerLift = (event: PointerEvent) => {
+    const tapped = stillTap(event);
+    onPointerUp(event);
+    if (tapped) onTap(event.clientX, event.clientY, event.timeStamp);
   };
   const onWheel = (rawEvent: WheelEvent) => {
     rawEvent.preventDefault();
@@ -326,7 +347,7 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
   };
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerup", onPointerUp);
+  canvas.addEventListener("pointerup", onPointerLift);
   canvas.addEventListener("pointercancel", onPointerUp);
   // 捕まえていた指を失った（離したあとにも来るが、そのときはもう持っていない）。
   canvas.addEventListener("lostpointercapture", onPointerUp);
@@ -340,7 +361,7 @@ export function attachPointerInput({ canvas, camera, controls, applyCameraFocalL
   return () => {
     canvas.removeEventListener("pointerdown", onPointerDown);
     canvas.removeEventListener("pointermove", onPointerMove);
-    canvas.removeEventListener("pointerup", onPointerUp);
+    canvas.removeEventListener("pointerup", onPointerLift);
     canvas.removeEventListener("pointercancel", onPointerUp);
     canvas.removeEventListener("lostpointercapture", onPointerUp);
     canvas.removeEventListener("wheel", onWheel);

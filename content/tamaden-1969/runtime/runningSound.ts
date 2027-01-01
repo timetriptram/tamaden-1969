@@ -134,7 +134,9 @@ export function runningSoundMix(input: RunningSoundInput): RunningSoundMix {
     wheelHz: rps * PINION_TEETH / GEAR_TEETH,
     slotHz: Math.max(30, rps * ARMATURE_SLOTS),
     // 主役。動き出してすぐ聞こえ始め、電流を切ると転動音に埋もれる。
-    slotGain: smoothstep(0.3, 8, v) * (0.02 + slotLoad * 0.98) * 0.0058,
+    // 量は、加速の前半（約 6〜20 km/h、線が 150〜550 Hz）で、同じ高さの帯の転がる音より約 4〜5 dB 上に
+    // 出る所（作者 2027-01-02：適度に埋もれて、飛び出さない）。高い側は回路の slotTilt で引く。
+    slotGain: smoothstep(0.3, 8, v) * (0.02 + slotLoad * 0.98) * 0.0092,
     slotGrainHz: Math.max(14, rps),
     gearGain: smoothstep(6, 16, v) * (0.02 + load * 0.012),
     // 電流が流れているときの低い唸り。中身は雑音なので、出だしの主役にしない。
@@ -351,10 +353,12 @@ export function createRunningSound(context: Ctx, destination: AudioNode, seed = 
   whiteSource.connect(slotGrainFilter).connect(grainDepth).connect(slotGrain.gain);
   // 高い側ほど引く。スマートフォンのスピーカーは、600 Hz より下が約 8〜10 dB 小さい（iPhone Air の
   // 音の録画から見積もった）。平らなままだと、線が 600 Hz を越える約 23 km/h から先で裸のまま前へ出る。
+  // 低い側の線は、転がる音の帯（250 Hz のまわり、480 Hz が厚い）の中を通るので、埋もれない量まで上げてある
+  // （runningSoundMix の slotGain）。その分をここで引き、750 Hz より上は前とほぼ同じ量に保つ。
   const slotTilt = context.createBiquadFilter();
   slotTilt.type = "highshelf";
   slotTilt.frequency.value = 750;
-  slotTilt.gain.value = -3;
+  slotTilt.gain.value = -7;
   slotGrain.connect(slotGain).connect(slotTilt).connect(body);
   const slotTone = risingTone(slotWave, slotGrain, 7.1);
 

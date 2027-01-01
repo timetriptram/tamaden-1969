@@ -19,6 +19,7 @@ import { JointBeat } from "./JointBeat.tsx";
 import { DoorStepPicture } from "./DoorStepFigure.tsx";
 import { LookArrows, TouchFinger } from "./TouchHint.tsx";
 import { CAMERA_MODE_SHORT, RIDER_VIEWS } from "./viewNames.ts";
+import { TapArea, useTapRegion } from "./YearTapFigure.tsx";
 
 export interface PracticeState { /** 始めた所の停留場（practiceLeavingStop）。 */ leaving: ReturnType<typeof practiceLeavingStop>; /** 始めた所から、止まる停留場まで [m]。 */ fromM: number; index: number; /** できた事を言っているあいだ。 */ praise: boolean; /** 言い始めた時刻（performance.now）。 */ praisedAt?: number; /** 1969年を見せている途中で2025年へ戻した。もう一度押すのを待つ。 */ again?: boolean; /** 止まる歩に来てから、扉を開けた。 */ doorsShown?: boolean; /** ステップの話を、もうした。 */ stepTold?: boolean }
 /** できた事を言う長さ [ms]。添えた一言も読めるように、字の多い所は長くする。 */
@@ -221,7 +222,7 @@ function useHeldNote(note: RouteNoteId | null, active: boolean): RouteNoteId | n
 }
 
 /** 押す部品を、輪と指で指す。 */
-function TapHint({ target }: { target: string }) {
+function TapHint({ target, mouseOnly = false }: { target: string; mouseOnly?: boolean }) {
   const [box, setBox] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
   useLayoutEffect(() => {
     const measure = () => {
@@ -240,7 +241,7 @@ function TapHint({ target }: { target: string }) {
   if (!box || !shell) return null;
   // 右上のボタンは運転画面（.sim-stage）の外にあって上に重なるので、輪と指はその外側に描く。
   return createPortal(
-    <div className="tap-hint" style={box} data-names={target === ".color-look-switch"} aria-hidden="true">
+    <div className={mouseOnly ? "tap-hint for-mouse" : "tap-hint"} style={box} data-names={target === ".color-look-switch"} aria-hidden="true">
       <svg viewBox="-40 -34 100 126"><g className="tap-hint-move"><TouchFinger /></g></svg>
     </div>,
     shell,
@@ -264,7 +265,7 @@ function PraiseBar({ since, ms }: { since: number; ms: number }) {
   return <i data-timed="true" style={{ animationDuration: `${ms}ms`, animationDelay: `${-passedMs}ms` }} />;
 }
 
-export function Practice({ practice, arriving, lookSince, opening, tower, year, waiting, slopePhase, looks, powered, doors, stepsUsed, doorOutside, viewMenuOpen, bound, runEnd, returnTo, stopName, stopAwayM, stopOffset, stopPhase, trainCentreM, direction, soundOn, onward, onClose }: {
+export function Practice({ practice, arriving, lookSince, opening, tower, year, waiting, slopePhase, looks, powered, doors, stepsUsed, doorOutside, viewMenuOpen, tapOpen, tapUsed, onTapTaught, bound, runEnd, returnTo, stopName, stopAwayM, stopOffset, stopPhase, trainCentreM, direction, soundOn, onward, onClose }: {
   practice: PracticeState;
   /** カメラが見せる構図へ着く前か。 */
   arriving: boolean;
@@ -286,6 +287,11 @@ export function Practice({ practice, arriving, lookSince, opening, tower, year, 
   /** マスコンが入っているか。 */
   powered: boolean;
   viewMenuOpen: boolean;
+  /** 今の画面で、景色のタップが効くか（useYearTap.ts）と、もうタップで替えたことがあるか。 */
+  tapOpen: boolean;
+  tapUsed: boolean;
+  /** 札がタップを教えた。 */
+  onTapTaught: () => void;
   /** 電車の行き先と、走れる範囲の端の停留場と、折り返したあとの行き先。英語でも漢字のまま。 */
   bound: string;
   runEnd: string;
@@ -390,7 +396,15 @@ export function Practice({ practice, arriving, lookSince, opening, tower, year, 
   const departed = !leaving ? tr("発車", "Under way") : leaving.id === "shibuya" ? tr("渋谷駅を発車", "Leaving Shibuya") : tr(`${leaving.name}を発車`, `Leaving ${leaving.name}`);
   const viewButton = viewMenuOpen ? tr(`「${viewName}」を押す`, `Choose “${viewName}”`) : tr("視点のボタンを押す", "Press the view button");
   const press1969 = tr(`${PRACTICE_YEAR} を押す`, `Press ${PRACTICE_YEAR}`);
+  // 走りながら見比べる所では、触る端末には景色のタップを教える（2027-01-02 作者）。渋谷の1度目はボタンで替えてもらい、見えるボタンがあることを先に知らせる。
+  // タップの効かない所（一覧を開いている・電車を離れた俯瞰・景色の狭い画面・つないだマウス）では、ボタンを指す。
+  const tapRegion = useTapRegion(tapOpen && !praise && !waiting && (isNowStep(step) || step === "trackThen" || step === "skyThen"));
+  const teachesTap = tapRegion !== null;
+  useEffect(() => { if (teachesTap) onTapTaught(); }, [teachesTap, onTapTaught]);
   const pressNow = tr(`${PRACTICE_BACK_YEAR} を押して今と見比べる`, `Press ${PRACTICE_BACK_YEAR} to see it today`);
+  const tapNow = teachesTap ? keys(tr("景色をタップして今と見比べる", "Tap the scenery to see it today"), pressNow) : pressNow;
+  const tapThen = teachesTap ? keys(tapUsed ? tr(`もう一度タップして ${PRACTICE_YEAR} へ`, `Tap again for ${PRACTICE_YEAR}`)
+    : tr(`景色をタップして ${PRACTICE_YEAR} へ`, `Tap the scenery for ${PRACTICE_YEAR}`), press1969) : press1969;
   const coloursLeft = COLOR_LOOK_IDS.filter((id) => !looks.includes(id));
   // ステップの話は1度だけ（2026-12-29 作者「大橋でのフラップの説明は重複してるから不要」）。上通で扉を開けなかった人には、大橋でする。
   const tellsStep = stepsUsed && !(step === "doorsOhashi" && practice.stepTold);
@@ -447,11 +461,11 @@ export function Practice({ practice, arriving, lookSince, opening, tower, year, 
     },
     trackNow: {
       title: tr("当時の玉電の専用軌道", "The Tamaden’s own track"),
-      more: <>{tr("のちにバス専用道路 今は渋谷マークシティ", "Later a bus-only road, now Shibuya Mark City")}<br />{pressNow}</>,
+      more: <>{tr("のちにバス専用道路 今は渋谷マークシティ", "Later a bus-only road, now Shibuya Mark City")}<br />{tapNow}</>,
       done: tr(`${PRACTICE_BACK_YEAR}年の同じ場所`, `The same spot in ${PRACTICE_BACK_YEAR}`),
       note: tr("渋谷マークシティの中を抜けていく", "Passing right through Shibuya Mark City"),
     },
-    trackThen: { title: press1969, more: tr("専用軌道へ戻る", "Back to the tram’s own track"), done: null },
+    trackThen: { title: tapThen, more: tr("専用軌道へ戻る", "Back to the tram’s own track"), done: null },
     stop: stopSays,
     doors: doorSays,
     shut: doorSays,
@@ -465,11 +479,11 @@ export function Practice({ practice, arriving, lookSince, opening, tower, year, 
     },
     skyNow: {
       title: tr("当時の空は広かった", "The sky was wide open then"),
-      more: pressNow,
+      more: tapNow,
       done: tr(`${PRACTICE_BACK_YEAR}年の同じ場所`, `The same spot in ${PRACTICE_BACK_YEAR}`),
       note: tr("1971年にできた首都高が空をおおう", "The expressway of 1971 covers the sky"),
     },
-    skyThen: { title: press1969, more: tr("空の広い街へ戻る", "Back under the open sky"), done: null },
+    skyThen: { title: tapThen, more: tr("空の広い街へ戻る", "Back under the open sky"), done: null },
     // 2025年のまま坂へ入った人にだけ、止まってから言う。
     backThen: { title: press1969, more: tr("発車の前に1969年の街へ戻る", "Back to 1969 before we go"), done: null },
     stopOhashi: stopSays,
@@ -499,8 +513,9 @@ export function Practice({ practice, arriving, lookSince, opening, tower, year, 
   const onSlope = step === "slope" && slopePhase === "ok" && !waiting;
   return (
     <div className="start-guide practice" data-menu-open={viewMenuOpen} data-braking={isStopStep(step) && stopPhase === "brake"} data-doors={isDoorStep(step)} data-hushed={hushed}>
-      {target && <TapHint key={target} target={target} />}
-      <div className="start-card practice-card">
+      {target && <TapHint key={target} target={target} mouseOnly={teachesTap} />}
+      {tapRegion && <TapArea region={tapRegion} />}
+      <div className="start-card practice-card" data-tap-through={teachesTap}>
         {!praise && !waiting && ((step === "turn" && !arriving) || step === "look") && <LookArrows />}
         <div className="practice-head">
           {/* 停留場を線でつないだ形は、「乗り方」と同じ。 */}

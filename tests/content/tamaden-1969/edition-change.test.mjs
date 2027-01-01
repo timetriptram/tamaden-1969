@@ -228,6 +228,23 @@ test("版を替えると unloading → disposed → loading → ready とタイ�
   assert.equal(frames.length, 0);
 });
 
+test("同じ年代を続けて頼んでも差し替えは1度で、終わりまで進み、そのあと元へ戻せる", (t) => {
+  const { hook, changes, scene } = mountEditionChange(t);
+  hook.result.connectScene(scene, DEFAULT_SCENARIO_ID, hook.result.scenarioId);
+  hook.result.setWorldLifecycle("ready");
+  // 画面へ出る前の、同じ関数での2度目（景色を続けてタップしたとき）。
+  const { changeScenario } = hook.result;
+  changeScenario(OTHER_SCENARIO_ID);
+  changeScenario(OTHER_SCENARIO_ID);
+  for (let step = 0; step < 6; step += 1) t.mock.timers.tick(0);
+  assert.equal(hook.result.worldLifecycle, "ready");
+  assert.deepEqual(changes.map((change) => change.id), [OTHER_SCENARIO_ID]);
+  hook.result.changeScenario(DEFAULT_SCENARIO_ID);
+  for (let step = 0; step < 6; step += 1) t.mock.timers.tick(0);
+  assert.equal(hook.result.scenarioId, DEFAULT_SCENARIO_ID);
+  assert.equal(hook.result.worldLifecycle, "ready");
+});
+
 test("URL で選んだ版は、rAF が来なくても hydration の後のタイマーで選ばれる", (t) => {
   const { hook, changes, scene } = mountEditionChange(t, `?scenario=${OTHER_SCENARIO_ID}`);
   hook.result.connectScene(scene, DEFAULT_SCENARIO_ID, hook.result.scenarioId);

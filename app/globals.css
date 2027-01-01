@@ -112,10 +112,14 @@ button { color: inherit; }
 .review-layers { position: absolute; z-index: 7; left: 14px; bottom: 14px; max-width: calc(100% - 28px); display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px; background: rgba(18,26,23,.94); border: 1px solid rgba(244,232,198,.3); border-radius: 8px; }
 .review-layers .review-hint { padding: 0 6px; color: #aeb8b1; font-size: 10px; }
 
-/* 年代トグル。カメラ切替と同じ言語で、年だけを出す。
-   タッチ用に最小44pxの当たり判定を確保する。 */
+/* 年代トグル。カメラ切替と同じ言語で、年だけを出す。見た目は 38×32 のまま、指が反応する範囲を 44×44 まで広げる
+   （1969 は左へ、2025 は透過ボタンとのすき間へ。上下は電車の札の手前まで）。 */
 .era-switch { display: flex; padding: 3px; background: rgba(23,32,29,.82); border: 1px solid rgba(214,194,127,.34); border-radius: 5px; backdrop-filter: blur(8px); }
 .era-switch button { width: 38px; height: 32px; padding: 0; color: #d6c27f; background: transparent; border: 0; border-radius: 3px; cursor: pointer; font: 700 11px/1 var(--font-sans); letter-spacing: .02em; transition: background .18s ease, color .18s ease; }
+.era-switch button { position: relative; }
+.era-switch button::after { content: ""; position: absolute; inset: -6px 0; }
+.era-switch button:first-child::after { left: -6px; }
+.era-switch button:nth-child(2)::after { right: -6px; }
 .era-switch button.active { color: #1b2521; background: #d6c27f; }
 .era-switch button:focus-visible { outline: 2px solid #e9dfc6; outline-offset: 1px; }
 /* 透過ビューの入・切。年代と同じ枠の中、2025の右に細い仕切りを挟んで置く。金色は年代と同じ高さ。 */
@@ -193,6 +197,11 @@ button { color: inherit; }
 .how-to-key .emergency { color: #fff; background: #c3271b; }
 .how-to-key span { margin-left: 5px; }
 .how-to-chip { display: grid; place-items: center; width: 40px; height: 40px; color: #f1e9d6; background: #121a17; border-radius: 6px; --icon-knock: #121a17; }
+.how-to-tap { grid-column: 1 / -1; display: none; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 14px; margin: 4px 0 0; }
+.how-to-tap svg { width: 112px; height: auto; display: block; }
+.how-to-tap figcaption { font-size: 13px; line-height: 1.6; word-break: auto-phrase; }
+.how-to-tap b { display: block; margin-bottom: 4px; font-size: 14px; line-height: 1.45; }
+@media (pointer: coarse) { .how-to-tap { display: grid; } }
 .how-to-years { display: flex; padding: 3px; background: #17201d; border-radius: 5px; }
 .how-to-years b { padding: 9px 10px; font-size: 14px; color: #d6c27f; border-radius: 3px; }
 .how-to-years b:last-child { color: #1b2521; background: #d6c27f; }
@@ -373,11 +382,17 @@ button { color: inherit; }
 .start-tip[data-side="above"]::after { left: calc(var(--arrow) - 7px); top: 100%; border-top-color: var(--paper); }
 .start-tip[data-side="right"]::after { top: calc(var(--arrow) - 7px); right: 100%; border-right-color: var(--paper); }
 .start-tip small { display: block; margin-top: 3px; font-size: 11px; font-weight: 600; }
-/* 練習するかを聞くカードと、練習の札。出典の下、電車の顔の上に置く。角は運転の部品と同じ 4（2026-12-26 作者「ポップアップの UI は他のデザインともあわせて」）。
+/* 練習するかを聞くカードと、練習の札。電車の顔の上に置く（聞くカードは出典の下）。角は運転の部品と同じ 4（2026-12-26 作者「ポップアップの UI は他のデザインともあわせて」）。
    デハ200形の帯は付けない。帯は「乗り方」「出典と謝辞」の窓だけ（2026-12-27 作者）。 */
 .start-card { position: absolute; left: 50%; top: 150px; transform: translateX(-50%); box-sizing: border-box; width: min(340px, calc(100% - 28px)); padding: 13px 14px; color: var(--ink); background: var(--paper); border-radius: var(--ui-radius); box-shadow: 0 8px 28px rgba(0,0,0,.35); }
-/* ガイドの札は、線路の先を隠さないよう始めの札より低く作り、出典のすぐ下まで上げる（2026-12-29 作者「視界的に邪魔になるのでもう少し上とか」）。 */
-.practice-card { top: 142px; }
+/* ガイドの札は、線路の先を隠さないよう、電車の札のすぐ下まで上げる（2026-12-29 作者「視界的に邪魔になるのでもう少し上とか」）。すき間は、上の段のボタンと電車の札のあいだと同じ 6。狭い画面では出典に
+   重なるので、札が出ているあいだだけ出典を消し、字どうしを重ねない（2027-01-02 作者「窓の中身は変えずに」「出典が仮に隠れるのはよい」）。 */
+.practice-card { top: 104px; }
+@media (max-width: 800px) and (min-height: 501px), (max-width: 800px) and (orientation: portrait) {
+  .practice-card { top: 94px; }
+  .credit-line { transition: opacity .5s ease; }
+  .sim-stage:has(.practice:not([data-hushed="true"], [data-menu-open="true"]) .practice-card) .credit-line { opacity: 0; transition: none; }
+}
 .start-choice { pointer-events: auto; }
 .start-choice h2 { margin: 0; text-align: center; font-size: min(21px, 5.6vw); line-height: 1.35; font-weight: 700; }
 .start-choice h2:lang(en) { font-size: min(17px, 4.6vw); }
@@ -387,8 +402,9 @@ button { color: inherit; }
 .start-choice button.primary { color: #fff; background: var(--green); }
 .start-choice small { display: block; margin-top: 4px; font-size: 10.5px; font-weight: 600; }
 .practice-card small svg,.start-choice small svg { display: inline-block; vertical-align: -2px; }
-/* この幅だけ、出典がカメラの値の分だけ下がる。 */
-@media (min-width: 360px) and (max-width: 389px) and (orientation: portrait) { .start-card { top: 164px; } .practice-card { top: 156px; } }
+/* この幅だけ、カメラの値が電車の札の下に1行あり、出典もその分だけ下がる。 */
+@media (min-width: 360px) and (max-width: 389px) and (orientation: portrait) { .start-card { top: 164px; } .practice-card { top: 112px; } }
+@media (max-width: 359px) and (orientation: portrait) { .practice-card { top: 100px; } }
 /* 視点の一覧が開いているあいだは、その下へよける。 */
 .practice[data-menu-open="true"] .practice-card { top: 274px; }
 /* 横向きのスマホは縦が足りないので、電車の左の空いた所に置く。なぞる図は電車の上。 */
@@ -494,7 +510,18 @@ button { color: inherit; }
 /* 指先は部品の右下の角。真ん中に置くと、部品の字と絵が隠れる。 */
 .tap-hint svg { position: absolute; left: 88%; top: 88%; width: 48px; height: auto; margin: -16px 0 0 -19px; overflow: visible; }
 .tap-hint-move { animation: tap-hint 1.6s ease-in-out infinite; }
+/* タップの効く所と、そこで押す指（YearTapFigure.tsx）。把手の図の、回す範囲と同じ点線。字と部品（z-index 5 から）の下に敷く。 */
+.tap-area { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.tap-area-shape { position: absolute; }
+.tap-area-box { fill: rgba(255,212,94,.2); stroke: #ffd45e; stroke-width: 3; stroke-dasharray: 9 6; }
+.tap-area-finger { position: absolute; width: 64px; height: auto; margin: -22px 0 0 -26px; overflow: visible; }
+.tap-range-body { fill: #2a3833; stroke: #17201d; stroke-width: 2; }
+.tap-range-part { fill: #17201d; stroke: rgba(244,232,198,.3); }
+.tap-range-area { fill: rgba(255,212,94,.62); stroke: #ffd45e; stroke-width: 2.5; stroke-dasharray: 6 4; }
 @keyframes tap-hint { 0%,100% { transform: translate(8px, 16px); } 45%,60% { transform: none; } }
+/* 景色をタップして替えた年（YearTapLabel.tsx）。 */
+.year-tap { position: fixed; z-index: 41; padding: 8px 13px; pointer-events: none; font: 700 30px/1 var(--font-sans); letter-spacing: .02em; color: #d6c27f; background: rgba(23,32,29,.82); border: 1px solid rgba(214,194,127,.34); border-radius: 5px; animation: year-tap 1.2s ease both; }
+@keyframes year-tap { 0%,80% { opacity: 1; } 100% { opacity: 0; } }
 /* 把手の図の中に重ねる使い方（LeverGuide.tsx）。進むは力行のボタンの緑、止まるは制動のボタンの赤茶の仲間。 */
 .lever-guide,.lever-guide-ghost { pointer-events: none; }
 .lever-guide-zone { fill: rgba(255,236,170,.2); stroke: #ffecaa; stroke-width: 3; stroke-dasharray: 9 7; }

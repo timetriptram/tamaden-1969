@@ -53,6 +53,8 @@ import { FixedViewPanel, ViewpointRows } from "./ViewpointCaption.tsx";
 import { SightCaption, loadSightCaptionMode, saveSightCaptionMode, type SightCaptionMode } from "./SightCaption.tsx";
 import type { ViewpointReadout } from "./frameLoop.ts";
 import { parseViewpoint, type Viewpoint } from "./viewpoint.ts";
+import { touchFirst, useYearTap } from "./useYearTap.ts";
+import { YearTapLabel } from "./YearTapLabel.tsx";
 import { useEditionChange } from "./useEditionChange.ts";
 import { useDriving } from "./useDriving.ts";
 import { readResume } from "./sessionResume.ts";
@@ -419,6 +421,20 @@ export default function TrainSimulator() {
   const [keyListOpen, setKeyListOpen] = useState(false);
   const keyListOpenRef = useRef(false);
   useEffect(() => { keyListOpenRef.current = keyListOpen; }, [keyListOpen]);
+  // 景色を短くタップすると、もう一方の年代へ（2027-01-02 作者。yearTap.ts）。キーの 1・2 と年代のボタンは、押した方の年代にするまま。
+  // ガイドの途中では、タップを教えてから効く。「乗り方」を開いた人も、そこで読んでいる（絵の出る端末だけ）。
+  const [tapTaught, setTapTaught] = useState(false);
+  const onTapTaught = useCallback(() => setTapTaught(true), []);
+  if (showHowTo && !tapTaught && touchFirst()) setTapTaught(true);
+  const { canTap, onTap, mark: yearTapMark, open: tapOpen, used: tapUsed } = useYearTap({
+    riding: filmBeat === null && !showGuide,
+    dismissing: walking || viewMenuOpen || menuOpen || toolPanelOpen || keyListOpen || showHowTo || showSources || viewTips.shown !== null,
+    cameraMode, mapDetached, inspecting: inspectionMode,
+    guide: practice && { taught: tapTaught, ended: practice.index >= PRACTICE_STEPS.length },
+  }, () => {
+    const other = SCENARIO_RUNTIME_PROFILES.find((profile) => profile.id !== scenarioId);
+    if (other) chooseYear(other.id as ScenarioId);
+  });
   const [rewindReady, setRewindReady] = useState(false);
   const rewindFiveSeconds = useCallback(() => {
     const restored = frameLoopRef.current?.rewind(paused);
@@ -685,6 +701,8 @@ export default function TrainSimulator() {
       applyCameraFocalLength,
       onMapDetached: setMapDetached,
       followBaseElevation: loop.followBaseElevation,
+      canTap,
+      onTap,
     });
     return () => {
       disconnectScene();
@@ -720,7 +738,7 @@ export default function TrainSimulator() {
     // editions - and closed the AudioContext with them. The swap now
     // goes through changeEdition in the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [applyCameraFocalLength, sceneBuildCount]);
+  }, [applyCameraFocalLength, canTap, onTap, sceneBuildCount]);
 
   // 停留場までの距離は車体の中心から測る（安全地帯の中心に車体の中心を合わせて停まる）。
   const trainCentreM = Math.min(ROUTE_LENGTH, snapshot.distance + TRAIN_START_OFFSET);
@@ -946,6 +964,9 @@ export default function TrainSimulator() {
             stepsUsed={stepsUsedAt(trainCentreM)}
             doorOutside={doorOutside}
             viewMenuOpen={viewMenuOpen}
+            tapOpen={tapOpen}
+            tapUsed={tapUsed}
+            onTapTaught={onTapTaught}
             bound={destinationFor(snapshot.direction)}
             runEnd={terminusStopFor(snapshot.direction).name}
             returnTo={destinationFor(oppositeDirection(snapshot.direction))}
@@ -961,6 +982,7 @@ export default function TrainSimulator() {
           />
         )}
         {speedTip && !practice && !viewTips.shown && !menuOpen && !viewMenuOpen && !toolPanelOpen && !keyListOpen && <SpeedTip />}
+        {yearTapMark && <YearTapLabel key={yearTapMark.id} mark={yearTapMark} year={activeScenario.representedYearLabel} />}
         {viewTips.shown && <ViewTips key={viewTips.shown} view={viewTips.shown} onClose={viewTips.close} />}
         {cameraMode === "sights" && <SightCaption shotId={sightShotId} edition={scenarioProfile(scenarioId).edition} mode={sightCaptionMode} />}
         {/* 上段は1本の横並び：左に現在地、中央の列に年代・視点とその下に出る
