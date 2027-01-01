@@ -402,6 +402,51 @@ test("パンタグラフの舟の上端は形式図の舟上端（PANTOGRAPH_CON
   assert.ok(layout.roofY < layout.mainShaftY && layout.mainShaftY < layout.kneeY && layout.kneeY < layout.topShaftY && layout.topShaftY < layout.shoeTopY);
 });
 
+test("パンタグラフは、下げた姿でも腕の長さが変わらず、台と台枠は動かない", async () => {
+  installFakeDom();
+  const { createPantographGeometry, pantographLayout, PANTOGRAPH } = await loadRuntime("deha200Pantograph.ts");
+  const { PANTOGRAPH_LOWERED_SHOE_TOP_Y } = await loadRuntime("deha200Geometry.ts");
+  const arms = ({ mainShaftY, kneeY, kneeZ, topShaftY }) => [
+    Math.hypot(kneeZ - PANTOGRAPH.mainShaftHalfSpacingM, kneeY - mainShaftY), Math.hypot(kneeZ, topShaftY - kneeY)];
+  const [raised, low] = [pantographLayout(), pantographLayout(PANTOGRAPH_LOWERED_SHOE_TOP_Y)];
+  arms(raised).forEach((length, i) => assert.ok(Math.abs(length - arms(low)[i]) < 1e-9));
+  assert.ok(low.kneeZ > raised.kneeZ && low.mainShaftY < low.kneeY && low.kneeY < low.topShaftY, "膝が外へ開いて下がらない");
+  const { position, lowered } = createPantographGeometry(0x808080).attributes;
+  let top = -Infinity;
+  for (let i = 0; i < position.count; i += 1) {
+    top = Math.max(top, position.getY(i) + lowered.getX(i));
+    if (position.getY(i) < raised.beamBottomY) assert.equal(Math.hypot(lowered.getX(i), lowered.getY(i)), 0);
+  }
+  assert.ok(Math.abs(top - PANTOGRAPH_LOWERED_SHOE_TOP_Y) < 1e-6, `下げた姿のいちばん上 ${top}`);
+});
+
+test("渋谷の駅のまわりで、張った架線と、下げたパンタグラフの舟の上端が離れない", async () => {
+  const { PANTOGRAPH_LOWERED_SHOE_TOP_Y } = await loadRuntime("deha200Geometry.ts");
+  const { TERMINAL_WIRE_BREAKS_M, contactWireHeightAt, pantographLoweringAt } = await loadRuntime("terminalContactWire.ts");
+  const parent = new THREE.Group();
+  createContactLine(parent, new THREE.MeshBasicMaterial(), { ...layout, wireHeight: { at: contactWireHeightAt, breaksM: TERMINAL_WIRE_BREAKS_M } });
+  const wires = parent.getObjectByName("overhead-wires-instanced");
+  const [matrix, position, quaternion, scale] = [new THREE.Matrix4(), new THREE.Vector3(), new THREE.Quaternion(), new THREE.Vector3()];
+  const last = TERMINAL_WIRE_BREAKS_M[TERMINAL_WIRE_BREAKS_M.length - 1];
+  let checked = 0;
+  for (let i = 0; i < wires.count; i += 1) {
+    wires.getMatrixAt(i, matrix);
+    matrix.decompose(position, quaternion, scale);
+    const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion);
+    if (Math.abs(axis.y) > 0.2 || scale.x <= 0.015 || position.z > last + 30) continue;
+    for (const t of [-0.5, -0.25, 0, 0.25, 0.5]) {
+      const point = position.clone().addScaledVector(axis, t * scale.y);
+      const amount = pantographLoweringAt(point.z);
+      assert.ok(amount >= 0 && amount <= 1, `下げる割合 ${amount}`);
+      const shoe = THREE.MathUtils.lerp(PANTOGRAPH_CONTACT_SHOE_TOP_Y, PANTOGRAPH_LOWERED_SHOE_TOP_Y, amount);
+      assert.ok(Math.abs(point.y - scale.x - RAIL_TOP_Y - shoe) < 0.002, `${point.z.toFixed(1)} m で ${(point.y - scale.x - RAIL_TOP_Y - shoe).toFixed(4)} m 離れる`);
+      checked += 1;
+    }
+  }
+  assert.ok(checked >= 40, `${checked} 点しか見ていない`);
+  assert.equal(pantographLoweringAt(last + 1), 0);
+});
+
 test("写真で位置を読んだ支持には必ず柱が立ち、あいだは30 m以下の等しいスパンで割る", () => {
   // 85・104 m は渋谷の専用軌道の門形の表（PRIVATE_TRACK_PORTALS_M）と同じ。あとの2つは、曲線（200 m から）の
   // 中に決まった支持があっても短すぎるスパンを作らないことを見るため。

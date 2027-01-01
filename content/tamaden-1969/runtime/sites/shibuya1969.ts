@@ -3,7 +3,6 @@
 import historicalScenario from "../../data/scenarios/tamaden-1969.json" with { type: "json" };
 import { DEPOT_CUTTING_WEST, depotLipScale } from "../depotCutting.ts";
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { addMesh } from "../sceneShared";
 import { trackCentreSpacing_m, elevationFor } from "../tamadenRoute";
 import { SHIBUYA_TERMINAL } from "../terminalDatum";
@@ -695,7 +694,6 @@ export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Mat
   }
 
   // ---- the 2nd-floor tram hall: platforms, columns and the track opening ----
-  const platform = new THREE.MeshStandardMaterial({ color: 0xaaa494, roughness: 0.94 });
   const hall = new THREE.Group();
   hall.name = "tamaden-terminal-hall";
   group.add(hall);
@@ -703,13 +701,7 @@ export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Mat
   const envelope = SHIBUYA_TERMINAL.terminalEnvelope;
   const hallAnchorM = (envelope.minimumRouteDistanceM + envelope.maximumRouteDistanceM) / 2;
   for (const p of SHIBUYA_TERMINAL.platforms) {
-    // Each platform runs from the head end to the end of the outdoor canopies
-    //, placed by its own route range rather than centred on the envelope.
-    const zFrom = p.fromRouteM - hallAnchorM;
-    const zTo = platformCanopyEndM(p) - hallAnchorM;
-    // 床は道床の下にあるので、ホームはそこから立ち上がる厚い台。
-    addMesh(hall, new RoundedBoxGeometry(p.widthM, 0.62, zTo - zFrom, 5, 0.06), platform,
-      [p.centerLateralM, envelope.platformTopHeightM - 0.31, (zFrom + zTo) / 2], [0, 0, 0], `tamaden-terminal-platform-${p.id}`);
+    // 上屋の下のホームの台は shibuyaTerminalInterior.ts。ここでは、その先の板張りだけ。
     if (p.toRouteM > platformCanopyEndM(p)) createPlankPlatformEnd(hall, p, hallAnchorM, envelope.platformTopHeightM, floorH, (routeM) => terminalPoint(routeM).y - terminalPoint(0).y);
   }
   // 柱・上屋・頭端部・コンコース（shibuyaTerminalFittings.ts）。丸い管の柱を
@@ -719,13 +711,14 @@ export function createTamadenTerminal(scene: THREE.Object3D, concrete: THREE.Mat
     buildingFaceM: envelope.buildingWestFaceRouteDistanceM,
     buildingFaceAt,
     bufferStopM: envelope.bufferStopRouteDistanceM,
-    gateLineM: envelope.gateLineRouteDistanceM,
     concourseEndM: envelope.concourseEastRouteDistanceM,
     platformWestEndM: Math.max(...SHIBUYA_TERMINAL.platforms.map(platformCanopyEndM)),
     hallHalfWidthM: hallHalfWidth,
     ceilingM: hallClearHeight,
     floorAboveStreetM: floorH,
-    platforms: SHIBUYA_TERMINAL.platforms,
+    platforms: SHIBUYA_TERMINAL.platforms.map((p) => ({ ...p, endRouteM: platformCanopyEndM(p) })),
+    interior: envelope.interior,
+    canopy: envelope.canopy,
     northBuildingLateralM: corridorSouthLateralM(),
     trackOffsetsM: [-trackCentreSpacing_m / 2, trackCentreSpacing_m / 2],
     railTopM: RAIL_TOP_Y,

@@ -1,7 +1,12 @@
 // デハ200形のパンタグラフと、その台。
 //
-// 1つの geometry（頂点の色つき）にまとめて返す。部品は動かさないので、描くのは1回で済む
+// 1つの geometry（頂点の色つき）にまとめて返すので、描くのは1回で済む
 // （前は、棒1本ずつの mesh と、碍子だけの材質があった）。
+//
+// 架線は、玉電ビルの駅の中とそのすぐ外だけ低い。上げた姿と下げた姿を同じ頂点の並びで組み、頂点ごとの差を `lowered`
+// （高さ・レール方向）に持たせる。どれだけ下げるかは、描くときに GPU が電車のいる所から決めて混ぜる
+// （nodeMaterialHooks.ts の applyPantographPoseNodes）。部品も描く回数も増えず、形を入れ替えないのでちらつかない。
+// 2つの姿の間は頂点をまっすぐ動かすので、途中で腕の長さが最大 15 mm 変わる。面の向きは上げた姿のまま。
 //
 // 何を見て作ったか（確かさは principles.md の4語）：
 // - 高さと菱形の長さは形式図（PANTOGRAPH_CONTACT_SHOE_TOP_Y・PANTOGRAPH_DIAMOND_HALF_LENGTH）。ここでは変えない。
@@ -37,7 +42,7 @@
 //   台は屋根と同じ（Sassy 0118・0066）。色みは assumed（鉄の枠は灰、舟は軽合金の地）。
 import * as THREE from "three";
 import { upperRoofYAtX } from "./deha200Exterior.ts";
-import { PANTOGRAPH_CONTACT_SHOE_TOP_Y, PANTOGRAPH_DIAMOND_HALF_LENGTH } from "./deha200Geometry.ts";
+import { PANTOGRAPH_CONTACT_SHOE_TOP_Y, PANTOGRAPH_DIAMOND_HALF_LENGTH, PANTOGRAPH_LOWERED_SHOE_TOP_Y } from "./deha200Geometry.ts";
 
 /** 寸法（m）。x は枕木方向、z はレール方向（− が運転台寄り）。 */
 export const PANTOGRAPH = {
@@ -84,24 +89,43 @@ export const PANTOGRAPH_COLOURS = {
   hose: 0x262524,
 } as const;
 
-/** 下から順に積んだ高さ。舟の上端と菱形の端は形式図の datum。テストと組み立ての両方がここを読む。 */
-export function pantographLayout() {
+/** 頂部の軸が `topShaftY` にあるときの膝。下の腕と上の腕の長さは、上げた姿（頂部の軸が `raisedTopShaftY`）で決まる。 */
+function kneeFor(mainShaftY: number, topShaftY: number, raisedTopShaftY: number) {
+  const { mainShaftHalfSpacingM: shaftZ, kneeY } = PANTOGRAPH;
+  const kneeZ = PANTOGRAPH_DIAMOND_HALF_LENGTH;
+  if (topShaftY === raisedTopShaftY) return { y: kneeY, z: kneeZ };
+  const lower = Math.hypot(kneeZ - shaftZ, kneeY - mainShaftY);
+  const upper = Math.hypot(kneeZ, raisedTopShaftY - kneeY);
+  // 主軸から頂部の軸へ引いた線と、そこから膝までの離れ（外の側）。
+  const [dz, dy] = [-shaftZ, topShaftY - mainShaftY];
+  const span = Math.hypot(dz, dy);
+  const along = (lower ** 2 - upper ** 2 + span ** 2) / (2 * span);
+  const out = Math.sqrt(lower ** 2 - along ** 2);
+  return { y: mainShaftY + (along * dy - out * dz) / span, z: shaftZ + (along * dz + out * dy) / span };
+}
+
+/**
+ * 下から順に積んだ高さ。上げた姿の舟の上端と菱形の端は形式図の datum。テストと組み立ての両方がここを読む。
+ * 下げた姿は、2本の腕の長さを変えずに、膝が外へ開いて下がる。
+ */
+export function pantographLayout(shoeTopY: number = PANTOGRAPH_CONTACT_SHOE_TOP_Y) {
   const P = PANTOGRAPH;
-  const shoeTopY = PANTOGRAPH_CONTACT_SHOE_TOP_Y;
   const carrierBottomY = shoeTopY - P.shoe.panThicknessM - P.shoe.carrierHeightM;
   const topShaftY = carrierBottomY - P.shoe.springRiseM;
   const roofY = upperRoofYAtX(0);
   const pedestalTopY = roofY + P.pedestal.heightM;
   const beamBottomY = pedestalTopY + P.insulator.heightM;
   const beamTopY = beamBottomY + P.baseFrame.beamHeightM;
+  const mainShaftY = beamTopY + P.mainShaft.aboveBeamM;
+  const knee = kneeFor(mainShaftY, topShaftY, topShaftY + PANTOGRAPH_CONTACT_SHOE_TOP_Y - shoeTopY);
   return {
     roofY,
     pedestalTopY,
     beamBottomY,
     beamTopY,
-    mainShaftY: beamTopY + P.mainShaft.aboveBeamM,
-    kneeY: P.kneeY,
-    kneeZ: PANTOGRAPH_DIAMOND_HALF_LENGTH,
+    mainShaftY,
+    kneeY: knee.y,
+    kneeZ: knee.z,
     topShaftY,
     carrierBottomY,
     shoeTopY,
@@ -133,13 +157,28 @@ class Helix extends THREE.Curve<THREE.Vector3> {
   }
 }
 
+/** 下げた姿との差（高さ・レール方向）を持つ頂点の属性の名前。 */
+export const PANTOGRAPH_LOWERED_ATTRIBUTE = "lowered";
+
 /**
- * パンタグラフと台の geometry。原点は、車体の中心線の上・レール面・パンタグラフの中心。
- * `roofHex` は台の色（屋根の塗り）。
+ * パンタグラフと台の geometry。原点は、車体の中心線の上・レール面・パンタグラフの中心。上げた姿で、下げた姿との差を
+ * `lowered` に持つ。`roofHex` は台の色（屋根の塗り）。
  */
 export function createPantographGeometry(roofHex: number): THREE.BufferGeometry {
+  const geometry = posedGeometry(roofHex, PANTOGRAPH_CONTACT_SHOE_TOP_Y);
+  const low = posedGeometry(roofHex, PANTOGRAPH_LOWERED_SHOE_TOP_Y);
+  const [raised, lowered] = [geometry.getAttribute("position"), low.getAttribute("position")];
+  const offsets = new Float32Array(raised.count * 2);
+  for (let i = 0; i < raised.count; i += 1) offsets.set([lowered.getY(i) - raised.getY(i), lowered.getZ(i) - raised.getZ(i)], i * 2);
+  geometry.setAttribute(PANTOGRAPH_LOWERED_ATTRIBUTE, new THREE.BufferAttribute(offsets, 2));
+  low.dispose();
+  return geometry;
+}
+
+/** 舟の上端が `shoeTopY` にある姿。頂点の数と並びは、高さによらず同じ。 */
+function posedGeometry(roofHex: number, shoeTopY: number): THREE.BufferGeometry {
   const P = PANTOGRAPH;
-  const L = pantographLayout();
+  const L = pantographLayout(shoeTopY);
   const positions: number[] = [];
   const normals: number[] = [];
   const colours: number[] = [];
@@ -389,9 +428,13 @@ export function createPantographGeometry(roofHex: number): THREE.BufferGeometry 
   return geometry;
 }
 
+export const PANTOGRAPH_MATERIAL_NAME = "deha200-pantograph";
+
 /** 頂点の色で塗る、つやの無い材質（塗った鉄と、くもった軽合金）。 */
 export function createPantographMaterial() {
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.1 });
-  material.name = "deha200-pantograph";
+  material.name = PANTOGRAPH_MATERIAL_NAME;
+  // 間引き（trainSlim.ts）に、捨てずに残す属性を伝える。
+  material.userData.readsAttributes = [PANTOGRAPH_LOWERED_ATTRIBUTE];
   return material;
 }

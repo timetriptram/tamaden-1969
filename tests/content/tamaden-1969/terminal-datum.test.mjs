@@ -58,6 +58,78 @@ test("玉電ビルREC-2 datumはplatform・開口・不確実度・sourceを保�
   assert.ok(SHIBUYA_TERMINAL.reconstruction.sourceIds.includes("REF-RTE-SHIBUYA-PHOTO-1969"));
 });
 
+test("駅の中：門形と吊った板は架線より上、ホームの縁は車体に当たらず、改札は柱と互いに重ならずに人が通れる", async () => {
+  const { interior, platformTopHeightM } = SHIBUYA_TERMINAL.terminalEnvelope;
+  const { PANTOGRAPH_LOWERED_SHOE_TOP_Y } = await loadRuntime("deha200Geometry.ts");
+  const { RAIL_TOP_Y } = await loadRuntime("trackGeometry.ts");
+  const { CONTACT_WIRE_RADIUS_M } = await loadRuntime("contactLine.ts");
+  const { contactWireHeightAt } = await loadRuntime("terminalContactWire.ts");
+  const { PANTOGRAPH_Z } = await loadRuntime("deha200SideLayout.ts");
+  const { pantographLayout, PANTOGRAPH } = await loadRuntime("deha200Pantograph.ts");
+  const { wireBoards, frames } = interior;
+  // 板は線のすぐ上に吊る。線の下面の高さに、線の太さを足した所より上。
+  assert.ok(wireBoards.undersideAboveRailM > contactWireHeightAt(wireBoards.toRouteM) + CONTACT_WIRE_RADIUS_M * 2, "吊った板が架線に触れる");
+  // 板の縁は厚さの上に 0.12 m の立ち上がりを持ち、横の梁の間（線路の真上の梁の下）に納まる。
+  assert.ok(frames.soffitAboveRailM + frames.trackBeam.raiseM > wireBoards.undersideAboveRailM + 0.16, "線路の真上の梁が吊った板に食い込む");
+  // 停まった電車のパンタグラフは、建物と板の外にある。電車は停止位置より奥へは行かない。
+  const pantographM = SHIBUYA_TERMINAL.stopDatum.vehicleCenterRouteDistanceM - PANTOGRAPH_Z;
+  const backM = pantographM - pantographLayout(PANTOGRAPH_LOWERED_SHOE_TOP_Y).kneeZ - PANTOGRAPH.hingeBoss.radiusM;
+  assert.ok(backM > wireBoards.toRouteM + 0.5, `パンタグラフの奥の端 ${backM.toFixed(2)} m が、吊った板の端に近すぎる`);
+  // Sassy 0043・0044 をレールの軌間から解いた高さ（レール面から 0.36 m、±0.05 m）。
+  assert.ok(Math.abs(platformTopHeightM - RAIL_TOP_Y - 0.36) < 0.05);
+  for (const p of SHIBUYA_TERMINAL.platforms) {
+    const edgeM = Math.abs(p.centerLateralM) - p.widthM / 2;
+    assert.ok(edgeM - 1.4 > 1.15 + 0.05, `${p.id} の縁が車体（半幅 1.15 m）に近すぎる`);
+  }
+  const { widthM, lengthM } = interior.gates;
+  const { gatePositions } = await loadRuntime("shibuyaTerminalInterior.ts");
+  const booths = gatePositions(interior.gates);
+  const { columnRouteM, columnLateralM, columnWidthM } = interior.frames;
+  const hallHalfWidthM = SHIBUYA_TERMINAL.terminalEnvelope.clearOpeningWidthM / 2;
+  for (const [i, a] of booths.entries()) {
+    assert.ok(Math.abs(a.lateralM) + widthM / 2 < hallHalfWidthM, "改札の台がホールの壁に食い込む");
+    for (const b of booths.slice(i + 1)) {
+      const gapM = Math.hypot(a.routeM - b.routeM, a.lateralM - b.lateralM) - widthM;
+      assert.ok(gapM > 0.45, `改札の台のあいだが ${gapM.toFixed(2)} m しかない`);
+    }
+    for (const m of columnRouteM) for (const side of [-1, 1]) {
+      const alongM = Math.abs(a.routeM - m) - columnWidthM / 2;
+      const acrossM = Math.abs(a.lateralM - side * columnLateralM) - columnWidthM / 2;
+      assert.ok(Math.max(alongM - lengthM / 2, acrossM - widthM / 2) > 0, "改札の台が柱に食い込む");
+    }
+  }
+});
+
+test("北の上屋の先は、停まっている電車の車体より上、パンタグラフの横の外にある", async () => {
+  const { canopy, platformTopHeightM } = SHIBUYA_TERMINAL.terminalEnvelope;
+  const { RAIL_TOP_Y } = await loadRuntime("trackGeometry.ts");
+  const { postInsetM, headTopM, roofAboveArmM, trackArm, mouthTrackArm } = canopy.north;
+  const north = SHIBUYA_TERMINAL.platforms.find((p) => p.centerLateralM < 0);
+  const postM = north.centerLateralM + north.widthM / 2 - postInsetM;
+  for (const { reachM, topDeg } of [trackArm, mouthTrackArm]) {
+    const eaveM = postM + reachM + 0.065;
+    const undersideAboveRailM = platformTopHeightM - RAIL_TOP_Y + headTopM + roofAboveArmM + reachM * Math.tan((topDeg * Math.PI) / 180) - 0.06;
+    // 車体は半幅 1.15 m・屋根まで 3.7 m 未満、パンタグラフの舟は半幅 0.725 m。
+    assert.ok(eaveM < -1.4 - 1.15 || undersideAboveRailM > 3.7 + 0.2, `屋根の先（${eaveM.toFixed(2)} m、高さ ${undersideAboveRailM.toFixed(2)} m）が車体に近すぎる`);
+    assert.ok(eaveM < -1.4 - 0.725 - 0.1, `屋根の先 ${eaveM.toFixed(2)} m がパンタグラフに近すぎる`);
+  }
+});
+
+test("蛍光灯は、上屋では柱を通す材の下に、駅の中では天井の下で梁の下面より上に納まり、管は笠に触れない", () => {
+  const { canopy, interior } = SHIBUYA_TERMINAL.terminalEnvelope;
+  const { underside, casing, tubeHalfSpacingM, tubeRadiusM, tubeLengthM, reflectorLengthM } = interior.lampFixture;
+  assert.ok(canopy.south.lampAxisM + casing.topM <= canopy.south.lampRailM, "南の灯が材に食い込む");
+  const lowestM = Math.min(...underside.map(([, y]) => y));
+  assert.ok(interior.lamps.aboveRailM + casing.topM < interior.frames.ceilingAboveRailM, "駅の中の灯が天井に食い込む");
+  assert.ok(interior.lamps.aboveRailM + lowestM > interior.frames.soffitAboveRailM, "駅の中の灯が梁の下へ出る");
+  assert.ok(tubeLengthM < reflectorLengthM);
+  for (let i = 0; i + 1 < underside.length; i += 1) {
+    const [[ax, ay], [bx, by]] = [underside[i], underside[i + 1]];
+    const t = Math.max(0, Math.min(1, ((tubeHalfSpacingM - ax) * (bx - ax) - ay * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+    assert.ok(Math.hypot(ax + (bx - ax) * t - tubeHalfSpacingM, ay + (by - ay) * t) > tubeRadiusM, "管が笠に食い込む");
+  }
+});
+
 test("玉電ビルの軒より上の棟は互いに食い込まず、時計はホールの棟、看板の箱は南の板の棟の上に載る", async () => {
   const terminal = JSON.parse(await readFile(new URL("data/world/shibuya-terminal-rec2.json", contentDirectory), "utf8"));
   const building = terminal.assets.find((asset) => asset.id === "shibuya-tamaden-building");
@@ -842,4 +914,23 @@ test("井の頭線のホームの縁は、どの線路の中心からも1.55 m �
     }
   }
   assert.ok(checked > 0);
+});
+
+test("渋谷で扉を見せるカットと、ガイドが歩いて乗る道は、南の柱から離れて通る", async () => {
+  const { interior } = SHIBUYA_TERMINAL.terminalEnvelope;
+  const { TRAIN_TRACK_OFFSET } = await loadRuntime("tamadenRoute.ts");
+  const faceM = interior.frames.columnLateralM - interior.frames.columnWidthM / 2 - Math.abs(TRAIN_TRACK_OFFSET);
+  const { doorShotAt, doorShotSeconds } = await loadRuntime("doorView.ts");
+  const { guideWalkPath, WALK_S } = await loadRuntime("guideWalk.ts");
+  const walk = guideWalkPath(null);
+  const paths = [
+    ...["shibuyaTall", "shibuyaWide"].map((id) => [id, (t) => doorShotAt(id, t).eye, doorShotSeconds(id), 0]),
+    // 歩く道は、ホームの上（電車の後ろを回り終えてから）だけを見る。
+    ["歩く道", (t) => walk(t).eye, WALK_S, 9.9],
+  ];
+  for (const [name, eyeAt, endS, fromS] of paths) for (let t = fromS; t <= endS; t += 1 / 60) {
+    const [ahead, left] = eyeAt(t);
+    if (ahead > 4) continue; // 口の柱より前（外）
+    assert.ok(faceM - left >= 0.3, `${name} ${t.toFixed(2)} 秒（前 ${ahead.toFixed(1)} m）で柱の面まで ${(faceM - left).toFixed(2)} m`);
+  }
 });

@@ -401,7 +401,7 @@ export function addRodBetween(parent: THREE.Object3D, start: THREE.Vector3, end:
   return mesh;
 }
 
-/** パンタグラフと台。形と根拠は deha200Pantograph.ts。動かない1つの部品として置く。 */
+/** パンタグラフと台。形と根拠は deha200Pantograph.ts。上げ下げは GPU がするので、動かない1つの部品として置く。 */
 export function createPantograph(parent: THREE.Object3D, z: number) {
   const roofHex = parseInt(UPPER_ROOF_COLOR.slice(1), 16);
   const mesh = addMesh(parent, createPantographGeometry(roofHex), createPantographMaterial(), [0, 0, z], [0, 0, 0], "pantograph");

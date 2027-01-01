@@ -54,6 +54,7 @@ export function attributesReadBy(material: THREE.Material): Set<string> {
   for (const value of Object.values(material)) if (value instanceof THREE.Texture) names.add(value.channel ? `uv${value.channel}` : "uv");
   if ((material.userData.interiorSkin as { velvet?: { nap?: unknown } } | undefined)?.velvet?.nap) names.add("uv");
   if (material.vertexColors) names.add("color");
+  for (const name of (material.userData.readsAttributes as string[] | undefined) ?? []) names.add(name);
   return names;
 }
 

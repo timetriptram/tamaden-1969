@@ -92,6 +92,8 @@ export const SIDE_WINDOW_SASH = Object.freeze({
 // 舟体の厚みと取付offsetは図面に寸法がないruntime側の造形なので、ここには
 // 置かず、この上端datumから逆算して菱形頂点を決める。
 export const PANTOGRAPH_CONTACT_SHOE_TOP_Y = 4.79;
+/** いちばん低い所（玉電ビルの駅の中、shibuya-terminal-rec2.json の contactWire）まで下げた姿の、舟の上端。 */
+export const PANTOGRAPH_LOWERED_SHOE_TOP_Y = 4.15;
 export const PANTOGRAPH_DIAMOND_HALF_LENGTH = 1.22;
 // Side elevation dimension chain (rail -> 200 -> 390 -> 800) puts the side
 // window sill at 1390 mm above rail, i.e. within 10 mm of the front window's

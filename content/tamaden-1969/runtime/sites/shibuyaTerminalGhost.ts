@@ -20,7 +20,7 @@ import { createDomedLandmark, type DomedLandmarkAsset } from "../historicalLandm
 import { SHIBUYA_TERMINAL } from "../terminalDatum";
 
 // 駅の中で、細かすぎて線にすると網になる物、線路の一部として別に描いている物。
-const HALL_SKIP = /rail-fastenings|track-floor|lamps|stop-marker|ad-boards|fence|plank-crossing|openings/;
+const HALL_SKIP = /rail-fastenings|track-floor|lamps|stop-marker|ad-boards|fence|plank-crossing|openings|checker-floor|edge-strip/;
 // 玉電ビルの外形の枝（shibuya1969.ts の名前）。小窓・筒・床の板は線が網になるので入れない。
 const TAMADEN_BUILDING_OUTLINE = /^tamaden-building-((podium|tram-hall|upper)(-\d+)?|north-forms|upper-blocks|upper-crown|clock-tower)$/;
 // 東急文化会館の外形の枝（historicalLandmarks.ts の名前）。窓の帯・方立・窓・時計は描かない。

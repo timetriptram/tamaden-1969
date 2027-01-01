@@ -72,6 +72,20 @@ export function applyVertexShadeNodes(material: THREE.Material) {
   return material;
 }
 
+// ---- パンタグラフの上げ下げ（deha200Pantograph.ts） ------------------------------------
+
+/**
+ * 頂点を、下げた姿（属性 `lowered`＝高さ・レール方向の差）へ `loweringOf`（0＝上げた姿、1＝下げた姿）だけ動かす。
+ * 割合は描く物ごとに読むので、自列車と対向列車が1つの材質と形を分け合ったまま、別々の高さになる。影も同じ頂点で描く。
+ */
+export function applyPantographPoseNodes(material: THREE.Material, loweringOf: (object: THREE.Object3D) => number) {
+  const amount = uniform(0).onObjectUpdate(({ object }) => loweringOf(object));
+  const offset = attribute("lowered", "vec2").mul(amount);
+  nodes(material).positionNode = positionLocal.add(vec3(0, offset.x, offset.y));
+  keyByNodes(material, "pantograph-pose");
+  return material;
+}
+
 // ---- 車内の画素の印（vehicleLookMask.ts） -----------------------------------------------
 
 /**

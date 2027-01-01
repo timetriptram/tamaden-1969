@@ -90,6 +90,8 @@ export interface ContactLineLayout {
    */
   supportStyleAt?: (distanceM: number) => "pole" | "portal" | "ceiling";
   ceilingHeightM?: number;
+  /** レール面からトロリ線の下面までの高さが所で変わるときの、その高さと折れ点の距離程。無ければ、どこも CONTACT_WIRE_HEIGHT_M。 */
+  wireHeight?: { at: (distanceM: number) => number; breaksM: readonly number[] };
   /** `portal` の柱の上と隅の形。無ければ柱は梁の上面で終わり、方杖も無い（駅の中、Sassy 0044）。 */
   portalDetailAt?: (distanceM: number) => LatticePortalDetail | undefined;
   /** 格子の門形の材質（亜鉛めっきの明るい灰色）。無ければ電線と同じ。 */
@@ -379,7 +381,7 @@ export interface ContactLineStats {
  */
 export function createContactLine(parent: THREE.Object3D, material: THREE.Material, layout: ContactLineLayout): ContactLineStats {
   const supports = planContactLineSupports(layout);
-  const contactY = layout.railTopY + CONTACT_WIRE_HEIGHT_M + CONTACT_WIRE_RADIUS_M;
+  const contactYAt = (distanceM: number) => layout.railTopY + (layout.wireHeight?.at(distanceM) ?? CONTACT_WIRE_HEIGHT_M) + CONTACT_WIRE_RADIUS_M;
 
   const poleMatrices: THREE.Matrix4[] = [];
   const wireMatrices: THREE.Matrix4[] = [];
@@ -406,15 +408,21 @@ export function createContactLine(parent: THREE.Object3D, material: THREE.Materi
    * 支持から支持へのトロリ線。横の位置は2点を結ぶまっすぐな線のまま、高さだけをレール面に沿わせる。
    * 線路が縦に曲がる所で1本の線分にすると、舟の上端（レール面から CONTACT_WIRE_HEIGHT_M）と線の下面が
    * 離れたり食い込んだりする（測った所：道玄坂上で −86 mm、上通で ＋94 mm）。実物は吊りの長さで高さを
-   * そろえ、残る差はパンタグラフが上下して吸う。その動きは作っていないので、線の側をレール面に合わせる。
-   * 縦の曲がりが小さい所は、1本のまま。返すのは線分の数。
+   * そろえ、残る差はパンタグラフが上下して吸う。上下させるのは渋谷の駅のまわりだけなので、線の側をレール面に合わせる。
+   * 縦の曲がりが小さい所は、1本のまま。線の高さが変わる所（`wireHeight`）では、折れ点で分ける。返すのは線分の数。
    */
-  const contactWire = (fromM: number, fromLateralM: number, toM: number, toLateralM: number) => {
-    const from = at(fromM, fromLateralM, contactY);
-    const to = at(toM, toLateralM, contactY);
+  const contactWire = (fromM: number, fromLateralM: number, toM: number, toLateralM: number): number => {
+    const breakM = layout.wireHeight?.breaksM.find((d) => d > fromM + 1e-6 && d < toM - 1e-6);
+    if (breakM !== undefined) {
+      const lateralM = THREE.MathUtils.mapLinear(breakM, fromM, toM, fromLateralM, toLateralM);
+      return contactWire(fromM, fromLateralM, breakM, lateralM) + contactWire(breakM, lateralM, toM, toLateralM);
+    }
+    const from = at(fromM, fromLateralM, contactYAt(fromM));
+    const to = at(toM, toLateralM, contactYAt(toM));
     const onProfile = (t: number) => {
       const point = from.clone().lerp(to, t);
-      point.y = at(THREE.MathUtils.lerp(fromM, toM, t), THREE.MathUtils.lerp(fromLateralM, toLateralM, t), contactY).y;
+      const distanceM = THREE.MathUtils.lerp(fromM, toM, t);
+      point.y = at(distanceM, THREE.MathUtils.lerp(fromLateralM, toLateralM, t), contactYAt(distanceM)).y;
       return point;
     };
     let worstM = 0;
@@ -456,12 +464,13 @@ export function createContactLine(parent: THREE.Object3D, material: THREE.Materi
       }
       layout.trackOffsetsM.forEach((track, k) => {
         const lateral = track + support.staggerM[k];
-        const hangerFoot = at(support.distanceM, lateral, contactY);
+        const hangerFoot = at(support.distanceM, lateral, contactYAt(support.distanceM));
         const hangerTop = at(support.distanceM, lateral, layout.railTopY + topY);
         segment(hangerTop, hangerFoot, SPAN_WIRE_RADIUS_M * 1.6);
         fittingMatrices.push(new THREE.Matrix4().compose(hangerTop, new THREE.Quaternion(), new THREE.Vector3(0.12, 0.08, 0.12)));
         fittingMatrices.push(new THREE.Matrix4().compose(hangerFoot, new THREE.Quaternion(), new THREE.Vector3(0.05, 0.07, 0.16)));
-        insulatorMatrices.push(new THREE.Matrix4().compose(hangerTop.clone().setY(hangerTop.y - 0.25), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));
+        // 駅の中は梁のすぐ下に線が通り、吊りの碍子の入る高さが無い。
+        if (hangerTop.y - hangerFoot.y > 0.45) insulatorMatrices.push(new THREE.Matrix4().compose(hangerTop.clone().setY(hangerTop.y - 0.25), new THREE.Quaternion(), new THREE.Vector3(1, 1, 1)));
         wireSegmentCount += 1;
         const next = supports[index + 1];
         if (!next) return;
@@ -506,7 +515,7 @@ export function createContactLine(parent: THREE.Object3D, material: THREE.Materi
     layout.trackOffsetsM.forEach((track, k) => {
       const lateral = track + support.staggerM[k];
       const hangerTop = spanWirePoint(left, right, (lateral + negativeOffset) / span);
-      const hangerFoot = at(support.distanceM, lateral, contactY);
+      const hangerFoot = at(support.distanceM, lateral, contactYAt(support.distanceM));
       // スパン線の高さは柱の足の高さで決まり、トロリ線は線形の高さで決まる。
       // 坂ではその差だけ吊り金具の長さが変わる。
       segment(hangerTop, hangerFoot, SPAN_WIRE_RADIUS_M);

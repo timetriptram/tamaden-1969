@@ -54,6 +54,8 @@ import { DEDICATED_BED_HALF_WIDTH_M, buildRouteBed } from "./routeBed.ts";
 import type { WorldLayerSpec } from "./worldLayers.ts";
 import { SCENARIO_RUNTIME_PROFILES, scenarioProfile, type ScenarioId } from "./scenarioRuntime";
 import { SHIBUYA_TERMINAL } from "./terminalDatum";
+import { TERMINAL_WIRE_BREAKS_M, contactWireHeightAt, pantographLoweringAt } from "./terminalContactWire.ts";
+import { PANTOGRAPH_MATERIAL_NAME } from "./deha200Pantograph.ts";
 import type { IntersectionAsset } from "./worldAssetTypes";
 import { CONTACT_LINE_POLE_KERB_SETBACK_M, createContactLine } from "./contactLine.ts";
 import { CONTACT_LINE_ANCHORS } from "./contactLineAnchors.ts";
@@ -981,7 +983,9 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
       return isPrivateTrackPortalAt(distanceM) ? "portal" : "pole";
     },
     portalDetailAt: (distanceM) => (isPrivateTrackPortalAt(distanceM) ? PRIVATE_TRACK_PORTAL_DETAIL : undefined),
-    ceilingHeightM: SHIBUYA_TERMINAL.terminalEnvelope.roofUndersideHeightM,
+    // 建物の中では、線路の真上を通る縦の梁の下面から吊る。
+    ceilingHeightM: SHIBUYA_TERMINAL.terminalEnvelope.interior.frames.soffitAboveRailM,
+    wireHeight: { at: contactWireHeightAt, breaksM: TERMINAL_WIRE_BREAKS_M },
     portalMaterial: contactLinePortalMat,
     structureMaterial: contactLineStructureMat,
     poleMaterial: contactLinePoleMat,
@@ -1060,6 +1064,19 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
   const { train, source: trainSource } = await loadTrain(anisotropy, deviceKindStore.get().kind, { prebuilt: !import.meta.env.DEV });
   canvas.dataset.trainSource = trainSource;
   canvas.dataset.trainMs = (performance.now() - trainStartedAt).toFixed(1);
+  // パンタグラフは、架線の低い渋谷の駅のまわりだけ下げる。駅は線路のまっすぐな始まりにあるので、距離程は始まりからの
+  // 向きへ測った長さで足りる（駅を出た先は、どこもこれより遠い）。車体検査では、図面の上げた姿のまま。
+  {
+    const from = worldPoint(0);
+    const along = worldPoint(TERMINAL_WIRE_BREAKS_M[TERMINAL_WIRE_BREAKS_M.length - 1]).sub(from).setY(0).normalize();
+    const at = new THREE.Vector3();
+    train.traverse((object) => {
+      const material = (object as THREE.Mesh).material as THREE.Material | undefined;
+      if (material?.name !== PANTOGRAPH_MATERIAL_NAME) return;
+      nodeHooks!.applyPantographPoseNodes(material, (pantograph) => (inspectionStudio.visible ? 0
+        : pantographLoweringAt(at.setFromMatrixPosition(pantograph.matrixWorld).sub(from).dot(along))));
+    });
+  }
   // 外板に載る部品（窓枠・ガラス・扉など）も、影マップでは簡略形に任せる。
   // 屋根上・床下・台車のように簡略形の外へ出る部品は残る（vehicleShadowPass.ts）。
   // 対向列車は下で複製するので、印もそのまま写る。
