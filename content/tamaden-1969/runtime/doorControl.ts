@@ -190,3 +190,40 @@ export function shutDoorsAtOnce(doors: DoorState) {
   doors.stepFraction = 0;
   doors.stepLagS = 0;
 }
+
+/** 戸板の速さ（いちばん速い所を 1）。止まっている間と、弁を切り替えてから動き出すまでの間は 0。戸が走る音の元。 */
+export function doorLeafSpeed(doors: DoorState) {
+  if (doors.openFraction <= 0 || doors.openFraction >= 1) return 0;
+  return doorLeafSpeedRatio(doors.command === "open" ? doors.openFraction : 1 - doors.openFraction);
+}
+
+type DoorMoment = Pick<DoorState, "command" | "openFraction" | "stepFraction" | "doorLagS" | "stepLagS">;
+
+/**
+ * 前の frame から今までに、戸・ステップの弁が切り替わったか。空気の音（弁の「プシッ」と排気）を鳴らす合図。
+ * 端で止まっていた物は、動き出しの間（doorLagS・stepLagS）が始まった時。動いている途中で向きを替えた時も、
+ * その場で切り替わる。
+ */
+export function doorValveSwitches(before: DoorMoment, doors: DoorState) {
+  const inside = (fraction: number) => fraction > 0 && fraction < 1;
+  const turned = before.command !== doors.command;
+  const switched = (lagBefore: number, lagNow: number, wasAt: number, nowAt: number) => (
+    (lagBefore <= 0 && lagNow > 0) || (turned && inside(wasAt)) || (!inside(wasAt) && inside(nowAt) && lagBefore <= 0)
+  );
+  return {
+    leaf: switched(before.doorLagS, doors.doorLagS, before.openFraction, doors.openFraction),
+    step: switched(before.stepLagS, doors.stepLagS, before.stepFraction, doors.stepFraction),
+  };
+}
+
+/** 行き着く手前の、ゆっくり進む区間（行程の1割）。ここから端へ着いたときだけ、当たる音を鳴らす。 */
+const ARRIVAL_ZONE = 1 - DOOR_STEP_SPEED.creepFrom;
+
+/**
+ * 前の frame から今までに、戸・ステップが端へ行き着いたか。ワープなどで一気に閉めた姿へ戻したとき
+ * （shutDoorsAtOnce）は、手前の区間を通らないので数えない。
+ */
+export function doorArrivals(before: Pick<DoorState, "openFraction" | "stepFraction">, doors: DoorState) {
+  const arrived = (was: number, now: number) => (now === 0 || now === 1) && was !== now && Math.abs(was - now) <= ARRIVAL_ZONE + 1e-6;
+  return { leaf: arrived(before.openFraction, doors.openFraction), step: arrived(before.stepFraction, doors.stepFraction) };
+}

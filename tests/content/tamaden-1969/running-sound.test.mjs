@@ -16,7 +16,7 @@ installFakeDom();
 const { createAudioRig, playLineBreaker, unlockAudioRig } = await loadRuntime("audioRig.ts");
 const { useSound } = await loadRuntime("useSound.ts", { fakeReact: true });
 
-const base = { motorLoadN: 0, bcKpa: 0, bcFillKpaS: 0, bcReleaseKpaS: 0, braking: false, compressorOn: false };
+const base = { motorLoadN: 0, electricBrakeN: 0, doorSpeed: 0, bcKpa: 0, bcFillKpaS: 0, bcReleaseKpaS: 0, braking: false, compressorOn: false };
 
 test("音程は速度だけで決まり、出力（負荷）では動かない（抵抗制御。VVVFではない）", () => {
   for (const speedKmh of [5, 20, 40]) {
@@ -308,4 +308,57 @@ test("転がる音：5軸が、軸の間隔だけ遅れて同じレールを踏�
   const rateAt = (speedKmh) => runningSoundMix({ speedKmh, motorLoadN: 0, bcKpa: 0, bcFillKpaS: 0, bcReleaseKpaS: 0, braking: false, compressorOn: false }).railRate;
   assert.ok(Math.abs(rateAt(40) - 1) < 1e-9);
   assert.ok(Math.abs(rateAt(10) - 0.25) < 1e-9);
+});
+
+// 帯を速さで上げると、速い所で風や空気の音に聞こえた（作者 2026-12-31）。叩かれた車体と床は、物で決まる高さで響く。
+test("転がる音と低い響きの帯の高さは、速さで動かない（動くのは量だけ）", () => {
+  const context = new FakeAudioContext();
+  const sound = createRunningSound(context, context.destination, 1);
+  const moved = () => context.nodes.filter((node) => node.kind === "biquad" && node.frequency.events.length > 0);
+  applyRunningSound(sound, runningSoundMix({ ...base, speedKmh: 10 }), 0);
+  const tracking = moved();
+  applyRunningSound(sound, runningSoundMix({ ...base, speedKmh: 40 }), 1);
+  // 速さを追うのは、歯車と電動機の回転に付く帯だけ。
+  assert.deepEqual(new Set(tracking), new Set([sound.gearFilter, sound.gearFilter2, sound.slotGrainFilter, sound.loadFilter]));
+  const slow = runningSoundMix({ ...base, speedKmh: 10 });
+  const fast = runningSoundMix({ ...base, speedKmh: 40 });
+  for (const layer of ["rollingGain", "suspensionGain", "deepGain"]) {
+    assert.ok(fast[layer] > slow[layer] && slow[layer] > 0, layer);
+    assert.equal(runningSoundMix({ ...base, speedKmh: 0 })[layer], 0, layer);
+  }
+});
+
+test("小さいスピーカーで出ない低い層は、全体の音量を抑える仕組みを通さずに出て、音の入り切りには付いていく", async () => {
+  globalThis.AudioContext = FakeAudioContext;
+  const { createAudioRig, playRailJoint } = await loadRuntime("audioRig.ts");
+  const rig = createAudioRig();
+  const { edges, destination } = rig.context;
+  const next = (node) => edges.filter((edge) => edge.from === node).map((edge) => edge.to);
+  /** `node` から出口までの道に compressor があるか。 */
+  const squeezed = (node) => next(node).some((to) => to.kind === "compressor" || (to !== destination && squeezed(to)));
+  assert.deepEqual(next(rig.low), [destination]);
+  assert.ok(squeezed(rig.master));
+  assert.ok(!squeezed(rig.sound.deepGain) && squeezed(rig.sound.rollingGain));
+  // 継目のいちばん低い層（ばね下が弾む高さ）も同じ出口。ほかの層は master へ。
+  const before = edges.length;
+  playRailJoint(rig, 1, 0, { axle: 0, jointM: 25 });
+  const outs = edges.slice(before).filter((edge) => edge.to === rig.low || edge.to === rig.master);
+  assert.equal(outs.filter((edge) => edge.to === rig.low).length, 1);
+  assert.ok(outs.filter((edge) => edge.to === rig.master).length >= 2, "小さいスピーカーで拍が残る層が無い");
+});
+
+test("発電ブレーキの間のモーターの線は、力行より控えめで、惰行よりは大きい", () => {
+  const speedKmh = 30;
+  const coasting = runningSoundMix({ ...base, speedKmh }).slotGain;
+  const powering = runningSoundMix({ ...base, speedKmh, motorLoadN: 20000 }).slotGain;
+  const braking = runningSoundMix({ ...base, speedKmh, motorLoadN: 20000, electricBrakeN: 20000 }).slotGain;
+  assert.ok(braking > coasting * 3 && braking < powering, `${coasting} / ${braking} / ${powering}`);
+});
+
+test("戸が走る音は、戸板が動いている間だけ鳴り、大きさが戸の速さに付く", () => {
+  const still = runningSoundMix({ ...base, speedKmh: 0 });
+  const slow = runningSoundMix({ ...base, speedKmh: 0, doorSpeed: 0.13 });
+  const fast = runningSoundMix({ ...base, speedKmh: 0, doorSpeed: 1 });
+  assert.equal(still.doorRollGain, 0);
+  assert.ok(fast.doorRollGain > slow.doorRollGain && slow.doorRollGain > 0);
 });

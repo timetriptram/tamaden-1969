@@ -17,7 +17,7 @@ const { trainLateralFor } = await loadRuntime("runDirection.ts");
 const { STOPS, TRAIN_START_OFFSET } = await loadRuntime("tamadenRoute.ts");
 const { createSimulationStepper, SIM_STEP_S } = await loadRuntime("simulationStep.ts");
 const { createTractionState } = await loadRuntime("tractionModel.ts");
-const { canOpenDoors, createDoorState, doorPhase, doorsClosed, stepDoors, stepsUsedAt, DOOR_START_LAG_S, DOOR_STEP_START_LAG_S, DOOR_STEP_TRAVEL_S, DOOR_TRAVEL_S, STOP_WINDOW_M } = await loadRuntime("doorControl.ts");
+const { canOpenDoors, createDoorState, doorArrivals, doorLeafSpeed, doorPhase, doorValveSwitches, shutDoorsAtOnce, doorsClosed, stepDoors, stepsUsedAt, DOOR_START_LAG_S, DOOR_STEP_START_LAG_S, DOOR_STEP_TRAVEL_S, DOOR_TRAVEL_S, STOP_WINDOW_M } = await loadRuntime("doorControl.ts");
 
 // 途中の停留場（渋谷・三軒茶屋の終端では折り返しが入るので、途中で確かめる）。
 const stop = STOPS[Math.floor(STOPS.length / 2)];
@@ -569,4 +569,68 @@ test("渋谷の乗り場ではステップを出さずに戸だけを開け、�
   sim.doors.command = "closed";
   run(stepper, sim, traction, idle, DOOR_TRAVEL_S + 0.2);
   assert.ok(doorsClosed(sim.doors));
+});
+
+test("扉の音の合図：開ける時はステップ→戸、閉める時は戸→ステップの順に、弁が1回ずつ切り替わり、1回ずつ行き着く", () => {
+  const doors = createDoorState();
+  const events = [];
+  const run = (seconds) => {
+    for (let i = 0; i < seconds / 0.02; i += 1) {
+      const before = { ...doors };
+      stepDoors(doors, 0.02);
+      const valves = doorValveSwitches(before, doors);
+      const arrived = doorArrivals(before, doors);
+      // 行き着いた同じ frame で、次の弁が切り替わる。
+      for (const part of ["step", "leaf"]) if (arrived[part]) events.push(`stop ${part}`);
+      for (const part of ["step", "leaf"]) if (valves[part]) events.push(`valve ${part}`);
+    }
+  };
+  run(1);
+  assert.deepEqual(events, []);
+  doors.command = "open";
+  run(6);
+  assert.deepEqual(events, ["valve step", "stop step", "valve leaf", "stop leaf"]);
+  assert.equal(doorPhase(doors), "open");
+  events.length = 0;
+  doors.command = "closed";
+  run(6);
+  assert.deepEqual(events, ["valve leaf", "stop leaf", "valve step", "stop step"]);
+});
+
+test("扉の音の合図：動いている途中で向きを替えると、その場で弁が切り替わる", () => {
+  const doors = createDoorState();
+  doors.command = "open";
+  for (let i = 0; i < 100; i += 1) stepDoors(doors, 0.02);
+  assert.ok(doors.openFraction > 0 && doors.openFraction < 1);
+  const before = { ...doors };
+  doors.command = "closed";
+  stepDoors(doors, 0.02);
+  assert.deepEqual(doorValveSwitches(before, doors), { leaf: true, step: false });
+});
+
+test("戸板の速さ：動き出すまでの間と行き着いたあとは 0、行き着く手前は絞られて遅い", () => {
+  const doors = createDoorState();
+  assert.equal(doorLeafSpeed(doors), 0);
+  doors.command = "open";
+  const speeds = [];
+  for (let i = 0; i < 6 / 0.02; i += 1) {
+    stepDoors(doors, 0.02);
+    speeds.push(doorLeafSpeed(doors));
+  }
+  assert.equal(speeds[0], 0);
+  assert.equal(Math.max(...speeds), 1);
+  const lastMoving = speeds.findLastIndex((speed) => speed > 0);
+  assert.ok(speeds[lastMoving] < 0.2, `${speeds[lastMoving]}`);
+  assert.equal(speeds.at(-1), 0);
+});
+
+test("扉の当たる音：一気に閉めた姿へ戻したとき（ワープなど）は鳴らさない", () => {
+  const doors = createDoorState();
+  doors.command = "open";
+  for (let i = 0; i < 100; i += 1) stepDoors(doors, 0.02);
+  const before = { ...doors };
+  assert.ok(before.openFraction > 0 && before.openFraction < 0.9);
+  shutDoorsAtOnce(doors);
+  assert.deepEqual(doorArrivals(before, doors), { leaf: false, step: false });
+  assert.equal(doorLeafSpeed(doors), 0);
 });

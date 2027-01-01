@@ -5,6 +5,11 @@ import { createRunningSound, type RunningSound } from "./runningSound.ts";
 export type AudioRig = {
   context: AudioContext;
   master: GainNode;
+  /**
+   * 小さいスピーカーでは出ない低い層（約 20〜90 Hz）の出口。全体の音量を抑える仕組み（compressor）を通さない。
+   * 通すと、スマホでは聞こえない低い音が、聞こえている音を押し下げる。入り切りは master と一緒（useSound.ts）。
+   */
+  low: GainNode;
   noiseBuffer: AudioBuffer;
   /** 連続して鳴る走行音（歯車・電動機・転動・摩擦・圧縮機）。runningSound.ts。 */
   sound: RunningSound;
@@ -86,8 +91,11 @@ export function createAudioRig() {
   compressor.knee.value = 14;
   compressor.ratio.value = 4;
   master.connect(compressor).connect(context.destination);
-  const sound = createRunningSound(context, master, Math.floor(Math.random() * 0xffffffff));
-  return { context, master, noiseBuffer: sound.noiseBuffer, sound, unlocked: false, lastEvents: null } satisfies AudioRig;
+  const low = context.createGain();
+  low.gain.value = 0;
+  low.connect(context.destination);
+  const sound = createRunningSound(context, master, Math.floor(Math.random() * 0xffffffff), low);
+  return { context, master, low, noiseBuffer: sound.noiseBuffer, sound, unlocked: false, lastEvents: null } satisfies AudioRig;
 }
 
 /** 床の下で鳴り、床越しに聞こえる音の、高い側の落ち方（Hz）。 */
@@ -106,8 +114,10 @@ export interface RailJointStrike { axle: number; jointM: number }
 const TRAILER_AXLE = 2;
 
 /**
- * 1軸が継目を越える「カタン」（railJoints.ts）。ノイズの破裂音を6つの高さで重ねる。
- * 一番低い 64 Hz は、車輪とばね下が軌道の上で弾む高さ（52〜78 Hz の計算の中ほど）。
+ * 1軸が継目を越える「ドン」（railJoints.ts）。ノイズの破裂音を5つの高さで重ねる。
+ * 鳴るのは車体でなく、車輪とばね下がレールを叩いて軌道の上で弾む動き。その高さ（約 60 Hz。52〜78 Hz の
+ * 計算の中ほど）と、2倍・3倍あたりに力を寄せる（作者 2026-12-31：継目は低く重い）。いちばん低い層は
+ * `rig.low` へ出す。330 Hz と 700 Hz の層は、低い音の出ない小さいスピーカーでも拍が残るように置く。
  * 正弦波にすると「ポン」という楽器の音になる。
  *
  * 継目ごとに音色を変え、大きさはほぼそろえる。大きさをばらすと、5軸の
@@ -124,16 +134,16 @@ export function playRailJoint(rig: AudioRig, gain: number, delayS: number, { axl
   const strike = (band: number, q: number, level: number, durationS: number) => (
     playBurst(rig, { delayS, band, q, gain: level * g, durationS })
   );
-  strike(64 * weight, 1, 1.5, 0.8);
-  strike(175 * pitch, 1, 1.15, 0.55);
-  strike(350 * pitch, 0.9, 2.15, 0.42);
-  strike(720 * pitch, 0.9, 0.4 * bright, 0.42);
-  strike(1500 * pitch, 0.9, 0.018 * bright, 0.5);
-  strike(3000, 0.8, 0.008 * bright, 0.4);
+  const bounce = 60 * weight;
+  playBurst(rig, { delayS, band: bounce, q: 1.3, gain: 5 * g, durationS: 0.5, to: rig.low });
+  strike(bounce * 2 * (0.94 + 0.12 * hash01(joint + 7)), 1.1, 3.0, 0.4);
+  strike(bounce * 3 * (0.9 + 0.2 * hash01(joint)), 1, 1.7, 0.3);
+  strike(330 * pitch, 0.9, 0.9, 0.2);
+  strike(700 * pitch, 0.9, 0.16 * bright, 0.11);
 }
 
 /** 短いノイズの破裂音。`band` Hz を中心に、`durationS` で減衰する。床越しに聞こえる。 */
-function playBurst(rig: AudioRig, { delayS = 0, band, q, gain, durationS, type = "bandpass", muffleHz = UNDERFLOOR_HZ }: { delayS?: number; band: number; q: number; gain: number; durationS: number; type?: BiquadFilterType; muffleHz?: number }) {
+function playBurst(rig: AudioRig, { delayS = 0, band, q, gain, durationS, type = "bandpass", muffleHz = UNDERFLOOR_HZ, to = rig.master, attackS = 0 }: { to?: AudioNode; attackS?: number; delayS?: number; band: number; q: number; gain: number; durationS: number; type?: BiquadFilterType; muffleHz?: number }) {
   const now = rig.context.currentTime + delayS;
   const source = rig.context.createBufferSource();
   source.buffer = rig.noiseBuffer;
@@ -146,11 +156,16 @@ function playBurst(rig: AudioRig, { delayS = 0, band, q, gain, durationS, type =
   floor.frequency.value = muffleHz;
   floor.Q.value = 0.6;
   const envelope = rig.context.createGain();
-  envelope.gain.setValueAtTime(gain, now);
-  envelope.gain.exponentialRampToValueAtTime(0.0001, now + durationS);
-  source.connect(filter).connect(floor).connect(envelope).connect(rig.master);
+  if (attackS > 0) {
+    // 空気の音は、当たる音と違って、少しかけて立ち上がる。
+    envelope.gain.value = 0;
+    envelope.gain.setValueAtTime(0, now);
+    envelope.gain.linearRampToValueAtTime(gain, now + attackS);
+  } else envelope.gain.setValueAtTime(gain, now);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, now + attackS + durationS);
+  source.connect(filter).connect(floor).connect(envelope).connect(to);
   source.start(now, Math.random() * 1.5);
-  source.stop(now + durationS + 0.02);
+  source.stop(now + attackS + durationS + 0.02);
 }
 
 /** カム軸が1段進む音。床下の小さな動作音で、走行音にほぼ隠れる。1回ずつ強さが違う。 */
@@ -193,4 +208,97 @@ export function playLineBreaker(rig: AudioRig, closing: boolean) {
   playBurst(rig, { band: 150, q: 0.9, gain: 0.18 * g, durationS: 0.5 });
   playBurst(rig, { band: 400, q: 0.9, gain: 0.09 * g, durationS: 0.4 });
   playBurst(rig, { band: 900, q: 0.9, gain: 0.022 * g, durationS: 0.3 });
+}
+
+/**
+ * 戸・ステップの弁が切り替わった時の音。実物の扉の動画（阪堺モ501形・モ161形。帯ごとの大きさの移り変わりだけを
+ * 測った）から読んだ形：
+ * - 弁の「プシッ」と、機械が動く「ガチャ」：100 Hz〜3 kHz に広い短い音。約 0.1 秒で 20 dB 落ちる。どの動きにもある。
+ * - 排気の「シューー」：戸が開く時だけ。閉めていた側の空気が抜ける音で、400 Hz〜9 kHz に広く、すぐ大きくなって、
+ *   約 0.7 秒で 10 dB、2秒あまりで 20 dB 落ちる。閉まるだけの動画2本には、この長い音が無い。抜ける量は残りの圧力で
+ *   決まるので、戸の速さには付かない。
+ * `exhaustS` は、長い排気を鳴らす時の、弁を切り替えてから行き着くまでの時間（0 なら鳴らさない）。返す `stop` は、
+ * 行き着いた時と、途中で向きを替えた時に呼ぶ（残りの排気を止める）。デハ200形の録音は無く、大きさは assumed。
+ */
+export function playDoorValve(rig: AudioRig, step: boolean, exhaustS: number) {
+  const c = rig.context;
+  const now = c.currentTime;
+  const g = (step ? 0.6 : 1) * (0.85 + 0.3 * Math.random());
+  // 弁の「プシュー」。立ち上がりを 40 ms かけ、0.5 秒で消える。鋭く短い音と低い当たりを重ねた形は、銃のように
+  // 聞こえた（作者 2027-01-01）。
+  playBurst(rig, { band: 2000, q: 0.5, gain: 0.06 * g, durationS: 0.5, attackS: 0.04, muffleHz: 5000 });
+  if (exhaustS <= 0) return { stop() {} };
+  const source = c.createBufferSource();
+  source.buffer = rig.noiseBuffer;
+  source.loop = true;
+  const wide = c.createBiquadFilter();
+  wide.type = "bandpass";
+  wide.frequency.value = 2200;
+  wide.Q.value = 0.35;
+  const top = c.createBiquadFilter();
+  top.type = "lowpass";
+  top.frequency.value = 8000;
+  top.Q.value = 0.5;
+  const envelope = c.createGain();
+  const peak = 0.045 * g;
+  envelope.gain.value = 0;
+  envelope.gain.setValueAtTime(0, now);
+  envelope.gain.linearRampToValueAtTime(peak, now + 0.03);
+  envelope.gain.exponentialRampToValueAtTime(peak * 0.32, now + 0.7);
+  envelope.gain.exponentialRampToValueAtTime(peak * 0.1, now + Math.max(0.9, exhaustS));
+  envelope.gain.linearRampToValueAtTime(0, now + Math.max(0.9, exhaustS) + 0.15);
+  // 止める口は別に持つ。予定した落ち方を途中で消すと、大きさが前の節目の値へ跳ねる。
+  const gate = c.createGain();
+  source.connect(wide).connect(top).connect(envelope).connect(gate).connect(rig.master);
+  source.start(now, Math.random());
+  source.stop(now + Math.max(0.9, exhaustS) + 0.2);
+  return {
+    stop() {
+      gate.gain.setTargetAtTime(0, c.currentTime, 0.04);
+    },
+  };
+}
+
+/**
+ * 戸・ステップが行き着いて当たる音。終わりの手前で絞られて、ゆっくり着く。閉まる時は、戸板が戸当たりに当たる
+ * ので、開く時より大きい。同じ動画で、行き着く所に 90〜140 Hz の山（まわりより約 9 dB）と、400 Hz〜2 kHz の
+ * 短い山がある。700 Hz より上の層は、小さいスピーカーでも残る。
+ */
+export function playDoorStop(rig: AudioRig, step: boolean, closing: boolean) {
+  const g = (step ? 0.55 : 1) * (closing ? 1.5 : 1) * (0.85 + 0.3 * Math.random());
+  playBurst(rig, { band: 115, q: 1, gain: 0.16 * g, durationS: 0.3, attackS: 0.006 });
+  playBurst(rig, { band: 420, q: 0.9, gain: 0.06 * g, durationS: 0.16, attackS: 0.006 });
+  playBurst(rig, { band: 800, q: 0.8, gain: 0.02 * g, durationS: 0.1, attackS: 0.006, muffleHz: 1800 });
+}
+
+/** きしりの高さ（Hz）と、それぞれの大きさの比。車輪の板の響き（wheelSqueal.ts）。 */
+const SQUEAL_PARTIALS = [[2050, 1], [3600, 0.35], [820, 0.25]] as const;
+
+/**
+ * 急な曲線で、車輪がレールの上を横にすべって鳴る音の1かたまり（wheelSqueal.ts）。高さは車輪の板の響きで、
+ * 速さでは変わらない。雑音を細い帯に通して作るので、澄んだ音に細かい揺らぎが付く。立ち上がりは 0.12 秒で、
+ * 長さの7割から消えていく。
+ */
+export function playSqueal(rig: AudioRig, level: number, durationS: number) {
+  const c = rig.context;
+  const now = c.currentTime;
+  const detune = 0.985 + 0.03 * Math.random();
+  for (const [hz, share] of SQUEAL_PARTIALS) {
+    const source = c.createBufferSource();
+    source.buffer = rig.noiseBuffer;
+    source.loop = true;
+    const filter = c.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = hz * detune;
+    filter.Q.value = 90;
+    const envelope = c.createGain();
+    envelope.gain.value = 0;
+    envelope.gain.setValueAtTime(0, now);
+    envelope.gain.linearRampToValueAtTime(level * share, now + 0.12);
+    envelope.gain.setValueAtTime(level * share, now + durationS * 0.7);
+    envelope.gain.linearRampToValueAtTime(0, now + durationS);
+    source.connect(filter).connect(envelope).connect(rig.master);
+    source.start(now, Math.random());
+    source.stop(now + durationS + 0.05);
+  }
 }

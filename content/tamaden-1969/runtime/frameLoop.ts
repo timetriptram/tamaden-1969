@@ -15,6 +15,7 @@ import {
   TRAIN_START_OFFSET,
   TRAIN_TRACK_OFFSET,
   gradeFor,
+  routeCurvatureAt,
 } from "./tamadenRoute";
 import { heldReach, MAP_LOD2_MAX_REACH_M, mapSightRadiusM, worldFogOff, type HeldReach } from "./cameraControls";
 import { appendFrameDuration, summarizeFrameDurations, type DebugMetricsSample } from "./debugMetrics";
@@ -38,6 +39,7 @@ import { MAX_FRAME_REAL_S, SIM_STEP_S, createSimulationStepper } from "./simulat
 import { MAX_FRAMES_PER_S_BY_KIND, deviceKindStore } from "./deviceBudget.ts";
 import { createFrameCap } from "./frameCap.ts";
 import { applyRunningSound, runningSoundMix } from "./runningSound.ts";
+import { wheelSquealLevel } from "./wheelSqueal.ts";
 import { axleRouteDistances, railJointGain, railJointHits } from "./railJoints.ts";
 import { bodyRollRad, huntingPhases } from "./rideMotion.ts";
 
@@ -49,7 +51,7 @@ import { type ReverserPosition } from "./reverser.ts";
 import { departingFrom, terminusStopFor, trainLateralFor, type RunDirection } from "./runDirection.ts";
 import { poseCabControls, poseCabGauges, type Deha200Interior } from "./deha200Interior.ts";
 import { collectDoorLeaves, collectDoorSteps, poseDoorLeaves, poseDoorSteps } from "./deha200Door.ts";
-import { canOpenDoors, doorPhase, doorsClosed, type DoorPhase } from "./doorControl.ts";
+import { DOOR_TRAVEL_S, canOpenDoors, doorArrivals, doorLeafSpeed, doorPhase, doorValveSwitches, doorsClosed, type DoorPhase } from "./doorControl.ts";
 import type { StopNotice } from "./stopArrival.ts";
 import { ammeterCurrentA } from "./tractionModel.ts";
 import { TS302_WHEELBASE } from "./deha200Running.ts";
@@ -75,11 +77,23 @@ import { createRewindHistory } from "./rewindHistory.ts";
 import { createRenderFailureWatch } from "./renderFailure.ts";
 import {
   playCamStep,
+  playDoorStop,
+  playDoorValve,
   playGearTakeUp,
   playLineBreaker,
   playPivotKnock,
   playRailJoint,
+  playSqueal,
 } from "./audioRig.ts";
+
+/**
+ * 発電ブレーキの間、カム軸が1段進む間隔 [s]。『三菱電機』1959年2月号 p.22 図3.3（デハ200形の制動の記録）で
+ * 約 0.7 秒ごとに1段（observed）。運転の模型（tractionModel.ts）は電制の強さを3段でしか持たないので、
+ * 音だけ、この間隔で鳴らす。
+ */
+const DYNAMIC_BRAKE_CAM_STEP_S = 0.7;
+/** 発電ブレーキの段が進み終わる速さ [km/h]。同じ図で、最後の段のあと約 10→2 km/h で電流が消える。 */
+const DYNAMIC_BRAKE_CAM_END_KMH = 8;
 
 /** 画面に出す運転の状態。描画ループが90 msごとに渡す。 */
 export type SimSnapshot = {
@@ -273,6 +287,14 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   // 開いた直後の画。流すときは、2025年の街が描けた所で幕を開け、残りの用意は止まった画のあいだに進める。
   /** 歯車に電動機の力が掛かっているか（すき間が詰まる当たりを1回だけ鳴らす）。 */
   let gearLoaded = false;
+  /** 発電ブレーキのカム軸が、前の段から進んだ時間 [s]。 */
+  let brakeCamS = 0;
+  /** 前の frame の戸とステップの位置（行き着いた時の音）。 */
+  let doorsBefore = { ...controls.sim.doors };
+  /** 鳴っている排気（戸・ステップ）。行き着いた時と、向きを替えた時に止める。 */
+  const doorExhaust: { leaf: { stop(): void } | null; step: { stop(): void } | null } = { leaf: null, step: null };
+  /** きしりの次のかたまりを鳴らしてよい時刻（AudioContext の時刻）。 */
+  let squealNextS = 0;
   let film: FilmClock | null = playFilm ? FILM_START : null;
   let filmSkipped = false;
   let tramAppears = false;
@@ -458,7 +480,9 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
         bcFillKpaS: traction.bcFillKpaS,
         bcReleaseKpaS: traction.bcReleaseKpaS,
         braking: sim.emergency || controls.brakeCommand > 0.02,
+        electricBrakeN: traction.electricBrakeN,
         compressorOn: traction.compressorOn,
+        doorSpeed: sim.running ? doorLeafSpeed(sim.doors) : 0,
       }), now);
       // 断流器・カム軸は出来事の数の差で鳴らす。
       const events = traction.events;
@@ -471,7 +495,41 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
       rig.lastEvents = { ...events };
       if (motorLoadN > 0 && !gearLoaded) playGearTakeUp(rig);
       gearLoaded = motorLoadN > 0;
+      // 発電ブレーキの間も、カム軸は段を進めている。力行の段と同じ音。
+      if (sim.running && traction.electricBrakeN > 0 && sim.speed > DYNAMIC_BRAKE_CAM_END_KMH) {
+        brakeCamS += Math.min(realDeltaSeconds, MAX_FRAME_REAL_S);
+        if (brakeCamS >= DYNAMIC_BRAKE_CAM_STEP_S) {
+          brakeCamS -= DYNAMIC_BRAKE_CAM_STEP_S;
+          playCamStep(rig);
+        }
+      } else brakeCamS = 0;
+      // 戸・ステップが行き着いて当たる音。
+      // 扉：弁が切り替わると「プシュー」、戸が開く時は長い排気、行き着くと当たる音（空気は audioRig.ts、
+      // 戸が走る音は上の連続音）。
+      const closing = sim.doors.command === "closed";
+      const valves = doorValveSwitches(doorsBefore, sim.doors);
+      const arrived = doorArrivals(doorsBefore, sim.doors);
+      for (const part of ["leaf", "step"] as const) {
+        const step = part === "step";
+        if (valves[part]) {
+          doorExhaust[part]?.stop();
+          // 長い排気は、戸が開く時だけ（閉めていた側の空気が抜ける）。
+          doorExhaust[part] = playDoorValve(rig, step, !step && !closing ? DOOR_TRAVEL_S : 0);
+        }
+        if (arrived[part]) {
+          doorExhaust[part]?.stop();
+          doorExhaust[part] = null;
+          playDoorStop(rig, step, closing);
+        }
+      }
+      // 一気に閉めた姿へ戻したとき（ワープなど）は、残りの排気を止める。
+      if (doorsClosed(sim.doors)) {
+        doorExhaust.leaf?.stop();
+        doorExhaust.step?.stop();
+        doorExhaust.leaf = doorExhaust.step = null;
+      }
     }
+    doorsBefore = { ...sim.doors };
 
     // 据え付けは補間した距離程で行う（stepは0.02 sごとなので、そのままでは
     // 60 Hz以上の画面で0.2 m前後の段がつく）。運転の判定と表示は `sim.distance`。
@@ -506,6 +564,15 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
       const pivotRouteM = [frontBogieDistance, routeDistance, rearBogieDistance][joint];
       playPivotKnock(rig, speedMs, Math.abs(pivotRouteM - cabRouteM), atS / Math.max(1, sim.timeScale));
     });
+    // 急な曲線のきしり。端台車（2軸）の下の線路の曲がりで決まる。途切れ途切れに、長さと間を不ぞろいに鳴らす。
+    if (rig && sim.running) {
+      const squeal = Math.max(wheelSquealLevel(routeCurvatureAt(frontBogieDistance), sim.speed), wheelSquealLevel(routeCurvatureAt(rearBogieDistance), sim.speed));
+      if (squeal > 0 && rig.context.currentTime >= squealNextS) {
+        const durationS = 0.5 + 1.6 * Math.random();
+        playSqueal(rig, squeal * (0.75 + 0.5 * Math.random()), durationS);
+        squealNextS = rig.context.currentTime + durationS * (0.7 + 0.9 * Math.random());
+      }
+    }
     previousAxleRoutes = axleRoutes;
     const p = playerPose.center;
     const frontBodyForward = playerPose.frontBodyForward;

@@ -70,6 +70,7 @@ export function useSound(controlsRef: RefObject<RuntimeControls>) {
     if (enabled) unlockAudioRig(rig);
     else pausePlaybackAudioSession();
     rig.master.gain.setTargetAtTime(enabled ? 0.95 : 0, rig.context.currentTime, 0.025);
+    rig.low.gain.setTargetAtTime(enabled ? 0.95 : 0, rig.context.currentTime, 0.025);
     if (!enabled) {
       await new Promise((resolve) => window.setTimeout(resolve, 110));
       if (!soundOnRef.current && rig.context.state === "running") await rig.context.suspend();

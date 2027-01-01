@@ -74,6 +74,7 @@ export const REFERENCE_GROUPS: ReadonlyArray<{ title: { ja: string; en: string }
       { use: "デハ200形の走り（加速・カム軸の制御・ブレーキ）", source: "「東急電車の制御装置（抵抗制御、高性能車）」（w0s.jp）", href: "https://w0s.jp/" },
       { use: "デハ200形の走り（加速・カム軸の制御・ブレーキ）", source: "ウィキペディア日本語版「東急デハ200形電車」", href: "https://ja.wikipedia.org/" },
       { use: "デハ200形の走行音（録音は入れていない）", source: "YouTube の走行音の動画。「【さらば5014号】熊本市電5000形(元西鉄福岡市内線1000形) 5014号 走行音映像(ミニ)」（みとら、2025年2月22日）、「【走行音】東急世田谷線に在籍していた80形（カルダン車）…」（列車のうたごえちゃんねる、2020年10月29日）、「【鉄道走行音】阪堺電軌モ501形」（自遊氣ままな鉄道動画、2023年8月24日）、「【抵抗制御】阪堺モ501形走行音」（ecodaichi、2022年10月12日）", href: "https://www.youtube.com/" },
+      { use: "デハ200形の扉の音（録音は入れていない）", source: "YouTube の扉の開け閉めの動画。「阪堺電気軌道モ501形501 ドア開閉」（fusocarol、2023年5月13日）、「阪堺電気軌道モ161形166 ドア開閉」（fusocarol、2023年3月4日）、「阪堺電車 モ161形162号車 ドア開閉」（Chupi Channelしまやん、2018年8月2日）、「阪堺モ501形 ドア閉」「阪堺モ161形 ドア閉」（阪急700形、2026年5月17日）", href: "https://www.youtube.com/" },
       { use: "デハ200形の揺れ（線路の凹凸）", source: "Lifeng Xin ほか「Research on characterization methods for track irregularities」Railway Engineering Science（2025年）", href: "https://doi.org/10.1007/s40534-024-00367-z" },
       { use: "デハ200形の走行音（歯車の音の決まり）", source: "『日本音響学会誌』73巻11号（一般社団法人日本音響学会、2017年）。J-STAGE", href: "https://www.jstage.jst.go.jp/" },
       { use: "運転台の並び、電車の運転間隔、三軒茶屋の分岐", source: "「がんばれぼくらの世田谷線〜東急世田谷線ファンサイト〜」", href: "https://setagaya-line.com/" },
