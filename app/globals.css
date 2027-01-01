@@ -346,6 +346,15 @@ button { color: inherit; }
 .edition-style-switch { display: flex; align-items: center; gap: 6px; padding: 6px 2px 15px 4px; font-size: 12px; color: #e6e0cf; border-top: 1px solid rgba(244,232,198,.16); }
 .edition-style-switch > span { flex: 1; white-space: nowrap; }
 .edition-style-switch .menu-tile { position: relative; flex: none; }
+/* 画質の段。年代の変わり方の段と同じ組み方（左に名前、右に絵の升、升の下に名前）。 */
+.menu-quality { display: flex; align-items: center; gap: 6px; padding: 6px 2px 15px 4px; font-size: 12px; color: #e6e0cf; border-top: 1px solid rgba(244,232,198,.16); }
+.menu-quality > span { flex: 1; white-space: nowrap; }
+.menu-quality > span small { display: block; margin-top: 2px; font-size: 10px; color: #aeb8b1; }
+.menu-quality .menu-tile { position: relative; flex: none; }
+/* 押し続けると働く升（HoldTile）。押している間、選んだ升の色が左から満ちる。絵が読めるよう、満ちる色は半分透かす。 */
+.menu-tile.hold { background-image: linear-gradient(rgba(233,223,198,.5), rgba(233,223,198,.5)); background-repeat: no-repeat; background-size: 0% 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.menu-tile.hold.holding { background-size: 100% 100%; transition: background-size .9s linear; border-color: #e9dfc6; }
+.menu-tile.hold.active { background-image: none; cursor: default; }
 .tool-drawer { width: 264px; display: flex; flex-direction: column; gap: 8px; color: #c7d1ca; }
 .menu-header { display: flex; align-items: center; gap: 4px; }
 .menu-header-icon { margin-left: 10px; color: #aeb8b1; }
@@ -1065,11 +1074,12 @@ button { color: inherit; }
 .locale-choice.quiet button { min-height: 32px; padding: 0 8px; font-size: 12.5px; border: 0; }
 .locale-choice.quiet button + button { background: linear-gradient(rgba(243,238,228,.35), rgba(243,238,228,.35)) left center / 1px 13px no-repeat; }
 /* 動作環境は、見出しを増やさず「動きと画質」の右に1行で置く（2026-12-30 作者）。約物を詰めて（palt）収める。
-   メモリの条件はスマホの物なので、広い画面では出さない（2026-12-31 作者）。 */
+   メモリの条件はスマホの物なので、広い画面では出さず、代わりに Safari の条件（.wide）を出す（2026-12-31 作者）。 */
 .loading-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0 8px; }
 .loading-needs { display: none; margin: 0; font-feature-settings: "palt"; font-size: min(13px, 3.05vw); line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; color: #f3eee4; }
-@media (max-width: 760px) { .loading-needs { display: block; } }
-@media (max-height: 500px) and (orientation: landscape) { .loading-needs { display: block; font-size: min(13px, 1.45vw); } }
+.loading-needs.wide { display: block; }
+@media (max-width: 760px) { .loading-needs { display: block; } .loading-needs.wide { display: none; } }
+@media (max-height: 500px) and (orientation: landscape) { .loading-needs { display: block; font-size: min(13px, 1.45vw); } .loading-needs.wide { display: none; } }
 /* 軽さと画質のボタン（スマホは3つ、大きい画面は4つ）。どの幅でも横1列で、幅はそろえる（2026-12-28 作者）。すぐ上の進み具合の帯と見分けがつくよう、棒の形にしない（2026-12-25 作者）。 */
 .device-kind-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
 /* server が描く最初の HTML には4つある。スマホで、プログラムが届いたときに1つ消えて幅が変わらないよう、始めから隠す。
@@ -1085,8 +1095,7 @@ button { color: inherit; }
 /* 小さい横向きのスマホは欄が半分なので、いちばん長い名前が入る大きさにする。 */
 @media (max-height: 500px) and (max-width: 760px) and (orientation: landscape) { .device-kind-choice button { font-size: 10.5px; } }
 /* 描き始めると替えられない。選んだ物は読めるまま、ほかを沈める。 */
-.device-kind-choice button:disabled { cursor: default; opacity: .38; }
-.device-kind-choice button.active:disabled { opacity: .75; }
+
 @media (prefers-reduced-motion: reduce) {
   .loading-shimmer { animation: none; opacity: 0; }
   .loading-intro { display: none; }

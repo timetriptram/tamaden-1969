@@ -145,6 +145,59 @@ const readSaved = (): DeviceKind | null => {
   }
 };
 
+/**
+ * 走り出したあとに重い段へ替えた、という印。替えると読み直すので、タブを閉じるまで残る置き場（sessionStorage）に書く。
+ * 替えた段は次に開くときの既定にもなるので、その段で落ちる端末は、開くたびに落ちることになる。だから、替えたあと
+ * 普通に閉じないまま（落ちて・描画が止まって）開き直されたら、替える前の段へ戻す。普通に閉じた・読み直したときは、
+ * sessionResume.ts の記録と同じ所（useSessionResume.ts の pagehide）で印を消す。軽い段へ替えたときは印を付けない。
+ */
+export const QUALITY_TRIAL_KEY = "tamaden1969.qualityTrial";
+type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+type QualityTrial = { from: DeviceKind; to: DeviceKind; opened: boolean };
+const isKind = (value: unknown): value is DeviceKind => DEVICE_KIND_STEPS.some((kind) => kind === value);
+const readTrial = (session: KeyValueStore): QualityTrial | null => {
+  try {
+    const value = JSON.parse(session.getItem(QUALITY_TRIAL_KEY) ?? "null") as QualityTrial | null;
+    return value && isKind(value.from) && isKind(value.to) ? value : null;
+  } catch {
+    return null;
+  }
+};
+
+/** 次に開くときの段を書く。いまより重い段なら、試しの印を付ける。このあと呼ぶ側が読み直す。 */
+export function chooseQualityForReload(session: KeyValueStore, local: KeyValueStore, from: DeviceKind, to: DeviceKind): void {
+  try {
+    local.setItem(STORAGE_KEY, to);
+    if (DEVICE_KIND_STEPS.indexOf(to) > DEVICE_KIND_STEPS.indexOf(from)) session.setItem(QUALITY_TRIAL_KEY, JSON.stringify({ from, to, opened: false }));
+    else session.removeItem(QUALITY_TRIAL_KEY);
+  } catch { /* 覚えられなければ、読み直しても前の段のまま */ }
+}
+
+/**
+ * 開いたときに1度呼ぶ。試しの段で開くのが初めてなら、印に「開いた」と書くだけ。印が「開いた」のまま残っていたら、
+ * 閉じずに落ちたということなので、替える前の段を既定に戻して、その段を返す。
+ */
+export function settleQualityTrialOnOpen(session: KeyValueStore, local: KeyValueStore): DeviceKind | null {
+  const trial = readTrial(session);
+  if (!trial) return null;
+  try {
+    if (!trial.opened) {
+      session.setItem(QUALITY_TRIAL_KEY, JSON.stringify({ ...trial, opened: true }));
+      return null;
+    }
+    session.removeItem(QUALITY_TRIAL_KEY);
+    local.setItem(STORAGE_KEY, trial.from);
+    return trial.from;
+  } catch {
+    return null;
+  }
+}
+
+/** 普通に閉じた・読み直した。試しの段は、そのまま既定に残す。 */
+export function clearQualityTrial(session: KeyValueStore): void {
+  try { session.removeItem(QUALITY_TRIAL_KEY); } catch { /* 同上 */ }
+}
+
 /** 固まるのを待っている仕事。 */
 const waiting: ((kind: DeviceKind) => void)[] = [];
 
@@ -155,6 +208,7 @@ const initial = (): State => {
   if (typeof window === "undefined") return SERVER_DEVICE_KIND_STATE;
   const { width = 0, height = 0 } = window.screen ?? {};
   const steps = deviceKindStepsForScreen(width, height);
+  try { settleQualityTrialOnOpen(window.sessionStorage, window.localStorage); } catch { /* 置き場が使えない */ }
   const saved = readSaved();
   // 前に選んだ段がこの画面に出ないときは、出る中でいちばん上の段にする（スマホで「最高画質」を選んでいた人）。
   const kind = saved === null ? deviceKindForScreen(width, height) : steps.includes(saved) ? saved : steps[steps.length - 1];
@@ -178,6 +232,10 @@ export const deviceKindStore = {
     try { window.localStorage.setItem(STORAGE_KEY, kind); } catch { /* 覚えられなくても今回は効く */ }
     publish({ ...current(), kind });
     return true;
+  },
+  /** 固まったあとに替える。次に開くときの段として書くだけで、いまの絵は変わらない。呼ぶ側が読み直す。 */
+  chooseForReload(kind: DeviceKind) {
+    try { chooseQualityForReload(window.sessionStorage, window.localStorage, current().kind, kind); } catch { /* 置き場が使えない */ }
   },
   /** 描き始めるときに固める。以後は替わらない。 */
   lock() {

@@ -4,6 +4,7 @@ import type { RuntimeControls } from "./runtimeControls.ts";
 import type { CameraMode } from "./cameraControls.ts";
 import { chosenCameraMode } from "./doorView.ts";
 import type { RunDirection } from "./runDirection.ts";
+import { clearQualityTrial, deviceKindStore, type DeviceKind } from "./deviceBudget.ts";
 import { clearResume, prepareDeviceLostReload, saveResume, type ResumeState } from "./sessionResume.ts";
 
 /** 書く間隔。落ちたときに失うのは、長くてもこの間に走った分。 */
@@ -71,6 +72,7 @@ export function useSessionResume(options: {
       if (reloadingRef.current || document.visibilityState === "hidden") return;
       leaving = true;
       clearResume(storage);
+      clearQualityTrial(storage);
     };
     const onPageShow = () => { leaving = false; };
     document.addEventListener("visibilitychange", onVisibility);
@@ -103,5 +105,11 @@ export function useSessionResume(options: {
     window.location.reload();
   }, [current, resume]);
 
-  return { reloadAfterDeviceLoss, reloadAndContinue };
+  /** 走り出したあとに画質を替える。描画の設定は読み込みで決まるので、同じ所へ読み直す（deviceBudget.ts）。 */
+  const reloadWithQuality = useCallback((kind: DeviceKind) => {
+    deviceKindStore.chooseForReload(kind);
+    reloadAndContinue();
+  }, [reloadAndContinue]);
+
+  return { reloadAfterDeviceLoss, reloadAndContinue, reloadWithQuality };
 }

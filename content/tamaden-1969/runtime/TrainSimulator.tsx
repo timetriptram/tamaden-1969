@@ -34,6 +34,7 @@ import {
   type LoadingStore,
 } from "./loadingProgress.ts";
 import { createLoadingClock, createWaitingClock, readLastLoad_s, remainingLabel, saveLastLoad_s, type LoadingClock } from "./loadingTime.ts";
+import { isMacSafariWithoutWebGPU } from "./renderFailure.ts";
 import { ABOUT_WORK, ABOUT_WORK_URL, CONTACT_FORM_URL, DISCUSSIONS_URL, HOUSE_NAME, MAKING_NOTES_URL, SOURCE_REPOSITORY, SOURCE_REPOSITORY_URL } from "./aboutWork.ts";
 import { PUBLIC_BUILD, WORK_VERSION } from "./workVersion.ts";
 import { HowToRide } from "./HowToRide.tsx";
@@ -287,9 +288,7 @@ export default function TrainSimulator() {
   }, []);
   const [toolPanelOpen, setToolPanelOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  // 「リセット」を1度押した。メニューを閉じたら無かったことにする。
-  const [restartArmed, setRestartArmed] = useState(false);
-  if (restartArmed && !menuOpen) setRestartArmed(false);
+  const qualityState = useSyncExternalStore(deviceKindStore.subscribe, deviceKindStore.get, () => SERVER_DEVICE_KIND_STATE);
   /** 視点の一覧（視点ボタンから開く。視点・線画と透過・色）。 */
   const [viewMenuOpen, setViewMenuOpen] = useState(false);
   /** 視点の一覧の中で、定点の「視点の値」の画面へ下りているか。一覧を閉じたら戻す。 */
@@ -394,7 +393,7 @@ export default function TrainSimulator() {
   if (onSlope && !slopeTaught) setSlopeTaught(true);
   const { phases: leverGuide, learned: leverGuideLearned, setLearned: setLeverGuideLearned } = useLeverGuide(loadingStore, practiceLever, resume !== null);
   const speedTip = useSpeedTip(snapshot.speed, practised && !slopeTaught && practice === null && !viewTips.shown);
-  const { reloadAfterDeviceLoss, reloadAndContinue } = useSessionResume({ controlsRef, resume, scenarioId, worldLifecycle, warpToStop, changeDirection, changeCamera });
+  const { reloadAfterDeviceLoss, reloadAndContinue, reloadWithQuality } = useSessionResume({ controlsRef, resume, scenarioId, worldLifecycle, warpToStop, changeDirection, changeCamera });
   /**
    * もう描けない（GPU を失った知らせか、描けないコマの続き。renderFailure.ts）。同じ所から読み直す。続けて失うときは
    * 端末がもたないので、音と電車を止めて、そう書く（前は何も出さず、把手と音だけが生きて固まって見えた。2026-12-26 作者）。
@@ -877,14 +876,7 @@ export default function TrainSimulator() {
             {/* 読み込みの画面へ戻る。全画面やホーム画面から開いたときは、ブラウザの読み直しが使えない（2026-12-25 作者）。
                 読み込みは長いので、押し間違えないよう2度押しにし、
                 ☰ を続けて押した指からいちばん遠い左端に置く。読み直すと pagehide で乗り直しの記録も消え、始発から始まる。 */}
-            <button
-              type="button"
-              role="menuitem"
-              className={restartArmed ? "menu-tile active" : "menu-tile"}
-              aria-label={restartArmed ? tr("もう一度押すと、読み込みの画面からやり直す", "Press again to reset to the loading screen") : tr("リセット（読み込みの画面へ戻る）", "Reset (back to the loading screen)")}
-              title={tr("リセット（読み込みの画面へ戻る）", "Reset (back to the loading screen)")}
-              onClick={() => { if (restartArmed) window.location.reload(); else setRestartArmed(true); }}
-            ><HudIcon name="restart" size={20} /><span className="tile-name" aria-live="polite">{restartArmed ? tr("もう一度", "Again") : tr("リセット", "Reset")}</span></button>
+            <HoldTile role="menuitem" icon="restart" name={tr("リセット", "Reset")} holdName={tr("長押し", "Hold")} label={tr("リセット（長押しで、読み込みの画面からやり直す）", "Reset (hold to go back to the loading screen)")} onHold={() => window.location.reload()} />
             {/* ブラウザの枠を消す。できない端末（iPhone の Safari・ホーム画面から開いたとき）では、消さずに
                 薄くして押せなくする。全画面では Esc がブラウザに取られるので、一時停止の案内は P にしてある。 */}
             <button
@@ -917,6 +909,14 @@ export default function TrainSimulator() {
               <output>×{timeScale.toFixed(1)}</output>
             </label>
             <EditionStyleSwitch />
+            {/* 画質。読み込みの画面のボタンは、速い端末では選ぶ前に締め切られる（PC で約3秒）ので、走り出してからも
+                替えられる口を置く。描画の設定は読み込みで決まるので、替えるのは再起動（同じ所へ読み直す）。 */}
+            <div className="menu-quality" role="group" aria-label={tr("画質", "Graphics")}>
+              <span aria-hidden="true">{tr("画質", "Graphics")}<small>{tr("長押しで再起動", "Hold to restart")}</small></span>
+              {qualityState.steps.map((value) => (
+                <HoldTile key={value} icon={QUALITY_ICONS[value]} name={LOADING_TEXT[locale].deviceKinds[value][1]} holdName={tr("長押し", "Hold")} current={value === qualityState.kind} label={tr(`画質 ${LOADING_TEXT.ja.deviceKinds[value][1]}（長押しで、いまの場所から再起動）`, `Graphics: ${LOADING_TEXT.en.deviceKinds[value][1]} (hold to restart from where you are)`)} onHold={() => reloadWithQuality(value)} />
+              ))}
+            </div>
           </>)}
         </div>
       </nav>
@@ -1349,7 +1349,7 @@ export default function TrainSimulator() {
           </section>
         </div>
       )}
-      <LoadingScreen store={loadingStore} failed={buildFailed} stopped={renderDead ? reloadAndContinue : null} />
+      <LoadingScreen store={loadingStore} failed={buildFailed} stopped={renderDead ? reloadAndContinue : null} onQuality={reloadWithQuality} />
     </main>
   );
 }
@@ -1430,9 +1430,11 @@ function useRemainingLabel(store: LoadingStore, locale: Locale): string {
 
 /** 帯がここまで進んだら（まわりの街を読み込む段に入ったら。時間のほぼ半分）、地の絵を運転席の眺めに替える。 */
 const CAB_PICTURE_FROM = 0.48;
-function LoadingScreen({ store, failed, stopped }: {
+function LoadingScreen({ store, failed, stopped, onQuality }: {
   store: LoadingStore;
   failed: boolean;
+  /** 画質が締め切られたあとに、ボタンを押した。その画質で読み直す。 */
+  onQuality: (kind: DeviceKind) => void;
   /** 走っている途中で描けなくなったとき、同じ所から読み直す。そうでなければ null。 */
   stopped: (() => void) | null;
 }) {
@@ -1459,6 +1461,8 @@ function LoadingScreen({ store, failed, stopped }: {
   const cabShown = cabReady && fraction >= CAB_PICTURE_FROM;
   // 始めの大きな題（2026-12-30 作者）。約2秒で CSS が自分で消すので、プログラムが届く前でも進む。触るか鍵盤で移ると、すぐ詳しい字へ。
   const [introSkipped, setIntroSkipped] = useState(false);
+  // 古い Mac の Safari で止まったときは、いつもの確かめる事でなく、動くブラウザを言う（2026-12-31 作者）。
+  const oldMacSafari = (failed || stopped !== null) && isMacSafariWithoutWebGPU({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, hasWebGPU: "gpu" in navigator });
   const progressLine = <LoadingFill state={state} segments={segments} label={text.now} note={remaining} />;
   return (
     <div className="loading-screen" lang={locale} data-done={done} data-load-phase={state.segment ?? "done"} data-intro={introSkipped || stopped || failed ? "skipped" : "shown"} aria-hidden={done} onFocusCapture={() => setIntroSkipped(true)}>
@@ -1475,15 +1479,15 @@ function LoadingScreen({ store, failed, stopped }: {
           {about.tagline && <p className="loading-sub"><span aria-hidden="true">─</span>{about.subtitle}</p>}
         </div>
         <div className="loading-card">
-          {stopped ? <div className="loading-failed" role="alert"><p className="loading-now">{text.stopped}</p>{text.stoppedHints.map((hint) => <p key={hint}>{hint}</p>)}{deviceKindStore.get().kind !== DEVICE_KIND_STEPS[0] && <p>{text.stoppedLighter}</p>}<button type="button" className="loading-again" onClick={stopped}>{text.again}</button></div>
-          : failed ? <div className="loading-failed" role="alert"><p className="loading-now">{text.failed}</p>{text.failedHints.map((hint) => <p key={hint}>{hint}</p>)}</div> : null}
+          {stopped ? <div className="loading-failed" role="alert"><p className="loading-now">{text.stopped}</p>{(oldMacSafari ? text.oldMacSafariHints : text.stoppedHints).map((hint) => <p key={hint}>{hint}</p>)}{!oldMacSafari && deviceKindStore.get().kind !== DEVICE_KIND_STEPS[0] && <p>{text.stoppedLighter}</p>}<button type="button" className="loading-again" onClick={stopped}>{text.again}</button></div>
+          : failed ? <div className="loading-failed" role="alert"><p className="loading-now">{text.failed}</p>{(oldMacSafari ? text.oldMacSafariHints : text.failedHints).map((hint) => <p key={hint}>{hint}</p>)}</div> : null}
           <div className="loading-pitch">
             <p>{about.story}</p>
             <p className="loading-own">{about.independent}</p>
           </div>
           <div>
-            <div className="loading-row-head"><h2 className="loading-label">{text.quality}</h2><p className="loading-needs"><b>{text.needs[0]}</b>{text.needs[1]}</p></div>
-            <DeviceKindChoice label={text.quality} kinds={text.deviceKinds} />
+            <div className="loading-row-head"><h2 className="loading-label">{text.quality}</h2><p className="loading-needs"><b>{text.needs[0]}</b>{text.needs[1]}</p><p className="loading-needs wide">{text.needsWide}</p></div>
+            <DeviceKindChoice label={text.quality} kinds={text.deviceKinds} onQuality={onQuality} />
           </div>
           {/* 進み具合は1本の帯に重ね、動きと画質のすぐ下に置く（2026-12-27 作者「読み込み中とかこっちの技術上なんだけど、
               玉電とは何かの方が時間とってもいい」）。 */}
@@ -1514,18 +1518,20 @@ const LOADING_TEXT = {
   ja: {
     failed: "表示できませんでした", failedHints: ["通信が切れていないかを確かめて、ページを読み直してください。", "それでも同じなら、この端末かブラウザが 3D の表示（WebGPU・WebGL2）に対応していないようです。新しい Safari・Chrome・Edge でお試しください。"],
     stopped: "3D の表示が止まりました", stoppedHints: ["端末が 3D の描画を続けられなくなりました。ほかのアプリやタブを閉じると止まりにくくなることがあります。"],
+    oldMacSafariHints: ["Mac の Safari は macOS 26 から対応しています。", "Chrome か Firefox なら、このままの Mac で乗れることがあります。"],
     stoppedLighter: "次の画面の「動きと画質」で1つ左のボタンを選ぶと、軽くなります。", again: "続きから乗る",
     now: "読み込み中", progress: "起動の進み具合",
-    quality: "動きと画質", needs: ["動作環境：メモリ8GB以上", "（iOS 26・Android 12〜）"],
+    quality: "動きと画質", needs: ["動作環境：メモリ8GB以上", "（iOS 26・Android 12〜）"], needsWide: "推奨：Chrome（Safari は macOS 26〜、iPad は iPadOS 26〜）",
     deviceKinds: { light: ["スマホ", "軽さ優先"], phone: ["ハイエンドスマホ", "標準"], tablet: ["タブレット・PC", "高画質"], pc: ["高性能PC", "最高画質"] },
     aboutLink: "この作品について・資料と権利（GitHub）",
   },
   en: {
     failed: "Could not start", failedHints: ["Check your connection and reload the page.", "If it still fails, this device or browser may not support 3D graphics (WebGPU or WebGL2). Please try a recent Safari, Chrome or Edge."],
     stopped: "The 3D view has stopped", stoppedHints: ["Your device could not keep drawing in 3D. Closing other apps and tabs may help."],
+    oldMacSafariHints: ["On a Mac, Safari is supported from macOS 26.", "Chrome or Firefox may run it on this Mac as it is."],
     stoppedLighter: "On the next screen, choose the Graphics button one step to the left for a lighter picture.", again: "Continue the ride",
     now: "Loading", progress: "Loading progress",
-    quality: "Graphics", needs: ["Needs 8 GB+ memory", " (iOS 26, Android 12+)"],
+    quality: "Graphics", needs: ["Needs 8 GB+ memory", " (iOS 26, Android 12+)"], needsWide: "Best in Chrome (Safari: macOS 26+, iPad: iPadOS 26+)",
     deviceKinds: { light: ["Phones", "Light"], phone: ["Fast phones", "Standard"], tablet: ["Tablets, PCs", "High"], pc: ["Fast PCs", "Best"] },
     aboutLink: "About, sources & rights (GitHub)",
   },
@@ -1575,9 +1581,10 @@ function LocaleChoice({ quiet = false }: { quiet?: boolean }) {
 /**
  * 軽さと画質のボタン（deviceBudget.ts の段）。スマホは3つ、大きい画面は4つ。左から軽い順。初めて開いた人が自分の端末の
  * 名前だけで決められるよう、大きな字は端末、下の小さな字は画質（2026-12-30 作者）。古い・新しいでは分けない（2026-12-28 作者）。
- * 描き始める時（描画ループが動き出す時）に選ばれている物で決まり、そのあとは替えられない。
+ * 描き始める時（描画ループが動き出す時）に選ばれている物で決まる。速い端末では選ぶ前にそこへ来る（PC で約3秒）ので、
+ * そのあとに押したら、その画質で読み直す（2027-01-01 作者「環境選ぶ前にもう選べなくなってることがある」）。
  */
-function DeviceKindChoice({ label, kinds }: { label: string; kinds: Readonly<Record<DeviceKind, readonly [string, string]>> }) {
+function DeviceKindChoice({ label, kinds, onQuality }: { label: string; kinds: Readonly<Record<DeviceKind, readonly [string, string]>>; onQuality: (kind: DeviceKind) => void }) {
   const state = useSyncExternalStore(deviceKindStore.subscribe, deviceKindStore.get, () => SERVER_DEVICE_KIND_STATE);
   const { kind, locked, steps } = state;
   // server は端末の大きさを知らないので「タブレット・PC」を選んで描く。スマホでは、届くまで CSS が左を選んだ見た目にする。
@@ -1585,9 +1592,46 @@ function DeviceKindChoice({ label, kinds }: { label: string; kinds: Readonly<Rec
   return (
     <div className="device-kind-choice" role="group" aria-label={label} data-from-server={fromServer}>
       {steps.map((value) => (
-        <button key={value} type="button" className={kind === value ? "active" : ""} aria-pressed={kind === value} disabled={locked} onClick={() => deviceKindStore.choose(value)}>{kinds[value][0]}<small>{kinds[value][1]}</small></button>
+        <button key={value} type="button" className={kind === value ? "active" : ""} aria-pressed={kind === value} onClick={() => { if (!locked) deviceKindStore.choose(value); else if (value !== kind) onQuality(value); }}>{kinds[value][0]}<small>{kinds[value][1]}</small></button>
       ))}
     </div>
+  );
+}
+
+const QUALITY_ICONS: Readonly<Record<DeviceKind, HudIconName>> = { light: "quality-1", phone: "quality-2", tablet: "quality-3", pc: "quality-4" };
+/** 押し続ける長さ [ms]。升の色が左から満ちるのと同じ長さ（globals.css の `.menu-tile.hold`）。 */
+const HOLD_MS = 900;
+
+/**
+ * 押し続けると働く升。再起動のように、押し間違えると乗っている所が切れる物に使う。押している間は升の色が左から
+ * 満ち、満ちたら働く。短く押しただけのときは、下の名前が少しのあいだ「長押し」に替わる（升も段も動かさない）。
+ * いま選ばれている物（current）は、塗ってあるだけで働かない。
+ */
+function HoldTile({ icon, name, holdName, label, current = false, role, onHold }: { icon: HudIconName; name: string; holdName: string; label: string; current?: boolean; role?: "menuitem"; onHold: () => void }) {
+  const [phase, setPhase] = useState<"idle" | "holding" | "hint">("idle");
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const start = () => {
+    if (current || phase === "holding") return;
+    window.clearTimeout(timer.current);
+    setPhase("holding");
+    timer.current = window.setTimeout(onHold, HOLD_MS);
+  };
+  const stop = () => {
+    if (phase !== "holding") return;
+    window.clearTimeout(timer.current);
+    setPhase("hint");
+    timer.current = window.setTimeout(() => setPhase("idle"), 1600);
+  };
+  const byKey = (event: { key: string }) => event.key === "Enter" || event.key === " ";
+  return (
+    <button
+      type="button" role={role} aria-label={label} title={label} aria-pressed={role ? undefined : current}
+      className={current ? "menu-tile hold active" : phase === "holding" ? "menu-tile hold holding" : "menu-tile hold"}
+      onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
+      onKeyDown={(event) => { if (byKey(event) && !event.repeat) start(); }} onKeyUp={(event) => { if (byKey(event)) stop(); }}
+      onContextMenu={(event) => event.preventDefault()}
+    ><HudIcon name={icon} size={20} /><span className="tile-name" aria-live="polite">{phase === "idle" ? name : holdName}</span></button>
   );
 }
 

@@ -139,6 +139,12 @@ const ICONS = {
   "rewind": "<path d=\"M4.5 9.5A8 8 0 1 1 4 13\"/><path d=\"M4.5 4.5v5h5\"/><text x=\"12.3\" y=\"15.4\" text-anchor=\"middle\" font-size=\"7\" font-weight=\"600\" fill=\"currentColor\" stroke=\"none\">5</text>",
   /** リセット：頭の縦線へ戻る */
   "restart": "<path d=\"M5.5 5v14\"/><path class=\"f\" d=\"M19 5.5v13L8.5 12z\"/>",
+  /** 画質の段。同じ枠の中の市松が、軽い順に 2・3・4・6 升と細かくなる（2027-01-01 作者「モザイクでわかりやすい」）。
+      棒が伸びる絵は電波の印に見えるので採らなかった。どの段も塗る面積はほぼ半分で、絵の重さは変わらない。 */
+  "quality-1": "<rect x=\"3.9\" y=\"3.9\" width=\"16.2\" height=\"16.2\" rx=\"1\"/><path class=\"f\" d=\"M3.9 3.9h8.1v8.1h-8.1zM12 12h8.1v8.1h-8.1z\"/>",
+  "quality-2": "<rect x=\"3.9\" y=\"3.9\" width=\"16.2\" height=\"16.2\" rx=\"1\"/><path class=\"f\" d=\"M3.9 3.9h5.4v5.4h-5.4zM14.7 3.9h5.4v5.4h-5.4zM9.3 9.3h5.4v5.4h-5.4zM3.9 14.7h5.4v5.4h-5.4zM14.7 14.7h5.4v5.4h-5.4z\"/>",
+  "quality-3": "<rect x=\"3.9\" y=\"3.9\" width=\"16.2\" height=\"16.2\" rx=\"1\"/><path class=\"f\" d=\"M3.9 3.9h4.05v4.05h-4.05zM12 3.9h4.05v4.05h-4.05zM7.95 7.95h4.05v4.05h-4.05zM16.05 7.95h4.05v4.05h-4.05zM3.9 12h4.05v4.05h-4.05zM12 12h4.05v4.05h-4.05zM7.95 16.05h4.05v4.05h-4.05zM16.05 16.05h4.05v4.05h-4.05z\"/>",
+  "quality-4": "<rect x=\"3.9\" y=\"3.9\" width=\"16.2\" height=\"16.2\" rx=\"1\"/><path d=\"M3.9 5.25H20.1M3.9 10.65H20.1M3.9 16.05H20.1M6.6 7.95H20.1M6.6 13.35H20.1M6.6 18.75H20.1\" stroke-width=\"2.7\" stroke-linecap=\"butt\" stroke-dasharray=\"2.7 2.7\"/>",
 } as const;
 
 export type HudIconName = keyof typeof ICONS;
