@@ -1019,9 +1019,11 @@ button { color: inherit; }
 .loading-failed p { margin: 0; font-size: 13.5px; line-height: 1.7; }
 .loading-failed .loading-now { margin-bottom: 4px; font-size: 19px; }
 .loading-again { margin-top: 12px; padding: 11px 22px; color: #1c2231; background: #e0a458; border: 0; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-/* 進み具合の帯。字を帯に重ねて1行にする。 */
+/* 進み具合の帯。字を帯に重ねて1行にする。いちばん長い「GPUシェーダーを準備中 100% あと約20秒」が折れないよう、幅 375 より狭い画面では字を少し縮める。 */
 .loading-bar { position: relative; height: 32px; overflow: hidden; background: #373c46; border-radius: 6px; }
-.loading-bar .loading-now { position: relative; height: 100%; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #f3eee4; }
+.loading-bar .loading-now { position: relative; height: 100%; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: min(15px, 4vw); white-space: nowrap; font-weight: 600; color: #f3eee4; }
+@media (max-width: 359px) { .loading-bar .loading-now { padding: 0 6px; } }
+.loading-screen[lang="en"] .loading-bar .loading-now { font-size: min(15px, 3.7vw); }
 /* 0〜100を縦に並べて送る（LoadingFill.tsx）。1行の高さは LINE_EM と同じ。 */
 .loading-count { display: flex; line-height: 1.5; font-weight: 700; font-variant-numeric: tabular-nums; }
 .loading-count > span { height: 1.5em; min-width: 2ch; overflow: hidden; text-align: right; }

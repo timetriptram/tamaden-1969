@@ -590,6 +590,8 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
   // 車道の半幅（年代の層の ctx が使う）。
   const CARRIAGEWAY_HALF_M = 12;
 
+  // 線路と架線の段。待ち画面の言葉に合わせて、線路を敷く手前で区切る（loadingProgress.ts）。
+  await nextStep("world");
   // 恒久の路盤（routeBed.ts）。両方の版で共有する車道・専用軌道と併用軌道・縁石・区画線。
   buildRouteBed({
     worldRoot,
@@ -925,7 +927,6 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
     } while (performance.now() - startedAt < budgetMs);
     return false;
   };
-  await nextStep("world");
   changeEdition(scenarioId);
 
   // 架線の名残（2025年版）。色は1969年版のまま、半透明にするだけ。

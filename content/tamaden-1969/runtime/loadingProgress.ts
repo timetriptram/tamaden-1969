@@ -19,6 +19,8 @@
 //                             計   28.5 s   22.3 s
 //
 // 電車を組んで配るようにする前（同じ日の公開中の版）は、電車が 14.7 秒、全部で 43.4 秒だった（trainAsset.ts）。
+// 2027-01-02 に、街の層の区切り（world）を、線路を敷く手前へ動かした。線路の分だけ base が短く world が長くなるが、秒数と重みは
+// まだ測り直していない（2つの和は同じ）。
 // 重みは初めて開いたときの秒数の割合（百分率）。残り時間（loadingTime.ts）もこの重みから出すので、起動の中身を大きく
 // 変えたら測り直す。
 // 終わりの2つの大きな区間（1969年版の用意・もう一方の年代を描く）だけは、上の秒数でなく、始まりの画（openingFilm.ts）の裏で
@@ -42,24 +44,27 @@ export interface LoadSegment {
 /** 対向列車は本数で割る。 */
 const OTHER_TRAIN_WEIGHT = 6;
 
+/**
+ * 帯に出す「いましていること」（2027-01-02 作者が選んだ言葉）。「読み込み中」は受け取って広げる段、「準備中」はそのほか。
+ * 街が出るのは年代の2回だけにする。短くて読めない段（finish）は、前の段の言葉のまま通す。
+ */
 const LOAD_LABELS = {
   ja: {
-    program: "プログラムを読み込んでいます", base: "空と光を用意しています", world: "街を組み立てています",
-    train: "デハ200形を組み立てています", oncoming: "対向の電車を用意しています", finish: "仕上げています",
-    frame: "最初の画面を描いています", town: "まわりの街を読み込んでいます", prepare: "もう一方の年代の街を用意しています",
-    other: "もう一方の年代の街を描いています", warm: "街をひととおり描いています", done: "準備ができました",
+    program: "プログラムを読み込み中", base: "空と光を準備中", world: "線路と架線を準備中",
+    train: "デハ200形を読み込み中", oncoming: "対向電車を準備中", shaders: "GPUシェーダーを準備中",
+    town: (year: string) => `${year}年の街を準備中`, warm: "仕上げ中", done: "準備ができました",
   },
   en: {
-    program: "Loading the program", base: "Preparing the sky and light", world: "Building the city",
-    train: "Building the Deha 200", oncoming: "Preparing the other trams", finish: "Finishing",
-    frame: "Drawing the first view", town: "Loading the city around you", prepare: "Preparing the other era",
-    other: "Drawing the other era", warm: "Drawing the whole city once", done: "Ready",
+    program: "Loading the app", base: "Preparing sky and light", world: "Preparing the tracks",
+    train: "Loading the Deha 200", oncoming: "Preparing other trams", shaders: "Preparing GPU shaders",
+    town: (year: string) => `Preparing ${year}`, warm: "Finishing", done: "Ready",
   },
-} as const satisfies Record<Locale, Record<string, string>>;
+} satisfies Record<Locale, Record<string, string | ((year: string) => string)>>;
 
-export function loadSegments(otherTrainUnits: number, locale: Locale = "ja"): LoadSegment[] {
+export function loadSegments(otherTrainUnits: number, locale: Locale = "ja", startYear: "2025" | "1969" = "2025"): LoadSegment[] {
   const units = Math.max(1, otherTrainUnits);
   const text = LOAD_LABELS[locale];
+  const otherYear = startYear === "2025" ? "1969" : "2025";
   return [
     { id: "program", label: text.program, weight: 12 },
     { id: "base", label: text.base, weight: 8 },
@@ -67,14 +72,14 @@ export function loadSegments(otherTrainUnits: number, locale: Locale = "ja"): Lo
     { id: "train", label: text.train, weight: 6 },
     ...Array.from({ length: units }, (_, index): LoadSegment => ({
       id: `oncoming-${index}`,
-      label: units > 1 ? `${text.oncoming}${locale === "ja" ? `（${index + 1}/${units}）` : ` (${index + 1}/${units})`}` : text.oncoming,
+      label: text.oncoming,
       weight: OTHER_TRAIN_WEIGHT / units,
     })),
-    { id: "finish", label: text.finish, weight: 1 },
-    { id: "frame", label: text.frame, weight: 17 },
-    { id: "town", label: text.town, weight: 8 },
-    { id: "prepare", label: text.prepare, weight: 26 },
-    { id: "other", label: text.other, weight: 12 },
+    { id: "finish", label: text.oncoming, weight: 1 },
+    { id: "frame", label: text.shaders, weight: 17 },
+    { id: "town", label: text.town(startYear), weight: 8 },
+    { id: "prepare", label: text.town(otherYear), weight: 26 },
+    { id: "other", label: text.town(otherYear), weight: 12 },
     { id: "warm", label: text.warm, weight: 1 },
   ];
 }
@@ -164,8 +169,9 @@ export function loadingFill(state: LoadingState, segments: readonly LoadSegment[
 }
 
 export function loadingLabel(state: LoadingState, segments: readonly LoadSegment[], locale: Locale = "ja"): string {
-  if (state.segment === null) return LOAD_LABELS[locale].done;
-  return segments.find((segment) => segment.id === state.segment)?.label ?? "";
+  const current = state.segment ?? state.behind;
+  if (!current) return LOAD_LABELS[locale].done;
+  return segments.find((segment) => segment.id === current)?.label ?? "";
 }
 
 /**

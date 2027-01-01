@@ -1,6 +1,6 @@
 "use client";
 
-// 読み込みの帯の中身：塗り・光・「読み込み中 36%」・右の添え書き。読み込みの画面（TrainSimulator.tsx）と、開いた直後の画の下の帯
+// 読み込みの帯の中身：塗り・光・「空と光を準備中 36%」・右の添え書き。読み込みの画面（TrainSimulator.tsx）と、開いた直後の画の下の帯
 // （FilmCaption.tsx）で同じ物を使う。
 import { useLayoutEffect, useRef } from "react";
 import { CREEP_EASING, creepAt, percentAt, percentSteps, type Creep } from "./loadingCreep.ts";

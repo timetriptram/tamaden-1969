@@ -80,8 +80,16 @@ test("進みは区切りを進むほど増え、終われば1", () => {
   for (const id of ["prepare", "other", "warm"]) assert.equal(loadingFraction({ segment: null, within: 0.5, behind: id }, segments), loadingFraction({ segment: id, within: 0.5 }, segments));
   // 区切りの中の進みは0–1に収める。
   assert.equal(loadingFraction({ segment: "town", within: 5 }, segments), loadingFraction({ segment: "town", within: 1 }, segments));
-  assert.equal(loadingLabel({ segment: "oncoming-1", within: 0 }, segments), "対向の電車を用意しています（2/2）");
+  // 幕が開いたあとの画の下の帯も、裏で続いている段の言葉を出す。
+  assert.equal(loadingLabel({ segment: null, within: 0, behind: "warm" }, segments), loadingLabel({ segment: "warm", within: 0 }, segments));
   assert.equal(loadingLabel({ segment: null, within: 1 }, segments), "準備ができました");
+});
+
+test("帯の言葉に出る街は年代の2回だけで、始めに乗る年代が先に来る", () => {
+  for (const [start, other] of [["2025", "1969"], ["1969", "2025"]]) {
+    const towns = loadSegments(2, "ja", start).map((segment) => segment.label).filter((label) => label.includes("街"));
+    assert.deepEqual([...new Set(towns)].map((label) => label.slice(0, 4)), [start, other]);
+  }
 });
 
 test("起点の街の進みは、欲しいタイルのうち済んだものの割合", () => {

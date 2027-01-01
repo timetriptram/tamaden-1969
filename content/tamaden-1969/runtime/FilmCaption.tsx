@@ -3,9 +3,10 @@
 // 開いた直後の画（openingFilm.ts）に重ねる言葉。飛ばすのは下のボタン（と鍵盤）だけで、ほかは画の中を見回せる（filmLook.ts）。
 import { useEffect, useSyncExternalStore } from "react";
 import type { LoadSegment, LoadingStore } from "./loadingProgress.ts";
+import { loadingLabel } from "./loadingProgress.ts";
 import { LoadingFill } from "./LoadingFill.tsx";
 import type { FilmBeatId } from "./openingFilm.ts";
-import { useTr } from "./locale.ts";
+import { useLocale, useTr } from "./locale.ts";
 
 /**
  * 場面ごとの言葉。4枚とも、続けて読む2行を同じ大きさで出す（2026-12-28 作者「二行を同じ大きさで」、2027-01-01 作者「ちっちゃい字って
@@ -46,6 +47,7 @@ const PAIR_LATE_DEFAULT_S = 0.5;
  */
 export function FilmCaption({ beat, store, segments, skipped, onSkip }: { beat: FilmBeatId; store: LoadingStore; segments: readonly LoadSegment[]; skipped: boolean; onSkip: () => void }) {
   const tr = useTr();
+  const locale = useLocale();
   const state = useSyncExternalStore(store.subscribe, store.get, store.get);
   const loading = state.behind !== undefined;
   useEffect(() => {
@@ -68,7 +70,7 @@ export function FilmCaption({ beat, store, segments, skipped, onSkip }: { beat: 
         </span>
       )}
       {loading && <button type="button" className="film-skip" onClick={onSkip} aria-label={tr("始まりの画をとばす", "Skip the opening")}>
-        <span className="loading-bar"><LoadingFill state={state} segments={segments} label={tr("読み込み中", "Loading")} /></span>
+        <span className="loading-bar"><LoadingFill state={state} segments={segments} label={loadingLabel(state, segments, locale)} /></span>
       </button>}
     </div>
   );

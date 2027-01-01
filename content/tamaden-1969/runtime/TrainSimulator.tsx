@@ -927,7 +927,7 @@ export default function TrainSimulator() {
         {/* キーの一覧は上の段の流れの外に置き、画面の真ん中に重ねる。 */}
         {keyListOpen && <KeyList onClose={() => setKeyListOpen(false)} />}
         <div className="grain" aria-hidden="true" />
-        {filmBeat !== null && !renderDead && <FilmCaption beat={filmBeat} store={loadingStore} segments={loadSegments(OTHER_TRAIN_POOL_SIZE)} skipped={filmSkipped} onSkip={skipFilm} />}
+        {filmBeat !== null && !renderDead && <FilmCaption beat={filmBeat} store={loadingStore} segments={loadSegments(OTHER_TRAIN_POOL_SIZE, locale, scenarioProfile(scenarioId).edition)} skipped={filmSkipped} onSkip={skipFilm} />}
         {showGuide && filmBeat === null && <StartGuide store={loadingStore} onPractice={startPractice} onRide={closeStartGuide} />}
         {walking && <div ref={walkCurtainRef} className="walk-curtain" aria-hidden="true" />}
         {practice && !walking && !menuOpen && !toolPanelOpen && !keyListOpen && (
@@ -1349,7 +1349,7 @@ export default function TrainSimulator() {
           </section>
         </div>
       )}
-      <LoadingScreen store={loadingStore} failed={buildFailed} stopped={renderDead ? reloadAndContinue : null} onQuality={reloadWithQuality} />
+      <LoadingScreen store={loadingStore} startYear={scenarioProfile(scenarioId).edition} failed={buildFailed} stopped={renderDead ? reloadAndContinue : null} onQuality={reloadWithQuality} />
     </main>
   );
 }
@@ -1430,8 +1430,10 @@ function useRemainingLabel(store: LoadingStore, locale: Locale): string {
 
 /** 帯がここまで進んだら（まわりの街を読み込む段に入ったら。時間のほぼ半分）、地の絵を運転席の眺めに替える。 */
 const CAB_PICTURE_FROM = 0.48;
-function LoadingScreen({ store, failed, stopped, onQuality }: {
+function LoadingScreen({ store, startYear, failed, stopped, onQuality }: {
   store: LoadingStore;
+  /** 始めに乗る年代。帯の「2025年の街を準備中」に使う。 */
+  startYear: "2025" | "1969";
   failed: boolean;
   /** 画質が締め切られたあとに、ボタンを押した。その画質で読み直す。 */
   onQuality: (kind: DeviceKind) => void;
@@ -1442,7 +1444,7 @@ function LoadingScreen({ store, failed, stopped, onQuality }: {
   const locale = useLocale();
   const text = LOADING_TEXT[locale];
   const about = ABOUT_WORK[locale];
-  const segments = loadSegments(OTHER_TRAIN_POOL_SIZE, locale);
+  const segments = loadSegments(OTHER_TRAIN_POOL_SIZE, locale, startYear);
   const fraction = loadingFraction(state, segments);
   const done = state.segment === null && !stopped;
   const remaining = useRemainingLabel(store, locale);
@@ -1463,7 +1465,7 @@ function LoadingScreen({ store, failed, stopped, onQuality }: {
   const [introSkipped, setIntroSkipped] = useState(false);
   // 古い Mac の Safari で止まったときは、いつもの確かめる事でなく、動くブラウザを言う（2026-12-31 作者）。
   const oldMacSafari = (failed || stopped !== null) && isMacSafariWithoutWebGPU({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, hasWebGPU: "gpu" in navigator });
-  const progressLine = <LoadingFill state={state} segments={segments} label={text.now} note={remaining} />;
+  const progressLine = <LoadingFill state={state} segments={segments} label={loadingLabel(state, segments, locale)} note={remaining} />;
   return (
     <div className="loading-screen" lang={locale} data-done={done} data-load-phase={state.segment ?? "done"} data-intro={introSkipped || stopped || failed ? "skipped" : "shown"} aria-hidden={done} onFocusCapture={() => setIntroSkipped(true)}>
       <img className="loading-kv" src={dataUrl("/tamaden-1969/loading/kv.jpg")} alt="" />
@@ -1520,7 +1522,7 @@ const LOADING_TEXT = {
     stopped: "3D の表示が止まりました", stoppedHints: ["端末が 3D の描画を続けられなくなりました。ほかのアプリやタブを閉じると止まりにくくなることがあります。"],
     oldMacSafariHints: ["Mac の Safari は macOS 26 から対応しています。", "Chrome か Firefox なら、このままの Mac で乗れることがあります。"],
     stoppedLighter: "次の画面の「動きと画質」で1つ左のボタンを選ぶと、軽くなります。", again: "続きから乗る",
-    now: "読み込み中", progress: "起動の進み具合",
+    progress: "起動の進み具合",
     quality: "動きと画質", needs: ["動作環境：メモリ8GB以上", "（iOS 26・Android 12〜）"], needsWide: "推奨：Chrome（Safari は macOS 26〜、iPad は iPadOS 26〜）",
     deviceKinds: { light: ["スマホ", "軽さ優先"], phone: ["ハイエンドスマホ", "標準"], tablet: ["タブレット・PC", "高画質"], pc: ["高性能PC", "最高画質"] },
     aboutLink: "この作品について・資料と権利（GitHub）",
@@ -1530,7 +1532,7 @@ const LOADING_TEXT = {
     stopped: "The 3D view has stopped", stoppedHints: ["Your device could not keep drawing in 3D. Closing other apps and tabs may help."],
     oldMacSafariHints: ["On a Mac, Safari is supported from macOS 26.", "Chrome or Firefox may run it on this Mac as it is."],
     stoppedLighter: "On the next screen, choose the Graphics button one step to the left for a lighter picture.", again: "Continue the ride",
-    now: "Loading", progress: "Loading progress",
+    progress: "Loading progress",
     quality: "Graphics", needs: ["Needs 8 GB+ memory", " (iOS 26, Android 12+)"], needsWide: "Best in Chrome (Safari: macOS 26+, iPad: iPadOS 26+)",
     deviceKinds: { light: ["Phones", "Light"], phone: ["Fast phones", "Standard"], tablet: ["Tablets, PCs", "High"], pc: ["Fast PCs", "Best"] },
     aboutLink: "About, sources & rights (GitHub)",
