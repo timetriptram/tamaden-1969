@@ -201,6 +201,9 @@ async function openApp(cdp) {
   await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: FILM_CLOCK });
   // 端末の画素の上限（deviceBudget.ts、1.5 倍と画素の数）を超えて、書き出しの大きさそのままで描く。
   await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__tamadenFilmPixelRatio = ${SCALE};` });
+  // 画質の段は「最高画質」に固定する。何も選んでいないと、大きい画面でも「高画質」から始まる（deviceBudget.ts）。
+  // ショット表の頭に "quality"（light・phone・tablet・pc）を書けば、その段で撮る。
+  await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("tamaden1969.qualityStep", ${JSON.stringify(plan.quality ?? "pc")}); } catch {}` });
   const url = new URL(APP_URL);
   // 年代を指定して開くと、開いた直後の画（runtime/openingFilm.ts）は流れない。
   url.searchParams.set("scenario", plan.scenario ?? url.searchParams.get("scenario") ?? "tamaden-2025");
