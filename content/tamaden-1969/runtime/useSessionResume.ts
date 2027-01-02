@@ -1,11 +1,12 @@
 // 落ちたあとに同じ所から乗り直す（sessionResume.ts）。React の側のつなぎ。
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { RuntimeControls } from "./runtimeControls.ts";
 import type { CameraMode } from "./cameraControls.ts";
 import { chosenCameraMode } from "./doorView.ts";
 import type { RunDirection } from "./runDirection.ts";
-import { clearQualityTrial, deviceKindStore, type DeviceKind } from "./deviceBudget.ts";
-import { clearResume, prepareDeviceLostReload, saveResume, type ResumeState } from "./sessionResume.ts";
+import { deviceKindStore, noteQualityTrial, type DeviceKind } from "./deviceBudget.ts";
+import { RESTART_GIVE_UP_MS, afterPaint, loadAfresh, openAgain } from "./pageRestart.ts";
+import { clearResume, forgetDeviceLoss, prepareDeviceLostReload, saveResume, type ResumeState } from "./sessionResume.ts";
 
 /** 書く間隔。落ちたときに失うのは、長くてもこの間に走った分。 */
 const SAVE_INTERVAL_MS = 3000;
@@ -67,14 +68,22 @@ export function useSessionResume(options: {
       saveResume(storage, current());
     };
     const timer = window.setInterval(save, SAVE_INTERVAL_MS);
-    const onVisibility = () => { if (document.visibilityState === "hidden") save(); };
+    // 隠れている間に捨てられても、落ちたとはみなさない（deviceBudget.ts の試しの段）。開き直している間は触らない。
+    const noteShown = (shown: boolean) => { if (!reloadingRef.current) noteQualityTrial(storage, shown); };
+    const onVisibility = () => {
+      const hidden = document.visibilityState === "hidden";
+      if (hidden) save();
+      if (!leaving) noteShown(!hidden);
+    };
     const onPageHide = () => {
       if (reloadingRef.current || document.visibilityState === "hidden") return;
       leaving = true;
       clearResume(storage);
-      clearQualityTrial(storage);
+      noteShown(false);
     };
-    const onPageShow = () => { leaving = false; };
+    const onPageShow = () => { leaving = false; noteShown(document.visibilityState !== "hidden"); };
+    // 開き直してすぐほかのアプリへ移ると、始めから隠れている。「隠れた」の知らせは来ないので、ここで見る。
+    noteShown(document.visibilityState !== "hidden");
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("pagehide", onPageHide);
     window.addEventListener("pageshow", onPageShow);
@@ -86,30 +95,97 @@ export function useSessionResume(options: {
     };
   }, [current]);
 
-  /** GPU を失った。読み直すなら true（もう読み直しを始めている）。 */
-  const reloadAfterDeviceLoss = useCallback(() => {
+  // 読み込みの画面で画質を選び直したときも、自動の乗り直しを、また1回使えるようにする。
+  useEffect(() => {
+    let { kind } = deviceKindStore.get();
+    return deviceKindStore.subscribe(() => {
+      const next = deviceKindStore.get().kind;
+      if (next === kind) return;
+      kind = next;
+      try { forgetDeviceLoss(window.sessionStorage); } catch { /* 置き場が使えない */ }
+    });
+  }, []);
+
+  const [restarting, setRestarting] = useState(false);
+  /** 開き直している間に GPU も失ったとき、開き直せなかったら知らせを出す。知らせは1度しか来ないので、取っておく。 */
+  const lostMeanwhileRef = useRef<(() => void) | null>(null);
+  /**
+   * 「再起動中」の字を出してから、ページを開き直す。記録は呼ぶ前に書き終えておく（ここから先は書かない・消さない）。
+   * 開き直せずにまだ居るときは、移動をやめ、字を消して元の画面へ戻す。黙って待たせ続けない。
+   */
+  const restart = useCallback((stayed?: () => void, open: (location: Location) => void = openAgain) => {
+    reloadingRef.current = true;
+    setRestarting(true);
+    afterPaint(() => open(window.location));
+    window.setTimeout(() => {
+      window.stop();
+      reloadingRef.current = false;
+      stayed?.();
+      // リセットで下ろした印を立て直す。まだ同じ段で乗っている。
+      try { noteQualityTrial(window.sessionStorage, document.visibilityState !== "hidden"); } catch { /* 置き場が使えない */ }
+      setRestarting(false);
+      lostMeanwhileRef.current?.();
+      lostMeanwhileRef.current = null;
+    }, RESTART_GIVE_UP_MS);
+  }, []);
+
+  /** 戻す先。まだ戻す前なら、持っている戻す先をそのまま持ち越す。 */
+  const place = useCallback(
+    () => (appliedRef.current || !resume ? current() : { ...resume, saved_ms: Date.now() }),
+    [current, resume],
+  );
+
+  /** GPU を失った。開き直すなら true。開き直せなかったら `stayed` を呼ぶ。 */
+  const restartAfterDeviceLoss = useCallback((stayed: () => void) => {
+    // もう開き直している。ここで場所を書くと、リセットなのに戻ってしまう。
+    if (reloadingRef.current) {
+      lostMeanwhileRef.current = stayed;
+      return true;
+    }
     let storage: Storage;
     try { storage = window.sessionStorage; } catch { return false; }
-    // まだ戻す前なら、戻す先をそのまま持ち越す。
-    const state = appliedRef.current || !resume ? current() : { ...resume, saved_ms: Date.now() };
-    if (!prepareDeviceLostReload(storage, state, Date.now())) return false;
-    reloadingRef.current = true;
-    window.location.reload();
+    if (!prepareDeviceLostReload(storage, place(), Date.now())) return false;
+    restart(stayed);
     return true;
-  }, [current, resume]);
+  }, [place, restart]);
 
-  /** 描画が止まった知らせから、人が押して同じ所へ読み直す。閉じたのではないので、書いた所を消さない。 */
-  const reloadAndContinue = useCallback(() => {
-    try { saveResume(window.sessionStorage, appliedRef.current || !resume ? current() : { ...resume, saved_ms: Date.now() }); } catch { /* 戻せないだけ */ }
-    reloadingRef.current = true;
-    window.location.reload();
-  }, [current, resume]);
+  /** 描画が止まった知らせから、人が押して同じ所へ開き直す。閉じたのではないので、書いた所を消さない。 */
+  const restartHere = useCallback((stayed?: () => void) => {
+    try { saveResume(window.sessionStorage, place()); } catch { /* 戻せないだけ */ }
+    restart(stayed);
+  }, [place, restart]);
 
-  /** 走り出したあとに画質を替える。描画の設定は読み込みで決まるので、同じ所へ読み直す（deviceBudget.ts）。 */
-  const reloadWithQuality = useCallback((kind: DeviceKind) => {
-    deviceKindStore.chooseForReload(kind);
-    reloadAndContinue();
-  }, [reloadAndContinue]);
+  /** 走り出したあとに画質を替える。描画の設定は読み込みで決まるので、同じ所へ開き直す（deviceBudget.ts）。 */
+  const restartWithQuality = useCallback((kind: DeviceKind) => {
+    const putBack = deviceKindStore.chooseForReload(kind);
+    // 画質が替われば、GPU を失った前の記録は当てはまらない。自動の乗り直しを、また1回使えるようにする。
+    const to = place();
+    try { clearResume(window.sessionStorage); saveResume(window.sessionStorage, to); } catch { /* 戻せないだけ */ }
+    restart(putBack);
+  }, [place, restart]);
 
-  return { reloadAfterDeviceLoss, reloadAndContinue, reloadWithQuality };
+  /** リセット。始発から乗り直す。 */
+  const restartFromStart = useCallback(() => {
+    try {
+      clearResume(window.sessionStorage);
+      noteQualityTrial(window.sessionStorage, false);
+    } catch { /* 置き場が使えなければ、もともと書けていない */ }
+    restart();
+  }, [restart]);
+
+  /**
+   * 場面を組めなかったあとの「読み直す」。落ちたあとの乗り直しだったなら、その続きへ。初めて開いた人の記録は消す
+   * （残すと乗り直しとみなされ、始まりの画とガイドが出ない）。
+   */
+  const retryAfterFailure = useCallback(() => {
+    try {
+      if (resume) saveResume(window.sessionStorage, { ...resume, saved_ms: Date.now() });
+      else clearResume(window.sessionStorage);
+      // 通信が切れただけかもしれないので、選んだ画質は替えない。軽い段は、この画面のボタンで選べる。
+      noteQualityTrial(window.sessionStorage, false);
+    } catch { /* 戻せないだけ */ }
+    restart(undefined, loadAfresh);
+  }, [resume, restart]);
+
+  return { restarting, restartAfterDeviceLoss, restartHere, restartWithQuality, restartFromStart, retryAfterFailure };
 }

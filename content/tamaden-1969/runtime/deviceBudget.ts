@@ -101,6 +101,16 @@ export const SHADOW_MAP_SIZES: Readonly<Record<DeviceKind, readonly number[]>> =
  */
 export const DRAWS_CORNER_SHADE: Readonly<Record<DeviceKind, boolean>> = { pc: true, tablet: true, phone: true, light: false };
 
+/**
+ * 頂点の位置（街と電車）と街の面の向きを、粗い目盛りで持つか（coarsePositions.ts）。元のデータは1つで、描く直前に丸める。
+ * 丸めのずれは街で 2 mm まで。「軽さ優先」の画（縦 870 画素ほど）では4 m 先で半画素だが、縦 2160 画素の画面では9 m 先まで
+ * 半画素を超える。重なった面の前後が入れ替わって、細いすき間になることもある（2025年版の高架の壁、作者 2027-01-02 可）。
+ */
+export const COARSE_VERTICES: Readonly<Record<DeviceKind, boolean>> = { pc: false, tablet: false, phone: false, light: true };
+
+/** 強くぼかす光の、ぼかす前の絵の大きさ（画面に対する割合）。 */
+export const BLUR_SOURCE_SCALES: Readonly<Record<DeviceKind, number>> = { pc: 1, tablet: 1, phone: 1, light: 0.5 };
+
 /** 写真のいちばん細かい段を、何段まで捨てるか。1段で一辺が半分になる（compressedTextures.ts）。 */
 export const DROPPED_PHOTO_LEVELS: Readonly<Record<DeviceKind, number>> = { pc: 0, tablet: 0, phone: 0, light: 2 };
 
@@ -152,10 +162,13 @@ const readSaved = (): DeviceKind | null => {
 };
 
 /**
- * 走り出したあとに重い段へ替えた、という印。替えると読み直すので、タブを閉じるまで残る置き場（sessionStorage）に書く。
- * 替えた段は次に開くときの既定にもなるので、その段で落ちる端末は、開くたびに落ちることになる。だから、替えたあと
- * 普通に閉じないまま（落ちて・描画が止まって）開き直されたら、替える前の段へ戻す。普通に閉じた・読み直したときは、
- * sessionResume.ts の記録と同じ所（useSessionResume.ts の pagehide）で印を消す。軽い段へ替えたときは印を付けない。
+ * 重い段へ替えた、という印。タブを閉じるまで残る置き場（sessionStorage）に書く。替えた段は次に開くときの既定にも
+ * なるので、その段で落ちる端末は、開くたびに落ちることになる。だから、替えたあと見えている間に落ちて開き直されたら、
+ * 替える前の段へ戻す。軽い段へ替えたときは印を付けない。
+ *
+ * `opened` は「この段で開いて、いま見えている」。隠れたとき・普通に閉じたとき・リセットでは下ろし、見えたら立てる
+ * （useSessionResume.ts）。立ったまま次に開かれたら、落ちたということ。隠れている間に iOS がページを捨てるのは
+ * 落ちたのではないので、段を戻さない。普通に閉じても印は消さない（リセットのあとに落ちても戻せるように）。
  */
 export const QUALITY_TRIAL_KEY = "tamaden1969.qualityTrial";
 type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -199,9 +212,33 @@ export function settleQualityTrialOnOpen(session: KeyValueStore, local: KeyValue
   }
 }
 
-/** 普通に閉じた・読み直した。試しの段は、そのまま既定に残す。 */
-export function clearQualityTrial(session: KeyValueStore): void {
-  try { session.removeItem(QUALITY_TRIAL_KEY); } catch { /* 同上 */ }
+/** 試しの段のページが、見えている（true）か、隠れた・閉じた（false）か。印が無ければ何もしない。 */
+export function noteQualityTrial(session: KeyValueStore, opened: boolean): void {
+  const trial = readTrial(session);
+  if (!trial || trial.opened === opened) return;
+  try { session.setItem(QUALITY_TRIAL_KEY, JSON.stringify({ ...trial, opened })); } catch { /* 同上 */ }
+}
+
+/** 落ちたら戻る先。開いたときの段か、前の試しの途中なら、その前の段。開いたとき（settleQualityTrialOnOpen のあと）に1度だけ決める。 */
+export const qualityToReturnTo = (session: KeyValueStore, openedWith: DeviceKind): DeviceKind => readTrial(session)?.from ?? openedWith;
+
+/**
+ * 読み込みの画面で段を選んだ。読み直さずにこのまま使うので、印は始めから「開いた」。戻る先は開いたときに決めた物を
+ * 渡す。印から読むと、軽い段を1度選んだときに印ごと消えて、重い段へ選び直しても守られない。
+ */
+export function chooseQualityWhileLoading(session: KeyValueStore, local: KeyValueStore, returnTo: DeviceKind, to: DeviceKind): void {
+  chooseQualityForReload(session, local, returnTo, to);
+  noteQualityTrial(session, true);
+}
+
+/** 段と試しの印を、いまの値で控える。返した関数を呼ぶと、その値へ戻る（開き直せなかったとき）。 */
+export function holdQuality(session: KeyValueStore, local: KeyValueStore): () => void {
+  const hold = (store: KeyValueStore, key: string) => {
+    const value = store.getItem(key);
+    return () => { if (value === null) store.removeItem(key); else store.setItem(key, value); };
+  };
+  const trial = hold(session, QUALITY_TRIAL_KEY), step = hold(local, STORAGE_KEY);
+  return () => { trial(); step(); };
 }
 
 /** 固まるのを待っている仕事。 */
@@ -209,6 +246,8 @@ const waiting: ((kind: DeviceKind) => void)[] = [];
 
 type State = { kind: DeviceKind; locked: boolean; /** ボタンに出す段。 */ steps: readonly DeviceKind[] };
 let state: State | null = null;
+/** 落ちたら戻る先。 */
+let returnTo: DeviceKind = DEFAULT_DEVICE_KIND;
 const listeners = new Set<() => void>();
 const initial = (): State => {
   if (typeof window === "undefined") return SERVER_DEVICE_KIND_STATE;
@@ -218,6 +257,8 @@ const initial = (): State => {
   const saved = readSaved();
   // 前に選んだ段がこの画面に出ないときは、出る中でいちばん上の段にする（スマホで「最高画質」を選んでいた人）。
   const kind = saved === null ? deviceKindForScreen(width, height) : steps.includes(saved) ? saved : steps[steps.length - 1];
+  returnTo = kind;
+  try { returnTo = qualityToReturnTo(window.sessionStorage, kind); } catch { /* 置き場が使えない */ }
   return { kind, locked: false, steps };
 };
 const current = (): State => (state ??= initial());
@@ -235,13 +276,19 @@ export const deviceKindStore = {
   /** 読み込みの間だけ替えられる。前に選んだ物は、次に開いたときの既定にする。 */
   choose(kind: DeviceKind) {
     if (current().locked) return false;
-    try { window.localStorage.setItem(STORAGE_KEY, kind); } catch { /* 覚えられなくても今回は効く */ }
+    try { chooseQualityWhileLoading(window.sessionStorage, window.localStorage, returnTo, kind); } catch { /* 覚えられなくても今回は効く */ }
     publish({ ...current(), kind });
     return true;
   },
-  /** 固まったあとに替える。次に開くときの段として書くだけで、いまの絵は変わらない。呼ぶ側が読み直す。 */
-  chooseForReload(kind: DeviceKind) {
-    try { chooseQualityForReload(window.sessionStorage, window.localStorage, current().kind, kind); } catch { /* 置き場が使えない */ }
+  /** 固まったあとに替える。次に開くときの段として書くだけで、いまの絵は変わらない。呼ぶ側が読み直す。返した関数で取り消せる。 */
+  chooseForReload(kind: DeviceKind): () => void {
+    try {
+      const putBack = holdQuality(window.sessionStorage, window.localStorage);
+      chooseQualityForReload(window.sessionStorage, window.localStorage, current().kind, kind);
+      return () => { try { putBack(); } catch { /* 同上 */ } };
+    } catch {
+      return () => {}; // 置き場が使えない
+    }
   },
   /** 描き始めるときに固める。以後は替わらない。 */
   lock() {

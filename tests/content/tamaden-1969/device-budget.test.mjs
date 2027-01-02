@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { QUALITY_TRIAL_KEY, chooseQualityForReload, clearQualityTrial, settleQualityTrialOnOpen, DEVICE_KIND_STEPS, deviceKindForScreen, deviceKindStepsForScreen, deviceKindStore, pixelRatioFor, readsLandmarkAlone } from "../../../content/tamaden-1969/runtime/deviceBudget.ts";
+import { QUALITY_TRIAL_KEY, chooseQualityForReload, chooseQualityWhileLoading, holdQuality, noteQualityTrial, qualityToReturnTo, settleQualityTrialOnOpen, DEVICE_KIND_STEPS, deviceKindForScreen, deviceKindStepsForScreen, deviceKindStore, pixelRatioFor, readsLandmarkAlone } from "../../../content/tamaden-1969/runtime/deviceBudget.ts";
 
 // 画面の大きさは CSS の画素。iPad 11インチの横置き 1194×834・DPR 2、iPhone 393×852・DPR 3、
 // Mac の窓 1512×945・DPR 2。
@@ -145,13 +145,69 @@ test("重い段へ替えたあと、閉じずに落ちて開き直されたら�
   assert.equal(local.getItem(QUALITY_KEY), "light");
 });
 
-test("重い段へ替えて普通に閉じた・読み直したら、替えた段のまま", () => {
+test("重い段へ替えて、隠れている間に捨てられた・普通に閉じた・リセットしたときは、替えた段のまま", () => {
   const session = fakeStore(), local = fakeStore();
   chooseQualityForReload(session, local, "phone", "tablet");
   settleQualityTrialOnOpen(session, local);
-  clearQualityTrial(session);
+  noteQualityTrial(session, false);
   assert.equal(settleQualityTrialOnOpen(session, local), null);
   assert.equal(local.getItem(QUALITY_KEY), "tablet");
+  // そのあと見えている間に落ちたら、替える前の段へ戻す。
+  assert.equal(settleQualityTrialOnOpen(session, local), "phone");
+});
+
+test("隠れてから戻ってきて、見えている間に落ちたら、替える前の段へ戻す", () => {
+  const session = fakeStore(), local = fakeStore();
+  chooseQualityForReload(session, local, "light", "phone");
+  settleQualityTrialOnOpen(session, local);
+  noteQualityTrial(session, false);
+  noteQualityTrial(session, true);
+  assert.equal(settleQualityTrialOnOpen(session, local), "light");
+});
+
+test("読み込みの画面で重い段を選んで落ちたら、開いたときの段へ戻す。選び直しても戻る先は変わらない", () => {
+  const session = fakeStore(), local = fakeStore();
+  chooseQualityWhileLoading(session, local, "light", "phone");
+  chooseQualityWhileLoading(session, local, "light", "tablet");
+  assert.equal(local.getItem(QUALITY_KEY), "tablet");
+  assert.equal(settleQualityTrialOnOpen(session, local), "light");
+  assert.equal(local.getItem(QUALITY_KEY), "light");
+  // 重い段を選んでから元へ戻したら、印は残さない。
+  chooseQualityWhileLoading(session, local, "light", "tablet");
+  chooseQualityWhileLoading(session, local, "light", "light");
+  assert.equal(session.getItem(QUALITY_TRIAL_KEY), null);
+  // 印が無ければ、見え隠れしても何も書かない。
+  noteQualityTrial(session, true);
+  assert.equal(session.getItem(QUALITY_TRIAL_KEY), null);
+});
+
+test("試しの段で開いた読み込みの画面で、軽い段を選んでから重い段へ戻しても、落ちたら始めの段へ戻す", () => {
+  const session = fakeStore(), local = fakeStore();
+  chooseQualityForReload(session, local, "light", "phone");
+  settleQualityTrialOnOpen(session, local);
+  const returnTo = qualityToReturnTo(session, "phone");
+  assert.equal(returnTo, "light");
+  chooseQualityWhileLoading(session, local, returnTo, "light");
+  chooseQualityWhileLoading(session, local, returnTo, "phone");
+  assert.equal(settleQualityTrialOnOpen(session, local), "light");
+});
+
+test("開き直せなかったら、画質も、前の試しの印も、替える前のまま", () => {
+  const session = fakeStore(), local = fakeStore();
+  chooseQualityForReload(session, local, "light", "phone");
+  settleQualityTrialOnOpen(session, local);
+  const putBack = holdQuality(session, local);
+  chooseQualityForReload(session, local, "phone", "tablet");
+  putBack();
+  assert.equal(local.getItem(QUALITY_KEY), "phone");
+  assert.equal(settleQualityTrialOnOpen(session, local), "light");
+  // 何も選んでいなかった人は、何も無い形へ戻る。
+  const first = fakeStore(), firstLocal = fakeStore();
+  const undo = holdQuality(first, firstLocal);
+  chooseQualityForReload(first, firstLocal, "light", "phone");
+  undo();
+  assert.equal(first.getItem(QUALITY_TRIAL_KEY), null);
+  assert.equal(firstLocal.getItem(QUALITY_KEY), null);
 });
 
 test("軽い段へ替えたときは印を付けず、落ちても重い段へは戻さない", () => {

@@ -1,5 +1,6 @@
 // 手続き的に描くテクスチャ（車体の塗装・舗装・砂利・枕木・敷石・瓦・波板・歩道・壁・地面の細部）。
 // canvas に描いて THREE.Texture にするだけで、シーンの状態に依存しない。
+import { deviceKindStore } from "./deviceBudget.ts";
 import * as THREE from "three";
 import { bakedOrDrawn } from "./bakedTextures.ts";
 import { withRecipe } from "./frozenTree.ts";
@@ -27,6 +28,28 @@ export function seededRandom(seed: number) {
  */
 export function createNormalMapFromCanvas(sourceCanvas: HTMLCanvasElement, strength: number, likeTexture: THREE.Texture) {
   return finishNormalMap(new THREE.CanvasTexture(drawNormalMapCanvas(sourceCanvas, strength)), likeTexture);
+}
+
+/**
+ * 「軽さ優先」では、その場で描いた絵を縦横半分にして送る（GPU の置き場が4分の1）。この端末の画面では 1 mm より細かい所は写らない。
+ * 法線は元の大きさから出したあとで縮める（縮めた絵から出すと、凹凸の強さが変わる）。
+ */
+function halveOnLight<T extends { map: THREE.CanvasTexture; normalMap: THREE.Texture }>(made: T): T {
+  deviceKindStore.whenLocked((kind) => {
+    if (kind !== "light") return;
+    for (const texture of [made.map, made.normalMap]) {
+      const source = texture.image as HTMLCanvasElement;
+      const half = document.createElement("canvas");
+      half.width = source.width >> 1;
+      half.height = source.height >> 1;
+      const context = half.getContext("2d");
+      if (!context) return;
+      context.drawImage(source, 0, 0, half.width, half.height);
+      texture.image = half;
+      texture.needsUpdate = true;
+    }
+  });
+  return made;
 }
 
 /** {@link createNormalMapFromCanvas} の設定を、焼いた法線にも入れる。 */
@@ -447,7 +470,7 @@ export function createBallastTexture(anisotropy: number) {
   // point of ballast vs. paved road, so this is where a normal map earns
   // its cost most.
   const normalMap = createNormalMapFromCanvas(canvas, 0.9, texture);
-  return { map: texture, normalMap };
+  return halveOnLight({ map: texture, normalMap });
 }
 
 /**
@@ -795,7 +818,7 @@ export function* createCorrugatedTextureSteps(anisotropy: number): Generator<voi
   texture.anisotropy = anisotropy;
   yield;
   const normalMap = createNormalMapFromCanvas(canvas, 2.2, texture);
-  return { map: texture, normalMap };
+  return halveOnLight({ map: texture, normalMap });
 }
 
 /**

@@ -1,6 +1,7 @@
 // 描画の器：レンダラ（WebGPURenderer と backend の選び方）、太陽と影、空と環境光、後処理。場面の中身（街路・建物・車両）は TrainSimulator.tsx が組み、ここは
 // それを描く側だけを持つ。描画ループは毎 frame ここの関数を呼ぶ。
 import * as THREE from "three";
+import { GPU_ANSWER_LIMIT_S, answered } from "./answerLimit.ts";
 import type { NodePostProcessing } from "./nodePostProcessing.ts";
 import { SHADOW_CAST_HELD } from "./modernSightAids.ts";
 import { SHADOW_RECEIVER_ONLY } from "./shadowReceiverOnly.ts";
@@ -10,8 +11,11 @@ import { TAMADEN_LOCAL_ORIGIN } from "./geospatialTransform.ts";
 import historicalScenario from "../data/scenarios/tamaden-1969.json" with { type: "json" };
 import { SHADOW_MAP_SIZES, deviceKindStore, pixelRatioFor } from "./deviceBudget.ts";
 import { compactVertices, installPaddedUpload } from "./compactVertices.ts";
-import { installPolygonOffsetKey } from "./pipelineKey.ts";
-import { installArrayRelease, installFirstDraw, releaseIfDrawnOnly } from "./gpuOnlyGeometry.ts";
+import { installPipelineKey } from "./pipelineKey.ts";
+import { installArrayRelease, installFirstDraw, releaseIfDrawnOnly, positionGradeOf } from "./gpuOnlyGeometry.ts";
+import { installDepthOnlyTargets } from "./depthOnlyTargets.ts";
+import { installShaderModuleRelease } from "./shaderModuleRelease.ts";
+import { installStableShaderNames } from "./shaderNames.ts";
 import { installAsyncLink, type AsyncLink } from "./webglAsyncLink";
 import { currentColorLook, currentLook, srgbToLinear } from "./colorLook.ts";
 
@@ -191,11 +195,13 @@ type BindGroupLike = { bindings: { isSampledTexture?: boolean; texture?: unknown
  * 待たない描き方（webglAsyncLink.ts）も一緒に返す。`arm` は空と環境光を焼いてから呼ぶ。
  */
 export async function createNodeRenderer(canvas: HTMLCanvasElement) {
-  // MSAA は後処理の場面のパスに頼む（nodePostProcessing.ts）。画面そのものには要らない。
-  const [{ WebGPURenderer }, hooks, { installSharedInstancing }] = await Promise.all([
+  // MSAA は後処理の場面のパスに頼む（nodePostProcessing.ts）。画面そのものには要らない。画面へ描くのは後処理の板1枚なので、
+  // 奥行きも要らない（画面の大きさの深度が1枚減る）。
+  const [{ WebGPURenderer }, hooks, { installSharedInstancing }, { coarsenPositions, installCoarsePositions }] = await Promise.all([
     import("three/webgpu"),
     import("./nodeMaterialHooks.ts"),
     import("./sharedInstancing.ts"),
+    import("./coarsePositions.ts"),
   ]);
   applyCutout = hooks.applyCutoutNodes;
   applyVertexShade = hooks.applyVertexShadeNodes;
@@ -205,15 +211,21 @@ export async function createNodeRenderer(canvas: HTMLCanvasElement) {
   applyWindowLight = hooks.applyWindowLightNodes;
   // WebGPU のアダプタが無い端末は WebGL2 経路（上の注記）。アダプタはあってもデバイスが
   // 作れないときは、three が自分で WebGL2 経路へ落とす。
-  const nodeRenderer = new WebGPURenderer({ canvas, antialias: false, forceWebGL: !(await detectWebGPU()), powerPreference: "high-performance" });
-  await nodeRenderer.init();
+  const nodeRenderer = new WebGPURenderer({ canvas, antialias: false, depth: false, forceWebGL: !(await answered(detectWebGPU(), "GPU の用意", GPU_ANSWER_LIMIT_S)), powerPreference: "high-performance" });
+  await answered(nodeRenderer.init(), "GPU の用意", GPU_ANSWER_LIMIT_S);
   releaseRenderStateOnGeometryDispose(nodeRenderer);
   installArrayRelease(nodeRenderer);
   installPaddedUpload(nodeRenderer);
-  installPolygonOffsetKey(nodeRenderer);
+  installDepthOnlyTargets(nodeRenderer);
+  installPipelineKey(nodeRenderer);
   installSharedInstancing(nodeRenderer);
+  installCoarsePositions();
+  installStableShaderNames(nodeRenderer);
+  installShaderModuleRelease(nodeRenderer);
   installFirstDraw(nodeRenderer, (mesh) => {
     compactVertices(mesh.geometry);
+    const grade = positionGradeOf(mesh);
+    if (grade) coarsenPositions(mesh.geometry, grade);
     releaseIfDrawnOnly(mesh);
   });
   const isWebGPUBackend = (nodeRenderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
@@ -319,6 +331,9 @@ export async function createNodeAtmosphere(renderer: THREE.WebGLRenderer, sunDir
   // 0.165 → 0.145）。写真の日陰の壁は中立か暖かい灰（groundBounceSky の注記）。
   applyPreset("1969");
   const pmremGenerator = new PMREMGenerator(renderer as never);
+  // 焼くのは空の箱だけで、奥行きは使わない。three は付けて作り、環境光と一緒にずっと残る（3 MB）。
+  const allocatePmrem = (pmremGenerator as unknown as { _allocateTarget(depth: boolean): unknown })._allocateTarget.bind(pmremGenerator);
+  (pmremGenerator as unknown as { _allocateTarget(depth: boolean): unknown })._allocateTarget = () => allocatePmrem(false);
   let renderTarget: { texture: THREE.Texture } | null = null;
   bakeWith(() => {
     groundBounce.value = 1;

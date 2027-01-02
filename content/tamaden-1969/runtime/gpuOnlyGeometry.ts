@@ -15,6 +15,8 @@
 // `keepArrays` で残す。1つずつ印を付けていた前の形では、街の約 100 MB と、電車のまとめる前の部品が残っていた（2026-12-27）。
 import * as THREE from "three";
 import { freeIfSole } from "./arrayMemory.ts";
+import type { PositionGrade } from "./coarsePositions.ts";
+import { COARSE_VERTICES, deviceKindStore } from "./deviceBudget.ts";
 
 const RELEASE = Symbol("releaseArrayAfterUpload");
 
@@ -49,22 +51,41 @@ export function releaseArraysAfterUpload(geometry: THREE.BufferGeometry, alsoKep
 }
 
 // 根の `userData` は版を替えるときに丸ごと入れ替わるので、そこには書かない。
-const releasingRoots = new WeakMap<THREE.Object3D, (name: string) => readonly string[]>();
+const releasingRoots = new WeakMap<THREE.Object3D, { keptByName: (name: string) => readonly string[]; positions: PositionGrade | null }>();
 
-/** この下の mesh は、描いたら配列を捨てる。`keptByName` は、名前で探して読む形（路面など）の、残す配列。 */
-export function releasesArrays(root: THREE.Object3D, keptByName: (name: string) => readonly string[] = () => []) {
-  releasingRoots.set(root, keptByName);
+/**
+ * この下の mesh は、描いたら配列を捨てる。`keptByName` は、名前で探して読む形（路面など）の、残す配列。`positions` を
+ * 決めた根の下では、位置をその目盛りで持つ（coarsePositions.ts）。
+ */
+export function releasesArrays(root: THREE.Object3D, keptByName: (name: string) => readonly string[] = () => [], positions: PositionGrade | null = null) {
+  releasingRoots.set(root, { keptByName, positions });
 }
+
+/** 位置を粗い目盛りで持つ物なら、その目盛り。描いたあとに誰かが位置を読む物は null。 */
+export function positionGradeOf(mesh: THREE.Mesh, kind = deviceKindStore.get().kind): PositionGrade | null {
+  if (!COARSE_VERTICES[kind]) return null;
+  const { geometry } = mesh;
+  if ((mesh as unknown as THREE.InstancedMesh).isInstancedMesh || hasValuesPerInstance(geometry)) return null;
+  const kept = geometry.userData.keptArrays as KeptArrays | undefined;
+  if (kept === "all" || kept?.includes("position")) return null;
+  for (let node: THREE.Object3D | null = mesh; node; node = node.parent) {
+    const root = releasingRoots.get(node);
+    if (root) return root.keptByName(mesh.name).includes("position") ? null : root.positions;
+  }
+  return null;
+}
+
+// 棟ごとの値を形に持つ物（1969年の家並み）は、街区が替わるたびに値を書き換え、形ごと写して広げる（instancedReuse.ts）。
+const hasValuesPerInstance = (geometry: THREE.BufferGeometry) => (geometry as THREE.InstancedBufferGeometry).isInstancedBufferGeometry
+  || Object.values(geometry.attributes).some((attribute) => (attribute as THREE.InstancedBufferAttribute).isInstancedBufferAttribute);
 
 /** 初めて描く mesh の形に、根の決まりのとおり印を付ける。 */
 export function releaseIfDrawnOnly(mesh: THREE.Mesh) {
   const geometry = mesh.geometry;
-  // 棟ごとの値を形に持つ物（1969年の家並み）は、街区が替わるたびに値を書き換え、形ごと写して広げる（instancedReuse.ts）。
-  if ((geometry as THREE.InstancedBufferGeometry).isInstancedBufferGeometry) return;
-  if (Object.values(geometry.attributes).some((attribute) => (attribute as THREE.InstancedBufferAttribute).isInstancedBufferAttribute)) return;
+  if (hasValuesPerInstance(geometry)) return;
   for (let node: THREE.Object3D | null = mesh; node; node = node.parent) {
-    const keptByName = releasingRoots.get(node);
-    if (keptByName) return releaseArraysAfterUpload(geometry, keptByName(mesh.name));
+    const root = releasingRoots.get(node);
+    if (root) return releaseArraysAfterUpload(geometry, root.keptByName(mesh.name));
   }
 }
 

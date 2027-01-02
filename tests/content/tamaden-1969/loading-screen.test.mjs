@@ -18,7 +18,7 @@ import {
   townWithin,
   trackStartupLoad,
 } from "../../../content/tamaden-1969/runtime/loadingProgress.ts";
-import { creepAt, percentAt, percentSteps } from "../../../content/tamaden-1969/runtime/loadingCreep.ts";
+import { ONES, TENS, countKeyframes, creepAt, percentAt, percentSteps, stripTransform } from "../../../content/tamaden-1969/runtime/loadingCreep.ts";
 import { createTileStreamer } from "../../../content/tamaden-1969/runtime/tileStreamer.ts";
 
 const root = new URL("../../../", import.meta.url);
@@ -253,5 +253,35 @@ test("帯の数字は、どの伸びの途中でも帯の長さと合う", () =>
     }
     // 次の区切りは、伸びの途中から始まる。
     from = creepAt(creep, seconds * 0.3);
+  }
+});
+
+test("十の位と一の位の帯を合わせると、0〜100のどれも、その数字と％に読める", () => {
+  // ずらした量から、見えている行を引く。
+  const shown = (strip, percent) => strip.rows[Math.round(-Number(/\((.*)%\)/.exec(stripTransform(strip, percent))[1]) / 100 * strip.rows.length)];
+  for (let percent = 0; percent <= 100; percent += 1) {
+    assert.equal(`${shown(TENS, percent)}${shown(ONES, percent)}`.trim(), `${percent}%`);
+  }
+  // iPhone の Safari が層を小分けにする高さ（1024）より、ずっと短い。字はいちばん大きくて 15 px、1行 1.5em。
+  for (const { rows } of [TENS, ONES]) assert.ok(rows.length * 15 * 1.5 < 512);
+});
+
+test("数字の帯は、段を使わないまっすぐな動きだけで、帯の長さの百分率に止まって見える", () => {
+  for (const creep of [{ from: 0, to: 0.12, seconds: 14 }, { from: 0.37, to: 0.53, seconds: 40 }, { from: 0.5, to: 0.5, seconds: 3 }, { from: 0.1, to: 0.9, seconds: 2 }]) {
+    const keys = countKeyframes(creep);
+    assert.equal(keys[0].offset, 0);
+    assert.equal(keys.at(-1).offset, 1);
+    assert.ok(keys.every((key, i) => i === 0 || key.offset >= keys[i - 1].offset), "時間が戻る");
+    let between = 0;
+    for (let i = 0; i <= 2000; i += 1) {
+      const at = i / 2000;
+      const next = Math.max(1, keys.findIndex((key) => key.offset >= at));
+      const [a, b] = [keys[next - 1], keys[next]];
+      const shown = b.offset > a.offset ? a.percent + (b.percent - a.percent) * ((at - a.offset) / (b.offset - a.offset)) : b.percent;
+      if (Math.abs(shown - Math.round(shown)) > 1e-6) between += 1;
+      assert.ok(Math.abs(shown - percentAt(creepAt(creep, at * creep.seconds))) <= 1 + 1e-6, `${at}: ${shown}`);
+    }
+    // 替わる途中の、2つの数字にまたがる時間。1つの替わりは 0.002 秒。
+    assert.ok(between / 2000 * creep.seconds <= keys.length / 2 * 0.002 + 0.01, `またがる時間が長い：${between}`);
   }
 });

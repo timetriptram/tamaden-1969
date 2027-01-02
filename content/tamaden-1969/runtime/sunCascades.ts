@@ -21,6 +21,7 @@
 //   影でも見分けがつかない。影の行列は描いたときにだけ組み直されるので、描かなかった frame も
 //   影マップと行列は食い違わない。カメラが段の幅の割に大きく動いたり向きを変えたりしたときは
 //   その frame で描く。
+import { drawsDepthOnly } from "./depthOnlyTargets.ts";
 import * as THREE from "three";
 import { CSMFrustum } from "three/examples/jsm/csm/CSMFrustum.js";
 import { CSMShadowNode } from "three/examples/jsm/csm/CSMShadowNode.js";
@@ -69,8 +70,8 @@ interface ShadowRenderTargetOwner {
  *
  * three の影は、深度の描画先とは別に、同じ大きさの RGBA8 の色の描画先を作る。色を読むのは
  * 透ける物の色つきの影（`renderer.shadowMap.transmitted`）だけで、この作品は使っていない。
- * 影の描画では黒を書くだけである。WebGPU では描画先の大きさを揃えるので色の描画先は
- * 無くせないが、R8 にすれば 4096²＋2048²×2 の3段で 96 → 24 MB になる。
+ * 影の描画では黒を書くだけである。WebGPU では色の描画先そのものを作らない（depthOnlyTargets.ts）。WebGL2 の予備では
+ * 無くせないので、R8 にして 4096²＋2048²×2 の3段で 96 → 24 MB にする。
  *
  * 深度も32ビットから16ビットにして、3段で 96 → 48 MB にする。電車のまわりの1枚（奥行き 230 m）で
  * 1目盛りが約 3.5 mm、俯瞰の遠い段でも偏り（normalBias）より細かい。
@@ -82,6 +83,7 @@ function narrowShadowTargets(node: ShadowRenderTargetOwner) {
     target.shadowMap.texture.format = THREE.RedFormat;
     target.shadowMap.texture.type = THREE.UnsignedByteType;
     target.depthTexture.type = THREE.UnsignedShortType;
+    drawsDepthOnly(target.shadowMap);
     return target;
   };
 }

@@ -1042,6 +1042,8 @@ button { color: inherit; }
   .loading-thanks { font-size: min(12px, 1.5vw); }
   .loading-foot { font-size: min(12px, 1.45vw); font-feature-settings: "palt"; }
 }
+/* 長押しが効いて、ページが替わるまで（2027-01-02 作者、画で b）。字を1つだけ出す。押した升は指に隠れ、後ろで電車も走り続けるので、画面を暗くして真ん中に置く。 */
+.restarting { position: fixed; z-index: 200; inset: 0; display: grid; place-items: center; color: #f3eee4; background: rgba(28,34,49,.72); font-family: var(--font-sans); font-size: 24px; font-weight: 700; letter-spacing: .06em; }
 .loading-now { margin: 0; font-weight: 700; color: #e0a458; }
 .loading-failed p { margin: 0; font-size: 13.5px; line-height: 1.7; }
 .loading-failed .loading-now { margin-bottom: 4px; font-size: 19px; }
@@ -1051,10 +1053,11 @@ button { color: inherit; }
 .loading-bar .loading-now { position: relative; height: 100%; padding: 0 12px; display: flex; align-items: center; gap: 6px; font-size: min(15px, 4vw); white-space: nowrap; font-weight: 600; color: #f3eee4; }
 @media (max-width: 359px) { .loading-bar .loading-now { padding: 0 6px; } }
 .loading-screen[lang="en"] .loading-bar .loading-now { font-size: min(15px, 3.7vw); }
-/* 0〜100を縦に並べて送る（LoadingFill.tsx）。1行の高さは LINE_EM と同じ。 */
+/* 十の位と、一の位＋％を、別々に縦に並べて送る（LoadingFill.tsx）。 */
 .loading-count { display: flex; line-height: 1.5; font-weight: 700; font-variant-numeric: tabular-nums; }
-.loading-count > span { height: 1.5em; min-width: 2ch; overflow: hidden; text-align: right; }
-.loading-count > span > span { display: block; white-space: pre; animation: loading-first-count 14s linear both; }
+.loading-count > span { height: 1.5em; overflow: hidden; text-align: right; }
+.loading-count > span > span { display: block; white-space: pre; animation: loading-first-tens 14s linear both; }
+.loading-count > span + span > span { animation-name: loading-first-ones; }
 .loading-remaining { margin-left: auto; font-variant-numeric: tabular-nums; }
 .loading-fill { position: absolute; inset: 0; background: #7e684e; transform-origin: left center; animation: loading-first 14s cubic-bezier(.15,.65,.35,1) backwards; }
 /* 最初の HTML には塗りの行き先しか無いので、始めの区切りだけ 0 から伸ばす。 */

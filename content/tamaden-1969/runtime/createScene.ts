@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { BODY_MAX_HALF_WIDTH, D_VEH_EYE } from "./deha200Geometry";
 import { INTERIOR_FLOOR_THICKNESS_M, INTERIOR_FLOOR_TOP_Y } from "./deha200Interior.ts";
 import { createBodyPaintFlatTexture } from "./proceduralTextures";
+import { answered } from "./answerLimit.ts";
 import { loadKtx2Texture } from "./compressedTextures.ts";
 import { preloadBakedTextures } from "./bakedTextures.ts";
 import { relabelFleetNumber } from "./deha200Body";
@@ -373,11 +374,11 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
   // 街の形は、描いたら JS の側の頂点を捨てる（gpuOnlyGeometry.ts）。開発の画面では、軌道の点検（clearanceAudit.ts、
   // auditCabRoute）と運転席の視界の点検（cabView.ts）が読むので残す。
   const keepForAudits = import.meta.env.DEV;
-  if (!keepForAudits) releasesArrays(worldRoot, arraysReadByDrape);
+  if (!keepForAudits) releasesArrays(worldRoot, arraysReadByDrape, "town");
   // 版の切り替え（editionChange.ts）。眠らせる版は1つまで。
   const edition = createEditionChange({ worldRoot, dispose: disposeSubtree });
 
-  const { renderer, hooks, link } = await createNodeRenderer(canvas);
+  const { renderer, hooks, link } = await answered(createNodeRenderer(canvas), "描画の用意");
   pipelineLink = link;
   nodeHooks = hooks;
   installNodeSightAids(hooks);
@@ -398,10 +399,10 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
     }
   };
 
-  const { sky, environmentTexture, skyEquirect, setEdition: setSkyEdition, syncLook: syncSkyLook } = await createNodeAtmosphere(renderer, SUN_DIRECTION, hooks);
+  const { sky, environmentTexture, skyEquirect, setEdition: setSkyEdition, syncLook: syncSkyLook } = await answered(createNodeAtmosphere(renderer, SUN_DIRECTION, hooks), "空の用意");
   // 空・環境マップ・霧の空の写しは一度しか描かない。描き終えたここから、リンクを待たずに進める。
   pipelineLink?.arm();
-  const { createSkyFogNode } = await import("./nodeSkyFog.ts");
+  const { createSkyFogNode } = await answered(import("./nodeSkyFog.ts"), "霧の用意");
   (scene as THREE.Scene & { fogNode?: unknown }).fogNode = createSkyFogNode(worldFog as THREE.FogExp2, skyEquirect, SKY_FOG_UNIFORMS, () => scene.fog !== null);
   scene.add(sky);
   scene.environment = environmentTexture;
@@ -1101,7 +1102,7 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
   canvas.dataset.vehicleFrozenTransforms = String(freezeStaticVehicleTransforms(train));
   // まとめた元の部品を読むのは、視界の点検だけ。
   if (!keepForAudits) {
-    releasesArrays(train);
+    releasesArrays(train, undefined, "train");
     vehicleRenderMerge.sources.forEach((source) => source.removeFromParent());
   }
   scene.add(train);
@@ -1146,7 +1147,7 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
     // 車番は器ごと（2本目は1本目の複製なので、張り替える前に複製する）。
     relabelFleetNumber(unit.root, OTHER_TRAIN_FLEET_NUMBERS[index % OTHER_TRAIN_FLEET_NUMBERS.length]);
     unit.root.visible = false;
-    if (!keepForAudits) releasesArrays(unit.root);
+    if (!keepForAudits) releasesArrays(unit.root, undefined, "train");
     scene.add(unit.root);
     otherTrainUnits.push(unit);
   }
@@ -1208,7 +1209,7 @@ export async function createScene(canvas: HTMLCanvasElement, scenarioId: Scenari
   inspectionStudio.visible = false;
   scene.add(inspectionStudio);
 
-  const { renderPass, gtaoPass, bloomPass, composer } = await createPostProcessing(renderer, scene, camera);
+  const { renderPass, gtaoPass, bloomPass, composer } = await answered(createPostProcessing(renderer, scene, camera), "後処理の用意");
   beginEditionSweep = (historical) => composer.beginEditionSweep(historical);
   composer.sweepFocus = train;
 

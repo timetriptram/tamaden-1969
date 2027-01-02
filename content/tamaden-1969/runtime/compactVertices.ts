@@ -2,7 +2,7 @@
 //
 // three の形は、どれも1つの数を 32 bit の浮動小数で持つ。向きと色と、写真1枚の中の uv は −1〜1 か 0〜1 に収まるので、
 // 16 bit の整数で足りる（向きの誤差は約 0.002 度、uv は 2048 px の写真で 1/32 px）。1頂点の向きが 12 → 8 byte、
-// 色が 12 → 8、uv が 8 → 4 になる。位置は、街の座標のままの物があるので 32 bit で残す。
+// 色が 12 → 8、uv が 8 → 4 になる。位置はここでは替えない（街の形だけ coarsePositions.ts で替える）。
 //
 // 替えるのは、初めて描く直前。組み立ての途中（まとめ・複製・切り分け）は、どれも同じ型の配列を前提にしている。
 import * as THREE from "three";
@@ -28,9 +28,29 @@ function compactArray(source: Float32Array, to: "snorm16" | "unorm16") {
   return target;
 }
 
+const SHORT_INDEX_LIMIT = 65535;
+/** 16 bit のまま GPU へ送る番号表。three は 16 bit の番号も 32 bit に広げてから送る。 */
+const shortIndexes = new WeakSet<THREE.BufferAttribute>();
+
+/** 頂点の番号表を、頂点が 65,535 個までの形では 16 bit で持つ。描いたあとに書き直す番号表（`keepArrays`）は替えない。 */
+function compactIndex(geometry: THREE.BufferGeometry) {
+  const { index } = geometry;
+  const kept = geometry.userData.keptArrays as readonly string[] | undefined;
+  if (!index || shortIndexes.has(index) || kept?.includes("index") || index.usage !== THREE.StaticDrawUsage || index.array.length === 0) return;
+  if (geometry.attributes.position.count > SHORT_INDEX_LIMIT || (index as unknown as THREE.InstancedBufferAttribute).isInstancedBufferAttribute) return;
+  if (!(index.array instanceof Uint16Array)) {
+    const array = Uint16Array.from(index.array);
+    freeIfSole(index.array);
+    markSoleArray(array);
+    index.array = array;
+  }
+  shortIndexes.add(index);
+}
+
 /** 形の向き・色・uv を小さい数に替える。属性の物はそのままで中身だけを替えるので、同じ属性を使うほかの形にも効く。 */
 export function compactVertices(geometry: THREE.BufferGeometry) {
   if (keepsEveryArray(geometry)) return;
+  compactIndex(geometry);
   for (const [name, to] of Object.entries(COMPACT)) {
     const attribute = geometry.attributes[name] as THREE.BufferAttribute | undefined;
     if (!attribute || !(attribute.array instanceof Float32Array) || attribute.array.length === 0) continue;
@@ -52,7 +72,7 @@ type AttributeUtils = { createAttribute(attribute: THREE.BufferAttribute, usage:
 type GpuBackend = { isWebGPUBackend?: boolean; device: { createBuffer(descriptor: { label: string; size: number; usage: number; mappedAtCreation: boolean }): GpuBuffer }; attributeUtils: AttributeUtils; get(attribute: THREE.BufferAttribute): GpuAttributeRecord };
 
 /**
- * 16 bit の3つ組（向き・色）を GPU へ送る所を、頂点ごとの使い捨て無しに替える。
+ * 16 bit と 8 bit の3つ組（向き・色・街の位置）を GPU へ送る所を、頂点ごとの使い捨て無しに替える。
  *
  * WebGPU の頂点は 4 byte の倍数で並べるので、three は3つ組を4つ組へ広げてから送る。その広げ方は、広げた写しを
  * 1つ作ったうえ、頂点1つごとに `subarray` で小さな物を作る。街と電車で約300万個になり、初めて描くとき
@@ -65,13 +85,22 @@ export function installPaddedUpload(renderer: unknown) {
   const create = attributeUtils.createAttribute.bind(attributeUtils);
   attributeUtils.createAttribute = (attribute, usage) => {
     const { array, itemSize, count } = attribute;
-    const triple = (array instanceof Int16Array || array instanceof Uint16Array) && attribute.normalized && itemSize === 3;
+    if (shortIndexes.has(attribute) && array instanceof Uint16Array && array.length > 0) {
+      const record = backend.get(attribute);
+      if (record.buffer) return;
+      const buffer = backend.device.createBuffer({ label: attribute.name, size: Math.ceil(array.byteLength / 4) * 4, usage, mappedAtCreation: true });
+      new Uint16Array(buffer.getMappedRange()).set(array);
+      buffer.unmap();
+      record.buffer = buffer;
+      return;
+    }
+    const triple = (array instanceof Int16Array || array instanceof Uint16Array || array instanceof Int8Array) && attribute.normalized && itemSize === 3;
     const plain = !(attribute as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute
       && !(attribute as unknown as { isStorageBufferAttribute?: boolean }).isStorageBufferAttribute
       && !(attribute as unknown as { isStorageInstancedBufferAttribute?: boolean }).isStorageInstancedBufferAttribute;
     const record = triple && plain && count > 0 ? backend.get(attribute) : null;
     if (!record || record.buffer) return create(attribute, usage);
-    const buffer = backend.device.createBuffer({ label: attribute.name, size: count * 8, usage, mappedAtCreation: true });
+    const buffer = backend.device.createBuffer({ label: attribute.name, size: count * 4 * array.BYTES_PER_ELEMENT, usage, mappedAtCreation: true });
     const target = new (array.constructor as Int16ArrayConstructor)(buffer.getMappedRange());
     for (let vertex = 0, from = 0, to = 0; vertex < count; vertex += 1, from += 3, to += 4) {
       target[to] = array[from];

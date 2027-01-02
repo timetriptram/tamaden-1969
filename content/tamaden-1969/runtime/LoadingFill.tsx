@@ -3,17 +3,14 @@
 // 読み込みの帯の中身：塗り・光・「空と光を準備中 36%」・右の添え書き。読み込みの画面（TrainSimulator.tsx）と、開いた直後の画の下の帯
 // （FilmCaption.tsx）で同じ物を使う。
 import { useLayoutEffect, useRef } from "react";
-import { CREEP_EASING, creepAt, percentAt, percentSteps, type Creep } from "./loadingCreep.ts";
+import { CREEP_EASING, ONES, TENS, countKeyframes, creepAt, percentAt, stripTransform, type Creep, type DigitStrip } from "./loadingCreep.ts";
 import { INITIAL_LOADING_STATE, loadingFill, loadSegments, type LoadingState, type LoadSegment } from "./loadingProgress.ts";
-
-/** 数字の1行の高さ [em]。CSS の `.loading-count` と同じ。 */
-const LINE_EM = 1.5;
-const NUMBERS = Array.from({ length: 101 }, (_, percent) => percent).join("\n");
-const atPercent = (percent: number) => `translateY(${-percent * LINE_EM}em)`;
 
 // プログラムが届くまでは、CSS だけで帯と数字を進める。
 const FIRST: Creep = (({ fraction, seconds }) => ({ from: 0, to: fraction, seconds }))(loadingFill(INITIAL_LOADING_STATE, loadSegments(1)));
-const FIRST_COUNT_CSS = `@keyframes loading-first-count{${percentSteps(FIRST).map(({ percent, offset }) => `${(offset * 100).toFixed(2)}%{transform:${atPercent(percent)};animation-timing-function:step-end}`).join("")}100%{transform:${atPercent(percentAt(FIRST.to))}}}`;
+const firstCount = (name: string, strip: DigitStrip) =>
+  `@keyframes ${name}{${countKeyframes(FIRST).map(({ percent, offset }) => `${(offset * 100).toFixed(3)}%{transform:${stripTransform(strip, percent)}}`).join("")}}`;
+const FIRST_COUNT_CSS = firstCount("loading-first-tens", TENS) + firstCount("loading-first-ones", ONES);
 
 // いまの伸び。帯は画面が替わっても続きから伸ばすので、部品の外に持つ。
 let current: { state: LoadingState; creep: Creep; startedAt_ms: number } | null = null;
@@ -31,17 +28,21 @@ function creepFor(state: LoadingState, segments: readonly LoadSegment[], fill: H
 
 export function LoadingFill({ state, segments, label, note }: { state: LoadingState; segments: readonly LoadSegment[]; label: string; note?: string }) {
   const fillRef = useRef<HTMLSpanElement>(null);
-  const countRef = useRef<HTMLSpanElement>(null);
+  const tensRef = useRef<HTMLSpanElement>(null);
+  const onesRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     const fill = fillRef.current;
-    const count = countRef.current;
-    if (!fill || !count || state.segment === "program") return;
+    const tens = tensRef.current;
+    const ones = onesRef.current;
+    if (!fill || !tens || !ones || state.segment === "program") return;
     const { creep, startedAt_ms } = creepFor(state, segments, fill);
     const timing = { duration: creep.seconds * 1000, fill: "forwards" as const };
-    const steps = percentSteps(creep);
+    const count = (element: HTMLElement, strip: DigitStrip) =>
+      element.animate(countKeyframes(creep).map(({ percent, offset }) => ({ transform: stripTransform(strip, percent), offset })), timing);
     const moves = [
       fill.animate([{ transform: `scaleX(${creep.from})` }, { transform: `scaleX(${creep.to})` }], { ...timing, easing: CREEP_EASING }),
-      count.animate([...steps.map(({ percent, offset }) => ({ transform: atPercent(percent), offset, easing: "step-end" })), { transform: atPercent(steps[steps.length - 1].percent), offset: 1 }], timing),
+      count(tens, TENS),
+      count(ones, ONES),
     ];
     for (const move of moves) move.currentTime = performance.now() - startedAt_ms;
     return () => { for (const move of moves) move.cancel(); };
@@ -55,7 +56,10 @@ export function LoadingFill({ state, segments, label, note }: { state: LoadingSt
       <span className="loading-shimmer" />
       <span className="loading-now">
         <span>{label}</span>
-        <b className="loading-count" aria-hidden="true"><span><span ref={countRef} style={{ transform: atPercent(percentAt(FIRST.to)) }}>{NUMBERS}</span></span>%</b>
+        <b className="loading-count" aria-hidden="true">
+          <span><span ref={tensRef} style={{ transform: stripTransform(TENS, percentAt(FIRST.to)) }}>{TENS.rows.join("\n")}</span></span>
+          <span><span ref={onesRef} style={{ transform: stripTransform(ONES, percentAt(FIRST.to)) }}>{ONES.rows.join("\n")}</span></span>
+        </b>
         <span className="loading-remaining">{note}</span>
       </span>
     </>

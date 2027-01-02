@@ -76,3 +76,21 @@ test("3つ組を GPU へ送る近道は、three が送るのと同じ中身・�
   ];
   for (const attribute of cases) assert.deepEqual(send(attribute.clone(), true), send(attribute.clone(), false));
 });
+
+test("番号表は、頂点の少ない形だけ 16 bit になり、指す頂点は変わらない。書き直す番号表は替えない", () => {
+  const wideIndex = () => {
+    const geometry = new THREE.TorusKnotGeometry(1, 0.3, 40, 8);
+    return geometry.setIndex(new THREE.BufferAttribute(Uint32Array.from(geometry.index.array), 1));
+  };
+  const small = wideIndex();
+  const before = [...small.index.array];
+  const rewritten = wideIndex();
+  keepArrays(rewritten, ["index"]);
+  const many = new THREE.BufferGeometry();
+  many.setAttribute("position", new THREE.BufferAttribute(new Float32Array(70000 * 3), 3));
+  many.setIndex(new THREE.BufferAttribute(Uint32Array.of(0, 69999, 3), 1));
+  [small, rewritten, many].forEach(compactVertices);
+  assert.ok(small.index.array instanceof Uint16Array);
+  assert.deepEqual([...small.index.array], before);
+  assert.ok(rewritten.index.array instanceof Uint32Array && many.index.array instanceof Uint32Array);
+});

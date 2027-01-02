@@ -4,6 +4,7 @@ import {
   DEVICE_LOST_RELOAD_GAP_MS,
   RESUME_MAX_AGE_MS,
   clearResume,
+  forgetDeviceLoss,
   prepareDeviceLostReload,
   readResume,
   saveResume,
@@ -32,6 +33,19 @@ test("普通に閉じたら戻さない", () => {
   assert.equal(readResume(storage, 2000), null);
 });
 
+test("画質を替えたら、前に GPU を失った時刻を忘れて、また1回だけ自動で乗り直せる", () => {
+  const storage = memoryStorage();
+  prepareDeviceLostReload(storage, state(10_000), 10_000);
+  forgetDeviceLoss(storage);
+  assert.equal(readResume(storage, 20_000).distance_m, 2400);
+  assert.equal(prepareDeviceLostReload(storage, state(30_000), 30_000), true);
+  // 走り出してから替えるときは、消してから書く。渡す状態に前の時刻が付いていても、書き戻さない。
+  const carried = readResume(storage, 40_000);
+  clearResume(storage);
+  saveResume(storage, carried);
+  assert.equal(prepareDeviceLostReload(storage, state(50_000), 50_000), true);
+});
+
 test("古すぎる記録では戻さない", () => {
   const storage = memoryStorage();
   saveResume(storage, state(1000));
@@ -53,6 +67,8 @@ test("GPU を失ったら読み直す。読み直してすぐまた失ったら�
   // 読み直したあとも走りながら書き続ける。読み直した時刻は残る。
   saveResume(storage, { ...state(20_000), distance_m: 2600 });
   assert.equal(prepareDeviceLostReload(storage, state(30_000), 30_000), false);
+  // 読み込んで少し乗ってから（4分後）失っても、読み直さずに知らせを出す。
+  assert.equal(prepareDeviceLostReload(storage, state(250_000), 250_000), false);
   // 間が空けば、また読み直してよい。
   const later = 10_000 + DEVICE_LOST_RELOAD_GAP_MS + 1;
   assert.equal(prepareDeviceLostReload(storage, state(later), later), true);

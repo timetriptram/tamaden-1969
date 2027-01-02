@@ -111,12 +111,13 @@ function shares(object: THREE.Object3D, material: THREE.Material): object is THR
 /**
  * シェーダを使い回す鍵を、シェーダの中身に関わらない違いを除いて出し直す。
  * - 頂点を番号（index）で引くかどうか。シェーダは、引いたあとの頂点しか見ない。パイプラインも三角形の並びでは変わらない。
+ * - 頂点の数が割合（normalized）か。位置を戻す式はどの形にも通す（coarsePositions.ts）ので、シェーダには同じ小数で届く。
  * - InstancedMesh の uuid。替わりに、1本ごとの色を持つかを入れる。
  */
 function shaderKeyOf(renderObject: RenderObjectLike, instanced: THREE.InstancedMesh | null) {
   const { object } = renderObject;
   const geometryKey = renderObject.getGeometryCacheKey();
-  renderObject.getGeometryCacheKey = () => geometryKey.replace(/index,$/, "");
+  renderObject.getGeometryCacheKey = () => geometryKey.replace(/index,$/, "").replaceAll(",n,", ",");
   if (instanced) renderObject.object = Object.create(instanced, { uuid: { value: instanced.instanceColor ? "instanced-coloured" : "instanced" } });
   const key = renderObject.getCacheKey();
   renderObject.object = object;
@@ -169,7 +170,7 @@ export function installSharedInstancing(renderer: unknown) {
     const renderObject = create(...args);
     const mesh = renderObject.object as THREE.Mesh;
     if (!shares(mesh, renderObject.material)) {
-      if (mesh.geometry.index) keys.set(renderObject, shaderKeyOf(renderObject, null));
+      if (mesh.isMesh) keys.set(renderObject, shaderKeyOf(renderObject, null));
       return renderObject;
     }
     keys.set(renderObject, shaderKeyOf(renderObject, mesh));

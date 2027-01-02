@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { dataUrl } from "./dataUrl.ts";
+import { answered } from "./answerLimit.ts";
+import { fetchTileJson } from "./tileFetch.ts";
 
 // canvas で描くテクスチャのうち、大きい物は build のときに焼いて KTX2 にしてある。
 //
@@ -27,19 +28,44 @@ interface BakeSources {
 }
 const bakeSources = () => (globalThis as { __tamadenBakeSources?: BakeSources }).__tamadenBakeSources;
 
-/** 焼いた KTX2 を全部読む。テクスチャを使う物を組む前に待つ。 */
+/**
+ * 1枚を待つ上限 [秒]（assumed）。始めの1枚は、変換の wasm と、裏で先取りしているほかのデータと、細い回線を分け合う。
+ * 0.5 Mbps で約 170 秒と見積もった（測っていない）ので、ほかの待ちより長くする。
+ */
+const BAKED_LIMIT_S = 240;
+/** 読めなかったときに読み直すまでの間 [ms]。街の索引（tileFetch.ts の fetchIndexJson）と同じ。 */
+const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000];
+
+/**
+ * 読めなければ、間を空けて読み直す。スリープをまたいだ要求は、戻ったときに打ち切られ（tileFetch.ts）、そのあと
+ * 何秒かは回線も戻っていないことがある。
+ */
+async function withRetries<T>(load: () => Promise<T>): Promise<T> {
+  for (const delay_ms of RETRY_DELAYS_MS) {
+    try {
+      return await load();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, delay_ms));
+    }
+  }
+  return load();
+}
+
+/**
+ * 焼いた KTX2 を全部読む。テクスチャを使う物を組む前に待つ。届かないときに canvas で描いて済ませることはしない
+ * （全部描くと、iPhone の大きさで約 108 MB 増え、細い回線の代わりにページが落ちる）。
+ */
 export async function preloadBakedTextures(loadCompressedTexture: (url: string) => Promise<THREE.Texture>) {
   if (bakeSources()) return;
-  const response = await fetch(dataUrl(`${BAKED_TEXTURES_BASE_URL}manifest.json`));
-  if (!response.ok) throw new Error(`焼いたテクスチャの目録が読めない（${response.status}）`);
-  const manifest = await response.json() as BakedTexturesManifest;
+  const manifest = await answered(withRetries(() => fetchTileJson<BakedTexturesManifest>(`${BAKED_TEXTURES_BASE_URL}manifest.json`)), "焼いたテクスチャの目録", BAKED_LIMIT_S);
+  if (!manifest) throw new Error("焼いたテクスチャの目録が無い");
   // 起動のたびに読み直す。読んだ物は GPU へ送ったあと中身を捨てる（compressedTextures.ts）ので、
   // 前の起動の物を新しい renderer では使えない。
   baked.clear();
   // 1枚ずつ読む。14枚を一度に変換すると、読み込みの間のヒープの山が少し高かった（約 20 MB）。
   // 全部で 1.7 MB ほどなので、起動の時間は変わらなかった。
   for (const [id, { file }] of Object.entries(manifest.textures)) {
-    baked.set(id, await loadCompressedTexture(`${BAKED_TEXTURES_BASE_URL}${file}`));
+    baked.set(id, await answered(withRetries(() => loadCompressedTexture(`${BAKED_TEXTURES_BASE_URL}${file}`)), `焼いたテクスチャ ${file} `, BAKED_LIMIT_S));
   }
 }
 

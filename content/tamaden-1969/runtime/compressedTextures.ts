@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
 import * as THREE from "three";
 import type { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
-import { dataUrl } from "./dataUrl.ts";
 import { DROPPED_PHOTO_LEVELS, deviceKindStore } from "./deviceBudget.ts";
 import { createIdleStop } from "./idleStop.ts";
 import { takePrefetched } from "./startupPrefetch.ts";
+import { fetchTileBytes } from "./tileFetch.ts";
 
 // GPU で圧縮したまま持つテクスチャ（KTX2、Basis Universal）。
 //
@@ -18,6 +18,9 @@ import { takePrefetched } from "./startupPrefetch.ts";
 
 let loaderPromise: Promise<KTX2Loader> | null = null;
 
+/** 写真を打ち切るまで。いちばん大きい物（2025年版の遠景用、約 1.4 MB）を、電車のファイルと同じ長さで待つ。 */
+const PHOTO_FETCH_TIMEOUT_MS = 90_000;
+
 /**
  * 変換の Worker（最大4本）は、手が空いたら止める。走っている間も新しい街の写真は届くが、そのときは three の
  * WorkerPool が作り直す（wasm は手元に残した物を渡すので、回線は使わない）。`loader.dispose()` は Worker の
@@ -27,7 +30,7 @@ const TRANSCODER_IDLE_MS = 5_000;
 const transcoding = createIdleStop(() => { void loaderPromise?.then((loader) => loader.workerPool.dispose()); }, TRANSCODER_IDLE_MS);
 
 function ktx2Loader(renderer: THREE.WebGLRenderer) {
-  loaderPromise ??= import("three/examples/jsm/loaders/KTX2Loader.js").then(({ KTX2Loader: Loader }) => {
+  loaderPromise ??= import("three/examples/jsm/loaders/KTX2Loader.js").then(async ({ KTX2Loader: Loader }) => {
     const loader = new Loader();
     // 開発サーバでは、変換の wasm の置き場をはっきり渡す。KTX2Loader は
     // `new URL("../libs/basis/…", import.meta.url)` で探すが、vite が依存を束ね直すと
@@ -39,7 +42,12 @@ function ktx2Loader(renderer: THREE.WebGLRenderer) {
     // WebGPURenderer は init のあとに渡す（renderPipeline.ts で await している）。
     // 型は WebGLRenderer のものを借りているので、ここで戻す。
     loader.detectSupport(renderer as unknown as Parameters<KTX2Loader["detectSupport"]>[0]);
+    // 変換の wasm もここで待つ。読めなかったとき、loader はその失敗を覚えてしまうので、loader ごと作り直す。
+    await loader.init();
     return loader;
+  }).catch((error: unknown) => {
+    loaderPromise = null;
+    throw error;
   });
   return loaderPromise;
 }
@@ -73,7 +81,8 @@ export async function loadKtx2Texture(renderer: THREE.WebGLRenderer, url: string
   const loader = await ktx2Loader(renderer);
   // 起動の先取りに在ればそれを使う（startupPrefetch.ts）。
   const buffer = await takePrefetched(url)
-    ?? await new THREE.FileLoader().setResponseType("arraybuffer").loadAsync(dataUrl(url)) as ArrayBuffer;
+    ?? await fetchTileBytes(url, { timeoutMs: PHOTO_FETCH_TIMEOUT_MS });
+  if (!buffer) throw new Error(`${url} が無い`);
   const texture = await transcoding.run(() => new Promise<THREE.Texture>((resolve, reject) => { loader.parse(buffer, resolve, reject); }));
   // 起動のはじめに読む物は、端末の種類が固まる（描き始める）前に届く。
   deviceKindStore.whenLocked((kind) => dropPhotoLevels(texture, DROPPED_PHOTO_LEVELS[kind]));

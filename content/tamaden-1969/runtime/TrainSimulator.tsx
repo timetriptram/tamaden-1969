@@ -395,7 +395,7 @@ export default function TrainSimulator() {
   if (onSlope && !slopeTaught) setSlopeTaught(true);
   const { phases: leverGuide, learned: leverGuideLearned, setLearned: setLeverGuideLearned } = useLeverGuide(loadingStore, practiceLever, resume !== null);
   const speedTip = useSpeedTip(snapshot.speed, practised && !slopeTaught && practice === null && !viewTips.shown);
-  const { reloadAfterDeviceLoss, reloadAndContinue, reloadWithQuality } = useSessionResume({ controlsRef, resume, scenarioId, worldLifecycle, warpToStop, changeDirection, changeCamera });
+  const { restarting, restartAfterDeviceLoss, restartHere, restartWithQuality, restartFromStart, retryAfterFailure } = useSessionResume({ controlsRef, resume, scenarioId, worldLifecycle, warpToStop, changeDirection, changeCamera });
   /**
    * もう描けない（GPU を失った知らせか、描けないコマの続き。renderFailure.ts）。同じ所から読み直す。続けて失うときは
    * 端末がもたないので、音と電車を止めて、そう書く（前は何も出さず、把手と音だけが生きて固まって見えた。2026-12-26 作者）。
@@ -408,12 +408,16 @@ export default function TrainSimulator() {
       if (renderDeadHandledRef.current) return;
       renderDeadHandledRef.current = true;
       recordFailure("drawing");
-      if (reloadAfterDeviceLoss()) return;
-      controlsRef.current.sim.running = false;
-      if (isSoundOn()) void setSoundEnabled(false);
-      setRenderDead(true);
+      const giveUp = () => {
+        controlsRef.current.sim.running = false;
+        if (isSoundOn()) void setSoundEnabled(false);
+        setRenderDead(true);
+        // 描けないまま回し続けて、端末を熱くしない。ここから先は、ページごと開き直すしかない。
+        frameLoopRef.current?.stop();
+      };
+      if (!restartAfterDeviceLoss(giveUp)) giveUp();
     };
-  }, [reloadAfterDeviceLoss, isSoundOn, setSoundEnabled, recordFailure]);
+  }, [restartAfterDeviceLoss, isSoundOn, setSoundEnabled, recordFailure]);
   // 5 秒戻す（rewindHistory.ts、2026-12-03 作者）。記録は描画ループが持ち、再生ボタンの左のボタンが使う。
   // 戻せないとき（走った時間が 5 秒に満たない・撮影の記録の間）はボタンが薄くなり、押しても何もしない。
   const frameLoopRef = useRef<ReturnType<typeof startFrameLoop> | null>(null);
@@ -694,6 +698,8 @@ export default function TrainSimulator() {
       ui: { setWorldLifecycle, setFilmBeat, setSnapshot, setDebugMetrics, setCabGauges, setPassengerSeated, setPassengerSeatNearby, setSightShot, setViewpointReadout, loadingStore, setRewindReady, onRenderDead: () => onRenderDeadRef.current() },
     });
     frameLoopRef.current = loop;
+    // 場面を組んでいる間に失っていたら、three は黙って何も描かないので、幕が開いても何も映らない。
+    if ((renderer as unknown as { _isDeviceLost?: boolean })._isDeviceLost) onRenderDeadRef.current();
     const detachPointerInput = attachPointerInput({
       canvas,
       camera,
@@ -892,9 +898,9 @@ export default function TrainSimulator() {
           ) : (<>
             <div className="menu-tiles">
             {/* 読み込みの画面へ戻る。全画面やホーム画面から開いたときは、ブラウザの読み直しが使えない（2026-12-25 作者）。
-                読み込みは長いので、押し間違えないよう2度押しにし、
-                ☰ を続けて押した指からいちばん遠い左端に置く。読み直すと pagehide で乗り直しの記録も消え、始発から始まる。 */}
-            <HoldTile role="menuitem" icon="restart" name={tr("リセット", "Reset")} holdName={tr("長押し", "Hold")} label={tr("リセット（長押しで、読み込みの画面からやり直す）", "Reset (hold to go back to the loading screen)")} onHold={() => window.location.reload()} />
+                読み込みは長いので、押し間違えないよう長押しにし、
+                ☰ を続けて押した指からいちばん遠い左端に置く。乗り直しの記録も消え、始発から始まる。 */}
+            <HoldTile role="menuitem" icon="restart" name={tr("リセット", "Reset")} holdName={tr("長押し", "Hold")} label={tr("リセット（長押しで、読み込みの画面からやり直す）", "Reset (hold to go back to the loading screen)")} onHold={() => { setMenuOpen(false); restartFromStart(); }} />
             {/* ブラウザの枠を消す。できない端末（iPhone の Safari・ホーム画面から開いたとき）では、消さずに
                 薄くして押せなくする。全画面では Esc がブラウザに取られるので、一時停止の案内は P にしてある。 */}
             <button
@@ -932,7 +938,7 @@ export default function TrainSimulator() {
             <div className="menu-quality" role="group" aria-label={tr("画質", "Graphics")}>
               <span aria-hidden="true">{tr("画質", "Graphics")}<small>{tr("長押しで再起動", "Hold to restart")}</small></span>
               {qualityState.steps.map((value) => (
-                <HoldTile key={value} icon={QUALITY_ICONS[value]} name={LOADING_TEXT[locale].deviceKinds[value][1]} holdName={tr("長押し", "Hold")} current={value === qualityState.kind} label={tr(`画質 ${LOADING_TEXT.ja.deviceKinds[value][1]}（長押しで、いまの場所から再起動）`, `Graphics: ${LOADING_TEXT.en.deviceKinds[value][1]} (hold to restart from where you are)`)} onHold={() => reloadWithQuality(value)} />
+                <HoldTile key={value} icon={QUALITY_ICONS[value]} name={LOADING_TEXT[locale].deviceKinds[value][1]} holdName={tr("長押し", "Hold")} current={value === qualityState.kind} label={tr(`画質 ${LOADING_TEXT.ja.deviceKinds[value][1]}（長押しで、いまの場所から再起動）`, `Graphics: ${LOADING_TEXT.en.deviceKinds[value][1]} (hold to restart from where you are)`)} onHold={() => { setMenuOpen(false); restartWithQuality(value); }} />
               ))}
             </div>
           </>)}
@@ -1371,7 +1377,8 @@ export default function TrainSimulator() {
           </section>
         </div>
       )}
-      <LoadingScreen store={loadingStore} startYear={scenarioProfile(scenarioId).edition} failed={buildFailed} stopped={renderDead ? reloadAndContinue : null} onQuality={reloadWithQuality} />
+      <LoadingScreen store={loadingStore} startYear={scenarioProfile(scenarioId).edition} failed={buildFailed} onRetry={retryAfterFailure} stopped={renderDead ? restartHere : null} onQuality={restartWithQuality} />
+      {restarting && <div className="restarting" role="status">{tr("再起動中", "Restarting")}</div>}
     </main>
   );
 }
@@ -1452,11 +1459,13 @@ function useRemainingLabel(store: LoadingStore, locale: Locale): string {
 
 /** 帯がここまで進んだら（まわりの街を読み込む段に入ったら。時間のほぼ半分）、地の絵を運転席の眺めに替える。 */
 const CAB_PICTURE_FROM = 0.48;
-function LoadingScreen({ store, startYear, failed, stopped, onQuality }: {
+function LoadingScreen({ store, startYear, failed, onRetry, stopped, onQuality }: {
   store: LoadingStore;
   /** 始めに乗る年代。帯の「2025年の街を準備中」に使う。 */
   startYear: "2025" | "1969";
   failed: boolean;
+  /** 組めなかったとき、ボタンで読み直す。 */
+  onRetry: () => void;
   /** 画質が締め切られたあとに、ボタンを押した。その画質で読み直す。 */
   onQuality: (kind: DeviceKind) => void;
   /** 走っている途中で描けなくなったとき、同じ所から読み直す。そうでなければ null。 */
@@ -1487,7 +1496,7 @@ function LoadingScreen({ store, startYear, failed, stopped, onQuality }: {
   const [introSkipped, setIntroSkipped] = useState(false);
   // 古い Mac の Safari で止まったときは、いつもの確かめる事でなく、動くブラウザを言う（2026-12-31 作者）。
   const oldMacSafari = (failed || stopped !== null) && isMacSafariWithoutWebGPU({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, hasWebGPU: "gpu" in navigator });
-  const progressLine = <LoadingFill state={state} segments={segments} label={loadingLabel(state, segments, locale)} note={remaining} />;
+  const progressLine = <LoadingFill state={state} segments={segments} label={loadingLabel(state, segments, locale)} note={segments.find(({ id }) => id === state.segment)?.note ?? remaining} />;
   return (
     <div className="loading-screen" lang={locale} data-done={done} data-load-phase={state.segment ?? "done"} data-intro={introSkipped || stopped || failed ? "skipped" : "shown"} aria-hidden={done} onFocusCapture={() => setIntroSkipped(true)}>
       <img className="loading-kv" src={dataUrl("/tamaden-1969/loading/kv.jpg")} alt="" />
@@ -1503,8 +1512,8 @@ function LoadingScreen({ store, startYear, failed, stopped, onQuality }: {
           {about.tagline && <p className="loading-sub"><span aria-hidden="true">─</span>{about.subtitle}</p>}
         </div>
         <div className="loading-card">
-          {stopped ? <div className="loading-failed" role="alert"><p className="loading-now">{text.stopped}</p>{(oldMacSafari ? text.oldMacSafariHints : text.stoppedHints).map((hint) => <p key={hint}>{hint}</p>)}{!oldMacSafari && deviceKindStore.get().kind !== DEVICE_KIND_STEPS[0] && <p>{text.stoppedLighter}</p>}<button type="button" className="loading-again" onClick={stopped}>{text.again}</button></div>
-          : failed ? <div className="loading-failed" role="alert"><p className="loading-now">{text.failed}</p>{(oldMacSafari ? text.oldMacSafariHints : text.failedHints).map((hint) => <p key={hint}>{hint}</p>)}</div> : null}
+          {stopped ? <div className="loading-failed" role="alert"><p className="loading-now">{text.stopped}</p>{(oldMacSafari ? text.oldMacSafariHints : text.stoppedHints).map((hint) => <p key={hint}>{hint}</p>)}{!oldMacSafari && deviceKindStore.get().kind !== DEVICE_KIND_STEPS[0] && <p>{text.stoppedLighter}</p>}<button type="button" className="loading-again" onClick={() => stopped()}>{text.again}</button></div>
+          : failed ? <div className="loading-failed" role="alert"><p className="loading-now">{text.failed}</p>{(oldMacSafari ? text.oldMacSafariHints : text.failedHints).map((hint) => <p key={hint}>{hint}</p>)}{!oldMacSafari && <button type="button" className="loading-again" onClick={onRetry}>{text.retry}</button>}</div> : null}
           <div className="loading-pitch">
             <p>{about.story}</p>
             <p className="loading-own">{about.independent}</p>
@@ -1540,7 +1549,7 @@ function LoadingScreen({ store, startYear, failed, stopped, onQuality }: {
 /** 読み込みの画面の字。操作の説明は置かず、開いた直後の案内（StartGuide.tsx）に任せる（2026-12-25 作者）。 */
 const LOADING_TEXT = {
   ja: {
-    failed: "表示できませんでした", failedHints: ["通信が切れていないかを確かめて、ページを読み直してください。", "それでも同じなら、この端末かブラウザが 3D の表示（WebGPU・WebGL2）に対応していないようです。新しい Safari・Chrome・Edge でお試しください。"],
+    failed: "表示できませんでした", retry: "読み直す", failedHints: ["通信が切れていないかを確かめて、ページを読み直してください。", "それでも同じなら、この端末かブラウザが 3D の表示（WebGPU・WebGL2）に対応していないようです。新しい Safari・Chrome・Edge でお試しください。"],
     stopped: "3D の表示が止まりました", stoppedHints: ["端末が 3D の描画を続けられなくなりました。ほかのアプリやタブを閉じると止まりにくくなることがあります。"],
     oldMacSafariHints: ["Mac の Safari は macOS 26 から対応しています。", "Chrome か Firefox なら、このままの Mac で乗れることがあります。"],
     stoppedLighter: "次の画面の「動きと画質」で1つ左のボタンを選ぶと、軽くなります。", again: "続きから乗る",
@@ -1550,7 +1559,7 @@ const LOADING_TEXT = {
     aboutLink: "この作品について・資料と権利（GitHub）",
   },
   en: {
-    failed: "Could not start", failedHints: ["Check your connection and reload the page.", "If it still fails, this device or browser may not support 3D graphics (WebGPU or WebGL2). Please try a recent Safari, Chrome or Edge."],
+    failed: "Could not start", retry: "Reload", failedHints: ["Check your connection and reload the page.", "If it still fails, this device or browser may not support 3D graphics (WebGPU or WebGL2). Please try a recent Safari, Chrome or Edge."],
     stopped: "The 3D view has stopped", stoppedHints: ["Your device could not keep drawing in 3D. Closing other apps and tabs may help."],
     oldMacSafariHints: ["On a Mac, Safari is supported from macOS 26.", "Chrome or Firefox may run it on this Mac as it is."],
     stoppedLighter: "On the next screen, choose the Graphics button one step to the left for a lighter picture.", again: "Continue the ride",

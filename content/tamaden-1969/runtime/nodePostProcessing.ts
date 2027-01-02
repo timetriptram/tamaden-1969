@@ -19,7 +19,7 @@ import { Fn, abs, clamp, diffuseColor, dot, float, hash, ivec2, max, mix, mrt, n
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { bloom } from "three/examples/jsm/tsl/display/BloomNode.js";
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
-import { DRAWS_CORNER_SHADE, deviceKindStore } from "./deviceBudget.ts";
+import { BLUR_SOURCE_SCALES, DRAWS_CORNER_SHADE, deviceKindStore } from "./deviceBudget.ts";
 import { OPENING, createEditionSweep } from "./editionSweep.ts";
 import { TRAM_DRAWING } from "./editionStyle.ts";
 import { LOOKS, SHADOW_LIFT_END, SHADOW_LIFT_FULL, currentColorLook, type ColorGrade } from "./colorLook.ts";
@@ -141,7 +141,10 @@ type LookBlurs = { resizers: BlurResize[]; targets: THREE.RenderTarget[] };
 function scaledBlur(node: unknown, sigmaOfHeight: number, resolutionScale: number, { resizers, targets }: LookBlurs) {
   const spacing = uniform(1);
   resizers.push((heightPx) => { spacing.value = Math.max(0.5, (sigmaOfHeight * heightPx * resolutionScale) / BLUR_KERNEL_SIGMA); });
-  const blur = gaussianBlur(node, spacing, BLUR_KERNEL_SIGMA, { resolutionScale });
+  // ぼかす元の描き先。three に任せると、画面の大きさで、使わない奥行きまで付けて作る。強くぼかす物は元も半分の大きさで足りる。
+  const source = rtt(node, null, null, { type: THREE.HalfFloatType, depthBuffer: false });
+  if (resolutionScale < 0.5) source.setResolutionScale(BLUR_SOURCE_SCALES[deviceKindStore.get().kind]);
+  const blur = gaussianBlur(source, spacing, BLUR_KERNEL_SIGMA, { resolutionScale });
   // 元の色は、ぼかしの前に全画面の画像へ描かれる（convertToTexture）。1枚がいちばん大きい。
   if (blur.textureNode.isRTTNode) targets.push(blur.textureNode.renderTarget);
   targets.push(blur._horizontalRT, blur._verticalRT);

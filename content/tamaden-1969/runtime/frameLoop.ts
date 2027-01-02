@@ -419,12 +419,12 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
   let lastRenderMs = 0;
   const renderFailure = createRenderFailureWatch();
   const frameCap = createFrameCap(MAX_FRAMES_PER_S_BY_KIND[deviceKind]);
-  const animate = () => {
-    frame = requestAnimationFrame(animate);
+  /** 1コマ進める。飛ばしたら false。 */
+  const drawFrame = (): boolean => {
     const frameNow = performance.now();
     // 120 Hz の画面でも 60 回/秒（スマホは 30 回/秒）より多く描かない（frameCap.ts）。飛ばした呼び出しは
     // 何も進めないので、運転の時計と frame の時間の計測は描いた frame の間で測る。
-    if (!frameCap.shouldRender(frameNow)) return;
+    if (!frameCap.shouldRender(frameNow)) return false;
     if (observedDebugFrameReset !== controls.debugFrameReset) {
       observedDebugFrameReset = controls.debugFrameReset;
       debugWarmupUntil = frameNow + 1000;
@@ -906,7 +906,6 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
     }
 
     if (frameNow - lastUi > 90) {
-      lastUi = frameNow;
       (window as Window & { __tamadenSimState?: object }).__tamadenSimState = {
         speedKmh: Number(sim.speed.toFixed(2)),
         distanceM: Number(sim.distance.toFixed(2)),
@@ -1060,6 +1059,21 @@ export function startFrameLoop({ canvas, built, sceneBuildMs, scenarioId, contro
         const t = controls.traction;
         ui.setCabGauges({ bcKpa: t.bcKpa, mrKpa: t.mrKpa, camStep: t.camStep, dynamicBrakeStage: t.dynamicBrakeStage, lineBreakerClosed: t.lineBreakerClosed, compressorOn: t.compressorOn });
       }
+      // 終わりまで来てから進める。途中で失敗したら次のコマでもう1度通り、失敗が続いたことに気づける（frameFailure）。
+      lastUi = frameNow;
+    }
+    return true;
+  };
+  // 描く所のほかで毎コマ失敗すると、読み込みの段も計器も進まないまま、光だけが動き続ける。描けないコマと同じに扱う。
+  // 終わりまで来たコマだけを、うまくいったと数える（描けただけでは、そのあとの失敗を見落とす）。
+  const frameFailure = createRenderFailureWatch();
+  const animate = () => {
+    frame = requestAnimationFrame(animate);
+    try {
+      if (drawFrame()) frameFailure.drawn();
+    } catch (error) {
+      console.error("[描画] コマの途中で失敗した：", error);
+      if (frameFailure.failed(performance.now())) ui.onRenderDead();
     }
   };
   animate();

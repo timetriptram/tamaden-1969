@@ -37,6 +37,8 @@ export type LoadSegmentId = "program" | "base" | "world" | "train" | `oncoming-$
 export interface LoadSegment {
   id: LoadSegmentId;
   label: string;
+  /** 帯の右に、残りの時間の代わりに出す添え書き。シェーダは端末が取っておくので、長いのは初めて開いたときだけ（2027-01-02 作者）。 */
+  note?: string;
   /** 実測（上の表）での秒数の割合。合計は100。 */
   weight: number;
 }
@@ -51,12 +53,12 @@ const OTHER_TRAIN_WEIGHT = 6;
 const LOAD_LABELS = {
   ja: {
     program: "プログラムを読み込み中", base: "空と光を準備中", world: "線路と架線を準備中",
-    train: "デハ200形を読み込み中", oncoming: "対向電車を準備中", shaders: "GPUシェーダーを準備中",
+    train: "デハ200形を読み込み中", oncoming: "対向電車を準備中", shaders: "GPUシェーダーを準備中", shadersNote: "初回のみ",
     town: (year: string) => `${year}年の街を準備中`, warm: "仕上げ中", done: "準備ができました",
   },
   en: {
     program: "Loading the app", base: "Preparing sky and light", world: "Preparing the tracks",
-    train: "Loading the Deha 200", oncoming: "Preparing other trams", shaders: "Preparing GPU shaders",
+    train: "Loading the Deha 200", oncoming: "Preparing other trams", shaders: "Preparing GPU shaders", shadersNote: "First visit",
     town: (year: string) => `Preparing ${year}`, warm: "Finishing", done: "Ready",
   },
 } satisfies Record<Locale, Record<string, string | ((year: string) => string)>>;
@@ -76,7 +78,7 @@ export function loadSegments(otherTrainUnits: number, locale: Locale = "ja", sta
       weight: OTHER_TRAIN_WEIGHT / units,
     })),
     { id: "finish", label: text.oncoming, weight: 1 },
-    { id: "frame", label: text.shaders, weight: 17 },
+    { id: "frame", label: text.shaders, note: text.shadersNote, weight: 17 },
     { id: "town", label: text.town(startYear), weight: 8 },
     { id: "prepare", label: text.town(otherYear), weight: 26 },
     { id: "other", label: text.town(otherYear), weight: 12 },
